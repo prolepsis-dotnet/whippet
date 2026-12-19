@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 namespace MongoDB.Driver
 {
     /// <summary>
@@ -22,7 +24,7 @@ namespace MongoDB.Driver
     {
         private bool? _caseSensitive;
         private bool? _diacriticSensitive;
-        private string _language;
+        private string? _language;
 
         /// <summary>
         /// Gets or sets whether a text search should be case sensitive.
@@ -45,7 +47,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the language for a text search.
         /// </summary>
-        public string Language
+        public string? Language
         {
             get { return _language; }
             set { _language = value; }

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -24,16 +26,16 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class DeleteOptions
     {
-        private Collation _collation;
-        private BsonValue _comment;
-        private BsonValue _hint;
-        private BsonDocument _let;
+        private Collation? _collation;
+        private BsonValue? _comment;
+        private BsonValue? _hint;
+        private BsonDocument? _let;
         private TimeSpan? _timeout;
 
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
-        public Collation Collation
+        public Collation? Collation
         {
             get { return _collation; }
             set { _collation = value; }
@@ -42,7 +44,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the comment.
         /// </summary>
-        public BsonValue Comment
+        public BsonValue? Comment
         {
             get { return _comment; }
             set { _comment = value; }
@@ -51,7 +53,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the hint.
         /// </summary>
-        public BsonValue Hint
+        public BsonValue? Hint
         {
             get { return _hint; }
             set { _hint = value; }
@@ -60,7 +62,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the let document.
         /// </summary>
-        public BsonDocument Let
+        public BsonDocument? Let
         {
             get { return _let; }
             set { _let = value; }

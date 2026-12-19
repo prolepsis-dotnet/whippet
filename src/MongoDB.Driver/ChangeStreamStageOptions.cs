@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Bson;
 
 namespace MongoDB.Driver
@@ -24,9 +26,9 @@ namespace MongoDB.Driver
     {
         private bool? _allChangesForCluster;
         private ChangeStreamFullDocumentOption _fullDocument = ChangeStreamFullDocumentOption.Default;
-        private BsonDocument _resumeAfter;
-        private BsonDocument _startAfter;
-        private BsonTimestamp _startAtOperationTime;
+        private BsonDocument? _resumeAfter;
+        private BsonDocument? _startAfter;
+        private BsonTimestamp? _startAtOperationTime;
 
         /// <summary>
         /// Gets or sets whether to include all changes for an entire cluster in the change stream.
@@ -57,7 +59,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The resume after.
         /// </value>
-        public BsonDocument ResumeAfter
+        public BsonDocument? ResumeAfter
         {
             get { return _resumeAfter; }
             set { _resumeAfter = value; }
@@ -69,7 +71,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The start after.
         /// </value>
-        public BsonDocument StartAfter
+        public BsonDocument? StartAfter
         {
             get { return _startAfter; }
             set { _startAfter = value; }
@@ -81,7 +83,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The start at operation time.
         /// </value>
-        public BsonTimestamp StartAtOperationTime
+        public BsonTimestamp? StartAtOperationTime
         {
             get { return _startAtOperationTime; }
             set { _startAtOperationTime = value; }

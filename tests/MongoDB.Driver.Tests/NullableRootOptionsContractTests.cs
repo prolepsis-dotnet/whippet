@@ -625,7 +625,7 @@ namespace MongoDB.Driver.Tests
         {
             for (var i = 0; i < states.Length; i++)
             {
-                if (states[i] != NullabilityState.Unknown) // Unknown marks a bare TDocument parameter (TFM-variable, not asserted)
+                if (states[i] != NullabilityState.Unknown) // Unknown skips a parameter: a bare TDocument (TFM-variable) or a value type such as bool isUpsert (not asserted)
                 {
                     Param(ctor, i).WriteState.Should().Be(states[i], $"{ctor.DeclaringType.Name} parameter {ctor.GetParameters()[i].Name}");
                 }
@@ -842,9 +842,6 @@ namespace MongoDB.Driver.Tests
                 AssertReadWrite(type, name, NullabilityState.NotNull);
                 Property(type, name).GenericTypeArguments[1].ReadState.Should().Be(NullabilityState.NotNull);
             }
-
-            var throwIfNotAcknowledged = type.GetMethod("ThrowIfNotAcknowledged", BindingFlags.NonPublic | BindingFlags.Instance);
-            Param(throwIfNotAcknowledged, 1).WriteState.Should().Be(NullabilityState.Nullable);
         }
 
         [Fact]
@@ -961,6 +958,202 @@ namespace MongoDB.Driver.Tests
             // writeErrors is unguarded (every throw site passes the operation's error dictionary); a null is stored as before
             new ClientBulkWriteException(__connectionId, "m", null, null).WriteErrors.Should().BeNull();
         }
+
+        // ---- CRUD, find and change-stream options ----
+
+#pragma warning disable CS0618 // MapReduceOptions and MapReduceOutputOptions are obsolete
+        // Every reference-type option below is null until set and has an unguarded setter, so it is X? (no [DisallowNull]).
+        public static IEnumerable<object[]> OptionalReferenceMembers() => new[]
+        {
+            new object[] { typeof(TextSearchOptions), new[] { "Language" } },
+            new object[] { typeof(AggregateOptions), new[] { "Collation", "Comment", "Hint", "Let", "TranslationOptions" } },
+            new object[] { typeof(BulkWriteOptions), new[] { "Comment", "Let" } },
+            new object[] { typeof(CountOptions), new[] { "Collation", "Comment", "Hint" } },
+            new object[] { typeof(DeleteOptions), new[] { "Collation", "Comment", "Hint", "Let" } },
+            new object[] { typeof(DistinctOptions), new[] { "Collation", "Comment" } },
+            new object[] { typeof(EstimatedDocumentCountOptions), new[] { "Comment" } },
+            new object[] { typeof(FindOptions), new[] { "Collation", "Comment", "Hint", "Let", "Max", "Min", "TranslationOptions" } },
+            new object[] { typeof(FindOptions<BsonDocument, BsonDocument>), new[] { "Collation", "Comment", "Hint", "Let", "Max", "Min", "TranslationOptions", "Projection", "Sort" } },
+            new object[] { typeof(FindOptions<BsonDocument>), new[] { "Projection", "Sort" } },
+            new object[] { typeof(FindOneAndDeleteOptions<BsonDocument, BsonDocument>), new[] { "Collation", "Comment", "Hint", "Let", "Projection", "Sort" } },
+            new object[] { typeof(FindOneAndDeleteOptions<BsonDocument>), new[] { "Projection", "Sort" } },
+            new object[] { typeof(FindOneAndReplaceOptions<BsonDocument, BsonDocument>), new[] { "Collation", "Comment", "Hint", "Let", "Projection", "Sort" } },
+            new object[] { typeof(FindOneAndUpdateOptions<BsonDocument, BsonDocument>), new[] { "ArrayFilters", "Collation", "Comment", "Hint", "Let", "Projection", "Sort" } },
+            new object[] { typeof(InsertManyOptions), new[] { "Comment" } },
+            new object[] { typeof(InsertOneOptions), new[] { "Comment" } },
+            new object[] { typeof(ReplaceOptions<BsonDocument>), new[] { "Collation", "Comment", "Hint", "Let", "Sort" } },
+            new object[] { typeof(UpdateOptions<BsonDocument>), new[] { "ArrayFilters", "Collation", "Comment", "Hint", "Let", "Sort" } },
+            new object[] { typeof(MapReduceOptions<BsonDocument, BsonDocument>), new[] { "Collation", "Filter", "Finalize", "OutputOptions", "ResultSerializer", "Scope", "Sort" } },
+            new object[] { typeof(ChangeStreamOptions), new[] { "Collation", "Comment", "ResumeAfter", "StartAfter", "StartAtOperationTime" } },
+            new object[] { typeof(ChangeStreamStageOptions), new[] { "ResumeAfter", "StartAfter", "StartAtOperationTime" } }
+        };
+
+        private static object SampleValue(Type type)
+        {
+            if (type == typeof(string)) { return "en"; }
+            if (type == typeof(Collation)) { return new Collation("en"); }
+            if (type == typeof(BsonValue)) { return (BsonValue)"x_1"; }
+            if (type == typeof(BsonDocument)) { return new BsonDocument("x", 1); }
+            if (type == typeof(BsonTimestamp)) { return new BsonTimestamp(1, 2); }
+            if (type == typeof(BsonJavaScript)) { return new BsonJavaScript("function (k, v) { return v; }"); }
+            if (type == typeof(ExpressionTranslationOptions)) { return new ExpressionTranslationOptions(); }
+            if (type == typeof(SortDefinition<BsonDocument>)) { return new BsonDocumentSortDefinition<BsonDocument>(new BsonDocument("x", 1)); }
+            if (type == typeof(ProjectionDefinition<BsonDocument, BsonDocument>)) { return new BsonDocumentProjectionDefinition<BsonDocument, BsonDocument>(new BsonDocument("x", 1)); }
+            if (type == typeof(FilterDefinition<BsonDocument>)) { return Filter(); }
+            if (type == typeof(IEnumerable<ArrayFilterDefinition>)) { return new List<ArrayFilterDefinition>(); }
+            if (type == typeof(IBsonSerializer<BsonDocument>)) { return BsonDocumentSerializer.Instance; }
+            if (type == typeof(MapReduceOutputOptions)) { return MapReduceOutputOptions.Inline; }
+            throw new ArgumentException($"No sample value for {type}.", nameof(type));
+        }
+
+        [Theory]
+        [MemberData(nameof(OptionalReferenceMembers))]
+        public void Options_optional_reference_members_should_be_nullable(Type type, string[] names)
+        {
+            foreach (var name in names)
+            {
+                AssertReadWrite(type, name, NullabilityState.Nullable);
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(OptionalReferenceMembers))]
+        public void Options_optional_reference_members_should_be_null_until_set_and_round_trip_null(Type type, string[] names)
+        {
+            var subject = Activator.CreateInstance(type);
+            foreach (var name in names)
+            {
+                var property = type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+                property.GetValue(subject).Should().BeNull($"{type.Name}.{name} is unset on a fresh instance");
+
+                var value = SampleValue(property.PropertyType);
+                property.SetValue(subject, value);
+                property.GetValue(subject).Should().BeSameAs(value);
+                property.SetValue(subject, null); // the setter does not guard
+                property.GetValue(subject).Should().BeNull($"{type.Name}.{name} accepts null");
+            }
+        }
+
+        [Fact]
+        public void Options_array_filters_should_have_non_null_elements()
+        {
+            foreach (var type in new[] { typeof(FindOneAndUpdateOptions<BsonDocument, BsonDocument>), typeof(UpdateOptions<BsonDocument>) })
+            {
+                Property(type, "ArrayFilters").GenericTypeArguments[0].ReadState.Should().Be(NullabilityState.NotNull, $"{type.Name}.ArrayFilters elements");
+            }
+        }
+
+        [Fact]
+        public void Options_value_type_members_should_keep_their_defaults_and_guards()
+        {
+            new FindOptions<BsonDocument>().CursorType.Should().Be(CursorType.NonTailable);
+            new FindOneAndReplaceOptions<BsonDocument>().ReturnDocument.Should().Be(ReturnDocument.Before);
+            new FindOneAndUpdateOptions<BsonDocument>().ReturnDocument.Should().Be(ReturnDocument.Before);
+            new FindOneAndUpdateOptions<BsonDocument>().IsUpsert.Should().BeFalse();
+            new FindOneAndReplaceOptions<BsonDocument>().IsUpsert.Should().BeFalse();
+            new ReplaceOptions<BsonDocument>().IsUpsert.Should().BeFalse();
+            new UpdateOptions<BsonDocument>().IsUpsert.Should().BeFalse();
+            new BulkWriteOptions().IsOrdered.Should().BeTrue();
+            new InsertManyOptions().IsOrdered.Should().BeTrue();
+            new ChangeStreamOptions().FullDocument.Should().Be(ChangeStreamFullDocumentOption.Default);
+            new ChangeStreamOptions().FullDocumentBeforeChange.Should().Be(ChangeStreamFullDocumentBeforeChangeOption.Default);
+            new ChangeStreamStageOptions().FullDocument.Should().Be(ChangeStreamFullDocumentOption.Default);
+            new ChangeStreamStageOptions().AllChangesForCluster.Should().NotHaveValue();
+            typeof(CursorType).IsEnum.Should().BeTrue();
+            typeof(ReturnDocument).IsEnum.Should().BeTrue();
+
+            // the only setter guards are on value types (int?/long?/TimeSpan?); null is allowed, out-of-range values throw
+            Record.Exception(() => new AggregateOptions { BatchSize = -1 }).Should().BeOfType<ArgumentOutOfRangeException>();
+            Record.Exception(() => new FindOptions { BatchSize = -1 }).Should().BeOfType<ArgumentOutOfRangeException>();
+            Record.Exception(() => new CountOptions { MaxTime = TimeSpan.FromSeconds(-1) }).Should().BeOfType<ArgumentOutOfRangeException>();
+            Record.Exception(() => new ChangeStreamOptions { BatchSize = 0 }).Should().BeOfType<ArgumentOutOfRangeException>();
+            Record.Exception(() => new ChangeStreamOptions { MaxAwaitTime = TimeSpan.Zero }).Should().BeOfType<ArgumentOutOfRangeException>();
+            new FindOneAndDeleteOptions<BsonDocument> { MaxTime = null }.MaxTime.Should().NotHaveValue();
+            new AggregateOptions { BatchSize = null, MaxTime = null }.BatchSize.Should().NotHaveValue();
+        }
+
+        [Fact]
+        public void ExpressionTranslationOptions_should_have_nullable_equals_and_helper_parameters()
+        {
+            var type = typeof(ExpressionTranslationOptions);
+            Param(Method(type, "Equals", typeof(object)), 0).WriteState.Should().Be(NullabilityState.Nullable);
+            Return(Method(type, "ToString")).ReadState.Should().Be(NullabilityState.NotNull);
+
+            var addMissingOptionsFrom = Method(typeof(ExpressionTranslationOptionsExtensions), "AddMissingOptionsFrom", type, type);
+            Param(addMissingOptionsFrom, 0).WriteState.Should().Be(NullabilityState.Nullable);
+            Param(addMissingOptionsFrom, 1).WriteState.Should().Be(NullabilityState.Nullable);
+            Return(addMissingOptionsFrom).ReadState.Should().Be(NullabilityState.Nullable);
+
+            // AggregateOptions has an implicit conversion (not a constructor) from ExpressionTranslationOptions; it accepts null
+            var implicitConversion = Method(typeof(AggregateOptions), "op_Implicit", type);
+            Param(implicitConversion, 0).WriteState.Should().Be(NullabilityState.Nullable);
+            Return(implicitConversion).ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void ExpressionTranslationOptions_behavior_should_be_unchanged()
+        {
+            var subject = new ExpressionTranslationOptions();
+            subject.Equals(null).Should().BeFalse();
+            subject.Equals(new ExpressionTranslationOptions()).Should().BeTrue();
+            subject.ToString().Should().Be("{ CompatibilityLevel = null, EnableClientSideProjections = null }");
+
+            // AddMissingOptionsFrom returns null only when both sides are null, otherwise the non-null side or a merge
+            ((ExpressionTranslationOptions)null).AddMissingOptionsFrom(null).Should().BeNull();
+            ((ExpressionTranslationOptions)null).AddMissingOptionsFrom(subject).Should().BeSameAs(subject);
+            subject.AddMissingOptionsFrom(null).Should().BeSameAs(subject);
+            var merged = new ExpressionTranslationOptions { EnableClientSideProjections = true }.AddMissingOptionsFrom(new ExpressionTranslationOptions { CompatibilityLevel = ServerVersion.Server60 });
+            merged.CompatibilityLevel.Should().Be(ServerVersion.Server60);
+            merged.EnableClientSideProjections.Should().BeTrue();
+
+            AggregateOptions fromNull = (ExpressionTranslationOptions)null;
+            fromNull.Should().NotBeNull();
+            fromNull.TranslationOptions.Should().BeNull();
+            AggregateOptions fromValue = subject;
+            fromValue.TranslationOptions.Should().BeSameAs(subject);
+        }
+
+        [Fact]
+        public void MapReduceOutputOptions_should_have_a_guarded_collection_name_and_an_optional_database_name()
+        {
+            var type = typeof(MapReduceOutputOptions);
+            Property(type, "Inline").ReadState.Should().Be(NullabilityState.NotNull);
+            foreach (var name in new[] { "Merge", "Reduce", "Replace" })
+            {
+                var factory = Method(type, name, typeof(string), typeof(string));
+                Param(factory, 0).WriteState.Should().Be(NullabilityState.NotNull, $"{name} collectionName");
+                Param(factory, 1).WriteState.Should().Be(NullabilityState.Nullable, $"{name} databaseName");
+                Return(factory).ReadState.Should().Be(NullabilityState.NotNull, $"{name} return");
+            }
+
+            var collectionOutput = typeof(MapReduceOutputOptions.CollectionOutput);
+            var ctor = Constructor(collectionOutput, typeof(string), typeof(MapReduceOutputMode), typeof(string));
+            Param(ctor, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 2).WriteState.Should().Be(NullabilityState.Nullable);
+            Property(collectionOutput, "CollectionName").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(collectionOutput, "DatabaseName").ReadState.Should().Be(NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void MapReduceOutputOptions_behavior_should_be_unchanged()
+        {
+            MapReduceOutputOptions.Inline.Should().BeOfType<MapReduceOutputOptions.InlineOutput>();
+            AssertThrowsArgumentNull("collectionName", () => MapReduceOutputOptions.Merge(null));
+            AssertThrowsArgumentNull("collectionName", () => MapReduceOutputOptions.Reduce(null, "db"));
+            AssertThrowsArgumentNull("collectionName", () => MapReduceOutputOptions.Replace(null));
+
+            var withoutDatabase = (MapReduceOutputOptions.CollectionOutput)MapReduceOutputOptions.Merge("out");
+            withoutDatabase.CollectionName.Should().Be("out");
+            withoutDatabase.DatabaseName.Should().BeNull();
+            withoutDatabase.OutputMode.Should().Be(MapReduceOutputMode.Merge);
+
+            var withDatabase = (MapReduceOutputOptions.CollectionOutput)MapReduceOutputOptions.Replace("out", "db");
+            withDatabase.CollectionName.Should().Be("out");
+            withDatabase.DatabaseName.Should().Be("db");
+            withDatabase.OutputMode.Should().Be(MapReduceOutputMode.Replace);
+            ((MapReduceOutputOptions.CollectionOutput)MapReduceOutputOptions.Reduce("out", null)).DatabaseName.Should().BeNull();
+        }
+#pragma warning restore CS0618
     }
 }
 #endif

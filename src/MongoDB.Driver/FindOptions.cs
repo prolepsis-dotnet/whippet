@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -27,20 +29,20 @@ namespace MongoDB.Driver
         private bool? _allowDiskUse;
         private bool? _allowPartialResults;
         private int? _batchSize;
-        private Collation _collation;
-        private BsonValue _comment;
+        private Collation? _collation;
+        private BsonValue? _comment;
         private CursorType _cursorType;
-        private BsonValue _hint;
-        private BsonDocument _let;
-        private BsonDocument _max;
+        private BsonValue? _hint;
+        private BsonDocument? _let;
+        private BsonDocument? _max;
         private TimeSpan? _maxAwaitTime;
         private TimeSpan? _maxTime;
-        private BsonDocument _min;
+        private BsonDocument? _min;
         private bool? _noCursorTimeout;
         private bool? _returnKey;
         private bool? _showRecordId;
         private TimeSpan? _timeout;
-        private ExpressionTranslationOptions _translationOptions;
+        private ExpressionTranslationOptions? _translationOptions;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="FindOptionsBase"/> class.
@@ -80,7 +82,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
-        public Collation Collation
+        public Collation? Collation
         {
             get { return _collation; }
             set { _collation = value; }
@@ -89,7 +91,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the comment.
         /// </summary>
-        public BsonValue Comment
+        public BsonValue? Comment
         {
             get { return _comment; }
             set { _comment = value; }
@@ -107,7 +109,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the hint.
         /// </summary>
-        public BsonValue Hint
+        public BsonValue? Hint
         {
             get { return _hint; }
             set { _hint = value; }
@@ -116,7 +118,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the let document.
         /// </summary>
-        public BsonDocument Let
+        public BsonDocument? Let
         {
             get { return _let; }
             set { _let = value; }
@@ -125,7 +127,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the max key value.
         /// </summary>
-        public BsonDocument Max
+        public BsonDocument? Max
         {
             get { return _max; }
             set { _max = value; }
@@ -152,7 +154,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the min key value.
         /// </summary>
-        public BsonDocument Min
+        public BsonDocument? Min
         {
             get { return _min; }
             set { _min = value; }
@@ -198,7 +200,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the translation options.
         /// </summary>
-        public ExpressionTranslationOptions TranslationOptions
+        public ExpressionTranslationOptions? TranslationOptions
         {
             get { return _translationOptions; }
             set { _translationOptions = value; }
@@ -219,9 +221,9 @@ namespace MongoDB.Driver
     public class FindOptions<TDocument, TProjection> : FindOptionsBase
     {
         private int? _limit;
-        private ProjectionDefinition<TDocument, TProjection> _projection;
+        private ProjectionDefinition<TDocument, TProjection>? _projection;
         private int? _skip;
-        private SortDefinition<TDocument> _sort;
+        private SortDefinition<TDocument>? _sort;
 
         /// <summary>
         /// Gets or sets how many documents to return.
@@ -235,7 +237,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the projection.
         /// </summary>
-        public ProjectionDefinition<TDocument, TProjection> Projection
+        public ProjectionDefinition<TDocument, TProjection>? Projection
         {
             get { return _projection; }
             set { _projection = value; }
@@ -253,7 +255,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the sort.
         /// </summary>
-        public SortDefinition<TDocument> Sort
+        public SortDefinition<TDocument>? Sort
         {
             get { return _sort; }
             set { _sort = value; }

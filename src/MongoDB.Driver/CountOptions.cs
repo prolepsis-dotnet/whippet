@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -24,9 +26,9 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class CountOptions
     {
-        private Collation _collation;
-        private BsonValue _comment;
-        private BsonValue _hint;
+        private Collation? _collation;
+        private BsonValue? _comment;
+        private BsonValue? _hint;
         private long? _limit;
         private TimeSpan? _maxTime;
         private long? _skip;
@@ -35,7 +37,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
-        public Collation Collation
+        public Collation? Collation
         {
             get { return _collation; }
             set { _collation = value; }
@@ -44,7 +46,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the comment.
         /// </summary>
-        public BsonValue Comment
+        public BsonValue? Comment
         {
             get { return _comment; }
             set { _comment = value; }
@@ -53,7 +55,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the hint.
         /// </summary>
-        public BsonValue Hint
+        public BsonValue? Hint
         {
             get { return _hint; }
             set { _hint = value; }

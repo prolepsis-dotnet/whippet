@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -29,15 +31,15 @@ namespace MongoDB.Driver
     public sealed class MapReduceOptions<TDocument, TResult>
     {
         private bool? _bypassDocumentValidation;
-        private Collation _collation;
-        private FilterDefinition<TDocument> _filter;
-        private BsonJavaScript _finalize;
+        private Collation? _collation;
+        private FilterDefinition<TDocument>? _filter;
+        private BsonJavaScript? _finalize;
         private long? _limit;
         private TimeSpan? _maxTime;
-        private MapReduceOutputOptions _outputOptions;
-        private IBsonSerializer<TResult> _resultSerializer;
-        private BsonDocument _scope;
-        private SortDefinition<TDocument> _sort;
+        private MapReduceOutputOptions? _outputOptions;
+        private IBsonSerializer<TResult>? _resultSerializer;
+        private BsonDocument? _scope;
+        private SortDefinition<TDocument>? _sort;
         private TimeSpan? _timeout;
 
         /// <summary>
@@ -52,7 +54,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
-        public Collation Collation
+        public Collation? Collation
         {
             get { return _collation; }
             set { _collation = value; }
@@ -61,7 +63,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the filter.
         /// </summary>
-        public FilterDefinition<TDocument> Filter
+        public FilterDefinition<TDocument>? Filter
         {
             get { return _filter; }
             set { _filter = value; }
@@ -70,7 +72,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the finalize function.
         /// </summary>
-        public BsonJavaScript Finalize
+        public BsonJavaScript? Finalize
         {
             get { return _finalize; }
             set { _finalize = value; }
@@ -97,7 +99,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the output options.
         /// </summary>
-        public MapReduceOutputOptions OutputOptions
+        public MapReduceOutputOptions? OutputOptions
         {
             get { return _outputOptions; }
             set { _outputOptions = value; }
@@ -106,7 +108,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the result serializer.
         /// </summary>
-        public IBsonSerializer<TResult> ResultSerializer
+        public IBsonSerializer<TResult>? ResultSerializer
         {
             get { return _resultSerializer; }
             set { _resultSerializer = value; }
@@ -115,7 +117,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the scope.
         /// </summary>
-        public BsonDocument Scope
+        public BsonDocument? Scope
         {
             get { return _scope; }
             set { _scope = value; }
@@ -124,7 +126,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the sort.
         /// </summary>
-        public SortDefinition<TDocument> Sort
+        public SortDefinition<TDocument>? Sort
         {
             get { return _sort; }
             set { _sort = value; }
@@ -166,7 +168,7 @@ namespace MongoDB.Driver
         /// <param name="collectionName">The name of the collection.</param>
         /// <param name="databaseName">The name of the database.</param>
         /// <returns>A merge map-reduce output options.</returns>
-        public static MapReduceOutputOptions Merge(string collectionName, string databaseName = null)
+        public static MapReduceOutputOptions Merge(string collectionName, string? databaseName = null)
         {
             Ensure.IsNotNull(collectionName, nameof(collectionName));
             return new CollectionOutput(collectionName, Core.Operations.MapReduceOutputMode.Merge, databaseName);
@@ -178,7 +180,7 @@ namespace MongoDB.Driver
         /// <param name="collectionName">The name of the collection.</param>
         /// <param name="databaseName">The name of the database.</param>
         /// <returns>A reduce map-reduce output options.</returns>
-        public static MapReduceOutputOptions Reduce(string collectionName, string databaseName = null)
+        public static MapReduceOutputOptions Reduce(string collectionName, string? databaseName = null)
         {
             Ensure.IsNotNull(collectionName, nameof(collectionName));
             return new CollectionOutput(collectionName, Core.Operations.MapReduceOutputMode.Reduce, databaseName);
@@ -190,7 +192,7 @@ namespace MongoDB.Driver
         /// <param name="collectionName">The name of the collection.</param>
         /// <param name="databaseName">Name of the database.</param>
         /// <returns>A replace map-reduce output options.</returns>
-        public static MapReduceOutputOptions Replace(string collectionName, string databaseName = null)
+        public static MapReduceOutputOptions Replace(string collectionName, string? databaseName = null)
         {
             Ensure.IsNotNull(collectionName, nameof(collectionName));
             return new CollectionOutput(collectionName, Core.Operations.MapReduceOutputMode.Replace, databaseName);
@@ -205,10 +207,10 @@ namespace MongoDB.Driver
         internal sealed class CollectionOutput : MapReduceOutputOptions
         {
             private readonly string _collectionName;
-            private readonly string _databaseName;
+            private readonly string? _databaseName;
             private readonly Core.Operations.MapReduceOutputMode _outputMode;
 
-            internal CollectionOutput(string collectionName, Core.Operations.MapReduceOutputMode outputMode, string databaseName = null)
+            internal CollectionOutput(string collectionName, Core.Operations.MapReduceOutputMode outputMode, string? databaseName = null)
             {
                 _collectionName = collectionName;
                 _outputMode = outputMode;
@@ -220,7 +222,7 @@ namespace MongoDB.Driver
                 get { return _collectionName; }
             }
 
-            public string DatabaseName
+            public string? DatabaseName
             {
                 get { return _databaseName; }
             }

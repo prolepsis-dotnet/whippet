@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -32,17 +34,17 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
-        public Collation Collation { get; set; }
+        public Collation? Collation { get; set; }
 
         /// <summary>
         /// Gets or sets the comment.
         /// </summary>
-        public BsonValue Comment { get; set; }
+        public BsonValue? Comment { get; set; }
 
         /// <summary>
         /// Gets or sets the hint.
         /// </summary>
-        public BsonValue Hint { get; set; }
+        public BsonValue? Hint { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether to insert the document if it doesn't already exist.
@@ -52,12 +54,12 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the let document.
         /// </summary>
-        public BsonDocument Let { get; set; }
+        public BsonDocument? Let { get; set; }
 
         /// <summary>
         /// Gets or sets the sort definition.
         /// </summary>
-        public SortDefinition<T> Sort { get; set; }
+        public SortDefinition<T>? Sort { get; set; }
 
         /// <summary>
         /// Gets or sets the operation timeout.

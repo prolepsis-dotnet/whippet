@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -25,9 +27,9 @@ namespace MongoDB.Driver
     public sealed class BulkWriteOptions
     {
         private bool? _bypassDocumentValidation;
-        private BsonValue _comment;
+        private BsonValue? _comment;
         private bool _isOrdered;
-        private BsonDocument _let;
+        private BsonDocument? _let;
         private TimeSpan? _timeout;
 
         /// <summary>
@@ -50,7 +52,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the comment.
         /// </summary>
-        public BsonValue Comment
+        public BsonValue? Comment
         {
             get { return _comment; }
             set { _comment = value; }
@@ -68,7 +70,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the let document.
         /// </summary>
-        public BsonDocument Let
+        public BsonDocument? Let
         {
             get { return _let; }
             set { _let = value; }

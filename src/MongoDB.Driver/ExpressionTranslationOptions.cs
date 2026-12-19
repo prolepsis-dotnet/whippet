@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 namespace MongoDB.Driver
 {
     /// <summary>
@@ -31,7 +33,7 @@ namespace MongoDB.Driver
         public bool? EnableClientSideProjections { get; set; }
 
         /// <inheritdoc/>
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (object.ReferenceEquals(obj, null)) { return false; }
             if (object.ReferenceEquals(this, obj)) { return true; }
@@ -56,7 +58,7 @@ namespace MongoDB.Driver
 
     internal static class ExpressionTranslationOptionsExtensions
     {
-        public static ExpressionTranslationOptions AddMissingOptionsFrom(this ExpressionTranslationOptions translationOptions, ExpressionTranslationOptions from)
+        public static ExpressionTranslationOptions? AddMissingOptionsFrom(this ExpressionTranslationOptions? translationOptions, ExpressionTranslationOptions? from)
         {
             if (translationOptions == null || from == null)
             {

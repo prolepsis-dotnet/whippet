@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -27,15 +29,15 @@ namespace MongoDB.Driver
     public class FindOneAndReplaceOptions<TDocument, TProjection>
     {
         private bool? _bypassDocumentValidation;
-        private Collation _collation;
-        private BsonValue _comment;
-        private BsonValue _hint;
+        private Collation? _collation;
+        private BsonValue? _comment;
+        private BsonValue? _hint;
         private bool _isUpsert;
-        private BsonDocument _let;
+        private BsonDocument? _let;
         private TimeSpan? _maxTime;
-        private ProjectionDefinition<TDocument, TProjection> _projection;
+        private ProjectionDefinition<TDocument, TProjection>? _projection;
         private ReturnDocument _returnDocument;
-        private SortDefinition<TDocument> _sort;
+        private SortDefinition<TDocument>? _sort;
         private TimeSpan? _timeout;
 
         /// <summary>
@@ -58,7 +60,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
-        public Collation Collation
+        public Collation? Collation
         {
             get { return _collation; }
             set { _collation = value; }
@@ -67,7 +69,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the comment.
         /// </summary>
-        public BsonValue Comment
+        public BsonValue? Comment
         {
             get { return _comment; }
             set { _comment = value; }
@@ -76,7 +78,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the hint.
         /// </summary>
-        public BsonValue Hint
+        public BsonValue? Hint
         {
             get { return _hint; }
             set { _hint = value; }
@@ -85,7 +87,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the let document.
         /// </summary>
-        public BsonDocument Let
+        public BsonDocument? Let
         {
             get { return _let; }
             set { _let = value; }
@@ -112,7 +114,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the projection.
         /// </summary>
-        public ProjectionDefinition<TDocument, TProjection> Projection
+        public ProjectionDefinition<TDocument, TProjection>? Projection
         {
             get { return _projection; }
             set { _projection = value; }
@@ -130,7 +132,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the sort.
         /// </summary>
-        public SortDefinition<TDocument> Sort
+        public SortDefinition<TDocument>? Sort
         {
             get { return _sort; }
             set { _sort = value; }

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -25,15 +27,15 @@ namespace MongoDB.Driver
     public class ChangeStreamOptions
     {
         private int? _batchSize;
-        private Collation _collation;
-        private BsonValue _comment;
+        private Collation? _collation;
+        private BsonValue? _comment;
         private ChangeStreamFullDocumentOption _fullDocument = ChangeStreamFullDocumentOption.Default;
         private ChangeStreamFullDocumentBeforeChangeOption _fullDocumentBeforeChange = ChangeStreamFullDocumentBeforeChangeOption.Default;
         private TimeSpan? _maxAwaitTime;
-        private BsonDocument _resumeAfter;
+        private BsonDocument? _resumeAfter;
         private bool? _showExpandedEvents;
-        private BsonDocument _startAfter;
-        private BsonTimestamp _startAtOperationTime;
+        private BsonDocument? _startAfter;
+        private BsonTimestamp? _startAtOperationTime;
         private TimeSpan? _timeout;
 
         /// <summary>
@@ -54,7 +56,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The collation.
         /// </value>
-        public Collation Collation
+        public Collation? Collation
         {
             get { return _collation; }
             set { _collation = value; }
@@ -66,7 +68,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The comment.
         /// </value>
-        public BsonValue Comment
+        public BsonValue? Comment
         {
             get { return _comment; }
             set { _comment = value; }
@@ -114,7 +116,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The resume after.
         /// </value>
-        public BsonDocument ResumeAfter
+        public BsonDocument? ResumeAfter
         {
             get { return _resumeAfter; }
             set { _resumeAfter = value; }
@@ -148,7 +150,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The start after.
         /// </value>
-        public BsonDocument StartAfter
+        public BsonDocument? StartAfter
         {
             get { return _startAfter; }
             set { _startAfter = value; }
@@ -160,7 +162,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The start at operation time.
         /// </value>
-        public BsonTimestamp StartAtOperationTime
+        public BsonTimestamp? StartAtOperationTime
         {
             get { return _startAtOperationTime; }
             set { _startAtOperationTime = value; }

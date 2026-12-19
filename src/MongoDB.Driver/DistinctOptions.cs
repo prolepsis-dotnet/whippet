@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -24,15 +26,15 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class DistinctOptions
     {
-        private Collation _collation;
-        private BsonValue _comment;
+        private Collation? _collation;
+        private BsonValue? _comment;
         private TimeSpan? _maxTime;
         private TimeSpan? _timeout;
 
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
-        public Collation Collation
+        public Collation? Collation
         {
             get { return _collation; }
             set { _collation = value; }
@@ -41,7 +43,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the comment.
         /// </summary>
-        public BsonValue Comment
+        public BsonValue? Comment
         {
             get { return _comment; }
             set { _comment = value; }

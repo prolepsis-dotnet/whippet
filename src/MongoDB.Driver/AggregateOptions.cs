@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -27,21 +29,21 @@ namespace MongoDB.Driver
         private bool? _allowDiskUse;
         private int? _batchSize;
         private bool? _bypassDocumentValidation;
-        private Collation _collation;
-        private BsonValue _comment;
-        private BsonValue _hint;
-        private BsonDocument _let;
+        private Collation? _collation;
+        private BsonValue? _comment;
+        private BsonValue? _hint;
+        private BsonDocument? _let;
         private TimeSpan? _maxAwaitTime;
         private TimeSpan? _maxTime;
         private TimeSpan? _timeout;
-        private ExpressionTranslationOptions _translationOptions;
+        private ExpressionTranslationOptions? _translationOptions;
 
         /// <summary>
         /// Creates an AggregateOptions instance with the specified translation options.
         /// </summary>
         /// <param name="translationOptions">The translation options.</param>
         /// <returns>An AggregateOptions instance.</returns>
-        public static implicit operator AggregateOptions(ExpressionTranslationOptions translationOptions) =>
+        public static implicit operator AggregateOptions(ExpressionTranslationOptions? translationOptions) =>
             new AggregateOptions { TranslationOptions = translationOptions };
 
         /// <summary>
@@ -74,7 +76,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
-        public Collation Collation
+        public Collation? Collation
         {
             get { return _collation; }
             set { _collation = value; }
@@ -82,7 +84,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the comment.
         /// </summary>
-        public BsonValue Comment
+        public BsonValue? Comment
         {
             get { return _comment; }
             set { _comment = value; }
@@ -91,7 +93,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the hint. This must either be a BsonString representing the index name or a BsonDocument representing the key pattern of the index.
         /// </summary>
-        public BsonValue Hint
+        public BsonValue? Hint
         {
             get { return _hint; }
             set { _hint = value; }
@@ -100,7 +102,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the "let" definition.
         /// </summary>
-        public BsonDocument Let
+        public BsonDocument? Let
         {
             get { return _let; }
             set { _let = value; }
@@ -137,7 +139,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the translation options.
         /// </summary>
-        public ExpressionTranslationOptions TranslationOptions
+        public ExpressionTranslationOptions? TranslationOptions
         {
             get { return _translationOptions; }
             set { _translationOptions = value; }
