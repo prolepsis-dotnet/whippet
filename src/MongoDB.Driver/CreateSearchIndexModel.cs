@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 
@@ -24,13 +26,13 @@ namespace MongoDB.Driver
     /// </summary>
     public class CreateSearchIndexModel
     {
-        private readonly BsonDocument _definition;
+        private readonly BsonDocument? _definition;
         private readonly SearchIndexType? _type;
-        private readonly string _name;
+        private readonly string? _name;
 
         /// <summary>Gets the index name.</summary>
         /// <value>The index name.</value>
-        public string Name => _name;
+        public string? Name => _name;
 
         /// <summary>Gets the index type.</summary>
         /// <value>The index type.</value>
@@ -54,7 +56,7 @@ namespace MongoDB.Driver
         /// </remarks>
         /// <param name="name">The index name.</param>
         /// <param name="definition">The index definition.</param>
-        public CreateSearchIndexModel(string name, BsonDocument definition)
+        public CreateSearchIndexModel(string? name, BsonDocument definition)
             : this(name, null, definition)
         {
         }
@@ -70,7 +72,7 @@ namespace MongoDB.Driver
         /// <param name="name">The index name.</param>
         /// <param name="type">The index type.</param>
         /// <param name="definition">The index definition.</param>
-        public CreateSearchIndexModel(string name, SearchIndexType? type, BsonDocument definition)
+        public CreateSearchIndexModel(string? name, SearchIndexType? type, BsonDocument definition)
         {
             _name = name;
             _type = type;
@@ -82,7 +84,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="name">The index name.</param>
         /// <param name="type">The index type.</param>
-        protected CreateSearchIndexModel(string name, SearchIndexType? type)
+        protected CreateSearchIndexModel(string? name, SearchIndexType? type)
         {
             _name = name;
             _type = type;

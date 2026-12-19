@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
@@ -64,7 +66,7 @@ public sealed class ScoreFusionOptions<TOutput>
     /// <summary>
     /// Gets or sets the output serializer.
     /// </summary>
-    public IBsonSerializer<TOutput> OutputSerializer { get; set; }
+    public IBsonSerializer<TOutput>? OutputSerializer { get; set; }
 
     /// <summary>
     /// Flag that specifies whether to make a detailed breakdown of the score for each document available as metadata.
@@ -83,5 +85,5 @@ public sealed class ScoreFusionOptions<TOutput>
     /// <see cref="CombinationMethod"/> is <see cref="ScoreFusionCombinationMethod.Expression"/>.
     /// Pipeline scores are referenced by name as <c>$$pipelineName</c> variables.
     /// </summary>
-    public BsonDocument CombinationExpression { get; set; }
+    public BsonDocument? CombinationExpression { get; set; }
 }

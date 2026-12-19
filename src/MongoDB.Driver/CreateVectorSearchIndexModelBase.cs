@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,7 +44,7 @@ public abstract class CreateVectorSearchIndexModelBase<TDocument> : CreateSearch
     /// or <see cref="CreateAutoEmbeddingVectorSearchIndexModel{TDocument}.WithIncludedStoredFields(FieldDefinition{TDocument}[])"/>
     /// to configure this.
     /// </summary>
-    public IReadOnlyList<FieldDefinition<TDocument>> IncludedStoredFields { get; protected init; }
+    public IReadOnlyList<FieldDefinition<TDocument>>? IncludedStoredFields { get; protected init; }
 
     /// <summary>
     /// The fields that must NOT be stored in the index. Use
@@ -50,7 +52,7 @@ public abstract class CreateVectorSearchIndexModelBase<TDocument> : CreateSearch
     /// or <see cref="CreateAutoEmbeddingVectorSearchIndexModel{TDocument}.WithExcludedStoredFields(FieldDefinition{TDocument}[])"/>
     /// to configure this.
     /// </summary>
-    public IReadOnlyList<FieldDefinition<TDocument>> ExcludedStoredFields { get; protected init; }
+    public IReadOnlyList<FieldDefinition<TDocument>>? ExcludedStoredFields { get; protected init; }
 
     /// <summary>
     /// Number of vector dimensions that vector search enforces at index-time and query-time, or uses to build
@@ -91,8 +93,8 @@ public abstract class CreateVectorSearchIndexModelBase<TDocument> : CreateSearch
     /// <param name="filterFields">Fields that may be used as filters in the vector query.</param>
     protected CreateVectorSearchIndexModelBase(
         FieldDefinition<TDocument> field,
-        string name,
-        params FieldDefinition<TDocument>[] filterFields)
+        string? name,
+        params FieldDefinition<TDocument>[]? filterFields)
         : base(name, SearchIndexType.VectorSearch)
     {
         Ensure.IsNotNull(field, nameof(field));
@@ -147,7 +149,7 @@ public abstract class CreateVectorSearchIndexModelBase<TDocument> : CreateSearch
         if (exclude || IncludedStoredFields?.Any() == true)
         {
             var fields = new BsonArray();
-            foreach (var field in exclude ? ExcludedStoredFields : IncludedStoredFields)
+            foreach (var field in (exclude ? ExcludedStoredFields : IncludedStoredFields)!) // invariant: exclude is true only when ExcludedStoredFields is non-null, and otherwise the enclosing condition required a non-null IncludedStoredFields; both are init-only, so these reads see the same values
             {
                 fields.Add(field.Render(renderArgs).FieldName);
             }
@@ -173,7 +175,7 @@ public abstract class CreateVectorSearchIndexModelBase<TDocument> : CreateSearch
         {
             fieldDocument.Add("quantization", Quantization == VectorQuantization.BinaryNoRescore
                 ? "binaryNoRescore"
-                : Quantization.ToString().ToLowerInvariant());
+                : Quantization.ToString()!.ToLowerInvariant()); // invariant: Nullable<T>.ToString() returns "" or the value's ToString(), and Enum.ToString() never returns null
         }
 
         if (HnswMaxEdges != null || HnswNumEdgeCandidates != null)
@@ -187,7 +189,7 @@ public abstract class CreateVectorSearchIndexModelBase<TDocument> : CreateSearch
 
         if (IndexingMethod != null)
         {
-            fieldDocument.Add("indexingMethod", IndexingMethod.ToString().ToLowerInvariant());
+            fieldDocument.Add("indexingMethod", IndexingMethod.ToString()!.ToLowerInvariant()); // invariant: Nullable<T>.ToString() returns "" or the value's ToString(), and Enum.ToString() never returns null
         }
     }
 }

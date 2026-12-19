@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Net;
 using System.Reflection;
 using FluentAssertions;
@@ -1771,8 +1772,6 @@ namespace MongoDB.Driver.Tests
 
         // ---- Expression, window and densify types ----
 
-        // OnError/OnNull/the EJson OnError are bare caller-chosen generics (TTo/TOutput) and are not asserted.
-
         [Fact]
         public void Mql_option_types_should_have_a_nullable_format_and_nullable_was_set_values()
         {
@@ -2153,6 +2152,344 @@ namespace MongoDB.Driver.Tests
             AssertThrowsArgumentNull("keyword", () => new DensifyKeywordNumericBounds<int>(null));
             AssertThrowsArgumentNull("keyword", () => new DensifyKeywordDateTimeBounds(null));
             Record.Exception(() => DensifyRange.Numeric("a", "b", "c")).Should().BeOfType<ArgumentException>();
+        }
+
+        // ---- Search and vector search index models and options ----
+
+        private static RenderArgs<BsonDocument> SearchRenderArgs() => new RenderArgs<BsonDocument>(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry);
+
+        [Fact]
+        public void CreateSearchIndexModel_should_have_a_nullable_name_and_a_non_null_definition()
+        {
+            var type = typeof(CreateSearchIndexModel);
+            Property(type, "Name").ReadState.Should().Be(NullabilityState.Nullable);
+            Property(type, "Definition").ReadState.Should().Be(NullabilityState.NotNull);
+
+            var nameAndDefinition = Constructor(type, typeof(string), typeof(BsonDocument));
+            Param(nameAndDefinition, 0).WriteState.Should().Be(NullabilityState.Nullable);
+            Param(nameAndDefinition, 1).WriteState.Should().Be(NullabilityState.NotNull);
+            var nameTypeAndDefinition = Constructor(type, typeof(string), typeof(SearchIndexType?), typeof(BsonDocument));
+            Param(nameTypeAndDefinition, 0).WriteState.Should().Be(NullabilityState.Nullable);
+            Param(nameTypeAndDefinition, 2).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(Constructor(type, typeof(string), typeof(SearchIndexType?)), 0).WriteState.Should().Be(NullabilityState.Nullable);
+
+            foreach (var enumType in new[] { typeof(SearchIndexType), typeof(SearchScoreFunction), typeof(VectorSimilarity), typeof(VectorQuantization), typeof(VectorIndexingMethod), typeof(VectorEmbeddingModality), typeof(ScoreFusionNormalization), typeof(ScoreFusionCombinationMethod) })
+            {
+                enumType.IsEnum.Should().BeTrue(enumType.Name);
+            }
+        }
+
+        [Fact]
+        public void CreateSearchIndexModel_behavior_should_be_unchanged()
+        {
+            var definition = new BsonDocument("mappings", new BsonDocument("dynamic", true));
+
+            // a null name is the server's default index name (CreateOne(definition, name: null) creates such a model)
+            var model = new CreateSearchIndexModel(null, definition);
+            model.Name.Should().BeNull();
+            model.Type.Should().BeNull();
+            model.Definition.Should().BeSameAs(definition);
+            new CreateSearchIndexRequest(model.Name, model.Type, model.Definition).CreateIndexDocument().Should().Be(new BsonDocument("definition", definition));
+            new CreateSearchIndexRequest("x", SearchIndexType.VectorSearch, definition).CreateIndexDocument().Should().Be(
+                new BsonDocument { { "name", "x" }, { "type", "vectorSearch" }, { "definition", definition } });
+
+            // the constructors do not guard the definition; a null one fails when read or when the request is built
+            var withoutDefinition = new CreateSearchIndexModel("x", SearchIndexType.Search, null);
+            Record.Exception(() => withoutDefinition.Definition).Should().BeOfType<NotSupportedException>();
+            AssertThrowsArgumentNull("definition", () => new CreateSearchIndexRequest("x", null, null));
+
+            // the vector subclasses use the protected constructor, which leaves the definition unset
+            var vectorModel = new CreateVectorSearchIndexModel<BsonDocument>("v", "x", VectorSimilarity.Cosine, 2);
+            vectorModel.Type.Should().Be(SearchIndexType.VectorSearch);
+            Record.Exception(() => vectorModel.Definition).Should().BeOfType<NotSupportedException>();
+        }
+
+        [Fact]
+        public void CreateVectorSearchIndexModelBase_should_have_a_non_null_field_and_filter_fields_and_nullable_stored_fields()
+        {
+            var type = typeof(CreateVectorSearchIndexModelBase<BsonDocument>);
+            Property(type, "Field").ReadState.Should().Be(NullabilityState.NotNull);
+            var filterFields = Property(type, "FilterFields");
+            filterFields.ReadState.Should().Be(NullabilityState.NotNull);
+            filterFields.GenericTypeArguments[0].ReadState.Should().Be(NullabilityState.NotNull);
+            foreach (var name in new[] { "IncludedStoredFields", "ExcludedStoredFields" })
+            {
+                var info = Property(type, name);
+                info.ReadState.Should().Be(NullabilityState.Nullable, name);
+                info.WriteState.Should().Be(NullabilityState.Nullable, name);
+                info.GenericTypeArguments[0].ReadState.Should().Be(NullabilityState.NotNull, name);
+            }
+
+            var ctor = Constructor(type, typeof(FieldDefinition<BsonDocument>), typeof(string), typeof(FieldDefinition<BsonDocument>[]));
+            Param(ctor, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 1).WriteState.Should().Be(NullabilityState.Nullable);
+            Param(ctor, 2).WriteState.Should().Be(NullabilityState.Nullable);
+            Param(ctor, 2).ElementType.WriteState.Should().Be(NullabilityState.NotNull);
+            Return(Method(type, "Render", typeof(RenderArgs<BsonDocument>))).ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void Vector_search_index_models_should_have_nullable_names_and_filter_and_field_arrays()
+        {
+            var fieldArray = typeof(FieldDefinition<BsonDocument>[]);
+            var expression = typeof(Expression<Func<BsonDocument, object>>);
+            var expressionArray = typeof(Expression<Func<BsonDocument, object>>[]);
+
+            var vector = typeof(CreateVectorSearchIndexModel<BsonDocument>);
+            var vectorCtor = Constructor(vector, typeof(FieldDefinition<BsonDocument>), typeof(string), typeof(VectorSimilarity), typeof(int), fieldArray);
+            var vectorExpressionCtor = Constructor(vector, expression, typeof(string), typeof(VectorSimilarity), typeof(int), expressionArray);
+
+            var auto = typeof(CreateAutoEmbeddingVectorSearchIndexModel<BsonDocument>);
+            var autoCtor = Constructor(auto, typeof(FieldDefinition<BsonDocument>), typeof(string), typeof(string), fieldArray);
+            var autoExpressionCtor = Constructor(auto, expression, typeof(string), typeof(string), expressionArray);
+            Property(auto, "AutoEmbeddingModelName").ReadState.Should().Be(NullabilityState.NotNull);
+            Param(autoCtor, 2).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(autoExpressionCtor, 2).WriteState.Should().Be(NullabilityState.NotNull);
+
+            foreach (var (ctor, filterIndex) in new[] { (vectorCtor, 4), (vectorExpressionCtor, 4), (autoCtor, 3), (autoExpressionCtor, 3) })
+            {
+                var label = string.Join(", ", ctor.GetParameters().Select(p => p.ParameterType.Name));
+                Param(ctor, 0).WriteState.Should().Be(NullabilityState.NotNull, label);
+                Param(ctor, 1).WriteState.Should().Be(NullabilityState.Nullable, label);
+                Param(ctor, filterIndex).WriteState.Should().Be(NullabilityState.Nullable, label);
+                Param(ctor, filterIndex).ElementType.WriteState.Should().Be(NullabilityState.NotNull, label);
+            }
+
+            // a field selector's value is never evaluated, so its result may be null (x => x.NullableMember)
+            foreach (var ctor in new[] { vectorExpressionCtor, autoExpressionCtor })
+            {
+                Param(ctor, 0).GenericTypeArguments[0].GenericTypeArguments[1].WriteState.Should().Be(NullabilityState.Nullable);
+                Param(ctor, ctor.GetParameters().Length - 1).ElementType.GenericTypeArguments[0].GenericTypeArguments[1].WriteState.Should().Be(NullabilityState.Nullable);
+            }
+
+            foreach (var type in new[] { vector, auto })
+            {
+                foreach (var name in new[] { "WithIncludedStoredFields", "WithExcludedStoredFields" })
+                {
+                    var withFields = Method(type, name, fieldArray);
+                    Param(withFields, 0).WriteState.Should().Be(NullabilityState.Nullable, $"{type.Name}.{name}");
+                    Param(withFields, 0).ElementType.WriteState.Should().Be(NullabilityState.NotNull, $"{type.Name}.{name}");
+                    Return(withFields).ReadState.Should().Be(NullabilityState.NotNull, $"{type.Name}.{name}");
+
+                    var withExpressions = Method(type, name, expressionArray);
+                    Param(withExpressions, 0).WriteState.Should().Be(NullabilityState.NotNull, $"{type.Name}.{name}");
+                    Param(withExpressions, 0).ElementType.GenericTypeArguments[0].GenericTypeArguments[1].WriteState.Should().Be(NullabilityState.Nullable, $"{type.Name}.{name}");
+                    Return(withExpressions).ReadState.Should().Be(NullabilityState.NotNull, $"{type.Name}.{name}");
+                }
+            }
+        }
+
+        [Fact]
+        public void Vector_search_index_models_behavior_should_be_unchanged()
+        {
+            // the filter fields default to an empty list (a null params array too); the stored fields are null until a With* method sets them
+            var model = new CreateVectorSearchIndexModel<BsonDocument>("v", null, VectorSimilarity.DotProduct, 2, (FieldDefinition<BsonDocument>[])null);
+            model.Name.Should().BeNull();
+            model.FilterFields.Should().BeEmpty();
+            model.IncludedStoredFields.Should().BeNull();
+            model.ExcludedStoredFields.Should().BeNull();
+            model.Quantization.Should().BeNull();
+            model.IndexingMethod.Should().BeNull();
+            model.Render(SearchRenderArgs()).Should().Be(BsonDocument.Parse("{ fields : [{ type : 'vector', path : 'v', numDimensions : 2, similarity : 'dotProduct' }] }"));
+            new CreateVectorSearchIndexModel<BsonDocument>(e => e["v"], "x", VectorSimilarity.Cosine, 2, (Expression<Func<BsonDocument, object>>[])null).FilterFields.Should().BeEmpty();
+
+            var included = model.WithIncludedStoredFields("a");
+            included.IncludedStoredFields.Should().HaveCount(1);
+            included.ExcludedStoredFields.Should().BeNull();
+            included.Render(SearchRenderArgs())["storedSource"].Should().Be(BsonDocument.Parse("{ include : ['a'] }"));
+            var excluded = included.WithExcludedStoredFields("b");
+            excluded.IncludedStoredFields.Should().BeNull();
+            excluded.Render(SearchRenderArgs())["storedSource"].Should().Be(BsonDocument.Parse("{ exclude : ['b'] }"));
+            var cleared = excluded.WithExcludedStoredFields((FieldDefinition<BsonDocument>[])null);
+            cleared.ExcludedStoredFields.Should().BeNull();
+            cleared.Render(SearchRenderArgs()).Contains("storedSource").Should().BeFalse();
+
+            // guards: the field (directly or through ExpressionFieldDefinition) and the expression With* arrays (through Enumerable.Select)
+            AssertThrowsArgumentNull("field", () => new CreateVectorSearchIndexModel<BsonDocument>((FieldDefinition<BsonDocument>)null, "x", VectorSimilarity.Cosine, 2));
+            AssertThrowsArgumentNull("expression", () => new CreateVectorSearchIndexModel<BsonDocument>((Expression<Func<BsonDocument, object>>)null, "x", VectorSimilarity.Cosine, 2));
+            AssertThrowsArgumentNull("field", () => new CreateAutoEmbeddingVectorSearchIndexModel<BsonDocument>((FieldDefinition<BsonDocument>)null, "x", "voyage-4"));
+            AssertThrowsArgumentNull("source", () => model.WithIncludedStoredFields((Expression<Func<BsonDocument, object>>[])null));
+            AssertThrowsArgumentNull("source", () => model.WithExcludedStoredFields((Expression<Func<BsonDocument, object>>[])null));
+
+            // auto-embedding: an unset similarity and zero dimensions are omitted; the model name is rendered unconditionally
+            var auto = new CreateAutoEmbeddingVectorSearchIndexModel<BsonDocument>("text", null, "voyage-4", "category");
+            auto.Similarity.Should().BeNull();
+            auto.Render(SearchRenderArgs()).Should().Be(BsonDocument.Parse(
+                "{ fields : [{ type : 'autoEmbed', path : 'text', modality : 'text', model : 'voyage-4' }, { type : 'filter', path : 'category' }] }"));
+            var withoutModelName = new CreateAutoEmbeddingVectorSearchIndexModel<BsonDocument>("text", "x", null);
+            withoutModelName.AutoEmbeddingModelName.Should().BeNull("the constructor does not guard the model name");
+            AssertThrowsArgumentNull("value", () => withoutModelName.Render(SearchRenderArgs()));
+        }
+
+        [Fact]
+        public void QueryVector_should_have_non_null_inputs_and_results()
+        {
+            var type = typeof(QueryVector);
+            Param(Constructor(type, typeof(string)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(Constructor(type, typeof(BsonBinaryData)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(type, "Vector").ReadState.Should().Be(NullabilityState.NotNull);
+
+            var conversions = type.GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.Name == "op_Implicit").ToList();
+            conversions.Should().HaveCount(10);
+            foreach (var conversion in conversions)
+            {
+                var input = conversion.GetParameters()[0].ParameterType;
+                if (!input.IsValueType)
+                {
+                    Param(conversion, 0).WriteState.Should().Be(NullabilityState.NotNull, input.Name);
+                }
+
+                Return(conversion).ReadState.Should().Be(NullabilityState.NotNull, input.Name);
+            }
+
+            var toQueryVector = typeof(BinaryVectorDriverExtensions).GetMethod("ToQueryVector");
+            Param(toQueryVector, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Return(toQueryVector).ReadState.Should().Be(NullabilityState.NotNull);
+
+            var array = typeof(QueryVectorBsonArray<double>);
+            Property(array, "Item").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(array, "Values").ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void QueryVector_behavior_should_be_unchanged()
+        {
+            QueryVector fromArray = new[] { 1.0, 2.0 };
+            fromArray.Vector.Should().BeOfType<QueryVectorBsonArray<double>>().Which.Count.Should().Be(2);
+            QueryVector fromText = "query";
+            fromText.Vector.Should().Be(new BsonString("query"));
+            QueryVector fromBinary = new BinaryVectorFloat32(new[] { 1.0f });
+            fromBinary.Vector.Should().BeOfType<BsonBinaryData>().Which.SubType.Should().Be(BsonBinarySubType.Vector);
+
+            // null inputs are rejected: guards for the string and binary data, an empty-array ArgumentException for a null array
+            // (it converts to an empty ReadOnlyMemory), and the ToQueryVector default arm for a null binary vector
+            AssertThrowsArgumentNull("text", () => new QueryVector((string)null));
+            AssertThrowsArgumentNull("text", () => { QueryVector q = (string)null; });
+            AssertThrowsArgumentNull("bsonBinaryData", () => new QueryVector((BsonBinaryData)null));
+            foreach (var action in new Action[] { () => { QueryVector q = (double[])null; }, () => { QueryVector q = (float[])null; }, () => { QueryVector q = (int[])null; } })
+            {
+                var exception = Record.Exception(action);
+                exception.Should().BeOfType<ArgumentException>().Which.ParamName.Should().Be("array");
+            }
+
+            Record.Exception(() => { QueryVector q = (BinaryVectorInt8)null; }).Should().BeOfType<InvalidOperationException>();
+            Record.Exception(() => { QueryVector q = (BinaryVectorFloat32)null; }).Should().BeOfType<InvalidOperationException>();
+            Record.Exception(() => { QueryVector q = (BinaryVectorPackedBit)null; }).Should().BeOfType<InvalidOperationException>();
+            Record.Exception(() => BinaryVectorDriverExtensions.ToQueryVector<float>(null)).Should().BeOfType<InvalidOperationException>();
+
+            var memoryArray = new QueryVectorBsonArray<int>(new[] { 3, 4 });
+            memoryArray[1].Should().Be(new BsonDouble(4));
+            memoryArray.Values.Should().Equal(new BsonDouble(3), new BsonDouble(4));
+        }
+
+        [Fact]
+        public void VectorSearchOptions_and_fusion_options_should_have_nullable_optional_members()
+        {
+            foreach (var name in new[] { "Filter", "NestedFilter", "IndexName", "AutoEmbeddingModelName" })
+            {
+                AssertReadWrite(typeof(VectorSearchOptions<BsonDocument>), name, NullabilityState.Nullable);
+            }
+
+            AssertReadWrite(typeof(RankFusionOptions<BsonDocument>), "OutputSerializer", NullabilityState.Nullable);
+            AssertReadWrite(typeof(ScoreFusionOptions<BsonDocument>), "OutputSerializer", NullabilityState.Nullable);
+            AssertReadWrite(typeof(ScoreFusionOptions<BsonDocument>), "CombinationExpression", NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void VectorSearchOptions_and_fusion_options_behavior_should_be_unchanged()
+        {
+            var options = new VectorSearchOptions<BsonDocument>();
+            options.Filter.Should().BeNull();
+            options.NestedFilter.Should().BeNull();
+            options.IndexName.Should().BeNull();
+            options.AutoEmbeddingModelName.Should().BeNull();
+            options.EmbeddedScoreMode.Should().BeNull();
+            options.NumberOfCandidates.Should().NotHaveValue();
+
+            // unset options are omitted (the index defaults to "default")
+            var stage = PipelineStageDefinitionBuilder.VectorSearch<BsonDocument>("v", new[] { 1.0 }, 1, options);
+            var rendered = stage.Render(SearchRenderArgs()).Document["$vectorSearch"].AsBsonDocument;
+            rendered["index"].Should().Be(new BsonString("default"));
+            rendered.Contains("filter").Should().BeFalse();
+            rendered.Contains("model").Should().BeFalse();
+            rendered.Contains("nestedOptions").Should().BeFalse();
+
+            var rankFusion = new RankFusionOptions<BsonDocument>();
+            rankFusion.OutputSerializer.Should().BeNull();
+            rankFusion.ScoreDetails.Should().BeFalse();
+            var scoreFusion = new ScoreFusionOptions<BsonDocument>();
+            scoreFusion.OutputSerializer.Should().BeNull();
+            scoreFusion.CombinationMethod.Should().BeNull();
+            scoreFusion.CombinationExpression.Should().BeNull();
+        }
+
+        [Fact]
+        public void ScoreFusionScoreDetails_should_have_nullable_details_only()
+        {
+            var type = typeof(ScoreFusionScoreDetails);
+            foreach (var name in new[] { "Description", "Normalization", "Combination" })
+            {
+                Property(type, name).ReadState.Should().Be(NullabilityState.NotNull, name);
+            }
+
+            Property(type, "Details").ReadState.Should().Be(NullabilityState.Nullable);
+            Property(type, "Details").ElementType.ReadState.Should().Be(NullabilityState.NotNull);
+
+            var ctor = Constructor(type, typeof(double), typeof(string), typeof(string), typeof(BsonDocument), typeof(BsonDocument[]));
+            Param(ctor, 1).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 2).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 3).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 4).WriteState.Should().Be(NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void ScoreFusionScoreDetails_behavior_should_be_unchanged()
+        {
+            // a class map serializer that is not registered (no global state changes)
+            var classMap = new BsonClassMap<ScoreFusionScoreDetails>(cm => cm.AutoMap());
+            classMap.Freeze();
+            var serializer = new BsonClassMapSerializer<ScoreFusionScoreDetails>(classMap);
+            ScoreFusionScoreDetails Deserialize(string json)
+            {
+                using var reader = new BsonDocumentReader(BsonDocument.Parse(json));
+                return serializer.Deserialize(BsonDeserializationContext.CreateRoot(reader));
+            }
+
+            var details = Deserialize("{ value : 1.5, description : 'd', normalization : 'none', combination : { method : 'avg' }, details : [{ inputPipelineName : 'a' }] }");
+            details.Value.Should().Be(1.5);
+            details.Description.Should().Be("d");
+            details.Normalization.Should().Be("none");
+            details.Combination.Should().Be(BsonDocument.Parse("{ method : 'avg' }"));
+            details.Details.Should().HaveCount(1);
+
+            // details has a default value of null; the other elements are required by the constructor
+            Deserialize("{ value : 1.5, description : 'd', normalization : 'none', combination : { } }").Details.Should().BeNull();
+            Record.Exception(() => Deserialize("{ value : 1.5, normalization : 'none', combination : { } }")).Should().BeOfType<BsonSerializationException>();
+            Record.Exception(() => Deserialize("{ value : 1.5, description : 'd', combination : { } }")).Should().BeOfType<BsonSerializationException>();
+            Record.Exception(() => Deserialize("{ value : 1.5, description : 'd', normalization : 'none' }")).Should().BeOfType<BsonSerializationException>();
+
+            // a BSON null is stored as before (the server always sends a string or a document)
+            var nulls = Deserialize("{ value : 1.5, description : null, normalization : null, combination : null }");
+            nulls.Description.Should().BeNull();
+            nulls.Normalization.Should().BeNull();
+            nulls.Combination.Should().BeNull();
+        }
+
+        [Fact]
+        public void RerankQuery_should_have_a_non_null_text()
+        {
+            var text = Method(typeof(RerankQuery), "Text", typeof(string));
+            Param(text, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Return(text).ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(typeof(RerankQuery), "Render")).ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void RerankQuery_behavior_should_be_unchanged()
+        {
+            RerankQuery.Text("q").Render().Should().Be(new BsonDocument("text", "q"));
+            AssertThrowsArgumentNull("text", () => RerankQuery.Text(null));
+            Record.Exception(() => RerankQuery.Text("")).Should().BeOfType<ArgumentException>();
         }
 
         // Reads one flag of the compiler-emitted NullableAttribute on a type (position 0 is the base type itself,

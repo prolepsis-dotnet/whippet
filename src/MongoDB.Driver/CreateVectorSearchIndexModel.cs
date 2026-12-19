@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -43,10 +45,10 @@ public sealed class CreateVectorSearchIndexModel<TDocument> : CreateVectorSearch
     /// <param name="filterFields">Fields that may be used as filters in the vector query.</param>
     public CreateVectorSearchIndexModel(
         FieldDefinition<TDocument> field,
-        string name,
+        string? name,
         VectorSimilarity similarity,
         int dimensions,
-        params FieldDefinition<TDocument>[] filterFields)
+        params FieldDefinition<TDocument>[]? filterFields)
         : base(field, name, filterFields)
     {
         Similarity = similarity;
@@ -64,11 +66,11 @@ public sealed class CreateVectorSearchIndexModel<TDocument> : CreateVectorSearch
     /// <param name="dimensions">Number of vector dimensions that vector search enforces at index-time and query-time.</param>
     /// <param name="filterFields">Expressions pointing to fields that may be used as filters in the vector query.</param>
     public CreateVectorSearchIndexModel(
-        Expression<Func<TDocument, object>> field,
-        string name,
+        Expression<Func<TDocument, object?>> field,
+        string? name,
         VectorSimilarity similarity,
         int dimensions,
-        params Expression<Func<TDocument, object>>[] filterFields)
+        params Expression<Func<TDocument, object?>>[]? filterFields)
         : this(
             new ExpressionFieldDefinition<TDocument>(field),
             name,
@@ -88,7 +90,7 @@ public sealed class CreateVectorSearchIndexModel<TDocument> : CreateVectorSearch
     /// <param name="includedStoredFields">The fields to store.</param>
     /// <returns>A new model with the fields configured.</returns>
     public CreateVectorSearchIndexModel<TDocument> WithIncludedStoredFields(
-        params FieldDefinition<TDocument>[] includedStoredFields)
+        params FieldDefinition<TDocument>[]? includedStoredFields)
         => new(Field, Name, Similarity, Dimensions, FilterFields.ToArray())
         {
             IncludedStoredFields = includedStoredFields,
@@ -107,7 +109,7 @@ public sealed class CreateVectorSearchIndexModel<TDocument> : CreateVectorSearch
     /// <param name="includedStoredFields">The fields to store.</param>
     /// <returns>A new model with the fields configured.</returns>
     public CreateVectorSearchIndexModel<TDocument> WithIncludedStoredFields(
-        params Expression<Func<TDocument, object>>[] includedStoredFields)
+        params Expression<Func<TDocument, object?>>[] includedStoredFields)
         => WithIncludedStoredFields(includedStoredFields
             .Select(f => (FieldDefinition<TDocument>)new ExpressionFieldDefinition<TDocument>(f)).ToArray());
 
@@ -119,7 +121,7 @@ public sealed class CreateVectorSearchIndexModel<TDocument> : CreateVectorSearch
     /// <param name="excludedStoredFields">The fields to exclude from being stored.</param>
     /// <returns>A new model with the fields configured.</returns>
     public CreateVectorSearchIndexModel<TDocument> WithExcludedStoredFields(
-        params FieldDefinition<TDocument>[] excludedStoredFields)
+        params FieldDefinition<TDocument>[]? excludedStoredFields)
         => new(Field, Name, Similarity, Dimensions, FilterFields.ToArray())
         {
             ExcludedStoredFields = excludedStoredFields,
@@ -138,7 +140,7 @@ public sealed class CreateVectorSearchIndexModel<TDocument> : CreateVectorSearch
     /// <param name="excludedStoredFields">The fields to exclude from being stored.</param>
     /// <returns>A new model with the fields configured.</returns>
     public CreateVectorSearchIndexModel<TDocument> WithExcludedStoredFields(
-        params Expression<Func<TDocument, object>>[] excludedStoredFields)
+        params Expression<Func<TDocument, object?>>[] excludedStoredFields)
         => WithExcludedStoredFields(excludedStoredFields
             .Select(f => (FieldDefinition<TDocument>)new ExpressionFieldDefinition<TDocument>(f)).ToArray());
 

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
@@ -33,7 +35,7 @@ public sealed class ScoreFusionScoreDetails
     /// <param name="combination">The combination configuration used to merge per-pipeline scores.</param>
     /// <param name="details">Info about how each input pipeline in the scoreFusion stage contributed to the computed score.</param>
     /// <seealso cref="IAggregateFluentExtensions.ScoreFusion{TResult, TNewResult}(IAggregateFluent{TResult}, Dictionary{string,PipelineDefinition{TResult,TNewResult}}, ScoreFusionNormalization, Dictionary{string,double}, ScoreFusionOptions{TNewResult})"/>
-    public ScoreFusionScoreDetails(double value, string description, string normalization, BsonDocument combination, BsonDocument[] details)
+    public ScoreFusionScoreDetails(double value, string description, string normalization, BsonDocument combination, BsonDocument[]? details)
     {
         Value = value;
         Description = description;
@@ -71,5 +73,5 @@ public sealed class ScoreFusionScoreDetails
     /// </summary>
     [BsonDefaultValue(null)]
     [BsonElement("details")]
-    public BsonDocument[] Details { get; }
+    public BsonDocument[]? Details { get; }
 }

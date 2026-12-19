@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Bson.Serialization;
 
 namespace MongoDB.Driver
@@ -26,7 +28,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the output serializer.
         /// </summary>
-        public IBsonSerializer<TOutput> OutputSerializer { get; set; }
+        public IBsonSerializer<TOutput>? OutputSerializer { get; set; }
 
         /// <summary>
         /// Flag that specifies whether to make a detailed breakdown of the score for each document available as metadata.

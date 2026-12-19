@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -58,9 +60,9 @@ public sealed class CreateAutoEmbeddingVectorSearchIndexModel<TDocument> : Creat
     /// <param name="filterFields">Fields that may be used as filters in the vector query.</param>
     public CreateAutoEmbeddingVectorSearchIndexModel(
         FieldDefinition<TDocument> field,
-        string name,
+        string? name,
         string embeddingModelName,
-        params FieldDefinition<TDocument>[] filterFields)
+        params FieldDefinition<TDocument>[]? filterFields)
         : base(field, name, filterFields)
     {
         AutoEmbeddingModelName = embeddingModelName;
@@ -76,10 +78,10 @@ public sealed class CreateAutoEmbeddingVectorSearchIndexModel<TDocument> : Creat
     /// <param name="embeddingModelName">The name of the embedding model to use, such as "voyage-4", "voyage-4-large", etc.</param>
     /// <param name="filterFields">Expressions pointing to fields that may be used as filters in the vector query.</param>
     public CreateAutoEmbeddingVectorSearchIndexModel(
-        Expression<Func<TDocument, object>> field,
-        string name,
+        Expression<Func<TDocument, object?>> field,
+        string? name,
         string embeddingModelName,
-        params Expression<Func<TDocument, object>>[] filterFields)
+        params Expression<Func<TDocument, object?>>[]? filterFields)
         : this(
             new ExpressionFieldDefinition<TDocument>(field),
             name,
@@ -98,7 +100,7 @@ public sealed class CreateAutoEmbeddingVectorSearchIndexModel<TDocument> : Creat
     /// <param name="includedStoredFields">The fields to store.</param>
     /// <returns>A new model with the fields configured.</returns>
     public CreateAutoEmbeddingVectorSearchIndexModel<TDocument> WithIncludedStoredFields(
-        params FieldDefinition<TDocument>[] includedStoredFields)
+        params FieldDefinition<TDocument>[]? includedStoredFields)
         => new(Field, Name, AutoEmbeddingModelName, FilterFields.ToArray())
         {
             IncludedStoredFields = includedStoredFields,
@@ -120,7 +122,7 @@ public sealed class CreateAutoEmbeddingVectorSearchIndexModel<TDocument> : Creat
     /// <param name="includedStoredFields">The fields to store.</param>
     /// <returns>A new model with the fields configured.</returns>
     public CreateAutoEmbeddingVectorSearchIndexModel<TDocument> WithIncludedStoredFields(
-        params Expression<Func<TDocument, object>>[] includedStoredFields)
+        params Expression<Func<TDocument, object?>>[] includedStoredFields)
         => WithIncludedStoredFields(includedStoredFields
             .Select(f => (FieldDefinition<TDocument>)new ExpressionFieldDefinition<TDocument>(f)).ToArray());
 
@@ -132,7 +134,7 @@ public sealed class CreateAutoEmbeddingVectorSearchIndexModel<TDocument> : Creat
     /// <param name="excludedStoredFields">The fields to exclude from being stored.</param>
     /// <returns>A new model with the fields configured.</returns>
     public CreateAutoEmbeddingVectorSearchIndexModel<TDocument> WithExcludedStoredFields(
-        params FieldDefinition<TDocument>[] excludedStoredFields)
+        params FieldDefinition<TDocument>[]? excludedStoredFields)
         => new(Field, Name, AutoEmbeddingModelName, FilterFields.ToArray())
         {
             ExcludedStoredFields = excludedStoredFields,
@@ -154,7 +156,7 @@ public sealed class CreateAutoEmbeddingVectorSearchIndexModel<TDocument> : Creat
     /// <param name="excludedStoredFields">The fields to exclude from being stored.</param>
     /// <returns>A new model with the fields configured.</returns>
     public CreateAutoEmbeddingVectorSearchIndexModel<TDocument> WithExcludedStoredFields(
-        params Expression<Func<TDocument, object>>[] excludedStoredFields)
+        params Expression<Func<TDocument, object?>>[] excludedStoredFields)
         => WithExcludedStoredFields(excludedStoredFields
             .Select(f => (FieldDefinition<TDocument>)new ExpressionFieldDefinition<TDocument>(f)).ToArray());
 
