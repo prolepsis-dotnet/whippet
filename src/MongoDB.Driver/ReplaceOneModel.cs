@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -25,12 +27,12 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public sealed class ReplaceOneModel<TDocument> : WriteModel<TDocument>
     {
-        private Collation _collation;
+        private Collation? _collation;
         private readonly FilterDefinition<TDocument> _filter;
-        private BsonValue _hint;
+        private BsonValue? _hint;
         private bool _isUpsert;
         private readonly TDocument _replacement;
-        private SortDefinition<TDocument> _sort;
+        private SortDefinition<TDocument>? _sort;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ReplaceOneModel{TDocument}"/> class.
@@ -47,7 +49,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
-        public Collation Collation
+        public Collation? Collation
         {
             get { return _collation; }
             set { _collation = value; }
@@ -64,7 +66,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the hint.
         /// </summary>
-        public BsonValue Hint
+        public BsonValue? Hint
         {
             get { return _hint; }
             set { _hint = value; }
@@ -90,7 +92,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the sort definition.
         /// </summary>
-        public SortDefinition<TDocument> Sort
+        public SortDefinition<TDocument>? Sort
         {
             get { return _sort; }
             set { _sort = value; }

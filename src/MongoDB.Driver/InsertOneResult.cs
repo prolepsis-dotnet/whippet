@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson.Serialization;
 
@@ -35,7 +37,7 @@ public abstract class InsertOneResult
     /// <summary>
     /// Gets the id of the inserted document. If IsAcknowledged is false, this will throw an exception.
     /// </summary>
-    public abstract object InsertedId { get; }
+    public abstract object? InsertedId { get; }
 
     internal static InsertOneResult FromBulkWriteResult<TDocument>(
         BulkWriteResult<TDocument> bulkWriteResult,
@@ -56,13 +58,13 @@ public abstract class InsertOneResult
     /// </summary>
     public sealed class Acknowledged : InsertOneResult
     {
-        private readonly object _insertedId;
+        private readonly object? _insertedId;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Acknowledged"/> class.
         /// </summary>
         /// <param name="insertedId">The id of the inserted document.</param>
-        public Acknowledged(object insertedId)
+        public Acknowledged(object? insertedId)
         {
             _insertedId = insertedId;
         }
@@ -71,7 +73,7 @@ public abstract class InsertOneResult
         public override bool IsAcknowledged => true;
 
         /// <inheritdoc/>
-        public override object InsertedId => _insertedId;
+        public override object? InsertedId => _insertedId;
     }
 
     /// <summary>
@@ -92,6 +94,6 @@ public abstract class InsertOneResult
         public override bool IsAcknowledged => false;
 
         /// <inheritdoc/>
-        public override object InsertedId => throw new NotSupportedException("Only acknowledged writes support the InsertedId property.");
+        public override object? InsertedId => throw new NotSupportedException("Only acknowledged writes support the InsertedId property.");
     }
 }

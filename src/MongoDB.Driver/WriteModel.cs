@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -72,7 +74,7 @@ namespace MongoDB.Driver
 
         private static WriteModel<TDocument> ConvertInsertRequest(InsertRequest request)
         {
-            var document = (TDocument)Unwrap(request.Document);
+            var document = (TDocument)Unwrap(request.Document)!; // invariant: none (deliberate, unchanged): the wrapper holds the request's TDocument as is; TDocument carries the caller's nullability, so a wrapped null reaches the model as before
             return new InsertOneModel<TDocument>(document);
         }
 
@@ -105,7 +107,7 @@ namespace MongoDB.Driver
 
         private static WriteModel<TDocument> ConvertToReplaceOne(UpdateRequest request)
         {
-            var document = (TDocument)Unwrap(request.Update.AsBsonDocument);
+            var document = (TDocument)Unwrap(request.Update.AsBsonDocument)!; // invariant: none (deliberate, unchanged): the wrapper holds the request's TDocument as is; TDocument carries the caller's nullability, so a wrapped null reaches the model as before
             if (request.ArrayFilters != null)
             {
                 throw new ArgumentException("ReplaceOne does not support arrayFilters.", nameof(request));
@@ -171,7 +173,7 @@ namespace MongoDB.Driver
             return new BsonDocumentUpdateDefinition<TDocument>((BsonDocument)update);
         }
 
-        private static object Unwrap(BsonDocument wrapper)
+        private static object? Unwrap(BsonDocument wrapper)
         {
             return ((BsonDocumentWrapper)wrapper).Wrapped;
         }

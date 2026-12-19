@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -69,7 +71,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the upserted id, if one exists. If IsAcknowledged is false, this will throw an exception.
         /// </summary>
-        public abstract BsonValue UpsertedId { get; }
+        public abstract BsonValue? UpsertedId { get; }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ReplaceOneResult"/> class.
@@ -85,7 +87,7 @@ namespace MongoDB.Driver
         {
             private readonly long _matchedCount;
             private readonly long? _modifiedCount;
-            private readonly BsonValue _upsertedId;
+            private readonly BsonValue? _upsertedId;
 
             /// <summary>
             /// Initializes a new instance of the <see cref="Acknowledged"/> class.
@@ -93,7 +95,7 @@ namespace MongoDB.Driver
             /// <param name="matchedCount">The matched count.</param>
             /// <param name="modifiedCount">The modified count.</param>
             /// <param name="upsertedId">The upserted id.</param>
-            public Acknowledged(long matchedCount, long? modifiedCount, BsonValue upsertedId)
+            public Acknowledged(long matchedCount, long? modifiedCount, BsonValue? upsertedId)
             {
                 _matchedCount = matchedCount;
                 _modifiedCount = modifiedCount;
@@ -132,7 +134,7 @@ namespace MongoDB.Driver
             }
 
             /// <inheritdoc/>
-            public override BsonValue UpsertedId
+            public override BsonValue? UpsertedId
             {
                 get { return _upsertedId; }
             }
@@ -182,7 +184,7 @@ namespace MongoDB.Driver
             }
 
             /// <inheritdoc/>
-            public override BsonValue UpsertedId
+            public override BsonValue? UpsertedId
             {
                 get { throw new NotSupportedException("Only acknowledged writes support the UpsertedId property."); }
             }

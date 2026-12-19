@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Text;
 using MongoDB.Bson;
@@ -26,10 +28,10 @@ namespace MongoDB.Driver
     {
         private readonly ServerErrorCategory _category;
         private readonly int _code;
-        private readonly BsonDocument _details;
+        private readonly BsonDocument? _details;
         private readonly string _message;
 
-        internal WriteError(ServerErrorCategory category, int code, string message, BsonDocument details)
+        internal WriteError(ServerErrorCategory category, int code, string message, BsonDocument? details)
         {
             _category = category;
             _code = code;
@@ -56,7 +58,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the error details.
         /// </summary>
-        public BsonDocument Details
+        public BsonDocument? Details
         {
             get { return _details; }
         }

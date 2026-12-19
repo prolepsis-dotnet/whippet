@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -26,7 +28,7 @@ namespace MongoDB.Driver
     /// </summary>
     public abstract class MongoBulkWriteException : MongoServerException
     {
-        private readonly WriteConcernError _writeConcernError;
+        private readonly WriteConcernError? _writeConcernError;
         private readonly IReadOnlyList<BulkWriteError> _writeErrors;
 
         /// <summary>
@@ -38,7 +40,7 @@ namespace MongoDB.Driver
         public MongoBulkWriteException(
             ConnectionId connectionId,
             IEnumerable<BulkWriteError> writeErrors,
-            WriteConcernError writeConcernError)
+            WriteConcernError? writeConcernError)
             : base(connectionId, message: FormatMessage(writeErrors, writeConcernError))
         {
             _writeErrors = writeErrors.ToList();
@@ -55,7 +57,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the write concern error.
         /// </summary>
-        public WriteConcernError WriteConcernError
+        public WriteConcernError? WriteConcernError
         {
             get { return _writeConcernError; }
         }
@@ -68,7 +70,7 @@ namespace MongoDB.Driver
             get { return _writeErrors; }
         }
 
-        private static string FormatMessage(IEnumerable<BulkWriteError> writeErrors, WriteConcernError writeConcernError)
+        private static string FormatMessage(IEnumerable<BulkWriteError>? writeErrors, WriteConcernError? writeConcernError)
         {
             var sb = new StringBuilder("A bulk write operation resulted in one or more errors.");
             if (writeErrors != null)
@@ -111,7 +113,7 @@ namespace MongoDB.Driver
             ConnectionId connectionId,
             BulkWriteResult<TDocument> result,
             IEnumerable<BulkWriteError> writeErrors,
-            WriteConcernError writeConcernError,
+            WriteConcernError? writeConcernError,
             IEnumerable<WriteModel<TDocument>> unprocessedRequests)
             : base(connectionId, writeErrors, writeConcernError)
         {
@@ -149,12 +151,12 @@ namespace MongoDB.Driver
         internal static MongoBulkWriteException<TDocument> FromCore(MongoBulkWriteOperationException ex, IReadOnlyList<WriteModel<TDocument>> requests)
         {
             var processedRequests = ex.Result.ProcessedRequests
-                .Select(r => new { CorrelationId = r.CorrelationId.Value, Request = requests[r.CorrelationId.Value] })
+                .Select(r => new { CorrelationId = r.CorrelationId!.Value, Request = requests[r.CorrelationId.Value] }) // invariant: the only caller, MongoCollectionImpl.BulkWrite(Async), builds every request in ConvertWriteModelToWriteRequest with CorrelationId = index, and the operation reports those same request objects as processed or unprocessed
                 .OrderBy(x => x.CorrelationId)
                 .Select(x => x.Request);
 
             var unprocessedRequests = ex.UnprocessedRequests
-                .Select(r => new { CorrelationId = r.CorrelationId.Value, Request = requests[r.CorrelationId.Value] })
+                .Select(r => new { CorrelationId = r.CorrelationId!.Value, Request = requests[r.CorrelationId.Value] }) // invariant: the only caller, MongoCollectionImpl.BulkWrite(Async), builds every request in ConvertWriteModelToWriteRequest with CorrelationId = index, and the operation reports those same request objects as processed or unprocessed
                 .OrderBy(x => x.CorrelationId)
                 .Select(x => x.Request);
 

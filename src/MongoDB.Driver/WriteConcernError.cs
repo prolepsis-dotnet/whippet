@@ -13,8 +13,11 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using MongoDB.Bson;
@@ -27,16 +30,16 @@ namespace MongoDB.Driver
     public class WriteConcernError
     {
         private readonly int _code;
-        private readonly string _codeName;
-        private readonly BsonDocument _details;
+        private readonly string? _codeName;
+        private readonly BsonDocument? _details;
         private readonly IEnumerable<string> _errorLabels;
         private readonly string _message;
 
         internal WriteConcernError(
             int code,
-            string codeName,
+            string? codeName,
             string message,
-            BsonDocument details,
+            BsonDocument? details,
             IEnumerable<string> errorLabels)
         {
             _code = code;
@@ -60,7 +63,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The name of the error code.
         /// </value>
-        public string CodeName
+        public string? CodeName
         {
             get { return _codeName; }
         }
@@ -68,7 +71,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the error information.
         /// </summary>
-        public BsonDocument Details
+        public BsonDocument? Details
         {
             get { return _details; }
         }
@@ -120,7 +123,8 @@ namespace MongoDB.Driver
             return sb.ToString();
         }
 
-        internal static WriteConcernError FromCore(Core.Operations.BulkWriteConcernError error)
+        [return: NotNullIfNotNull(nameof(error))]
+        internal static WriteConcernError? FromCore(Core.Operations.BulkWriteConcernError? error)
         {
             return error == null ? null : new WriteConcernError(error.Code, error.CodeName, error.Message, error.Details, error.ErrorLabels);
         }

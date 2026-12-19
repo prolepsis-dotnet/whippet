@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Text;
 using MongoDB.Driver.Core.Connections;
@@ -34,8 +36,8 @@ namespace MongoDB.Driver
             return new MongoWriteException(bulkException.ConnectionId, writeError, writeConcernError, bulkException);
         }
 
-        private readonly WriteConcernError _writeConcernError;
-        private readonly WriteError _writeError;
+        private readonly WriteConcernError? _writeConcernError;
+        private readonly WriteError? _writeError;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoWriteException" /> class.
@@ -46,9 +48,9 @@ namespace MongoDB.Driver
         /// <param name="innerException">The inner exception.</param>
         public MongoWriteException(
             ConnectionId connectionId,
-            WriteError writeError,
-            WriteConcernError writeConcernError,
-            Exception innerException)
+            WriteError? writeError,
+            WriteConcernError? writeConcernError,
+            Exception? innerException)
             : base(connectionId, FormatMessage(writeError, writeConcernError), innerException)
         {
             _writeError = writeError;
@@ -65,7 +67,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the write concern error.
         /// </summary>
-        public WriteConcernError WriteConcernError
+        public WriteConcernError? WriteConcernError
         {
             get { return _writeConcernError; }
         }
@@ -73,12 +75,12 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the write error.
         /// </summary>
-        public WriteError WriteError
+        public WriteError? WriteError
         {
             get { return _writeError; }
         }
 
-        private static string FormatMessage(WriteError writeError, WriteConcernError writeConcernError)
+        private static string FormatMessage(WriteError? writeError, WriteConcernError? writeConcernError)
         {
             var sb = new StringBuilder("A write operation resulted in an error.");
             if (writeError != null)

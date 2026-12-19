@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using MongoDB.Bson.Serialization;
@@ -37,7 +39,7 @@ public abstract class InsertManyResult
     /// <summary>
     /// Gets a map from the index of the inserted document to its id. If IsAcknowledged is false, this will throw an exception.
     /// </summary>
-    public abstract IReadOnlyDictionary<int, object> InsertedIds { get; }
+    public abstract IReadOnlyDictionary<int, object?> InsertedIds { get; }
 
     internal static InsertManyResult FromBulkWriteResult<TDocument>(
         BulkWriteResult<TDocument> bulkWriteResult,
@@ -49,7 +51,7 @@ public abstract class InsertManyResult
         }
 
         var processedRequests = bulkWriteResult.ProcessedRequests;
-        var insertedIds = new Dictionary<int, object>(processedRequests.Count);
+        var insertedIds = new Dictionary<int, object?>(processedRequests.Count);
         for (var index = 0; index < processedRequests.Count; index++)
         {
             var insertOneModel = (InsertOneModel<TDocument>)processedRequests[index];
@@ -64,13 +66,13 @@ public abstract class InsertManyResult
     /// </summary>
     public sealed class Acknowledged : InsertManyResult
     {
-        private readonly IReadOnlyDictionary<int, object> _insertedIds;
+        private readonly IReadOnlyDictionary<int, object?> _insertedIds;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Acknowledged"/> class.
         /// </summary>
         /// <param name="insertedIds">A map from the index of the inserted document to its id.</param>
-        public Acknowledged(IReadOnlyDictionary<int, object> insertedIds)
+        public Acknowledged(IReadOnlyDictionary<int, object?> insertedIds)
         {
             _insertedIds = Ensure.IsNotNull(insertedIds, nameof(insertedIds));
         }
@@ -79,7 +81,7 @@ public abstract class InsertManyResult
         public override bool IsAcknowledged => true;
 
         /// <inheritdoc/>
-        public override IReadOnlyDictionary<int, object> InsertedIds => _insertedIds;
+        public override IReadOnlyDictionary<int, object?> InsertedIds => _insertedIds;
     }
 
     /// <summary>
@@ -100,6 +102,6 @@ public abstract class InsertManyResult
         public override bool IsAcknowledged => false;
 
         /// <inheritdoc/>
-        public override IReadOnlyDictionary<int, object> InsertedIds => throw new NotSupportedException("Only acknowledged writes support the InsertedIds property.");
+        public override IReadOnlyDictionary<int, object?> InsertedIds => throw new NotSupportedException("Only acknowledged writes support the InsertedIds property.");
     }
 }

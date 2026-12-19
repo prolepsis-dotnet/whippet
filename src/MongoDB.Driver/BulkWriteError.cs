@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Support;
@@ -26,7 +28,7 @@ namespace MongoDB.Driver
     {
         private readonly int _index;
 
-        internal BulkWriteError(int index, ServerErrorCategory category, int code, string message, BsonDocument details)
+        internal BulkWriteError(int index, ServerErrorCategory category, int code, string message, BsonDocument? details)
             : base(category, code, message, details)
         {
             _index = index;
