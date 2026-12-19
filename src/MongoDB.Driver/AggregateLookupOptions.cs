@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Bson.Serialization;
 
 namespace MongoDB.Driver
@@ -24,13 +26,13 @@ namespace MongoDB.Driver
     /// <typeparam name="TResult">The type of the result.</typeparam>
     public sealed class AggregateLookupOptions<TForeignDocument, TResult>
     {
-        private IBsonSerializer<TForeignDocument> _foreignSerializer;
-        private IBsonSerializer<TResult> _resultSerializer;
+        private IBsonSerializer<TForeignDocument>? _foreignSerializer;
+        private IBsonSerializer<TResult>? _resultSerializer;
 
         /// <summary>
         /// Gets or sets the foreign document serializer.
         /// </summary>
-        public IBsonSerializer<TForeignDocument> ForeignSerializer
+        public IBsonSerializer<TForeignDocument>? ForeignSerializer
         {
             get { return _foreignSerializer; }
             set { _foreignSerializer = value; }
@@ -39,7 +41,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the result serializer.
         /// </summary>
-        public IBsonSerializer<TResult> ResultSerializer
+        public IBsonSerializer<TResult>? ResultSerializer
         {
             get { return _resultSerializer; }
             set { _resultSerializer = value; }

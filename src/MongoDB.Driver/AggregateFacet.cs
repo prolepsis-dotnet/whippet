@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -65,7 +67,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the output serializer.
         /// </summary>
-        public abstract IBsonSerializer OutputSerializer { get; }
+        public abstract IBsonSerializer? OutputSerializer { get; }
 
         /// <summary>
         /// Gets the type of the output documents.
@@ -99,7 +101,7 @@ namespace MongoDB.Driver
         }
 
         /// <inheritdoc/>
-        public override IBsonSerializer OutputSerializer => Pipeline.OutputSerializer;
+        public override IBsonSerializer? OutputSerializer => Pipeline.OutputSerializer;
 
         /// <inheritdoc/>
         public override Type OutputType => typeof(TOutput);

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -74,12 +76,12 @@ namespace MongoDB.Driver
                     var itemSerializerType = typeof(IBsonSerializer<>).MakeGenericType(itemType);
                     var arraySerializerType = typeof(ArraySerializer<>).MakeGenericType(itemType);
                     var arraySerializerConstructor = arraySerializerType.GetTypeInfo().GetConstructor(new[] { itemSerializerType });
-                    var arraySerializer = (IBsonSerializer)arraySerializerConstructor.Invoke(new object[] { itemSerializer });
-                    var output = (Array)arraySerializer.Deserialize(context);
+                    var arraySerializer = (IBsonSerializer)arraySerializerConstructor!.Invoke(new object[] { itemSerializer }); // invariant: ArraySerializer<TItem> declares a public constructor taking an IBsonSerializer<TItem>
+                    var output = (Array?)arraySerializer.Deserialize(context);
                     var facetType = typeof(AggregateFacetResult<>).MakeGenericType(itemType);
                     var ienumerableItemType = typeof(IEnumerable<>).MakeGenericType(itemType);
                     var facetConstructor = facetType.GetTypeInfo().GetConstructor(new[] { typeof(string), ienumerableItemType });
-                    var facet = (AggregateFacetResult)facetConstructor.Invoke(new object[] { name, output });
+                    var facet = (AggregateFacetResult)facetConstructor!.Invoke(new object?[] { name, output }); // invariant: AggregateFacetResult<TOutput> declares a public constructor taking a string and an IEnumerable<TOutput>
                     facets[index] = facet;
                 }
                 else
@@ -100,7 +102,7 @@ namespace MongoDB.Driver
             return new AggregateFacetResults(facets);
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (object.ReferenceEquals(obj, null)) { return false; }
             if (object.ReferenceEquals(this, obj)) { return true; }

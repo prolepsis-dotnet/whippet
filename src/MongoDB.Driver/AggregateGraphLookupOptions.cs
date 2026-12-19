@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System.Collections.Generic;
 using MongoDB.Bson.Serialization;
 
@@ -29,12 +31,12 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the TAsElement serialzier.
         /// </summary>
-        public IBsonSerializer<TAsElement> AsElementSerializer { get; set; }
+        public IBsonSerializer<TAsElement>? AsElementSerializer { get; set; }
 
         /// <summary>
         /// Gets or sets the TFrom serializer.
         /// </summary>
-        public IBsonSerializer<TFrom> FromSerializer { get; set; }
+        public IBsonSerializer<TFrom>? FromSerializer { get; set; }
 
         /// <summary>
         /// Gets or sets the maximum depth.
@@ -44,11 +46,11 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the output serializer.
         /// </summary>
-        public IBsonSerializer<TOutput> OutputSerializer { get; set; }
+        public IBsonSerializer<TOutput>? OutputSerializer { get; set; }
 
         /// <summary>
         /// Gets the filter to restrict the search with.
         /// </summary>
-        public FilterDefinition<TFrom> RestrictSearchWithMatch { get; set; }
+        public FilterDefinition<TFrom>? RestrictSearchWithMatch { get; set; }
     }
 }

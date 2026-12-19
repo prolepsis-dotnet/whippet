@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#nullable enable
+
+using System.Diagnostics.CodeAnalysis;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
@@ -32,7 +35,7 @@ namespace MongoDB.Driver
         /// <typeparam name="TValue">The value type.</typeparam>
         /// <param name="valueSerializer">The value serializer.</param>
         /// <returns>A AggregateBucketAutoResultIdSerializer.</returns>
-        public static IBsonSerializer<AggregateBucketAutoResultId<TValue>> Create<TValue>(IBsonSerializer<TValue> valueSerializer)
+        public static IBsonSerializer<AggregateBucketAutoResultId<TValue>?> Create<TValue>(IBsonSerializer<TValue> valueSerializer)
         {
             return new AggregateBucketAutoResultIdSerializer<TValue>(valueSerializer);
         }
@@ -42,7 +45,7 @@ namespace MongoDB.Driver
     /// A serializer for AggregateBucketAutoResultId.
     /// </summary>
     /// <typeparam name="TValue">The type of the values.</typeparam>
-    public class AggregateBucketAutoResultIdSerializer<TValue> : ClassSerializerBase<AggregateBucketAutoResultId<TValue>>, IBsonDocumentSerializer
+    public class AggregateBucketAutoResultIdSerializer<TValue> : ClassSerializerBase<AggregateBucketAutoResultId<TValue>?>, IBsonDocumentSerializer
     {
         private readonly IBsonSerializer<TValue> _valueSerializer;
 
@@ -56,7 +59,7 @@ namespace MongoDB.Driver
         }
 
         /// <inheritdoc/>
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (object.ReferenceEquals(obj, null)) { return false; }
             if (object.ReferenceEquals(this, obj)) { return true; }
@@ -74,8 +77,8 @@ namespace MongoDB.Driver
         {
             var reader = context.Reader;
             reader.ReadStartDocument();
-            TValue min = default;
-            TValue max = default;
+            TValue? min = default;
+            TValue? max = default;
             while (reader.ReadBsonType() != 0)
             {
                 var name = reader.ReadName();
@@ -87,7 +90,7 @@ namespace MongoDB.Driver
                 }
             }
             reader.ReadEndDocument();
-            return new AggregateBucketAutoResultId<TValue>(min, max);
+            return new AggregateBucketAutoResultId<TValue>(min!, max!); // invariant: none (deliberate, unchanged): a bound missing from the document stays default (null for a reference-type TValue) even when TValue is a non-nullable type argument
         }
 
         /// <inheritdoc/>
@@ -103,7 +106,7 @@ namespace MongoDB.Driver
         }
 
         /// <inheritdoc/>
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+        public bool TryGetMemberSerializationInfo(string memberName, [NotNullWhen(true)] out BsonSerializationInfo? serializationInfo)
         {
             serializationInfo = memberName switch
             {

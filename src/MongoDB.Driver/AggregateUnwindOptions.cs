@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Bson.Serialization;
 
 namespace MongoDB.Driver
@@ -23,14 +25,14 @@ namespace MongoDB.Driver
     /// <typeparam name="TResult">The type of the result.</typeparam>
     public class AggregateUnwindOptions<TResult>
     {
-        private FieldDefinition<TResult> _includeArrayIndex;
+        private FieldDefinition<TResult>? _includeArrayIndex;
         private bool? _preserveNullAndEmptyArrays;
-        private IBsonSerializer<TResult> _resultSerializer;
+        private IBsonSerializer<TResult>? _resultSerializer;
 
         /// <summary>
         /// Gets or sets the field with which to include the array index.
         /// </summary>
-        public FieldDefinition<TResult> IncludeArrayIndex
+        public FieldDefinition<TResult>? IncludeArrayIndex
         {
             get { return _includeArrayIndex; }
             set { _includeArrayIndex = value; }
@@ -48,7 +50,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the result serializer.
         /// </summary>
-        public IBsonSerializer<TResult> ResultSerializer
+        public IBsonSerializer<TResult>? ResultSerializer
         {
             get { return _resultSerializer; }
             set { _resultSerializer = value; }

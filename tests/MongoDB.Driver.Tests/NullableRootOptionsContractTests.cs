@@ -1416,6 +1416,358 @@ namespace MongoDB.Driver.Tests
             new IndexOptionDefaults { StorageEngine = storageEngine }.ToBsonDocument().Should().Be(new BsonDocument("storageEngine", storageEngine));
         }
 
+        // ---- Aggregation stage options and results ----
+
+        // Every reference-type option below is null until set and has an unguarded setter, so it is X? (no [DisallowNull]).
+        // The serializer type arguments (TOutput, TFrom, ...) are caller-chosen generics and stay bare (not asserted).
+        public static IEnumerable<object[]> AggregationOptionalReferenceMembers() => new[]
+        {
+            new object[] { typeof(AggregateFacetOptions<BsonDocument>), new[] { "OutputSerializer" } },
+            new object[] { typeof(AggregateGraphLookupOptions<BsonDocument, BsonDocument, BsonDocument>), new[] { "AsElementSerializer", "FromSerializer", "OutputSerializer", "RestrictSearchWithMatch" } },
+            new object[] { typeof(AggregateLookupOptions<BsonDocument, BsonDocument>), new[] { "ForeignSerializer", "ResultSerializer" } },
+            new object[] { typeof(AggregateUnwindOptions<BsonDocument>), new[] { "IncludeArrayIndex", "ResultSerializer" } },
+            new object[] { typeof(GeoNearOptions<BsonDocument, BsonDocument>), new[] { "DistanceField", "IncludeLocs", "Key", "OutputSerializer", "Query" } },
+            new object[] { typeof(MergeStageOptions<BsonDocument>), new[] { "LetVariables", "OnFieldNames", "OutputSerializer", "WhenMatchedPipeline" } }
+        };
+
+        private static object AggregationSampleValue(Type type)
+        {
+            if (type == typeof(FieldDefinition<BsonDocument>)) { return new StringFieldDefinition<BsonDocument>("x"); }
+            if (type == typeof(IReadOnlyList<string>)) { return new[] { "x" }; }
+            if (type == typeof(PipelineDefinition<BsonDocument, BsonDocument>)) { return new EmptyPipelineDefinition<BsonDocument>(); }
+            return SampleValue(type);
+        }
+
+        [Theory]
+        [MemberData(nameof(AggregationOptionalReferenceMembers))]
+        public void Aggregation_options_optional_reference_members_should_be_nullable(Type type, string[] names)
+        {
+            foreach (var name in names)
+            {
+                AssertReadWrite(type, name, NullabilityState.Nullable);
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(AggregationOptionalReferenceMembers))]
+        public void Aggregation_options_optional_reference_members_should_be_null_until_set_and_round_trip_null(Type type, string[] names)
+        {
+            var subject = Activator.CreateInstance(type);
+            foreach (var name in names)
+            {
+                var property = type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+                property.GetValue(subject).Should().BeNull($"{type.Name}.{name} is unset on a fresh instance");
+
+                var value = AggregationSampleValue(property.PropertyType);
+                property.SetValue(subject, value);
+                property.GetValue(subject).Should().BeSameAs(value);
+                property.SetValue(subject, null); // the setter does not guard
+                property.GetValue(subject).Should().BeNull($"{type.Name}.{name} accepts null");
+            }
+        }
+
+        [Fact]
+        public void MergeStageOptions_OnFieldNames_should_have_non_null_elements()
+        {
+            Property(typeof(MergeStageOptions<BsonDocument>), "OnFieldNames").GenericTypeArguments[0].ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void Aggregation_options_value_type_members_should_be_unset_on_a_fresh_instance()
+        {
+            new AggregateGraphLookupOptions<BsonDocument, BsonDocument, BsonDocument>().MaxDepth.Should().NotHaveValue();
+            new AggregateUnwindOptions<BsonDocument>().PreserveNullAndEmptyArrays.Should().NotHaveValue();
+            var geoNear = new GeoNearOptions<BsonDocument, BsonDocument>();
+            geoNear.DistanceMultiplier.Should().NotHaveValue();
+            geoNear.MaxDistance.Should().NotHaveValue();
+            geoNear.MinDistance.Should().NotHaveValue();
+            geoNear.Spherical.Should().NotHaveValue();
+            var merge = new MergeStageOptions<BsonDocument>();
+            merge.WhenMatched.HasValue.Should().BeFalse();
+            merge.WhenNotMatched.HasValue.Should().BeFalse();
+            merge.WhenMatched = MergeStageWhenMatched.Pipeline;
+            merge.WhenMatched.Should().Be(MergeStageWhenMatched.Pipeline);
+        }
+
+        [Fact]
+        public void AggregateBucketAutoGranularity_should_have_a_guarded_non_null_value()
+        {
+            var type = typeof(AggregateBucketAutoGranularity);
+            Param(Constructor(type, typeof(string)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(type, "Value").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(type, "PowersOf2").ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void AggregateBucketAutoGranularity_behavior_should_be_unchanged()
+        {
+            AssertThrowsArgumentNull("value", () => new AggregateBucketAutoGranularity(null));
+            new AggregateBucketAutoGranularity("R5").Value.Should().Be("R5");
+            AggregateBucketAutoGranularity.PowersOf2.Value.Should().Be("POWERSOF2");
+            AggregateBucketAutoGranularity.S1_2_5.Value.Should().Be("1-2-5");
+            // default(struct) bypasses the constructor and reads null; it does not count against the non-null Value
+            default(AggregateBucketAutoGranularity).Value.Should().BeNull();
+        }
+
+        [Fact]
+        public void AggregateBucketAutoOptions_and_AggregateBucketOptions_should_use_Optional()
+        {
+            Property(typeof(AggregateBucketAutoOptions), "Granularity").ReadState.Should().Be(NullabilityState.NotNull, "Optional<T> is a struct");
+            Property(typeof(AggregateBucketOptions<BsonValue>), "DefaultBucket").ReadState.Should().Be(NullabilityState.NotNull, "Optional<T> is a struct");
+        }
+
+        [Fact]
+        public void AggregateBucketAutoOptions_and_AggregateBucketOptions_behavior_should_be_unchanged()
+        {
+            var autoOptions = new AggregateBucketAutoOptions();
+            autoOptions.Granularity.HasValue.Should().BeFalse();
+            Record.Exception(() => autoOptions.Granularity.Value).Should().BeOfType<InvalidOperationException>();
+            autoOptions.Granularity = AggregateBucketAutoGranularity.R10;
+            autoOptions.Granularity.Value.Value.Should().Be("R10");
+
+            var options = new AggregateBucketOptions<BsonValue>();
+            options.DefaultBucket.HasValue.Should().BeFalse("unset");
+            options.DefaultBucket = (BsonValue)"other";
+            options.DefaultBucket.Value.Should().Be((BsonValue)"other");
+            options.DefaultBucket = (BsonValue)null;
+            options.DefaultBucket.HasValue.Should().BeTrue("set to null is distinct from unset");
+            options.DefaultBucket.Value.Should().BeNull();
+        }
+
+        [Fact]
+        public void Aggregate_result_carriers_should_have_non_null_ids_where_not_generic()
+        {
+            var bucketAutoResult = typeof(AggregateBucketAutoResult<BsonValue>);
+            Property(bucketAutoResult, "Id").ReadState.Should().Be(NullabilityState.NotNull);
+            Param(Constructor(bucketAutoResult, typeof(AggregateBucketAutoResultId<BsonValue>), typeof(long)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void Aggregate_result_carriers_behavior_should_be_unchanged()
+        {
+            var bucket = new AggregateBucketResult<string>(null, 2);
+            bucket.Id.Should().BeNull("the constructor stores a bare TValue as is");
+            bucket.Count.Should().Be(2);
+
+            var id = new AggregateBucketAutoResultId<string>("a", "z");
+            id.Min.Should().Be("a");
+            id.Max.Should().Be("z");
+            new AggregateBucketAutoResultId<string>(null, null).Min.Should().BeNull();
+
+            var auto = new AggregateBucketAutoResult<string>(id, 3);
+            auto.Id.Should().BeSameAs(id);
+            auto.Min.Should().Be("a");
+            auto.Max.Should().Be("z");
+            var fromBounds = new AggregateBucketAutoResult<string>("b", "c", 4);
+            fromBounds.Id.Min.Should().Be("b");
+            fromBounds.Max.Should().Be("c");
+            fromBounds.Count.Should().Be(4);
+
+            new AggregateCountResult(5).Count.Should().Be(5);
+            var sortByCount = new AggregateSortByCountResult<string>(null, 6);
+            sortByCount.Id.Should().BeNull("the constructor stores a bare TId as is");
+            sortByCount.Count.Should().Be(6);
+        }
+
+        [Fact]
+        public void AggregateBucketAutoResultIdSerializer_should_map_BSON_null_and_follow_the_serializer_conventions()
+        {
+            var type = typeof(AggregateBucketAutoResultIdSerializer<int>);
+            type.BaseType.Should().Be(typeof(ClassSerializerBase<AggregateBucketAutoResultId<int>>));
+            // ClassSerializerBase<TValue> maps BSON null to C# null, so TValue is declared nullable (MongoDBRefSerializer/GeoJSON precedent)
+            BaseTypeFlag(type, 1).Should().Be(2, "the serializer should derive from ClassSerializerBase<AggregateBucketAutoResultId<TValue>?>");
+            Param(Constructor(type, typeof(IBsonSerializer<int>)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(Method(type, "Equals", typeof(object)), 0).WriteState.Should().Be(NullabilityState.Nullable);
+
+            var tryGet = Method(type, "TryGetMemberSerializationInfo", typeof(string), typeof(BsonSerializationInfo).MakeByRefType());
+            Param(tryGet, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(tryGet, 1).ReadState.Should().Be(NullabilityState.Nullable);
+            tryGet.GetParameters()[1].GetCustomAttribute<NotNullWhenAttribute>().ReturnValue.Should().BeTrue();
+
+            var create = typeof(AggregateBucketAutoResultIdSerializer).GetMethod("Create");
+            Param(create, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            var createReturn = Return(create);
+            createReturn.ReadState.Should().Be(NullabilityState.NotNull);
+            createReturn.GenericTypeArguments[0].ReadState.Should().Be(NullabilityState.Nullable, "Create returns the serializer as IBsonSerializer<AggregateBucketAutoResultId<TValue>?>");
+        }
+
+        [Fact]
+        public void AggregateBucketAutoResultIdSerializer_behavior_should_be_unchanged()
+        {
+            AssertThrowsArgumentNull("valueSerializer", () => new AggregateBucketAutoResultIdSerializer<int>(null));
+            AssertThrowsArgumentNull("valueSerializer", () => AggregateBucketAutoResultIdSerializer.Create<int>(null));
+
+            var serializer = AggregateBucketAutoResultIdSerializer.Create(Int32Serializer.Instance);
+            serializer.Should().BeOfType<AggregateBucketAutoResultIdSerializer<int>>();
+            var document = new BsonDocument { { "min", 1 }, { "max", 5 } };
+            using (var documentReader = new BsonDocumentReader(document))
+            {
+                var deserialized = serializer.Deserialize(BsonDeserializationContext.CreateRoot(documentReader));
+                deserialized.Min.Should().Be(1);
+                deserialized.Max.Should().Be(5);
+                deserialized.ToBsonDocument(serializer).Should().Be(document);
+            }
+
+            // a missing bound stays default (null for a reference-type TValue)
+            var stringSerializer = new AggregateBucketAutoResultIdSerializer<string>(new StringSerializer());
+            using (var documentReader = new BsonDocumentReader(new BsonDocument("max", "z")))
+            {
+                var deserialized = stringSerializer.Deserialize(BsonDeserializationContext.CreateRoot(documentReader));
+                deserialized.Min.Should().BeNull();
+                deserialized.Max.Should().Be("z");
+            }
+
+            // BSON null maps to a null instance (ClassSerializerBase)
+            using (var reader = new BsonDocumentReader(new BsonDocument("v", BsonNull.Value)))
+            {
+                reader.ReadStartDocument();
+                reader.ReadName("v");
+                stringSerializer.Deserialize(BsonDeserializationContext.CreateRoot(reader)).Should().BeNull();
+            }
+
+            var typed = (AggregateBucketAutoResultIdSerializer<int>)serializer;
+            typed.TryGetMemberSerializationInfo("Min", out var info).Should().BeTrue();
+            info.ElementName.Should().Be("min");
+            typed.TryGetMemberSerializationInfo("Other", out info).Should().BeFalse();
+            info.Should().BeNull();
+            typed.TryGetMemberSerializationInfo(null, out info).Should().BeFalse("unchanged: a null name falls to the default arm");
+            typed.Equals(null).Should().BeFalse();
+            typed.Equals(new AggregateBucketAutoResultIdSerializer<int>(Int32Serializer.Instance)).Should().BeTrue();
+        }
+
+        [Fact]
+        public void AggregateFacet_should_have_guarded_name_and_pipeline_and_a_nullable_output_serializer()
+        {
+            var create = typeof(AggregateFacet).GetMethod("Create");
+            Param(create, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(create, 1).WriteState.Should().Be(NullabilityState.NotNull);
+            Return(create).ReadState.Should().Be(NullabilityState.NotNull);
+
+            var baseType = typeof(AggregateFacet<BsonDocument>);
+            Param(Constructor(baseType, typeof(string)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(baseType, "Name").ReadState.Should().Be(NullabilityState.NotNull);
+            // PipelineDefinition.OutputSerializer is null for a pipeline built without an output serializer; the $facet stage substitutes the registry's
+            Property(baseType, "OutputSerializer").ReadState.Should().Be(NullabilityState.Nullable);
+            Property(baseType, "OutputType").ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(baseType, "RenderPipeline", typeof(RenderArgs<BsonDocument>))).ReadState.Should().Be(NullabilityState.NotNull);
+
+            var type = typeof(AggregateFacet<BsonDocument, BsonDocument>);
+            var ctor = Constructor(type, typeof(string), typeof(PipelineDefinition<BsonDocument, BsonDocument>));
+            Param(ctor, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 1).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(type, "Pipeline").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(type, "OutputSerializer").ReadState.Should().Be(NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void AggregateFacet_behavior_should_be_unchanged()
+        {
+            var pipeline = new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(new[] { new BsonDocument("$match", new BsonDocument("x", 1)) });
+            AssertThrowsArgumentNull("name", () => AggregateFacet.Create<BsonDocument, BsonDocument>(null, pipeline));
+            AssertThrowsArgumentNull("pipeline", () => AggregateFacet.Create<BsonDocument, BsonDocument>("f", null));
+
+            var facet = AggregateFacet.Create("f", pipeline);
+            facet.Name.Should().Be("f");
+            facet.Pipeline.Should().BeSameAs(pipeline);
+            facet.OutputSerializer.Should().BeNull("the pipeline was built without an output serializer");
+            facet.OutputType.Should().Be(typeof(BsonDocument));
+            var args = new RenderArgs<BsonDocument>(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry);
+            facet.RenderPipeline(args).Should().Be(new BsonArray { new BsonDocument("$match", new BsonDocument("x", 1)) });
+
+            var withSerializer = AggregateFacet.Create("g", new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(new BsonDocument[0], BsonDocumentSerializer.Instance));
+            withSerializer.OutputSerializer.Should().BeSameAs(BsonDocumentSerializer.Instance);
+        }
+
+        [Fact]
+        public void AggregateFacetResult_should_have_non_null_name_and_output()
+        {
+            var baseType = typeof(AggregateFacetResult);
+            Param(Constructor(baseType, typeof(string)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(baseType, "Name").ReadState.Should().Be(NullabilityState.NotNull);
+            Return(baseType.GetMethod("Output")).ReadState.Should().Be(NullabilityState.NotNull);
+
+            var type = typeof(AggregateFacetResult<BsonDocument>);
+            var ctor = Constructor(type, typeof(string), typeof(IEnumerable<BsonDocument>));
+            Param(ctor, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 1).WriteState.Should().Be(NullabilityState.NotNull);
+            // the constructor guards output; the public setter is unguarded but every in-repo creator goes through the constructor
+            AssertReadWrite(type, "Output", NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void AggregateFacetResult_behavior_should_be_unchanged()
+        {
+            AssertThrowsArgumentNull("name", () => new AggregateFacetResult<int>(null, new[] { 1 }));
+            AssertThrowsArgumentNull("output", () => new AggregateFacetResult<int>("f", null));
+
+            var list = new List<int> { 1, 2 };
+            AggregateFacetResult result = new AggregateFacetResult<int>("f", list);
+            result.Name.Should().Be("f");
+            result.Output<int>().Should().BeSameAs(list, "an IReadOnlyList<T> is stored as is");
+            new AggregateFacetResult<int>("g", list.Where(x => x > 1)).Output.Should().Equal(2);
+            // Output<T>() with the wrong T is a cast to AggregateFacetResult<T>
+            Record.Exception(() => result.Output<string>()).Should().BeOfType<InvalidCastException>();
+            // the public setter does not guard: a null is stored as before
+            var typed = new AggregateFacetResult<int>("h", list);
+            typed.Output = null;
+            typed.Output.Should().BeNull();
+        }
+
+        [Fact]
+        public void AggregateFacetResults_and_serializer_should_be_non_null()
+        {
+            var type = typeof(AggregateFacetResults);
+            Param(Constructor(type, typeof(AggregateFacetResult[])), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(type, "Facets").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(type, "Facets").GenericTypeArguments[0].ReadState.Should().Be(NullabilityState.NotNull);
+
+            var serializerType = typeof(AggregateFacetResultsSerializer);
+            // Deserialize reads a document unconditionally (no BSON null mapping), so the type argument stays non-null
+            BaseTypeFlag(serializerType, 1).Should().Be(1, "the serializer should derive from SerializerBase<AggregateFacetResults>");
+            var ctor = Constructor(serializerType, typeof(IEnumerable<string>), typeof(IEnumerable<IBsonSerializer>));
+            Param(ctor, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 1).WriteState.Should().Be(NullabilityState.NotNull);
+            Return(Method(serializerType, "Deserialize", typeof(BsonDeserializationContext), typeof(BsonDeserializationArgs))).ReadState.Should().Be(NullabilityState.NotNull);
+            Param(Method(serializerType, "Equals", typeof(object)), 0).WriteState.Should().Be(NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void AggregateFacetResults_behavior_should_be_unchanged()
+        {
+            AssertThrowsArgumentNull("facets", () => new AggregateFacetResults(null));
+
+            var serializer = new AggregateFacetResultsSerializer(new[] { "a", "b" }, new IBsonSerializer[] { BsonDocumentSerializer.Instance, Int32Serializer.Instance });
+            var document = BsonDocument.Parse("{ a : [{ x : 1 }], b : [1, 2] }");
+            using (var documentReader = new BsonDocumentReader(document))
+            {
+                var results = serializer.Deserialize(BsonDeserializationContext.CreateRoot(documentReader));
+                results.Facets.Select(f => f.Name).Should().Equal("a", "b");
+                results.Facets[0].Output<BsonDocument>().Should().Equal(new BsonDocument("x", 1));
+                results.Facets[1].Output<int>().Should().Equal(1, 2);
+            }
+
+            using (var documentReader = new BsonDocumentReader(BsonDocument.Parse("{ a : [] }")))
+            {
+                Record.Exception(() => serializer.Deserialize(BsonDeserializationContext.CreateRoot(documentReader))).Should().BeOfType<BsonSerializationException>("a missing facet throws");
+            }
+
+            using (var documentReader = new BsonDocumentReader(BsonDocument.Parse("{ a : [], b : [], c : [] }")))
+            {
+                Record.Exception(() => serializer.Deserialize(BsonDeserializationContext.CreateRoot(documentReader))).Should().BeOfType<BsonSerializationException>("an unexpected facet throws");
+            }
+
+            // a BSON null facet deserializes to a null array, which the AggregateFacetResult<TOutput> constructor rejects (through reflection)
+            using (var documentReader = new BsonDocumentReader(BsonDocument.Parse("{ a : null, b : [] }")))
+            {
+                var exception = Record.Exception(() => serializer.Deserialize(BsonDeserializationContext.CreateRoot(documentReader)));
+                exception.Should().BeOfType<TargetInvocationException>();
+                exception.InnerException.Should().BeOfType<ArgumentNullException>().Which.ParamName.Should().Be("output");
+            }
+
+            serializer.Equals(null).Should().BeFalse();
+            serializer.Equals(new AggregateFacetResultsSerializer(new[] { "a", "b" }, new IBsonSerializer[] { BsonDocumentSerializer.Instance, Int32Serializer.Instance })).Should().BeTrue();
+        }
+
         // Reads one flag of the compiler-emitted NullableAttribute on a type (position 0 is the base type itself,
         // position 1 its first type argument), falling back to NullableContextAttribute (0 = oblivious).
         private static byte BaseTypeFlag(Type type, int position)

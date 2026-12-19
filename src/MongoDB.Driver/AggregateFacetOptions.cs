@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Bson.Serialization;
 
 namespace MongoDB.Driver
@@ -23,12 +25,12 @@ namespace MongoDB.Driver
     /// <typeparam name="TOutput">The type of the output documents.</typeparam>
     public sealed class AggregateFacetOptions<TOutput>
     {
-        private IBsonSerializer<TOutput> _outputSerializer;
+        private IBsonSerializer<TOutput>? _outputSerializer;
 
         /// <summary>
         /// Gets or sets the output serializer.
         /// </summary>
-        public IBsonSerializer<TOutput> OutputSerializer
+        public IBsonSerializer<TOutput>? OutputSerializer
         {
             get { return _outputSerializer; }
             set { _outputSerializer = value; }

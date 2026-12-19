@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -78,17 +80,17 @@ namespace MongoDB.Driver
     /// <typeparam name="TOutput">The type of the output documents.</typeparam>
     public class MergeStageOptions<TOutput>
     {
-        private BsonDocument _letVariables;
-        private IReadOnlyList<string> _onFieldNames;
-        private IBsonSerializer<TOutput> _outputSerializer;
+        private BsonDocument? _letVariables;
+        private IReadOnlyList<string>? _onFieldNames;
+        private IBsonSerializer<TOutput>? _outputSerializer;
         private MergeStageWhenMatched? _whenMatched;
-        private PipelineDefinition<TOutput, TOutput> _whenMatchedPipeline;
+        private PipelineDefinition<TOutput, TOutput>? _whenMatchedPipeline;
         private MergeStageWhenNotMatched? _whenNotMatched;
 
         /// <summary>
         /// Specifies variables accessible for use in the WhenMatchedPipeline.
         /// </summary>
-        public BsonDocument LetVariables
+        public BsonDocument? LetVariables
         {
             get => _letVariables;
             set => _letVariables = value;
@@ -98,7 +100,7 @@ namespace MongoDB.Driver
         /// Field or fields that act as a unique identifier for a document. The identifier determines if a results
         /// document matches an already existing document in the output collection.
         /// </summary>
-        public IReadOnlyList<string> OnFieldNames
+        public IReadOnlyList<string>? OnFieldNames
         {
             get => _onFieldNames;
             set => _onFieldNames = value;
@@ -107,7 +109,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// The output serializer.
         /// </summary>
-        public IBsonSerializer<TOutput> OutputSerializer
+        public IBsonSerializer<TOutput>? OutputSerializer
         {
             get => _outputSerializer;
             set => _outputSerializer = value;
@@ -127,7 +129,7 @@ namespace MongoDB.Driver
         /// An aggregation pipeline to update the document in the collection.
         /// Used when WhenMatched is Pipeline.
         /// </summary>
-        public PipelineDefinition<TOutput, TOutput> WhenMatchedPipeline
+        public PipelineDefinition<TOutput, TOutput>? WhenMatchedPipeline
         {
             get => _whenMatchedPipeline;
             set => _whenMatchedPipeline = value;
