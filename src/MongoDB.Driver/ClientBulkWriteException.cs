@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using MongoDB.Driver.Core.Connections;
@@ -35,11 +37,11 @@ namespace MongoDB.Driver
         /// <param name="innerException">The inner exception.</param>
         public ClientBulkWriteException(
             ConnectionId connectionId,
-            string message,
+            string? message,
             IReadOnlyDictionary<int, WriteError> writeErrors,
-            ClientBulkWriteResult partialResult,
-            IReadOnlyList<MongoWriteConcernException> writeConcernErrors = null,
-            Exception innerException = null)
+            ClientBulkWriteResult? partialResult,
+            IReadOnlyList<MongoWriteConcernException>? writeConcernErrors = null,
+            Exception? innerException = null)
             : base(connectionId, message, innerException)
         {
             WriteErrors = writeErrors;
@@ -69,11 +71,11 @@ namespace MongoDB.Driver
         /// <summary>
         /// The results of any successful operations that were performed before the error was encountered.
         /// </summary>
-        public ClientBulkWriteResult PartialResult { get; init; }
+        public ClientBulkWriteResult? PartialResult { get; init; }
         /// <summary>
         /// Write concern errors that occurred while executing the bulk write.
         /// </summary>
-        public IReadOnlyList<MongoWriteConcernException> WriteConcernErrors { get; }
+        public IReadOnlyList<MongoWriteConcernException>? WriteConcernErrors { get; }
 
         /// <summary>
         /// Errors that occurred during the execution of individual write operations.

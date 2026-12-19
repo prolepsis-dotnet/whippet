@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -40,10 +42,10 @@ namespace MongoDB.Driver
             string collectionNamespace,
             FilterDefinition<TDocument> filter,
             UpdateDefinition<TDocument> update,
-            Collation collation = null,
-            BsonValue hint = null,
+            Collation? collation = null,
+            BsonValue? hint = null,
             bool isUpsert = false,
-            IEnumerable<ArrayFilterDefinition> arrayFilters = null)
+            IEnumerable<ArrayFilterDefinition>? arrayFilters = null)
             : this(CollectionNamespace.FromFullName(collectionNamespace), filter, update, collation, hint, isUpsert, arrayFilters, sort: null)
         {
         }
@@ -62,10 +64,10 @@ namespace MongoDB.Driver
             CollectionNamespace collectionNamespace,
             FilterDefinition<TDocument> filter,
             UpdateDefinition<TDocument> update,
-            Collation collation = null,
-            BsonValue hint = null,
+            Collation? collation = null,
+            BsonValue? hint = null,
             bool isUpsert = false,
-            IEnumerable<ArrayFilterDefinition> arrayFilters = null)
+            IEnumerable<ArrayFilterDefinition>? arrayFilters = null)
             : this(collectionNamespace, filter, update, collation, hint, isUpsert, arrayFilters, sort: null)
         {
         }
@@ -85,11 +87,11 @@ namespace MongoDB.Driver
             string collectionNamespace,
             FilterDefinition<TDocument> filter,
             UpdateDefinition<TDocument> update,
-            SortDefinition<TDocument> sort,
-            Collation collation = null,
-            BsonValue hint = null,
+            SortDefinition<TDocument>? sort,
+            Collation? collation = null,
+            BsonValue? hint = null,
             bool isUpsert = false,
-            IEnumerable<ArrayFilterDefinition> arrayFilters = null)
+            IEnumerable<ArrayFilterDefinition>? arrayFilters = null)
             : this(CollectionNamespace.FromFullName(collectionNamespace), filter, update, collation, hint, isUpsert, arrayFilters, sort)
         {
         }
@@ -109,11 +111,11 @@ namespace MongoDB.Driver
             CollectionNamespace collectionNamespace,
             FilterDefinition<TDocument> filter,
             UpdateDefinition<TDocument> update,
-            SortDefinition<TDocument> sort,
-            Collation collation = null,
-            BsonValue hint = null,
+            SortDefinition<TDocument>? sort,
+            Collation? collation = null,
+            BsonValue? hint = null,
             bool isUpsert = false,
-            IEnumerable<ArrayFilterDefinition> arrayFilters = null)
+            IEnumerable<ArrayFilterDefinition>? arrayFilters = null)
             : this(collectionNamespace, filter, update, collation, hint, isUpsert, arrayFilters, sort)
         {
         }
@@ -122,11 +124,11 @@ namespace MongoDB.Driver
             CollectionNamespace collectionNamespace,
             FilterDefinition<TDocument> filter,
             UpdateDefinition<TDocument> update,
-            Collation collation = null,
-            BsonValue hint = null,
+            Collation? collation = null,
+            BsonValue? hint = null,
             bool isUpsert = false,
-            IEnumerable<ArrayFilterDefinition> arrayFilters = null,
-            SortDefinition<TDocument> sort = null)
+            IEnumerable<ArrayFilterDefinition>? arrayFilters = null,
+            SortDefinition<TDocument>? sort = null)
             : base(collectionNamespace)
         {
             Filter = Ensure.IsNotNull(filter, nameof(filter));
@@ -141,12 +143,12 @@ namespace MongoDB.Driver
         /// <summary>
         /// A set of filters specifying to which array elements an update should apply.
         /// </summary>
-        public IEnumerable<ArrayFilterDefinition> ArrayFilters { get; init; }
+        public IEnumerable<ArrayFilterDefinition>? ArrayFilters { get; init; }
 
         /// <summary>
         /// Specifies a collation.
         /// </summary>
-        public Collation Collation { get; init; }
+        public Collation? Collation { get; init; }
 
         /// <summary>
         /// The filter to apply.
@@ -156,7 +158,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// The index to use.
         /// </summary>
-        public BsonValue Hint { get; init; }
+        public BsonValue? Hint { get; init; }
 
         /// <summary>
         /// Indicating whether to insert the document if it doesn't already exist.
@@ -166,7 +168,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// The sort definition to use.
         /// </summary>
-        public SortDefinition<TDocument> Sort { get; init; }
+        public SortDefinition<TDocument>? Sort { get; init; }
 
         /// <summary>
         /// Update definition.

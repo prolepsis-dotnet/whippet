@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
@@ -38,8 +40,8 @@ namespace MongoDB.Driver
             string collectionNamespace,
             FilterDefinition<TDocument> filter,
             TDocument replacement,
-            Collation collation = null,
-            BsonValue hint = null,
+            Collation? collation = null,
+            BsonValue? hint = null,
             bool isUpsert = false)
             : this(CollectionNamespace.FromFullName(collectionNamespace), filter, replacement, collation, hint, isUpsert, sort: null)
         {
@@ -58,8 +60,8 @@ namespace MongoDB.Driver
             CollectionNamespace collectionNamespace,
             FilterDefinition<TDocument> filter,
             TDocument replacement,
-            Collation collation = null,
-            BsonValue hint = null,
+            Collation? collation = null,
+            BsonValue? hint = null,
             bool isUpsert = false)
             : this(collectionNamespace, filter, replacement, collation, hint, isUpsert, sort: null)
         {
@@ -79,9 +81,9 @@ namespace MongoDB.Driver
             string collectionNamespace,
             FilterDefinition<TDocument> filter,
             TDocument replacement,
-            SortDefinition<TDocument> sort,
-            Collation collation = null,
-            BsonValue hint = null,
+            SortDefinition<TDocument>? sort,
+            Collation? collation = null,
+            BsonValue? hint = null,
             bool isUpsert = false)
             : this(CollectionNamespace.FromFullName(collectionNamespace), filter, replacement, collation, hint, isUpsert, sort)
         {
@@ -101,9 +103,9 @@ namespace MongoDB.Driver
             CollectionNamespace collectionNamespace,
             FilterDefinition<TDocument> filter,
             TDocument replacement,
-            SortDefinition<TDocument> sort,
-            Collation collation = null,
-            BsonValue hint = null,
+            SortDefinition<TDocument>? sort,
+            Collation? collation = null,
+            BsonValue? hint = null,
             bool isUpsert = false)
             : this(collectionNamespace, filter, replacement, collation, hint, isUpsert, sort)
         {
@@ -113,10 +115,10 @@ namespace MongoDB.Driver
             CollectionNamespace collectionNamespace,
             FilterDefinition<TDocument> filter,
             TDocument replacement,
-            Collation collation = null,
-            BsonValue hint = null,
+            Collation? collation = null,
+            BsonValue? hint = null,
             bool isUpsert = false,
-            SortDefinition<TDocument> sort = null)
+            SortDefinition<TDocument>? sort = null)
             : base(collectionNamespace)
         {
             Filter = Ensure.IsNotNull(filter, nameof(filter));
@@ -131,7 +133,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Specifies a collation.
         /// </summary>
-        public Collation Collation { get; init; }
+        public Collation? Collation { get; init; }
 
         /// <summary>
         /// The filter to apply.
@@ -141,7 +143,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// The index to use.
         /// </summary>
-        public BsonValue Hint { get; init; }
+        public BsonValue? Hint { get; init; }
 
         /// <summary>
         /// Indicating whether to insert the document if it doesn't already exist.
@@ -156,7 +158,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// The sort definition to use.
         /// </summary>
-        public SortDefinition<TDocument> Sort { get; init; }
+        public SortDefinition<TDocument>? Sort { get; init; }
 
         internal override bool IsMulti => false;
 

@@ -19,10 +19,12 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Net;
 using System.Reflection;
 using FluentAssertions;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Connections;
@@ -103,8 +105,6 @@ namespace MongoDB.Driver.Tests
             var fromCore = Method(typeof(WriteModel<BsonDocument>), "FromCore", typeof(WriteRequest));
             Param(fromCore, 0).WriteState.Should().Be(NullabilityState.NotNull);
             Return(fromCore).ReadState.Should().Be(NullabilityState.NotNull);
-            typeof(WriteModel<BsonDocument>).GetMethod("ToCore", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static)
-                .Should().BeNull("there is no ToCore on WriteModel<TDocument> (the plan's ToCore does not exist)");
             typeof(WriteModelType).IsEnum.Should().BeTrue();
 
             // unset optionals of the converted models read null
@@ -615,6 +615,351 @@ namespace MongoDB.Driver.Tests
             AssertThrowsArgumentNull("source", () => new MongoBulkWriteException<BsonDocument>(__connectionId, result, new List<BulkWriteError>(), null, null));
             // result is unguarded (both creators pass a converted result); a null is stored as before
             new MongoBulkWriteException<BsonDocument>(__connectionId, null, new List<BulkWriteError>(), null, new List<WriteModel<BsonDocument>>()).Result.Should().BeNull();
+        }
+
+        // ---- Client bulk write: BulkWriteModel and the six BulkWrite*Model<TDocument> ----
+
+        private static readonly CollectionNamespace __namespace = CollectionNamespace.FromFullName("db.coll");
+
+        private static void AssertParams(ConstructorInfo ctor, NullabilityState[] states)
+        {
+            for (var i = 0; i < states.Length; i++)
+            {
+                if (states[i] != NullabilityState.Unknown) // Unknown marks a bare TDocument parameter (TFM-variable, not asserted)
+                {
+                    Param(ctor, i).WriteState.Should().Be(states[i], $"{ctor.DeclaringType.Name} parameter {ctor.GetParameters()[i].Name}");
+                }
+            }
+        }
+
+        [Fact]
+        public void BulkWriteModel_should_have_a_guarded_non_null_namespace()
+        {
+            var type = typeof(BulkWriteModel);
+            Param(Constructor(type, typeof(CollectionNamespace)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(type, "Namespace").ReadState.Should().Be(NullabilityState.NotNull);
+            var render = Method(type, "Render", typeof(RenderArgs<BsonDocument>), typeof(BsonSerializationContext), typeof(IBulkWriteModelRenderer));
+            Param(render, 1).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(render, 2).WriteState.Should().Be(NullabilityState.NotNull);
+
+            AssertThrowsArgumentNull("collectionNamespace", () => new BulkWriteDeleteOneModel<BsonDocument>((CollectionNamespace)null, Filter()));
+            AssertThrowsArgumentNull("fullName", () => new BulkWriteDeleteOneModel<BsonDocument>((string)null, Filter()));
+            new BulkWriteDeleteOneModel<BsonDocument>("db.coll", Filter()).Namespace.Should().Be(__namespace);
+        }
+
+        [Fact]
+        public void BulkWriteInsertOneModel_should_have_a_non_null_namespace_and_an_unguarded_document()
+        {
+            var type = typeof(BulkWriteInsertOneModel<BsonDocument>);
+            Param(Constructor(type, typeof(string), typeof(BsonDocument)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(Constructor(type, typeof(CollectionNamespace), typeof(BsonDocument)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+
+            // Document is a bare TDocument (reflection reports a bare type parameter as Unknown on some TFMs, so only behavior is pinned)
+            new BulkWriteInsertOneModel<BsonDocument>("db.coll", null).Document.Should().BeNull();
+            new BulkWriteInsertOneModel<BsonDocument>(__namespace, null).Document.Should().BeNull();
+        }
+
+        [Theory]
+        [InlineData(typeof(BulkWriteDeleteOneModel<BsonDocument>))]
+        [InlineData(typeof(BulkWriteDeleteManyModel<BsonDocument>))]
+        public void BulkWrite_delete_models_should_have_a_guarded_filter_and_nullable_options(Type type)
+        {
+            var states = new[] { NullabilityState.NotNull, NullabilityState.NotNull, NullabilityState.Nullable, NullabilityState.Nullable };
+            AssertParams(Constructor(type, typeof(string), typeof(FilterDefinition<BsonDocument>), typeof(Collation), typeof(BsonValue)), states);
+            AssertParams(Constructor(type, typeof(CollectionNamespace), typeof(FilterDefinition<BsonDocument>), typeof(Collation), typeof(BsonValue)), states);
+            Property(type, "Filter").ReadState.Should().Be(NullabilityState.NotNull);
+            AssertReadWrite(type, "Collation", NullabilityState.Nullable);
+            AssertReadWrite(type, "Hint", NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void BulkWrite_delete_models_behavior_should_be_unchanged()
+        {
+            AssertThrowsArgumentNull("filter", () => new BulkWriteDeleteOneModel<BsonDocument>("db.coll", null));
+            AssertThrowsArgumentNull("filter", () => new BulkWriteDeleteManyModel<BsonDocument>(__namespace, null));
+
+            var deleteOne = new BulkWriteDeleteOneModel<BsonDocument>("db.coll", Filter());
+            deleteOne.Collation.Should().BeNull();
+            deleteOne.Hint.Should().BeNull();
+            new BulkWriteDeleteOneModel<BsonDocument>(__namespace, Filter(), new Collation("en"), "x_1") { Hint = null }.Hint.Should().BeNull();
+
+            var deleteMany = new BulkWriteDeleteManyModel<BsonDocument>(__namespace, Filter());
+            deleteMany.Collation.Should().BeNull();
+            deleteMany.Hint.Should().BeNull();
+            new BulkWriteDeleteManyModel<BsonDocument>("db.coll", Filter(), collation: null, hint: null).Filter.Should().NotBeNull();
+        }
+
+        [Fact]
+        public void BulkWriteUpdateOneModel_should_have_a_guarded_filter_and_update_and_nullable_options()
+        {
+            var type = typeof(BulkWriteUpdateOneModel<BsonDocument>);
+            var f = typeof(FilterDefinition<BsonDocument>);
+            var u = typeof(UpdateDefinition<BsonDocument>);
+            var s = typeof(SortDefinition<BsonDocument>);
+            var a = typeof(IEnumerable<ArrayFilterDefinition>);
+            var withoutSort = new[] { NullabilityState.NotNull, NullabilityState.NotNull, NullabilityState.NotNull, NullabilityState.Nullable, NullabilityState.Nullable, NullabilityState.Unknown, NullabilityState.Nullable };
+            var withSort = new[] { NullabilityState.NotNull, NullabilityState.NotNull, NullabilityState.NotNull, NullabilityState.Nullable, NullabilityState.Nullable, NullabilityState.Nullable, NullabilityState.Unknown, NullabilityState.Nullable };
+            AssertParams(Constructor(type, typeof(string), f, u, typeof(Collation), typeof(BsonValue), typeof(bool), a), withoutSort);
+            AssertParams(Constructor(type, typeof(CollectionNamespace), f, u, typeof(Collation), typeof(BsonValue), typeof(bool), a), withoutSort);
+            AssertParams(Constructor(type, typeof(string), f, u, s, typeof(Collation), typeof(BsonValue), typeof(bool), a), withSort);
+            AssertParams(Constructor(type, typeof(CollectionNamespace), f, u, s, typeof(Collation), typeof(BsonValue), typeof(bool), a), withSort);
+            AssertParams(Constructor(type, typeof(CollectionNamespace), f, u, typeof(Collation), typeof(BsonValue), typeof(bool), a, s), withoutSort.Concat(new[] { NullabilityState.Nullable }).ToArray());
+
+            // Filter and Update have unguarded init accessors but are required (the constructor guards them and the renderer dereferences them)
+            AssertReadWrite(type, "Filter", NullabilityState.NotNull);
+            AssertReadWrite(type, "Update", NullabilityState.NotNull);
+            AssertReadWrite(type, "ArrayFilters", NullabilityState.Nullable);
+            Property(type, "ArrayFilters").GenericTypeArguments[0].ReadState.Should().Be(NullabilityState.NotNull);
+            AssertReadWrite(type, "Collation", NullabilityState.Nullable);
+            AssertReadWrite(type, "Hint", NullabilityState.Nullable);
+            AssertReadWrite(type, "Sort", NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void BulkWriteUpdateOneModel_behavior_should_be_unchanged()
+        {
+            AssertThrowsArgumentNull("filter", () => new BulkWriteUpdateOneModel<BsonDocument>("db.coll", null, Update()));
+            AssertThrowsArgumentNull("update", () => new BulkWriteUpdateOneModel<BsonDocument>(__namespace, Filter(), null));
+            AssertThrowsArgumentNull("filter", () => new BulkWriteUpdateOneModel<BsonDocument>(__namespace, null, Update(), (SortDefinition<BsonDocument>)null));
+
+            foreach (var model in new[]
+            {
+                new BulkWriteUpdateOneModel<BsonDocument>("db.coll", Filter(), Update()),
+                new BulkWriteUpdateOneModel<BsonDocument>(__namespace, Filter(), Update()),
+                new BulkWriteUpdateOneModel<BsonDocument>("db.coll", Filter(), Update(), (SortDefinition<BsonDocument>)null),
+                new BulkWriteUpdateOneModel<BsonDocument>(__namespace, Filter(), Update(), (SortDefinition<BsonDocument>)null)
+            })
+            {
+                model.ArrayFilters.Should().BeNull();
+                model.Collation.Should().BeNull();
+                model.Hint.Should().BeNull();
+                model.Sort.Should().BeNull();
+                model.IsUpsert.Should().BeFalse();
+            }
+
+            // the init accessors are unguarded: a null is stored as before
+            new BulkWriteUpdateOneModel<BsonDocument>(__namespace, Filter(), Update()) { Filter = null }.Filter.Should().BeNull();
+            new BulkWriteUpdateOneModel<BsonDocument>(__namespace, Filter(), Update(), isUpsert: true) { Sort = null, ArrayFilters = null }.IsUpsert.Should().BeTrue();
+        }
+
+        [Fact]
+        public void BulkWriteUpdateManyModel_should_have_a_guarded_filter_and_update_and_nullable_options()
+        {
+            var type = typeof(BulkWriteUpdateManyModel<BsonDocument>);
+            var f = typeof(FilterDefinition<BsonDocument>);
+            var u = typeof(UpdateDefinition<BsonDocument>);
+            var a = typeof(IEnumerable<ArrayFilterDefinition>);
+            var states = new[] { NullabilityState.NotNull, NullabilityState.NotNull, NullabilityState.NotNull, NullabilityState.Nullable, NullabilityState.Nullable, NullabilityState.Unknown, NullabilityState.Nullable };
+            AssertParams(Constructor(type, typeof(string), f, u, typeof(Collation), typeof(BsonValue), typeof(bool), a), states);
+            AssertParams(Constructor(type, typeof(CollectionNamespace), f, u, typeof(Collation), typeof(BsonValue), typeof(bool), a), states);
+            Property(type, "Filter").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(type, "Update").ReadState.Should().Be(NullabilityState.NotNull);
+            AssertReadWrite(type, "ArrayFilters", NullabilityState.Nullable);
+            Property(type, "ArrayFilters").GenericTypeArguments[0].ReadState.Should().Be(NullabilityState.NotNull);
+            AssertReadWrite(type, "Collation", NullabilityState.Nullable);
+            AssertReadWrite(type, "Hint", NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void BulkWriteUpdateManyModel_behavior_should_be_unchanged()
+        {
+            AssertThrowsArgumentNull("filter", () => new BulkWriteUpdateManyModel<BsonDocument>("db.coll", null, Update()));
+            AssertThrowsArgumentNull("update", () => new BulkWriteUpdateManyModel<BsonDocument>(__namespace, Filter(), null));
+
+            var model = new BulkWriteUpdateManyModel<BsonDocument>("db.coll", Filter(), Update());
+            model.ArrayFilters.Should().BeNull();
+            model.Collation.Should().BeNull();
+            model.Hint.Should().BeNull();
+            model.IsUpsert.Should().BeFalse();
+            new BulkWriteUpdateManyModel<BsonDocument>(__namespace, Filter(), Update(), arrayFilters: new List<ArrayFilterDefinition>()) { ArrayFilters = null }.ArrayFilters.Should().BeNull();
+        }
+
+        [Fact]
+        public void BulkWriteReplaceOneModel_should_have_a_guarded_filter_an_unguarded_replacement_and_nullable_options()
+        {
+            var type = typeof(BulkWriteReplaceOneModel<BsonDocument>);
+            var f = typeof(FilterDefinition<BsonDocument>);
+            var d = typeof(BsonDocument);
+            var s = typeof(SortDefinition<BsonDocument>);
+            var withoutSort = new[] { NullabilityState.NotNull, NullabilityState.NotNull, NullabilityState.Unknown, NullabilityState.Nullable, NullabilityState.Nullable, NullabilityState.Unknown };
+            var withSort = new[] { NullabilityState.NotNull, NullabilityState.NotNull, NullabilityState.Unknown, NullabilityState.Nullable, NullabilityState.Nullable, NullabilityState.Nullable, NullabilityState.Unknown };
+            AssertParams(Constructor(type, typeof(string), f, d, typeof(Collation), typeof(BsonValue), typeof(bool)), withoutSort);
+            AssertParams(Constructor(type, typeof(CollectionNamespace), f, d, typeof(Collation), typeof(BsonValue), typeof(bool)), withoutSort);
+            AssertParams(Constructor(type, typeof(string), f, d, s, typeof(Collation), typeof(BsonValue), typeof(bool)), withSort);
+            AssertParams(Constructor(type, typeof(CollectionNamespace), f, d, s, typeof(Collation), typeof(BsonValue), typeof(bool)), withSort);
+            AssertParams(Constructor(type, typeof(CollectionNamespace), f, d, typeof(Collation), typeof(BsonValue), typeof(bool), s), withoutSort.Concat(new[] { NullabilityState.Nullable }).ToArray());
+            Property(type, "Filter").ReadState.Should().Be(NullabilityState.NotNull);
+            AssertReadWrite(type, "Collation", NullabilityState.Nullable);
+            AssertReadWrite(type, "Hint", NullabilityState.Nullable);
+            AssertReadWrite(type, "Sort", NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void BulkWriteReplaceOneModel_behavior_should_be_unchanged()
+        {
+            AssertThrowsArgumentNull("filter", () => new BulkWriteReplaceOneModel<BsonDocument>("db.coll", null, new BsonDocument()));
+            AssertThrowsArgumentNull("filter", () => new BulkWriteReplaceOneModel<BsonDocument>(__namespace, null, new BsonDocument(), (SortDefinition<BsonDocument>)null));
+
+            foreach (var model in new[]
+            {
+                new BulkWriteReplaceOneModel<BsonDocument>("db.coll", Filter(), new BsonDocument()),
+                new BulkWriteReplaceOneModel<BsonDocument>(__namespace, Filter(), new BsonDocument()),
+                new BulkWriteReplaceOneModel<BsonDocument>("db.coll", Filter(), new BsonDocument(), (SortDefinition<BsonDocument>)null),
+                new BulkWriteReplaceOneModel<BsonDocument>(__namespace, Filter(), new BsonDocument(), (SortDefinition<BsonDocument>)null)
+            })
+            {
+                model.Collation.Should().BeNull();
+                model.Hint.Should().BeNull();
+                model.Sort.Should().BeNull();
+                model.IsUpsert.Should().BeFalse();
+            }
+
+            // the replacement is unguarded (ReplacementValidator only rejects non-document BsonValues)
+            new BulkWriteReplaceOneModel<BsonDocument>(__namespace, Filter(), null).Replacement.Should().BeNull();
+        }
+
+        // ---- Client bulk write results ----
+
+        [Fact]
+        public void BulkWrite_individual_results_should_have_nullable_ids()
+        {
+            AssertReadWrite(typeof(BulkWriteInsertOneResult), "DocumentId", NullabilityState.Nullable);
+            AssertReadWrite(typeof(BulkWriteUpdateResult), "UpsertedId", NullabilityState.Nullable);
+
+            new BulkWriteInsertOneResult().DocumentId.Should().BeNull();
+            new BulkWriteUpdateResult { MatchedCount = 1, ModifiedCount = 1 }.UpsertedId.Should().BeNull();
+            new BulkWriteDeleteResult().DeletedCount.Should().Be(0);
+            // the creator stores SetDocumentIdIfMissing, which returns null when the serializer is not an IBsonIdProvider
+            Int32Serializer.Instance.SetDocumentIdIfMissing(null, 1).Should().BeNull();
+        }
+
+        [Fact]
+        public void ClientBulkWriteResult_dictionaries_should_be_non_null()
+        {
+            var type = typeof(ClientBulkWriteResult);
+            foreach (var name in new[] { "InsertResults", "UpdateResults", "DeleteResults" })
+            {
+                AssertReadWrite(type, name, NullabilityState.NotNull);
+                Property(type, name).GenericTypeArguments[1].ReadState.Should().Be(NullabilityState.NotNull);
+            }
+
+            var throwIfNotAcknowledged = type.GetMethod("ThrowIfNotAcknowledged", BindingFlags.NonPublic | BindingFlags.Instance);
+            Param(throwIfNotAcknowledged, 1).WriteState.Should().Be(NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void ClientBulkWriteResult_behavior_should_be_unchanged()
+        {
+            var unacknowledged = new ClientBulkWriteResult { Acknowledged = false };
+            unacknowledged.Acknowledged.Should().BeFalse();
+            Record.Exception(() => unacknowledged.InsertedCount).Should().BeOfType<NotSupportedException>();
+            Record.Exception(() => unacknowledged.DeleteResults).Should().BeOfType<NotSupportedException>().Which.Message.Should().Contain("DeleteResults");
+            Record.Exception(() => unacknowledged.InsertResults).Should().BeOfType<NotSupportedException>();
+            Record.Exception(() => unacknowledged.UpdateResults).Should().BeOfType<NotSupportedException>();
+
+            // the product creator always sets the three dictionaries on an acknowledged result (empty without VerboseResult)
+            var insertResults = new Dictionary<int, BulkWriteInsertOneResult>();
+            var acknowledged = new ClientBulkWriteResult
+            {
+                Acknowledged = true,
+                InsertedCount = 1,
+                InsertResults = insertResults,
+                UpdateResults = new Dictionary<int, BulkWriteUpdateResult>(),
+                DeleteResults = new Dictionary<int, BulkWriteDeleteResult>()
+            };
+            acknowledged.InsertedCount.Should().Be(1);
+            acknowledged.InsertResults.Should().BeSameAs(insertResults);
+
+            // a hand-built acknowledged result that omits them returns null as before (the hybrid invariant's exception)
+            var handBuilt = new ClientBulkWriteResult { Acknowledged = true };
+            handBuilt.InsertResults.Should().BeNull();
+            handBuilt.UpdateResults.Should().BeNull();
+            handBuilt.DeleteResults.Should().BeNull();
+        }
+
+        // ---- ClientBulkWriteOptions ----
+
+        [Fact]
+        public void ClientBulkWriteOptions_optional_members_should_be_nullable()
+        {
+            var type = typeof(ClientBulkWriteOptions);
+            AssertReadWrite(type, "Comment", NullabilityState.Nullable);
+            AssertReadWrite(type, "Let", NullabilityState.Nullable);
+            AssertReadWrite(type, "WriteConcern", NullabilityState.Nullable);
+            var ctor = Constructor(type, typeof(bool), typeof(bool?), typeof(bool), typeof(WriteConcern), typeof(BsonDocument), typeof(BsonValue));
+            Param(ctor, 3).WriteState.Should().Be(NullabilityState.Nullable);
+            Param(ctor, 4).WriteState.Should().Be(NullabilityState.Nullable);
+            Param(ctor, 5).WriteState.Should().Be(NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void ClientBulkWriteOptions_behavior_should_be_unchanged()
+        {
+            var defaults = new ClientBulkWriteOptions();
+            defaults.IsOrdered.Should().BeTrue();
+            defaults.VerboseResult.Should().BeFalse();
+            defaults.BypassDocumentValidation.Should().NotHaveValue();
+            defaults.Comment.Should().BeNull();
+            defaults.Let.Should().BeNull();
+            defaults.WriteConcern.Should().BeNull();
+
+            var explicitNulls = new ClientBulkWriteOptions(false, null, true, null, null, null);
+            explicitNulls.IsOrdered.Should().BeFalse();
+            explicitNulls.VerboseResult.Should().BeTrue();
+            explicitNulls.Comment.Should().BeNull();
+            explicitNulls.Let.Should().BeNull();
+            explicitNulls.WriteConcern.Should().BeNull();
+
+            var values = new ClientBulkWriteOptions(true, true, false, WriteConcern.WMajority, new BsonDocument("x", 1), "c") { Comment = null };
+            values.WriteConcern.Should().Be(WriteConcern.WMajority);
+            values.Comment.Should().BeNull();
+        }
+
+        // ---- ClientBulkWriteException ----
+
+        [Fact]
+        public void ClientBulkWriteException_should_have_a_nullable_partial_result_and_write_concern_errors()
+        {
+            var type = typeof(ClientBulkWriteException);
+            var ctor = Constructor(type, typeof(ConnectionId), typeof(string), typeof(IReadOnlyDictionary<int, WriteError>), typeof(ClientBulkWriteResult), typeof(IReadOnlyList<MongoWriteConcernException>), typeof(Exception));
+            AssertParams(ctor, new[] { NullabilityState.NotNull, NullabilityState.Nullable, NullabilityState.NotNull, NullabilityState.Nullable, NullabilityState.Nullable, NullabilityState.Nullable });
+            Param(ctor, 2).GenericTypeArguments[1].WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 4).GenericTypeArguments[0].WriteState.Should().Be(NullabilityState.NotNull);
+            AssertReadWrite(type, "PartialResult", NullabilityState.Nullable);
+            Property(type, "WriteConcernErrors").ReadState.Should().Be(NullabilityState.Nullable);
+            Property(type, "WriteConcernErrors").GenericTypeArguments[0].ReadState.Should().Be(NullabilityState.NotNull);
+            Property(type, "WriteErrors").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(type, "WriteErrors").GenericTypeArguments[1].ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void ClientBulkWriteException_behavior_should_be_unchanged()
+        {
+            var writeErrors = new Dictionary<int, WriteError>();
+            AssertThrowsArgumentNull("connectionId", () => new ClientBulkWriteException(null, "m", writeErrors, null));
+
+            // the first throw site passes a null partial result when no batch completed; writeConcernErrors defaults to null
+            var exception = new ClientBulkWriteException(__connectionId, null, writeErrors, null);
+            exception.PartialResult.Should().BeNull();
+            exception.WriteConcernErrors.Should().BeNull();
+            exception.WriteErrors.Should().BeSameAs(writeErrors);
+            exception.ErrorLabels.Should().BeEmpty();
+            exception.InnerException.Should().BeNull();
+
+            // labels are copied from a MongoException inner exception and from each write concern error
+            var inner = new MongoException("inner");
+            inner.AddErrorLabel("InnerLabel");
+            var writeConcernError = new MongoWriteConcernException(__connectionId, "wce", new WriteConcernResult(new BsonDocument("ok", 1)));
+            writeConcernError.AddErrorLabel("ConcernLabel");
+            var partialResult = new ClientBulkWriteResult { Acknowledged = false };
+            var full = new ClientBulkWriteException(__connectionId, "m", writeErrors, partialResult, new[] { writeConcernError }, inner);
+            full.PartialResult.Should().BeSameAs(partialResult);
+            full.WriteConcernErrors.Should().ContainSingle();
+            full.ErrorLabels.Should().BeEquivalentTo("InnerLabel", "ConcernLabel");
+            new ClientBulkWriteException(__connectionId, "m", writeErrors, null) { PartialResult = partialResult }.PartialResult.Should().BeSameAs(partialResult);
+
+            // writeErrors is unguarded (every throw site passes the operation's error dictionary); a null is stored as before
+            new ClientBulkWriteException(__connectionId, "m", null, null).WriteErrors.Should().BeNull();
         }
     }
 }

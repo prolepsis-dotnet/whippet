@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Bson;
 
 namespace MongoDB.Driver
@@ -35,6 +37,6 @@ namespace MongoDB.Driver
         /// <summary>
         /// The _id field of the upserted document if an upsert occurred.
         /// </summary>
-        public BsonValue UpsertedId { get; init; }
+        public BsonValue? UpsertedId { get; init; }
     }
 }

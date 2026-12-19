@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -47,9 +49,9 @@ namespace MongoDB.Driver
             bool isOrdered,
             bool? bypassDocumentValidation,
             bool verboseResult,
-            WriteConcern writeConcern,
-            BsonDocument let,
-            BsonValue comment)
+            WriteConcern? writeConcern,
+            BsonDocument? let,
+            BsonValue? comment)
         {
             IsOrdered = isOrdered;
             BypassDocumentValidation = bypassDocumentValidation;
@@ -67,7 +69,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Comment.
         /// </summary>
-        public BsonValue Comment { get; set; }
+        public BsonValue? Comment { get; set; }
 
         /// <summary>
         /// A value indicating is bulk requests are fulfilled in order.
@@ -77,7 +79,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Let document.
         /// </summary>
-        public BsonDocument Let { get; set; }
+        public BsonDocument? Let { get; set; }
 
         /// <summary>
         /// Gets or sets the operation timeout.
@@ -97,6 +99,6 @@ namespace MongoDB.Driver
         /// <summary>
         /// The write concern to use for this bulk write.
         /// </summary>
-        public WriteConcern WriteConcern { get; set; }
+        public WriteConcern? WriteConcern { get; set; }
     }
 }

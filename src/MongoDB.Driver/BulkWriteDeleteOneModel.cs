@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
@@ -35,8 +37,8 @@ namespace MongoDB.Driver
         public BulkWriteDeleteOneModel(
             string collectionNamespace,
             FilterDefinition<TDocument> filter,
-            Collation collation = null,
-            BsonValue hint = null)
+            Collation? collation = null,
+            BsonValue? hint = null)
             : this(CollectionNamespace.FromFullName(collectionNamespace), filter, collation, hint)
         {
         }
@@ -51,8 +53,8 @@ namespace MongoDB.Driver
         public BulkWriteDeleteOneModel(
             CollectionNamespace collectionNamespace,
             FilterDefinition<TDocument> filter,
-            Collation collation = null,
-            BsonValue hint = null)
+            Collation? collation = null,
+            BsonValue? hint = null)
             : base(collectionNamespace)
         {
             Filter = Ensure.IsNotNull(filter, nameof(filter));
@@ -63,7 +65,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Specifies a collation.
         /// </summary>
-        public Collation Collation { get; init; }
+        public Collation? Collation { get; init; }
 
         /// <summary>
         /// The filter to apply.
@@ -73,7 +75,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// The index to use.
         /// </summary>
-        public BsonValue Hint { get; init; }
+        public BsonValue? Hint { get; init; }
 
         internal override bool IsMulti => false;
 

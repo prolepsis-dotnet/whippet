@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 
@@ -26,6 +28,6 @@ namespace MongoDB.Driver
         /// <summary>
         /// The id of the inserted document.
         /// </summary>
-        public object DocumentId { get; init; }
+        public object? DocumentId { get; init; }
     }
 }

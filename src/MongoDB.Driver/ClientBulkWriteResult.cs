@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -30,9 +32,9 @@ namespace MongoDB.Driver
         private readonly long _matchedCount;
         private readonly long _modifiedCount;
         private readonly long _deletedCount;
-        private readonly IReadOnlyDictionary<int, BulkWriteInsertOneResult> _insertResults;
-        private readonly IReadOnlyDictionary<int, BulkWriteUpdateResult> _updateResults;
-        private readonly IReadOnlyDictionary<int, BulkWriteDeleteResult> _deleteResults;
+        private readonly IReadOnlyDictionary<int, BulkWriteInsertOneResult>? _insertResults;
+        private readonly IReadOnlyDictionary<int, BulkWriteUpdateResult>? _updateResults;
+        private readonly IReadOnlyDictionary<int, BulkWriteDeleteResult>? _deleteResults;
 
         /// <summary>
         /// Indicates whether this bulk write result was acknowledged.
@@ -93,7 +95,7 @@ namespace MongoDB.Driver
         /// </summary>
         public IReadOnlyDictionary<int, BulkWriteInsertOneResult> InsertResults
         {
-            get => ThrowIfNotAcknowledged(_insertResults);
+            get => ThrowIfNotAcknowledged(_insertResults!); // invariant: the only product creator, ClientBulkWriteOperation.ToClientBulkWriteResult, sets all three result dictionaries on every acknowledged result (empty without VerboseResult), and an unacknowledged result throws here; exception: a hand-built acknowledged result that omits it returns null as before
             init => _insertResults = value;
         }
 
@@ -102,7 +104,7 @@ namespace MongoDB.Driver
         /// </summary>
         public IReadOnlyDictionary<int, BulkWriteUpdateResult> UpdateResults
         {
-            get => ThrowIfNotAcknowledged(_updateResults);
+            get => ThrowIfNotAcknowledged(_updateResults!); // invariant: the only product creator, ClientBulkWriteOperation.ToClientBulkWriteResult, sets all three result dictionaries on every acknowledged result (empty without VerboseResult), and an unacknowledged result throws here; exception: a hand-built acknowledged result that omits it returns null as before
             init => _updateResults = value;
         }
 
@@ -111,11 +113,11 @@ namespace MongoDB.Driver
         /// </summary>
         public IReadOnlyDictionary<int, BulkWriteDeleteResult> DeleteResults
         {
-            get => ThrowIfNotAcknowledged(_deleteResults);
+            get => ThrowIfNotAcknowledged(_deleteResults!); // invariant: the only product creator, ClientBulkWriteOperation.ToClientBulkWriteResult, sets all three result dictionaries on every acknowledged result (empty without VerboseResult), and an unacknowledged result throws here; exception: a hand-built acknowledged result that omits it returns null as before
             init => _deleteResults = value;
         }
 
-        private TValue ThrowIfNotAcknowledged<TValue>(TValue value, [CallerMemberName] string callerMethod = null)
+        private TValue ThrowIfNotAcknowledged<TValue>(TValue value, [CallerMemberName] string? callerMethod = null)
             => _acknowledged ? value : throw new NotSupportedException($"Only acknowledged writes support the {callerMethod} property.");
     }
 }
