@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 
@@ -25,21 +27,21 @@ namespace MongoDB.Driver
     {
         private bool? _background;
         private int? _bits;
-        private Collation _collation;
-        private string _defaultLanguage;
+        private Collation? _collation;
+        private string? _defaultLanguage;
         private TimeSpan? _expireAfter;
         private bool? _hidden;
-        private string _languageOverride;
+        private string? _languageOverride;
         private double? _max;
         private double? _min;
-        private string _name;
+        private string? _name;
         private bool? _sparse;
         private int? _sphereIndexVersion;
-        private BsonDocument _storageEngine;
+        private BsonDocument? _storageEngine;
         private int? _textIndexVersion;
         private bool? _unique;
         private int? _version;
-        private BsonDocument _weights;
+        private BsonDocument? _weights;
 
         /// <summary>
         /// Gets or sets a value indicating whether to create the index in the background.
@@ -62,7 +64,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
-        public Collation Collation
+        public Collation? Collation
         {
             get { return _collation; }
             set { _collation = value; }
@@ -71,7 +73,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the default language.
         /// </summary>
-        public string DefaultLanguage
+        public string? DefaultLanguage
         {
             get { return _defaultLanguage; }
             set { _defaultLanguage = value; }
@@ -98,7 +100,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the language override.
         /// </summary>
-        public string LanguageOverride
+        public string? LanguageOverride
         {
             get { return _languageOverride; }
             set { _languageOverride = value; }
@@ -125,7 +127,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the index name.
         /// </summary>
-        public string Name
+        public string? Name
         {
             get { return _name; }
             set { _name = value; }
@@ -152,7 +154,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the storage engine options.
         /// </summary>
-        public BsonDocument StorageEngine
+        public BsonDocument? StorageEngine
         {
             get { return _storageEngine; }
             set { _storageEngine = value; }
@@ -188,7 +190,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the weights for text indexes.
         /// </summary>
-        public BsonDocument Weights
+        public BsonDocument? Weights
         {
             get { return _weights; }
             set { _weights = value; }
@@ -202,7 +204,7 @@ namespace MongoDB.Driver
     public class CreateIndexOptions<TDocument> : CreateIndexOptions
     {
         #region static
-        internal static CreateIndexOptions<TDocument> CoercedFrom(CreateIndexOptions options)
+        internal static CreateIndexOptions<TDocument>? CoercedFrom(CreateIndexOptions? options)
         {
             if (options == null)
             {
@@ -237,13 +239,13 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        private FilterDefinition<TDocument> _partialFilterExpression;
-        private ProjectionDefinition<TDocument> _wildcardProjection;
+        private FilterDefinition<TDocument>? _partialFilterExpression;
+        private ProjectionDefinition<TDocument>? _wildcardProjection;
 
         /// <summary>
         /// Gets or sets the partial filter expression.
         /// </summary>
-        public FilterDefinition<TDocument> PartialFilterExpression
+        public FilterDefinition<TDocument>? PartialFilterExpression
         {
             get { return _partialFilterExpression; }
             set { _partialFilterExpression = value; }
@@ -252,7 +254,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the wildcard projection.
         /// </summary>
-        public ProjectionDefinition<TDocument> WildcardProjection
+        public ProjectionDefinition<TDocument>? WildcardProjection
         {
             get { return _wildcardProjection; }
             set { _wildcardProjection = value; }

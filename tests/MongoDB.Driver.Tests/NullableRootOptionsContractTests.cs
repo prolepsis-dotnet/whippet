@@ -24,6 +24,7 @@ using System.Net;
 using System.Reflection;
 using FluentAssertions;
 using MongoDB.Bson;
+using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Core.Clusters;
@@ -1154,6 +1155,291 @@ namespace MongoDB.Driver.Tests
             ((MapReduceOutputOptions.CollectionOutput)MapReduceOutputOptions.Reduce("out", null)).DatabaseName.Should().BeNull();
         }
 #pragma warning restore CS0618
+
+        // ---- Collection, view, index and listing options ----
+
+        // Every reference-type option below is null until set and has an unguarded setter, so it is X? (no [DisallowNull]).
+        public static IEnumerable<object[]> CollectionAndIndexOptionalReferenceMembers() => new[]
+        {
+            new object[] { typeof(CreateCollectionOptions), new[] { "ChangeStreamPreAndPostImagesOptions", "Collation", "EncryptedFields", "IndexOptionDefaults", "SerializerRegistry", "StorageEngine", "TimeSeriesOptions" } },
+            new object[] { typeof(CreateCollectionOptions<BsonDocument>), new[] { "ChangeStreamPreAndPostImagesOptions", "Collation", "EncryptedFields", "IndexOptionDefaults", "SerializerRegistry", "StorageEngine", "TimeSeriesOptions", "ClusteredIndex", "DocumentSerializer", "Validator" } },
+            new object[] { typeof(CreateViewOptions<BsonDocument>), new[] { "Collation", "DocumentSerializer", "SerializerRegistry" } },
+            new object[] { typeof(CreateIndexOptions), new[] { "Collation", "DefaultLanguage", "LanguageOverride", "Name", "StorageEngine", "Weights" } },
+            new object[] { typeof(CreateIndexOptions<BsonDocument>), new[] { "Collation", "DefaultLanguage", "LanguageOverride", "Name", "StorageEngine", "Weights", "PartialFilterExpression", "WildcardProjection" } },
+            new object[] { typeof(IndexOptionDefaults), new[] { "StorageEngine" } },
+            new object[] { typeof(ClusteredIndexOptions<BsonDocument>), new[] { "Name" } },
+            new object[] { typeof(CreateManyIndexesOptions), new[] { "Comment", "CommitQuorum" } },
+            new object[] { typeof(CreateOneIndexOptions), new[] { "CommitQuorum" } },
+            new object[] { typeof(DropCollectionOptions), new[] { "EncryptedFields" } },
+            new object[] { typeof(DropIndexOptions), new[] { "Comment" } },
+            new object[] { typeof(ListCollectionNamesOptions), new[] { "Comment", "Filter" } },
+            new object[] { typeof(ListCollectionsOptions), new[] { "Comment", "Filter" } },
+            new object[] { typeof(ListDatabaseNamesOptions), new[] { "Comment", "Filter" } },
+            new object[] { typeof(ListDatabasesOptions), new[] { "Comment", "Filter" } },
+            new object[] { typeof(ListIndexesOptions), new[] { "Comment" } }
+        };
+
+        private static object CollectionAndIndexSampleValue(Type type)
+        {
+            if (type == typeof(ChangeStreamPreAndPostImagesOptions)) { return new ChangeStreamPreAndPostImagesOptions { Enabled = true }; }
+            if (type == typeof(IndexOptionDefaults)) { return new IndexOptionDefaults(); }
+            if (type == typeof(IBsonSerializerRegistry)) { return new BsonSerializerRegistry(); }
+            if (type == typeof(TimeSeriesOptions)) { return new TimeSeriesOptions("time"); }
+            if (type == typeof(ClusteredIndexOptions<BsonDocument>)) { return new ClusteredIndexOptions<BsonDocument>(); }
+            if (type == typeof(ProjectionDefinition<BsonDocument>)) { return new BsonDocumentProjectionDefinition<BsonDocument>(new BsonDocument("x", 1)); }
+            if (type == typeof(CreateIndexCommitQuorum)) { return CreateIndexCommitQuorum.Majority; }
+            return SampleValue(type);
+        }
+
+        [Theory]
+        [MemberData(nameof(CollectionAndIndexOptionalReferenceMembers))]
+        public void Collection_and_index_options_optional_reference_members_should_be_nullable(Type type, string[] names)
+        {
+            foreach (var name in names)
+            {
+                AssertReadWrite(type, name, NullabilityState.Nullable);
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(CollectionAndIndexOptionalReferenceMembers))]
+        public void Collection_and_index_options_optional_reference_members_should_be_null_until_set_and_round_trip_null(Type type, string[] names)
+        {
+            var subject = Activator.CreateInstance(type);
+            foreach (var name in names)
+            {
+                var property = type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+                property.GetValue(subject).Should().BeNull($"{type.Name}.{name} is unset on a fresh instance");
+
+                var value = CollectionAndIndexSampleValue(property.PropertyType);
+                property.SetValue(subject, value);
+                property.GetValue(subject).Should().BeSameAs(value);
+                property.SetValue(subject, null); // the setter does not guard
+                property.GetValue(subject).Should().BeNull($"{type.Name}.{name} accepts null");
+            }
+        }
+
+        [Fact]
+        public void Collection_and_index_options_value_type_members_should_keep_their_defaults_and_guards()
+        {
+            new ClusteredIndexOptions<BsonDocument>().Unique.Should().BeTrue();
+            new CreateCollectionOptions().Capped.Should().NotHaveValue();
+            new CreateIndexOptions().Unique.Should().NotHaveValue();
+            new ListDatabasesOptions().NameOnly.Should().NotHaveValue();
+            new RenameCollectionOptions().DropTarget.Should().NotHaveValue();
+
+            // the only setter guards are on TimeSpan? (MaxTime); null is allowed, negative values throw
+            Record.Exception(() => new CreateManyIndexesOptions { MaxTime = TimeSpan.FromSeconds(-1) }).Should().BeOfType<ArgumentOutOfRangeException>();
+            Record.Exception(() => new CreateOneIndexOptions { MaxTime = TimeSpan.FromSeconds(-1) }).Should().BeOfType<ArgumentOutOfRangeException>();
+            Record.Exception(() => new DropIndexOptions { MaxTime = TimeSpan.FromSeconds(-1) }).Should().BeOfType<ArgumentOutOfRangeException>();
+            new CreateManyIndexesOptions { MaxTime = null }.MaxTime.Should().NotHaveValue();
+        }
+
+        [Fact]
+        public void CreateCollectionOptions_Clone_and_CoercedFrom_should_have_non_null_clones_and_nullable_coercion()
+        {
+            Return(Method(typeof(CreateCollectionOptions), "Clone")).ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(typeof(CreateCollectionOptions<BsonDocument>), "Clone")).ReadState.Should().Be(NullabilityState.NotNull);
+
+            var coercedFrom = Method(typeof(CreateCollectionOptions<BsonDocument>), "CoercedFrom", typeof(CreateCollectionOptions));
+            Param(coercedFrom, 0).WriteState.Should().Be(NullabilityState.Nullable);
+            Return(coercedFrom).ReadState.Should().Be(NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void CreateCollectionOptions_Clone_and_CoercedFrom_behavior_should_be_unchanged()
+        {
+            // Clone of a fresh (all unset) instance keeps every member unset
+            var emptyClone = new CreateCollectionOptions().Clone();
+            emptyClone.Should().BeOfType<CreateCollectionOptions>();
+            emptyClone.Collation.Should().BeNull();
+            emptyClone.StorageEngine.Should().BeNull();
+            var emptyGenericClone = (CreateCollectionOptions<BsonDocument>)new CreateCollectionOptions<BsonDocument>().Clone();
+            emptyGenericClone.ClusteredIndex.Should().BeNull();
+            emptyGenericClone.DocumentSerializer.Should().BeNull();
+            emptyGenericClone.Validator.Should().BeNull();
+            emptyGenericClone.TimeSeriesOptions.Should().BeNull();
+
+            var collation = new Collation("en");
+            var validator = Filter();
+            var clusteredIndex = new ClusteredIndexOptions<BsonDocument>();
+            var generic = new CreateCollectionOptions<BsonDocument> { Collation = collation, Validator = validator, ClusteredIndex = clusteredIndex, Capped = true };
+            var genericClone = (CreateCollectionOptions<BsonDocument>)generic.Clone();
+            genericClone.Should().NotBeSameAs(generic);
+            genericClone.Collation.Should().BeSameAs(collation);
+            genericClone.Validator.Should().BeSameAs(validator);
+            genericClone.ClusteredIndex.Should().BeSameAs(clusteredIndex);
+            genericClone.Capped.Should().BeTrue();
+
+            // CoercedFrom: null in, null out; a non-generic instance is copied; a generic instance is returned as is
+            CreateCollectionOptions<BsonDocument>.CoercedFrom(null).Should().BeNull();
+            var coerced = CreateCollectionOptions<BsonDocument>.CoercedFrom(new CreateCollectionOptions { Collation = collation });
+            coerced.Collation.Should().BeSameAs(collation);
+            coerced.StorageEngine.Should().BeNull();
+            coerced.Validator.Should().BeNull();
+            CreateCollectionOptions<BsonDocument>.CoercedFrom(generic).Should().BeSameAs(generic);
+        }
+
+        [Fact]
+        public void CreateIndexOptions_CoercedFrom_should_accept_and_return_null()
+        {
+            var coercedFrom = Method(typeof(CreateIndexOptions<BsonDocument>), "CoercedFrom", typeof(CreateIndexOptions));
+            Param(coercedFrom, 0).WriteState.Should().Be(NullabilityState.Nullable);
+            Return(coercedFrom).ReadState.Should().Be(NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void CreateIndexOptions_CoercedFrom_behavior_should_be_unchanged()
+        {
+            CreateIndexOptions<BsonDocument>.CoercedFrom(null).Should().BeNull();
+            var coerced = CreateIndexOptions<BsonDocument>.CoercedFrom(new CreateIndexOptions { Name = "x_1", Unique = true });
+            coerced.Name.Should().Be("x_1");
+            coerced.Unique.Should().BeTrue();
+            coerced.Weights.Should().BeNull();
+            coerced.PartialFilterExpression.Should().BeNull();
+            var generic = new CreateIndexOptions<BsonDocument>();
+            CreateIndexOptions<BsonDocument>.CoercedFrom(generic).Should().BeSameAs(generic);
+        }
+
+        [Fact]
+        public void CreateIndexModel_should_have_guarded_keys_and_nullable_options()
+        {
+            var type = typeof(CreateIndexModel<BsonDocument>);
+            var ctor = Constructor(type, typeof(IndexKeysDefinition<BsonDocument>), typeof(CreateIndexOptions));
+            Param(ctor, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 1).WriteState.Should().Be(NullabilityState.Nullable);
+            Property(type, "Keys").ReadState.Should().Be(NullabilityState.NotNull);
+            // Options is CoercedFrom(options), which returns null for omitted options
+            Property(type, "Options").ReadState.Should().Be(NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void CreateIndexModel_behavior_should_be_unchanged()
+        {
+            var keys = new BsonDocumentIndexKeysDefinition<BsonDocument>(new BsonDocument("x", 1));
+            AssertThrowsArgumentNull("keys", () => new CreateIndexModel<BsonDocument>(null));
+
+            var withoutOptions = new CreateIndexModel<BsonDocument>(keys);
+            withoutOptions.Keys.Should().BeSameAs(keys);
+            withoutOptions.Options.Should().BeNull();
+            new CreateIndexModel<BsonDocument>(keys, null).Options.Should().BeNull();
+
+            var coerced = new CreateIndexModel<BsonDocument>(keys, new CreateIndexOptions { Name = "x_1" }).Options;
+            coerced.Should().BeOfType<CreateIndexOptions<BsonDocument>>();
+            coerced.Name.Should().Be("x_1");
+            var generic = new CreateIndexOptions<BsonDocument>();
+            new CreateIndexModel<BsonDocument>(keys, generic).Options.Should().BeSameAs(generic);
+        }
+
+        [Fact]
+        public void ClusteredIndexOptions_should_have_a_defaulted_key_and_a_nullable_name()
+        {
+            var type = typeof(ClusteredIndexOptions<BsonDocument>);
+            // Key is initialized to { _id : 1 } by the constructor and rendered unchecked
+            AssertReadWrite(type, "Key", NullabilityState.NotNull);
+            AssertReadWrite(type, "Name", NullabilityState.Nullable);
+
+            var render = Method(type, "Render", typeof(IBsonSerializer<BsonDocument>), typeof(IBsonSerializerRegistry), typeof(ExpressionTranslationOptions));
+            Param(render, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(render, 1).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(render, 2).WriteState.Should().Be(NullabilityState.Nullable);
+            Return(render).ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void ClusteredIndexOptions_behavior_should_be_unchanged()
+        {
+            var subject = new ClusteredIndexOptions<BsonDocument>();
+            subject.Key.Should().NotBeNull();
+            subject.Name.Should().BeNull();
+            subject.Unique.Should().BeTrue();
+
+            var registry = BsonSerializer.SerializerRegistry;
+            var rendered = subject.Render(BsonDocumentSerializer.Instance, registry, null);
+            rendered.Should().Be(BsonDocument.Parse("{ key : { _id : 1 }, unique : true }"));
+
+            subject.Name = "clustered";
+            subject.Render(BsonDocumentSerializer.Instance, registry, new ExpressionTranslationOptions())["name"].Should().Be((BsonValue)"clustered");
+        }
+
+        [Fact]
+        public void ChangeStreamPreAndPostImagesOptions_should_follow_the_BsonDocumentBackedClass_decisions()
+        {
+            var type = typeof(ChangeStreamPreAndPostImagesOptions);
+            Param(Constructor(type, typeof(BsonDocument)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(type, "BackingDocument").ReadState.Should().Be(NullabilityState.NotNull);
+
+            var serializerType = typeof(ChangeStreamPreAndPostImagesOptionsSerializer);
+            serializerType.BaseType.Should().Be(typeof(BsonDocumentBackedClassSerializer<ChangeStreamPreAndPostImagesOptions>));
+            // ClassSerializerBase<TValue> maps BSON null to C# null, so TValue is declared nullable (ChangeStreamDocumentSerializer precedent)
+            BaseTypeFlag(serializerType, 1).Should().Be(2, "the serializer should derive from BsonDocumentBackedClassSerializer<ChangeStreamPreAndPostImagesOptions?>");
+            Property(serializerType, "Instance").ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(serializerType, "CreateInstance", typeof(BsonDocument))).ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void ChangeStreamPreAndPostImagesOptions_behavior_should_be_unchanged()
+        {
+            AssertThrowsArgumentNull("backingDocument", () => new ChangeStreamPreAndPostImagesOptions(null));
+            var subject = new ChangeStreamPreAndPostImagesOptions();
+            subject.Enabled.Should().BeFalse();
+            subject.BackingDocument.Should().Be(new BsonDocument());
+            subject.Enabled = true;
+            subject.BackingDocument.Should().Be(new BsonDocument("enabled", true));
+
+            var serializer = ChangeStreamPreAndPostImagesOptionsSerializer.Instance;
+            using (var documentReader = new BsonDocumentReader(new BsonDocument("enabled", true)))
+            {
+                var deserialized = serializer.Deserialize(BsonDeserializationContext.CreateRoot(documentReader));
+                deserialized.Enabled.Should().BeTrue();
+            }
+            subject.ToBsonDocument(serializer).Should().Be(new BsonDocument("enabled", true));
+
+            // BSON null maps to a null instance (ClassSerializerBase)
+            using var reader = new BsonDocumentReader(new BsonDocument("v", BsonNull.Value));
+            reader.ReadStartDocument();
+            reader.ReadName("v");
+            serializer.Deserialize(BsonDeserializationContext.CreateRoot(reader)).Should().BeNull();
+        }
+
+        [Fact]
+        public void IndexOptionDefaults_ToBsonDocument_should_be_non_null()
+        {
+            Return(Method(typeof(IndexOptionDefaults), "ToBsonDocument")).ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void IndexOptionDefaults_ToBsonDocument_behavior_should_be_unchanged()
+        {
+            new IndexOptionDefaults().ToBsonDocument().Should().Be(new BsonDocument());
+            var storageEngine = new BsonDocument("wiredTiger", new BsonDocument());
+            new IndexOptionDefaults { StorageEngine = storageEngine }.ToBsonDocument().Should().Be(new BsonDocument("storageEngine", storageEngine));
+        }
+
+        // Reads one flag of the compiler-emitted NullableAttribute on a type (position 0 is the base type itself,
+        // position 1 its first type argument), falling back to NullableContextAttribute (0 = oblivious).
+        private static byte BaseTypeFlag(Type type, int position)
+        {
+            var attribute = type.CustomAttributes.SingleOrDefault(a => a.AttributeType.FullName == "System.Runtime.CompilerServices.NullableAttribute");
+            if (attribute != null)
+            {
+                var argument = attribute.ConstructorArguments[0];
+                return argument.Value is byte b
+                    ? b
+                    : (byte)((IReadOnlyCollection<CustomAttributeTypedArgument>)argument.Value).ElementAt(position).Value;
+            }
+
+            for (var current = type; current != null; current = current.DeclaringType)
+            {
+                var context = current.CustomAttributes.SingleOrDefault(a => a.AttributeType.FullName == "System.Runtime.CompilerServices.NullableContextAttribute");
+                if (context != null)
+                {
+                    return (byte)context.ConstructorArguments[0].Value;
+                }
+            }
+
+            return 0;
+        }
     }
 }
 #endif

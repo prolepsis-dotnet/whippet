@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -24,13 +26,13 @@ namespace MongoDB.Driver
     /// </summary>
     public class DropCollectionOptions
     {
-        private BsonDocument _encryptedFields;
+        private BsonDocument? _encryptedFields;
         private TimeSpan? _timeout;
 
         /// <summary>
         /// Gets or sets encrypted fields.
         /// </summary>
-        public BsonDocument EncryptedFields
+        public BsonDocument? EncryptedFields
         {
             get { return _encryptedFields; }
             set { _encryptedFields = value; }

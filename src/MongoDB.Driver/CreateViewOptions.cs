@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
@@ -25,9 +27,9 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the documents.</typeparam>
     public class CreateViewOptions<TDocument>
     {
-        private Collation _collation;
-        private IBsonSerializer<TDocument> _documentSerializer;
-        private IBsonSerializerRegistry _serializerRegistry;
+        private Collation? _collation;
+        private IBsonSerializer<TDocument>? _documentSerializer;
+        private IBsonSerializerRegistry? _serializerRegistry;
         private TimeSpan? _timeout;
 
         /// <summary>
@@ -36,7 +38,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The collation.
         /// </value>
-        public Collation Collation
+        public Collation? Collation
         {
             get { return _collation; }
             set { _collation = value; }
@@ -48,7 +50,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The document serializer.
         /// </value>
-        public IBsonSerializer<TDocument> DocumentSerializer
+        public IBsonSerializer<TDocument>? DocumentSerializer
         {
             get { return _documentSerializer; }
             set { _documentSerializer = value; }
@@ -60,7 +62,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The serializer registry.
         /// </value>
-        public IBsonSerializerRegistry SerializerRegistry
+        public IBsonSerializerRegistry? SerializerRegistry
         {
             get { return _serializerRegistry; }
             set { _serializerRegistry = value; }

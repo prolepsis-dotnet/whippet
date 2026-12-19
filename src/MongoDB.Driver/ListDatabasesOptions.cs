@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -25,8 +27,8 @@ namespace MongoDB.Driver
     public sealed class ListDatabasesOptions
     {
         private bool? _authorizedDatabases;
-        private BsonValue _comment;
-        private FilterDefinition<BsonDocument> _filter;
+        private BsonValue? _comment;
+        private FilterDefinition<BsonDocument>? _filter;
         private bool? _nameOnly;
         private TimeSpan? _timeout;
 
@@ -42,7 +44,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the comment.
         /// </summary>
-        public BsonValue Comment
+        public BsonValue? Comment
         {
             get { return _comment; }
             set { _comment = value; }
@@ -51,7 +53,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the filter.
         /// </summary>
-        public FilterDefinition<BsonDocument> Filter
+        public FilterDefinition<BsonDocument>? Filter
         {
             get { return _filter; }
             set { _filter = value; }

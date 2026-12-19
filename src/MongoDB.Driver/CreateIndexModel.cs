@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Driver.Core.Misc;
 
 namespace MongoDB.Driver
@@ -24,14 +26,14 @@ namespace MongoDB.Driver
     public sealed class CreateIndexModel<TDocument>
     {
         private readonly IndexKeysDefinition<TDocument> _keys;
-        private readonly CreateIndexOptions<TDocument> _options;
+        private readonly CreateIndexOptions<TDocument>? _options;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="CreateIndexModel{TDocument}"/> class.
         /// </summary>
         /// <param name="keys">The keys.</param>
         /// <param name="options">The options.</param>
-        public CreateIndexModel(IndexKeysDefinition<TDocument> keys, CreateIndexOptions options = null)
+        public CreateIndexModel(IndexKeysDefinition<TDocument> keys, CreateIndexOptions? options = null)
         {
             _keys = Ensure.IsNotNull(keys, nameof(keys));
             _options = CreateIndexOptions<TDocument>.CoercedFrom(options);
@@ -48,7 +50,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the options.
         /// </summary>
-        public CreateIndexOptions<TDocument> Options
+        public CreateIndexOptions<TDocument>? Options
         {
             get { return _options; }
         }

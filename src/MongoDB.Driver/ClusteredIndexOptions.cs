@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
@@ -25,7 +27,7 @@ namespace MongoDB.Driver
     public class ClusteredIndexOptions<TDocument>
     {
         private IndexKeysDefinition<TDocument> _key;
-        private string _name;
+        private string? _name;
         private bool _unique;
 
         /// <summary>
@@ -49,7 +51,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the index name.
         /// </summary>
-        public string Name
+        public string? Name
         {
             get => _name;
             set => _name = value;
@@ -64,7 +66,7 @@ namespace MongoDB.Driver
             set => _unique = value;
         }
 
-        internal BsonDocument Render(IBsonSerializer<TDocument> documentSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions translationOptions)
+        internal BsonDocument Render(IBsonSerializer<TDocument> documentSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions? translationOptions)
         {
             return new BsonDocument {
                 { "key", _key.Render(new(documentSerializer, serializerRegistry, translationOptions: translationOptions)) },

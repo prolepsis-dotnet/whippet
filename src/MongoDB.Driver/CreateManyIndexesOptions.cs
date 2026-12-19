@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -24,8 +26,8 @@ namespace MongoDB.Driver
     /// </summary>
     public class CreateManyIndexesOptions
     {
-        private BsonValue _comment;
-        private CreateIndexCommitQuorum _commitQuorum;
+        private BsonValue? _comment;
+        private CreateIndexCommitQuorum? _commitQuorum;
         private TimeSpan? _maxTime;
         private TimeSpan? _timeout;
 
@@ -33,7 +35,7 @@ namespace MongoDB.Driver
         /// Gets or sets the comment.
         /// </summary>
         /// <value> The comment.</value>
-        public BsonValue Comment
+        public BsonValue? Comment
         {
             get { return _comment; }
             set { _comment = value; }
@@ -43,7 +45,7 @@ namespace MongoDB.Driver
         /// Gets or sets the commit quorum.
         /// </summary>
         /// <value>The commit quorum.</value>
-        public CreateIndexCommitQuorum CommitQuorum
+        public CreateIndexCommitQuorum? CommitQuorum
         {
             get { return _commitQuorum; }
             set { _commitQuorum = value; }

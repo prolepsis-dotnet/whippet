@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Driver.Core.Misc;
 
@@ -23,7 +25,7 @@ namespace MongoDB.Driver
     /// </summary>
     public class CreateOneIndexOptions
     {
-        private CreateIndexCommitQuorum _commitQuorum;
+        private CreateIndexCommitQuorum? _commitQuorum;
         private TimeSpan? _maxTime;
         private TimeSpan? _timeout;
 
@@ -31,7 +33,7 @@ namespace MongoDB.Driver
         /// Gets or sets the commit quorum.
         /// </summary>
         /// <value>The commit quorum.</value>
-        public CreateIndexCommitQuorum CommitQuorum
+        public CreateIndexCommitQuorum? CommitQuorum
         {
             get { return _commitQuorum; }
             set { _commitQuorum = value; }

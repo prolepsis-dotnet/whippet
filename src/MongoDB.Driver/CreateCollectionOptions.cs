@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -26,24 +28,24 @@ namespace MongoDB.Driver
     public class CreateCollectionOptions
     {
         private bool? _capped;
-        private ChangeStreamPreAndPostImagesOptions _changeStreamPreAndPostImagesOptions;
-        private Collation _collation;
-        private BsonDocument _encryptedFields;
+        private ChangeStreamPreAndPostImagesOptions? _changeStreamPreAndPostImagesOptions;
+        private Collation? _collation;
+        private BsonDocument? _encryptedFields;
         private TimeSpan? _expireAfter;
-        private IndexOptionDefaults _indexOptionDefaults;
+        private IndexOptionDefaults? _indexOptionDefaults;
         private long? _maxDocuments;
         private long? _maxSize;
-        private BsonDocument _storageEngine;
+        private BsonDocument? _storageEngine;
         private TimeSpan? _timeout;
-        private TimeSeriesOptions _timeSeriesOptions;
-        private IBsonSerializerRegistry _serializerRegistry;
+        private TimeSeriesOptions? _timeSeriesOptions;
+        private IBsonSerializerRegistry? _serializerRegistry;
         private DocumentValidationAction? _validationAction;
         private DocumentValidationLevel? _validationLevel;
 
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
-        public Collation Collation
+        public Collation? Collation
         {
             get { return _collation; }
             set { _collation = value; }
@@ -61,7 +63,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets  Gets or sets a change streams pre and post images options.
         /// </summary>
-        public ChangeStreamPreAndPostImagesOptions ChangeStreamPreAndPostImagesOptions
+        public ChangeStreamPreAndPostImagesOptions? ChangeStreamPreAndPostImagesOptions
         {
             get { return _changeStreamPreAndPostImagesOptions; }
             set { _changeStreamPreAndPostImagesOptions = value; }
@@ -70,7 +72,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets encrypted fields.
         /// </summary>
-        public BsonDocument EncryptedFields
+        public BsonDocument? EncryptedFields
         {
             get { return _encryptedFields; }
             set { _encryptedFields = value; }
@@ -91,7 +93,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The index option defaults.
         /// </value>
-        public IndexOptionDefaults IndexOptionDefaults
+        public IndexOptionDefaults? IndexOptionDefaults
         {
             get { return _indexOptionDefaults; }
             set { _indexOptionDefaults = value; }
@@ -118,7 +120,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the serializer registry.
         /// </summary>
-        public IBsonSerializerRegistry SerializerRegistry
+        public IBsonSerializerRegistry? SerializerRegistry
         {
             get { return _serializerRegistry; }
             set { _serializerRegistry = value; }
@@ -127,7 +129,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the storage engine options.
         /// </summary>
-        public BsonDocument StorageEngine
+        public BsonDocument? StorageEngine
         {
             get { return _storageEngine; }
             set { _storageEngine = value; }
@@ -146,7 +148,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the <see cref="TimeSeriesOptions"/> to use when creating a time series collection.
         /// </summary>
-        public TimeSeriesOptions TimeSeriesOptions
+        public TimeSeriesOptions? TimeSeriesOptions
         {
             get { return _timeSeriesOptions; }
             set { _timeSeriesOptions = value; }
@@ -211,7 +213,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="options">The options.</param>
         /// <returns>The generic options.</returns>
-        internal static CreateCollectionOptions<TDocument> CoercedFrom(CreateCollectionOptions options)
+        internal static CreateCollectionOptions<TDocument>? CoercedFrom(CreateCollectionOptions? options)
         {
             if (options == null)
             {
@@ -242,14 +244,14 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        private ClusteredIndexOptions<TDocument> _clusteredIndex;
-        private IBsonSerializer<TDocument> _documentSerializer;
-        private FilterDefinition<TDocument> _validator;
+        private ClusteredIndexOptions<TDocument>? _clusteredIndex;
+        private IBsonSerializer<TDocument>? _documentSerializer;
+        private FilterDefinition<TDocument>? _validator;
 
         /// <summary>
         /// Gets or sets the <see cref="ClusteredIndexOptions{TDocument}"/>.
         /// </summary>
-        public ClusteredIndexOptions<TDocument> ClusteredIndex
+        public ClusteredIndexOptions<TDocument>? ClusteredIndex
         {
             get { return _clusteredIndex; }
             set { _clusteredIndex = value; }
@@ -258,7 +260,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets or sets the document serializer.
         /// </summary>
-        public IBsonSerializer<TDocument> DocumentSerializer
+        public IBsonSerializer<TDocument>? DocumentSerializer
         {
             get { return _documentSerializer; }
             set { _documentSerializer = value; }
@@ -270,7 +272,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The validator.
         /// </value>
-        public FilterDefinition<TDocument> Validator
+        public FilterDefinition<TDocument>? Validator
         {
             get { return _validator; }
             set { _validator = value; }

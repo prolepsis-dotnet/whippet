@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Bson;
 
 namespace MongoDB.Driver
@@ -22,12 +24,12 @@ namespace MongoDB.Driver
     /// </summary>
     public class IndexOptionDefaults
     {
-        private BsonDocument _storageEngine;
+        private BsonDocument? _storageEngine;
 
         /// <summary>
         /// Gets or sets the storage engine options.
         /// </summary>
-        public BsonDocument StorageEngine
+        public BsonDocument? StorageEngine
         {
             get { return _storageEngine; }
             set { _storageEngine = value; }
