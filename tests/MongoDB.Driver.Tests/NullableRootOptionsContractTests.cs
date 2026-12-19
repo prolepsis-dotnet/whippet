@@ -39,7 +39,8 @@ namespace MongoDB.Driver.Tests
 {
     // Contract tests for the nullable rollout of the MongoDB.Driver root options, write models, results, errors and
     // exceptions (Pass 1j): annotations that encode a deliberate decision must be visible to consumers through
-    // reflection. These tests never connect to a server and do not change global state.
+    // reflection. These tests never connect to a server; the only global side effect is that
+    // BsonClassMap.Freeze may register the object class map in the default registry, which is harmless and repeatable.
     public class NullableRootOptionsContractTests
     {
         private static readonly NullabilityInfoContext __context = new NullabilityInfoContext();
@@ -2445,7 +2446,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void ScoreFusionScoreDetails_behavior_should_be_unchanged()
         {
-            // a class map serializer that is not registered (no global state changes)
+            // a class map serializer that is not registered (freezing may register the object class map in the default registry: harmless and repeatable)
             var classMap = new BsonClassMap<ScoreFusionScoreDetails>(cm => cm.AutoMap());
             classMap.Freeze();
             var serializer = new BsonClassMapSerializer<ScoreFusionScoreDetails>(classMap);

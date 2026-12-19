@@ -90,12 +90,15 @@ namespace MongoDB.Driver
             init => _deletedCount = value;
         }
 
+        // Invariant for the three null-forgiving results below: the only product creator,
+        // ClientBulkWriteOperation.ToClientBulkWriteResult, sets all three result dictionaries on every acknowledged
+        // result (empty without VerboseResult), and an unacknowledged result throws in ThrowIfNotAcknowledged.
         /// <summary>
         /// The results of each individual insert operation that was successfully performed.
         /// </summary>
         public IReadOnlyDictionary<int, BulkWriteInsertOneResult> InsertResults
         {
-            get => ThrowIfNotAcknowledged(_insertResults!); // invariant: the only product creator, ClientBulkWriteOperation.ToClientBulkWriteResult, sets all three result dictionaries on every acknowledged result (empty without VerboseResult), and an unacknowledged result throws here; exception: a hand-built acknowledged result that omits it returns null as before
+            get => ThrowIfNotAcknowledged(_insertResults!); // invariant: set by the only product creator on every acknowledged result; exception: a hand-built result that omits it returns null as before
             init => _insertResults = value;
         }
 
@@ -104,7 +107,7 @@ namespace MongoDB.Driver
         /// </summary>
         public IReadOnlyDictionary<int, BulkWriteUpdateResult> UpdateResults
         {
-            get => ThrowIfNotAcknowledged(_updateResults!); // invariant: the only product creator, ClientBulkWriteOperation.ToClientBulkWriteResult, sets all three result dictionaries on every acknowledged result (empty without VerboseResult), and an unacknowledged result throws here; exception: a hand-built acknowledged result that omits it returns null as before
+            get => ThrowIfNotAcknowledged(_updateResults!); // invariant: set by the only product creator on every acknowledged result; exception: a hand-built result that omits it returns null as before
             init => _updateResults = value;
         }
 
@@ -113,7 +116,7 @@ namespace MongoDB.Driver
         /// </summary>
         public IReadOnlyDictionary<int, BulkWriteDeleteResult> DeleteResults
         {
-            get => ThrowIfNotAcknowledged(_deleteResults!); // invariant: the only product creator, ClientBulkWriteOperation.ToClientBulkWriteResult, sets all three result dictionaries on every acknowledged result (empty without VerboseResult), and an unacknowledged result throws here; exception: a hand-built acknowledged result that omits it returns null as before
+            get => ThrowIfNotAcknowledged(_deleteResults!); // invariant: set by the only product creator on every acknowledged result; exception: a hand-built result that omits it returns null as before
             init => _deleteResults = value;
         }
 

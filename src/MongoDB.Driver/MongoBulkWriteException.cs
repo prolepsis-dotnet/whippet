@@ -150,13 +150,16 @@ namespace MongoDB.Driver
 
         internal static MongoBulkWriteException<TDocument> FromCore(MongoBulkWriteOperationException ex, IReadOnlyList<WriteModel<TDocument>> requests)
         {
+            // Invariant for the two CorrelationId!.Value below: the only caller, MongoCollectionImpl.BulkWrite(Async),
+            // builds every request in ConvertWriteModelToWriteRequest with CorrelationId = index, and the operation
+            // reports those same request objects as processed or unprocessed.
             var processedRequests = ex.Result.ProcessedRequests
-                .Select(r => new { CorrelationId = r.CorrelationId!.Value, Request = requests[r.CorrelationId.Value] }) // invariant: the only caller, MongoCollectionImpl.BulkWrite(Async), builds every request in ConvertWriteModelToWriteRequest with CorrelationId = index, and the operation reports those same request objects as processed or unprocessed
+                .Select(r => new { CorrelationId = r.CorrelationId!.Value, Request = requests[r.CorrelationId.Value] }) // invariant: CorrelationId is always set by the only caller (see the comment above)
                 .OrderBy(x => x.CorrelationId)
                 .Select(x => x.Request);
 
             var unprocessedRequests = ex.UnprocessedRequests
-                .Select(r => new { CorrelationId = r.CorrelationId!.Value, Request = requests[r.CorrelationId.Value] }) // invariant: the only caller, MongoCollectionImpl.BulkWrite(Async), builds every request in ConvertWriteModelToWriteRequest with CorrelationId = index, and the operation reports those same request objects as processed or unprocessed
+                .Select(r => new { CorrelationId = r.CorrelationId!.Value, Request = requests[r.CorrelationId.Value] }) // invariant: CorrelationId is always set by the only caller (see the comment above)
                 .OrderBy(x => x.CorrelationId)
                 .Select(x => x.Request);
 
