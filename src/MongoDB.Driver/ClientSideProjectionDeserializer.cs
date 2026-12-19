@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Linq.Expressions;
 using MongoDB.Bson.Serialization;
@@ -35,7 +37,7 @@ namespace MongoDB.Driver
             var projectionType = projector.ReturnType;
             var serializerType = typeof(ClientSideProjectionDeserializer<,>).MakeGenericType(inputType, projectionType);
             var projectorDelegate = projector.Compile();
-            return (IBsonSerializer)Activator.CreateInstance(serializerType, inputSerializer, projectorDelegate);
+            return (IBsonSerializer)Activator.CreateInstance(serializerType, inputSerializer, projectorDelegate)!; // invariant: serializerType is a closed ClientSideProjectionDeserializer<,> class (never Nullable<T>), and Activator.CreateInstance returns null only for Nullable<T>
         }
     }
 

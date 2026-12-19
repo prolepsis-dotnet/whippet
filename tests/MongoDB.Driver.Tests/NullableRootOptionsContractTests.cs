@@ -31,6 +31,7 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Operations;
 using MongoDB.Driver.Core.Servers;
+using MongoDB.Driver.Linq;
 using Xunit;
 
 namespace MongoDB.Driver.Tests
@@ -1766,6 +1767,392 @@ namespace MongoDB.Driver.Tests
 
             serializer.Equals(null).Should().BeFalse();
             serializer.Equals(new AggregateFacetResultsSerializer(new[] { "a", "b" }, new IBsonSerializer[] { BsonDocumentSerializer.Instance, Int32Serializer.Instance })).Should().BeTrue();
+        }
+
+        // ---- Expression, window and densify types ----
+
+        // OnError/OnNull/the EJson OnError are bare caller-chosen generics (TTo/TOutput) and are not asserted.
+
+        [Fact]
+        public void Mql_option_types_should_have_a_nullable_format_and_nullable_was_set_values()
+        {
+            AssertReadWrite(typeof(ConvertOptions), "Format", NullabilityState.Nullable);
+            var byRefObject = typeof(object).MakeByRefType();
+            foreach (var (type, name) in new[]
+            {
+                (typeof(ConvertOptions), "OnErrorWasSet"),
+                (typeof(ConvertOptions), "OnNullWasSet"),
+                (typeof(ConvertOptions<string>), "OnErrorWasSet"),
+                (typeof(ConvertOptions<string>), "OnNullWasSet"),
+                (typeof(DeserializeEJsonOptions), "OnErrorWasSet"),
+                (typeof(DeserializeEJsonOptions<string>), "OnErrorWasSet"),
+                (typeof(SerializeEJsonOptions), "OnErrorWasSet"),
+                (typeof(SerializeEJsonOptions<string>), "OnErrorWasSet")
+            })
+            {
+                // the out value is default(TTo) while unset, and a value explicitly set to null is meaningful ("onNull : null")
+                Param(Method(type, name, byRefObject), 0).ReadState.Should().Be(NullabilityState.Nullable, $"{type.Name}.{name}");
+            }
+
+            // TTo/TOutput carry their own nullability; [MaybeNull] says the getter returns default while unset (Setting<T>.Value precedent).
+            // (Bare type-parameter write state is not asserted: reflection reports it as Unknown on some TFMs.)
+            foreach (var (type, name) in new[]
+            {
+                (typeof(ConvertOptions<string>), "OnError"),
+                (typeof(ConvertOptions<string>), "OnNull"),
+                (typeof(DeserializeEJsonOptions<string>), "OnError"),
+                (typeof(SerializeEJsonOptions<string>), "OnError")
+            })
+            {
+                Property(type, name).ReadState.Should().Be(NullabilityState.Nullable, $"{type.Name}.{name}");
+                type.GetProperty(name).GetMethod.ReturnParameter.GetCustomAttribute<MaybeNullAttribute>().Should().NotBeNull($"{type.Name}.{name}");
+            }
+
+            Return(Method(typeof(HashAlgorithmExtensions), "ToAlgorithmName", typeof(MqlHashAlgorithm))).ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void Mql_option_types_behavior_should_be_unchanged()
+        {
+            var convert = new ConvertOptions<string>();
+            convert.Format.Should().BeNull();
+            convert.Format = "%Y";
+            convert.Format.Should().Be("%Y");
+            convert.Format = null;
+            convert.Format.Should().BeNull();
+
+            convert.OnErrorWasSet(out var onError).Should().BeFalse();
+            onError.Should().BeNull("an unset reference-type onError reads default");
+            convert.OnNullWasSet(out var onNull).Should().BeFalse();
+            onNull.Should().BeNull();
+            convert.OnError.Should().BeNull("the getter returns default(TTo) while unset");
+            convert.OnNull = null;
+            convert.OnNullWasSet(out onNull).Should().BeTrue("an explicit null is a set value");
+            onNull.Should().BeNull();
+            convert.OnError = "x";
+            convert.OnErrorWasSet(out onError).Should().BeTrue();
+            onError.Should().Be("x");
+
+            var convertInt = new ConvertOptions<int>();
+            convertInt.OnErrorWasSet(out onError).Should().BeFalse();
+            onError.Should().Be(0);
+
+            var deserialize = new DeserializeEJsonOptions<string>();
+            deserialize.OnErrorWasSet(out onError).Should().BeFalse();
+            onError.Should().BeNull();
+            deserialize.OnError = null;
+            deserialize.OnErrorWasSet(out onError).Should().BeTrue();
+            onError.Should().BeNull();
+
+            var serialize = new SerializeEJsonOptions<string>();
+            serialize.Relaxed.Should().NotHaveValue();
+            serialize.OnErrorWasSet(out onError).Should().BeFalse();
+            onError.Should().BeNull();
+            serialize.OnError = "e";
+            serialize.OnErrorWasSet(out onError).Should().BeTrue();
+            onError.Should().Be("e");
+
+            MqlHashAlgorithm.SHA256.ToAlgorithmName().Should().Be("sha256");
+            MqlHashAlgorithm.XXH64.ToAlgorithmName().Should().Be("xxh64");
+            Record.Exception(() => MqlHashAlgorithm.Undefined.ToAlgorithmName()).Should().BeOfType<ArgumentOutOfRangeException>();
+        }
+
+        [Fact]
+        public void StringOrRegularExpression_should_allow_null_values_except_from_Regex()
+        {
+            var type = typeof(StringOrRegularExpression);
+            // a null string or regular expression is stored and rendered as BSON null by $in/$nin
+            Param(Constructor(type, typeof(string)), 0).WriteState.Should().Be(NullabilityState.Nullable);
+            Param(Constructor(type, typeof(BsonRegularExpression)), 0).WriteState.Should().Be(NullabilityState.Nullable);
+            Property(type, "String").ReadState.Should().Be(NullabilityState.Nullable);
+            Property(type, "RegularExpression").ReadState.Should().Be(NullabilityState.Nullable);
+            Property(type, "Type").ReadState.Should().Be(NullabilityState.NotNull);
+
+            var fromString = Method(type, "op_Implicit", typeof(string));
+            Param(fromString, 0).WriteState.Should().Be(NullabilityState.Nullable);
+            Return(fromString).ReadState.Should().Be(NullabilityState.NotNull);
+            var fromRegularExpression = Method(type, "op_Implicit", typeof(BsonRegularExpression));
+            Param(fromRegularExpression, 0).WriteState.Should().Be(NullabilityState.Nullable);
+            Return(fromRegularExpression).ReadState.Should().Be(NullabilityState.NotNull);
+            // new BsonRegularExpression(Regex) guards
+            var fromRegex = Method(type, "op_Implicit", typeof(System.Text.RegularExpressions.Regex));
+            Param(fromRegex, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Return(fromRegex).ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void StringOrRegularExpression_behavior_should_be_unchanged()
+        {
+            StringOrRegularExpression fromString = "a";
+            fromString.Type.Should().Be(typeof(string));
+            fromString.String.Should().Be("a");
+            // the doc comment says "returns null if value is not a BsonRegularExpression", but the cast throws
+            Record.Exception(() => fromString.RegularExpression).Should().BeOfType<InvalidCastException>();
+
+            StringOrRegularExpression fromNullString = (string)null;
+            fromNullString.Should().NotBeNull();
+            fromNullString.Type.Should().Be(typeof(string));
+            fromNullString.String.Should().BeNull();
+            fromNullString.RegularExpression.Should().BeNull("a null value casts to any reference type");
+
+            var regularExpression = new BsonRegularExpression("^a", "i");
+            StringOrRegularExpression fromRegularExpression = regularExpression;
+            fromRegularExpression.Type.Should().Be(typeof(BsonRegularExpression));
+            fromRegularExpression.RegularExpression.Should().BeSameAs(regularExpression);
+            Record.Exception(() => fromRegularExpression.String).Should().BeOfType<InvalidCastException>();
+
+            var fromNullRegularExpression = new StringOrRegularExpression((BsonRegularExpression)null);
+            fromNullRegularExpression.Type.Should().Be(typeof(BsonRegularExpression));
+            fromNullRegularExpression.RegularExpression.Should().BeNull();
+
+            StringOrRegularExpression fromRegex = new System.Text.RegularExpressions.Regex("^b");
+            fromRegex.RegularExpression.Pattern.Should().Be("^b");
+            AssertThrowsArgumentNull("regex", () => { StringOrRegularExpression _ = (System.Text.RegularExpressions.Regex)null; });
+
+            // the LINQ translator renders a null string as BSON null; the builder's BsonStringSerializer rejects it (unchanged)
+            var renderArgs = new RenderArgs<BsonDocument>(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry);
+            var values = new[] { new StringOrRegularExpression((string)null), "b", regularExpression };
+            var linqFilter = Builders<BsonDocument>.Filter.Where(d => d["f"].AsString.StringIn(values));
+            linqFilter.Render(renderArgs).Should().Be(new BsonDocument("f", new BsonDocument("$in", new BsonArray { BsonNull.Value, "b", regularExpression })));
+            var builderFilter = Builders<BsonDocument>.Filter.StringIn("f", values);
+            Record.Exception(() => builderFilter.Render(renderArgs)).Should().BeOfType<ArgumentNullException>().Which.ParamName.Should().Be("value");
+            Builders<BsonDocument>.Filter.StringIn("f", values.Skip(1)).Render(renderArgs).Should().Be(new BsonDocument("f", new BsonDocument("$in", new BsonArray { "b", regularExpression })));
+        }
+
+        [Fact]
+        public void ClientSideProjectionDeserializer_should_have_guarded_constructor_parameters()
+        {
+            var type = typeof(ClientSideProjectionDeserializer<BsonDocument, int>);
+            var ctor = Constructor(type, typeof(IBsonSerializer<BsonDocument>), typeof(Func<BsonDocument, int>));
+            Param(ctor, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 1).WriteState.Should().Be(NullabilityState.NotNull);
+
+            var create = Method(typeof(ClientSideProjectionDeserializer), "Create", typeof(IBsonSerializer), typeof(System.Linq.Expressions.LambdaExpression));
+            Param(create, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(create, 1).WriteState.Should().Be(NullabilityState.NotNull);
+            Return(create).ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void ClientSideProjectionDeserializer_behavior_should_be_unchanged()
+        {
+            AssertThrowsArgumentNull("inputSerializer", () => new ClientSideProjectionDeserializer<BsonDocument, int>(null, d => 1));
+            AssertThrowsArgumentNull("projector", () => new ClientSideProjectionDeserializer<BsonDocument, int>(BsonDocumentSerializer.Instance, null));
+
+            System.Linq.Expressions.Expression<Func<BsonDocument, int>> projector = d => d["x"].AsInt32 + 1;
+            var serializer = ClientSideProjectionDeserializer.Create(BsonDocumentSerializer.Instance, projector);
+            var typed = serializer.Should().BeOfType<ClientSideProjectionDeserializer<BsonDocument, int>>().Subject;
+            using (var reader = new BsonDocumentReader(new BsonDocument("x", 41)))
+            {
+                typed.Deserialize(BsonDeserializationContext.CreateRoot(reader)).Should().Be(42);
+            }
+        }
+
+        [Fact]
+        public void IExtensionManager_getters_should_be_non_null()
+        {
+            var type = typeof(IExtensionManager);
+            Property(type, "SaslMechanisms").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(type, "KmsProviders").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(type, "AutoEncryptionProvider").ReadState.Should().Be(NullabilityState.NotNull);
+
+            // the only implementer, ExtensionManager, creates all three in its constructor
+            var extensions = MongoClientSettings.Extensions;
+            extensions.SaslMechanisms.Should().NotBeNull();
+            extensions.KmsProviders.Should().NotBeNull();
+            extensions.AutoEncryptionProvider.Should().NotBeNull();
+        }
+
+        [Fact]
+        public void DocumentsWindow_should_have_non_null_boundaries()
+        {
+            var type = typeof(DocumentsWindow);
+            var keyword = typeof(KeywordDocumentsWindowBoundary);
+            Property(type, "Current").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(type, "Unbounded").ReadState.Should().Be(NullabilityState.NotNull);
+            foreach (var parameterTypes in new[] { new[] { typeof(int), keyword }, new[] { keyword, typeof(int) }, new[] { keyword, keyword } })
+            {
+                var create = Method(type, "Create", parameterTypes);
+                Return(create).ReadState.Should().Be(NullabilityState.NotNull);
+                for (var i = 0; i < 2; i++)
+                {
+                    if (parameterTypes[i] == keyword)
+                    {
+                        Param(create, i).WriteState.Should().Be(NullabilityState.NotNull);
+                    }
+                }
+            }
+            Return(Method(type, "Create", typeof(int), typeof(int))).ReadState.Should().Be(NullabilityState.NotNull);
+            var ctor = Constructor(type, typeof(DocumentsWindowBoundary), typeof(DocumentsWindowBoundary));
+            Param(ctor, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 1).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(type, "LowerBoundary").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(type, "UpperBoundary").ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(type, "ToString")).ReadState.Should().Be(NullabilityState.NotNull);
+
+            Return(Method(typeof(DocumentsWindowBoundary), "Render")).ReadState.Should().Be(NullabilityState.NotNull);
+            Param(Constructor(keyword, typeof(string)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(keyword, "Keyword").ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(keyword, "ToString")).ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(typeof(PositionDocumentsWindowBoundary), "ToString")).ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void DocumentsWindow_behavior_should_be_unchanged()
+        {
+            DocumentsWindow.Create(-1, 1).ToString().Should().Be("documents : [-1, 1]");
+            DocumentsWindow.Create(DocumentsWindow.Current, DocumentsWindow.Unbounded).ToString().Should().Be("documents : [\"current\", \"unbounded\"]");
+            DocumentsWindow.Create(DocumentsWindow.Unbounded, 0).UpperBoundary.Should().BeOfType<PositionDocumentsWindowBoundary>().Which.Position.Should().Be(0);
+            DocumentsWindow.Current.Keyword.Should().Be("current");
+            DocumentsWindow.Current.Render().Should().Be(new BsonString("current"));
+            new PositionDocumentsWindowBoundary(3).Render().Should().Be(new BsonInt32(3));
+
+            AssertThrowsArgumentNull("lowerBoundary", () => DocumentsWindow.Create(null, DocumentsWindow.Current));
+            AssertThrowsArgumentNull("upperBoundary", () => DocumentsWindow.Create(1, (KeywordDocumentsWindowBoundary)null));
+            AssertThrowsArgumentNull("keyword", () => new KeywordDocumentsWindowBoundary(null));
+            Record.Exception(() => new KeywordDocumentsWindowBoundary("")).Should().BeOfType<ArgumentException>();
+        }
+
+        [Fact]
+        public void RangeWindow_should_have_non_null_boundaries_and_a_nullable_render_serializer()
+        {
+            var type = typeof(RangeWindow);
+            var keyword = typeof(KeywordRangeWindowBoundary);
+            var time = typeof(TimeRangeWindowBoundary);
+            Property(type, "Current").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(type, "Unbounded").ReadState.Should().Be(NullabilityState.NotNull);
+            foreach (var create in type.GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.Name == "Create"))
+            {
+                Return(create).ReadState.Should().Be(NullabilityState.NotNull);
+                foreach (var parameter in create.GetParameters().Where(p => !p.ParameterType.IsGenericParameter))
+                {
+                    __context.Create(parameter).WriteState.Should().Be(NullabilityState.NotNull, $"Create({parameter.ParameterType.Name} {parameter.Name})");
+                }
+            }
+            foreach (var name in new[] { "Days", "Hours", "Milliseconds", "Minutes", "Months", "Quarters", "Seconds", "Weeks", "Years" })
+            {
+                Return(Method(type, name, typeof(int))).ReadState.Should().Be(NullabilityState.NotNull);
+            }
+            var ctor = Constructor(type, typeof(RangeWindowBoundary), typeof(RangeWindowBoundary));
+            Param(ctor, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(ctor, 1).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(type, "LowerBoundary").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(type, "UpperBoundary").ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(type, "ToString")).ReadState.Should().Be(NullabilityState.NotNull);
+
+            // the SetWindowFields translator passes a null value serializer for keyword and time boundaries
+            foreach (var boundaryType in new[] { typeof(RangeWindowBoundary), keyword, time, typeof(ValueRangeWindowBoundary<int>) })
+            {
+                var render = Method(boundaryType, "Render", typeof(IBsonSerializer));
+                Param(render, 0).WriteState.Should().Be(NullabilityState.Nullable, boundaryType.Name);
+                Return(render).ReadState.Should().Be(NullabilityState.NotNull, boundaryType.Name);
+            }
+            Param(Constructor(keyword, typeof(string)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(keyword, "Keyword").ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(keyword, "ToString")).ReadState.Should().Be(NullabilityState.NotNull);
+            Param(Constructor(time, typeof(int), typeof(string)), 1).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(time, "Unit").ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(time, "ToString")).ReadState.Should().Be(NullabilityState.NotNull);
+            Property(typeof(ValueRangeWindowBoundary), "ValueType").ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(typeof(ValueRangeWindowBoundary<int>), "ToString")).ReadState.Should().Be(NullabilityState.NotNull);
+
+            var factoryCreate = Method(typeof(ValueRangeWindowBoundaryConvertingValueSerializerFactory), "Create", typeof(ValueRangeWindowBoundary), typeof(IBsonSerializer));
+            Param(factoryCreate, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(factoryCreate, 1).WriteState.Should().Be(NullabilityState.NotNull);
+            Return(factoryCreate).ReadState.Should().Be(NullabilityState.NotNull);
+            var converting = typeof(ValueRangeWindowBoundaryConvertingValueSerializer<long, int>);
+            Param(Constructor(converting, typeof(IBsonSerializer<int>)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Param(Method(converting, "Equals", typeof(object)), 0).WriteState.Should().Be(NullabilityState.Nullable);
+        }
+
+        [Fact]
+        public void RangeWindow_behavior_should_be_unchanged()
+        {
+            RangeWindow.Create(1, 5).ToString().Should().Be("range : [1, 5]");
+            RangeWindow.Create(RangeWindow.Current, 5).ToString().Should().Be("range : [\"current\", 5]");
+            RangeWindow.Create(RangeWindow.Days(-1), RangeWindow.Days(1)).ToString().Should().Be("range : [-1 (day), 1 (day)], unit : \"day\"");
+            RangeWindow.Create(RangeWindow.Unbounded, RangeWindow.Hours(2)).ToString().Should().Be("range : [\"unbounded\", 2 (hour)], unit : \"hour\"");
+            Record.Exception(() => RangeWindow.Create(RangeWindow.Days(1), RangeWindow.Hours(1))).Should().BeOfType<ArgumentException>();
+            AssertThrowsArgumentNull("lowerBoundary", () => RangeWindow.Create((KeywordRangeWindowBoundary)null, RangeWindow.Current));
+            AssertThrowsArgumentNull("upperBoundary", () => RangeWindow.Create(RangeWindow.Days(1), (TimeRangeWindowBoundary)null));
+            AssertThrowsArgumentNull("keyword", () => new KeywordRangeWindowBoundary(null));
+            AssertThrowsArgumentNull("unit", () => new TimeRangeWindowBoundary(1, null));
+
+            // a null reference-type value is stored; its ToString throws as before
+            var nullValue = (ValueRangeWindowBoundary<string>)RangeWindow.Create<string>(null, RangeWindow.Unbounded).LowerBoundary;
+            nullValue.Value.Should().BeNull();
+            Record.Exception(() => nullValue.ToString()).Should().BeOfType<NullReferenceException>();
+
+            // keyword and time boundaries ignore the value serializer; a value boundary rejects a null one
+            RangeWindow.Current.Render(null).Should().Be(new BsonString("current"));
+            RangeWindow.Days(3).Render(null).Should().Be(new BsonInt32(3));
+            var valueBoundary = (ValueRangeWindowBoundary<int>)RangeWindow.Create(1, 2).LowerBoundary;
+            valueBoundary.Render(Int32Serializer.Instance).Should().Be(new BsonInt32(1));
+            Record.Exception(() => valueBoundary.Render(null)).Should().BeOfType<ArgumentNullException>();
+
+            ValueRangeWindowBoundaryConvertingValueSerializerFactory.Create(valueBoundary, Int32Serializer.Instance).Should().BeSameAs(Int32Serializer.Instance);
+            var converting = ValueRangeWindowBoundaryConvertingValueSerializerFactory.Create(valueBoundary, Int64Serializer.Instance);
+            converting.Should().BeOfType<ValueRangeWindowBoundaryConvertingValueSerializer<int, long>>();
+            valueBoundary.Render(converting).Should().Be(new BsonInt64(1));
+            Record.Exception(() => ValueRangeWindowBoundaryConvertingValueSerializerFactory.Create(valueBoundary, StringSerializer.Instance)).Should().BeOfType<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void DensifyRange_types_should_be_non_null()
+        {
+            var type = typeof(DensifyRange);
+            var bounds = typeof(DensifyBounds);
+            var dateTime = Method(type, "DateTime", bounds, typeof(int), typeof(DensifyDateTimeUnit));
+            Param(dateTime, 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Return(dateTime).ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(type, "DateTime", typeof(DateTime), typeof(DateTime), typeof(int), typeof(DensifyDateTimeUnit))).ReadState.Should().Be(NullabilityState.NotNull);
+            foreach (var numeric in type.GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.Name == "Numeric"))
+            {
+                Return(numeric).ReadState.Should().Be(NullabilityState.NotNull);
+                if (numeric.GetParameters()[0].ParameterType == bounds)
+                {
+                    Param(numeric, 0).WriteState.Should().Be(NullabilityState.NotNull);
+                }
+            }
+            Return(Method(type, "Render")).ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(type, "ToString")).ReadState.Should().Be(NullabilityState.NotNull);
+
+            Property(bounds, "Full").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(bounds, "Partition").ReadState.Should().Be(NullabilityState.NotNull);
+            Property(bounds, "Keyword").ReadState.Should().Be(NullabilityState.NotNull);
+
+            var numericRange = typeof(DensifyNumericRange<int>);
+            Param(Constructor(numericRange, typeof(DensifyNumericBounds<int>), typeof(int)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(numericRange, "Bounds").ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(typeof(DensifyNumericBounds<int>), "Render")).ReadState.Should().Be(NullabilityState.NotNull);
+            Property(typeof(DensifyKeywordNumericBounds<int>), "Keyword").ReadState.Should().Be(NullabilityState.NotNull);
+            Param(Constructor(typeof(DensifyKeywordNumericBounds<int>), typeof(string)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+
+            var dateTimeRange = typeof(DensifyDateTimeRange);
+            Param(Constructor(dateTimeRange, typeof(DensifyDateTimeBounds), typeof(int), typeof(DensifyDateTimeUnit)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+            Property(dateTimeRange, "Bounds").ReadState.Should().Be(NullabilityState.NotNull);
+            Return(Method(typeof(DensifyDateTimeBounds), "Render")).ReadState.Should().Be(NullabilityState.NotNull);
+            Property(typeof(DensifyKeywordDateTimeBounds), "Keyword").ReadState.Should().Be(NullabilityState.NotNull);
+            Param(Constructor(typeof(DensifyKeywordDateTimeBounds), typeof(string)), 0).WriteState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void DensifyRange_behavior_should_be_unchanged()
+        {
+            DensifyRange.Numeric(1, 10, 2).Render().Should().Be(BsonDocument.Parse("{ step : 2, bounds : [1, 10] }"));
+            DensifyRange.Numeric(DensifyBounds.Full, 1.5).Render().Should().Be(BsonDocument.Parse("{ step : 1.5, bounds : 'full' }"));
+            DensifyRange.Numeric(1, 10, 2).ToString().Should().Be("{ \"step\" : 2, \"bounds\" : [1, 10] }");
+            DensifyRange.DateTime(DensifyBounds.Partition, 1, DensifyDateTimeUnit.Days).Render().Should().Be(new BsonDocument { { "step", 1L }, { "unit", "day" }, { "bounds", "partition" } });
+            DensifyBounds.Full.Keyword.Should().Be("full");
+
+            // the bounds factories dereference their DensifyBounds without a guard
+            Record.Exception(() => DensifyRange.DateTime(null, 1, DensifyDateTimeUnit.Days)).Should().BeOfType<NullReferenceException>();
+            Record.Exception(() => DensifyRange.Numeric<int>(null, 1)).Should().BeOfType<NullReferenceException>();
+            AssertThrowsArgumentNull("bounds", () => new DensifyNumericRange<int>(null, 1));
+            AssertThrowsArgumentNull("bounds", () => new DensifyDateTimeRange(null, 1, DensifyDateTimeUnit.Days));
+            AssertThrowsArgumentNull("keyword", () => new DensifyKeywordNumericBounds<int>(null));
+            AssertThrowsArgumentNull("keyword", () => new DensifyKeywordDateTimeBounds(null));
+            Record.Exception(() => DensifyRange.Numeric("a", "b", "c")).Should().BeOfType<ArgumentException>();
         }
 
         // Reads one flag of the compiler-emitted NullableAttribute on a type (position 0 is the base type itself,

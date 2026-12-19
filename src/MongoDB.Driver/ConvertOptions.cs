@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#nullable enable
+
+using System.Diagnostics.CodeAnalysis;
 using MongoDB.Bson;
 
 namespace MongoDB.Driver
@@ -24,7 +27,7 @@ namespace MongoDB.Driver
     {
         private ConvertBase? _base;
         private ByteOrder? _byteOrder;
-        private string _format;
+        private string? _format;
         private BsonBinarySubType? _subType;
 
         /// <summary>
@@ -48,7 +51,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// The format parameter.
         /// </summary>
-        public string Format
+        public string? Format
         {
             get => _format;
             set => _format = value;
@@ -63,9 +66,9 @@ namespace MongoDB.Driver
             set => _subType = value;
         }
 
-        internal abstract bool OnErrorWasSet(out object onError);
+        internal abstract bool OnErrorWasSet(out object? onError);
 
-        internal abstract bool OnNullWasSet(out object onNull);
+        internal abstract bool OnNullWasSet(out object? onNull);
     }
 
     /// <summary>
@@ -75,14 +78,15 @@ namespace MongoDB.Driver
     /// <typeparam name="TTo"> The type of 'onError' and 'onNull'.</typeparam>
     public class ConvertOptions<TTo> : ConvertOptions
     {
-        private TTo _onError;
+        private TTo? _onError;
         private bool _onErrorWasSet;
-        private TTo _onNull;
+        private TTo? _onNull;
         private bool _onNullWasSet;
 
         /// <summary>
         /// The onError parameter.
         /// </summary>
+        [MaybeNull]
         public TTo OnError
         {
             get => _onError;
@@ -96,6 +100,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// The onNull parameter.
         /// </summary>
+        [MaybeNull]
         public TTo OnNull
         {
             get => _onNull;
@@ -106,13 +111,13 @@ namespace MongoDB.Driver
             }
         }
 
-        internal override bool OnErrorWasSet(out object onError)
+        internal override bool OnErrorWasSet(out object? onError)
         {
             onError = _onError;
             return _onErrorWasSet;
         }
 
-        internal override bool OnNullWasSet(out object onNull)
+        internal override bool OnNullWasSet(out object? onNull)
         {
             onNull = _onNull;
             return _onNullWasSet;

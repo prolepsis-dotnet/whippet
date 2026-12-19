@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Text.RegularExpressions;
 using MongoDB.Bson;
@@ -30,14 +32,14 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="value">A StringOrRegularExpression.</param>
         /// <returns>A StringOrRegularExpression.</returns>
-        public static implicit operator StringOrRegularExpression(string value) => new StringOrRegularExpression(value);
+        public static implicit operator StringOrRegularExpression(string? value) => new StringOrRegularExpression(value);
 
         /// <summary>
         /// Implicit conversion from BsonRegularExpression to StringOrRegularExpression.
         /// </summary>
         /// <param name="value">A StringOrRegularExpression.</param>
         /// <returns>A StringOrRegularExpression.</returns>
-        public static implicit operator StringOrRegularExpression(BsonRegularExpression value) => new StringOrRegularExpression(value);
+        public static implicit operator StringOrRegularExpression(BsonRegularExpression? value) => new StringOrRegularExpression(value);
 
         /// <summary>
         /// Implicit conversion from Regex to StringOrRegularExpression.
@@ -48,13 +50,13 @@ namespace MongoDB.Driver
         #endregion
 
         private readonly Type _type;
-        private readonly object _value;
+        private readonly object? _value;
 
         /// <summary>
         /// Initializes an instance of a StringOrRegularExpression.
         /// </summary>
         /// <param name="value">A string value.</param>
-        public StringOrRegularExpression(string value)
+        public StringOrRegularExpression(string? value)
         {
             _type = typeof(string);
             _value = value;
@@ -64,7 +66,7 @@ namespace MongoDB.Driver
         /// Initializes an instance of a StringOrRegularExpression.
         /// </summary>
         /// <param name="value">A BsonRegularExpression value.</param>
-        public StringOrRegularExpression(BsonRegularExpression value)
+        public StringOrRegularExpression(BsonRegularExpression? value)
         {
             _type = typeof(BsonRegularExpression);
             _value = value;
@@ -73,12 +75,12 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the BsonRegularExpression value (returns null if value is not a BsonRegularExpression).
         /// </summary>
-        public BsonRegularExpression RegularExpression => (BsonRegularExpression)_value;
+        public BsonRegularExpression? RegularExpression => (BsonRegularExpression?)_value;
 
         /// <summary>
         /// Gets the string value (returns null if value is not a string).
         /// </summary>
-        public string String => (string)_value;
+        public string? String => (string?)_value;
 
         /// <summary>
         /// Gets the type of the value.

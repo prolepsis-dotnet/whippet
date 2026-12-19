@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -174,7 +176,7 @@ namespace MongoDB.Driver
                 int intNumber => intNumber,
                 long longNumber => longNumber,
                 short shortNumber => shortNumber,
-                _ => throw new InvalidOperationException($"Unexpected numeric type: {number.GetType().FullName}.")
+                _ => throw new InvalidOperationException($"Unexpected numeric type: {number!.GetType().FullName}.") // invariant: every product caller renders a TNumber that DensifyNumericRange<TNumber> validated as a non-nullable numeric value type, and those values match an arm above; exception: a DensifyLowerUpperNumericBounds<TNumber> of another TNumber rendered on its own with a null bound throws NullReferenceException as before
             };
         }
         #endregion

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Driver.Core.Misc;
 
@@ -183,7 +185,7 @@ namespace MongoDB.Driver
 
         private readonly RangeWindowBoundary _lowerBoundary;
         private readonly RangeWindowBoundary _upperBoundary;
-        private readonly string _unit;
+        private readonly string? _unit;
 
         /// <summary>
         /// Initializes an instance of RangeWindow.

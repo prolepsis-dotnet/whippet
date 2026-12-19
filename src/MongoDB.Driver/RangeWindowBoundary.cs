@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,7 +32,7 @@ namespace MongoDB.Driver
     public abstract class RangeWindowBoundary
     {
         internal RangeWindowBoundary() { } // disallow user defined subclasses
-        internal abstract BsonValue Render(IBsonSerializer valueSerializer);
+        internal abstract BsonValue Render(IBsonSerializer? valueSerializer);
     }
 
     /// <summary>
@@ -53,7 +55,7 @@ namespace MongoDB.Driver
         /// <inheritdoc/>
         public override string ToString() => $"\"{_keyword}\"";
 
-        internal override BsonValue Render(IBsonSerializer valueSerializer) => _keyword;
+        internal override BsonValue Render(IBsonSerializer? valueSerializer) => _keyword;
     }
 
     /// <summary>
@@ -90,9 +92,9 @@ namespace MongoDB.Driver
         internal override Type ValueType => typeof(TValue);
 
         /// <inheritdoc/>
-        public override string ToString() => _value.ToString();
+        public override string ToString() => _value!.ToString()!; // invariant: none (deliberate, unchanged): a null reference-type value still throws NullReferenceException, and object.ToString() is declared string?, so a TValue whose ToString() returns null is returned as before
 
-        internal override BsonValue Render(IBsonSerializer valueSerializer)
+        internal override BsonValue Render(IBsonSerializer? valueSerializer)
         {
             if (valueSerializer == null)
             {
@@ -129,7 +131,7 @@ namespace MongoDB.Driver
         /// <inheritdoc/>
         public override string ToString() => $"{_value} ({_unit})";
 
-        internal override BsonValue Render(IBsonSerializer valueSerializer) => _value;
+        internal override BsonValue Render(IBsonSerializer? valueSerializer) => _value;
     }
 
     internal static class ValueRangeWindowBoundaryConvertingValueSerializerFactory
@@ -198,10 +200,10 @@ namespace MongoDB.Driver
 
         private static TSortBy Coerce(TValue value)
         {
-            return (TSortBy)Convert.ChangeType(value, typeof(TSortBy));
+            return (TSortBy)Convert.ChangeType(value, typeof(TSortBy))!; // invariant: the only product creator, ValueRangeWindowBoundaryConvertingValueSerializerFactory.Create, closes TValue and TSortBy over non-nullable numeric value types from __allowedConversions, so value is boxed non-null and Convert.ChangeType returns non-null
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (object.ReferenceEquals(obj, null)) { return false; }
             if (object.ReferenceEquals(this, obj)) { return true; }

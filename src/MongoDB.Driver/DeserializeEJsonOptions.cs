@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#nullable enable
+
+using System.Diagnostics.CodeAnalysis;
+
 namespace MongoDB.Driver
 {
     /// <summary>
@@ -20,7 +24,7 @@ namespace MongoDB.Driver
     /// </summary>
     public abstract class DeserializeEJsonOptions
     {
-        internal abstract bool OnErrorWasSet(out object onError);
+        internal abstract bool OnErrorWasSet(out object? onError);
     }
 
     /// <summary>
@@ -30,12 +34,13 @@ namespace MongoDB.Driver
     /// <typeparam name="TOutput">The type of 'onError'.</typeparam>
     public class DeserializeEJsonOptions<TOutput> : DeserializeEJsonOptions
     {
-        private TOutput _onError;
+        private TOutput? _onError;
         private bool _onErrorWasSet;
 
         /// <summary>
         /// The onError parameter.
         /// </summary>
+        [MaybeNull]
         public TOutput OnError
         {
             get => _onError;
@@ -46,7 +51,7 @@ namespace MongoDB.Driver
             }
         }
 
-        internal override bool OnErrorWasSet(out object onError)
+        internal override bool OnErrorWasSet(out object? onError)
         {
             onError = _onError;
             return _onErrorWasSet;
