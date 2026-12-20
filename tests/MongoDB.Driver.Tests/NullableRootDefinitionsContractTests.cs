@@ -613,7 +613,13 @@ namespace MongoDB.Driver.Tests
         // (open generic) type: each parameter and return whose type is neither a value type nor a bare type
         // parameter must be NotNull, except the allow-listed keys, which must be Nullable. Keys are
         // "Name(paramNames).paramName", "Name(paramNames).return" and "PropertyName".
-        private static void AssertSweep(Type type, params string[] nullable)
+        private static void AssertSweep(Type type, params string[] nullable) => AssertSweepCore(type, typedKeys: false, nullable);
+
+        // Same sweep, for types whose overloads share parameter names (the builders): keys name the parameter
+        // types instead, "Name(ParamTypeName,...).paramName" (Type.Name, for example "FieldDefinition`1").
+        private static void AssertTypedSweep(Type type, params string[] nullable) => AssertSweepCore(type, typedKeys: true, nullable);
+
+        private static void AssertSweepCore(Type type, bool typedKeys, string[] nullable)
         {
             var expectedNullable = new HashSet<string>(nullable);
             var seen = new HashSet<string>();
@@ -643,7 +649,7 @@ namespace MongoDB.Driver.Tests
                     continue;
                 }
 
-                var name = $"{method.Name}({string.Join(",", method.GetParameters().Select(p => p.Name))})";
+                var name = $"{method.Name}({string.Join(",", method.GetParameters().Select(p => typedKeys ? p.ParameterType.Name : p.Name))})";
                 foreach (var parameter in method.GetParameters())
                 {
                     Check($"{name}.{parameter.Name}", parameter.ParameterType, () => __context.Create(parameter).ReadState);
@@ -1056,6 +1062,153 @@ namespace MongoDB.Driver.Tests
 
             // a wrapper around null still reaches the guarded constructor, as before
             AssertThrowsArgumentNull("obj", () => WriteModel<BsonDocument>.FromCore(new DeleteRequest(new BsonDocumentWrapper(null)) { Limit = 1 }));
+            // the update path (UnwrapUpdate): only UpdateType.Unknown with IsMulti reaches it (other paths materialize the wrapper and throw InvalidOperationException first)
+            AssertThrowsArgumentNull("obj", () => WriteModel<BsonDocument>.FromCore(new UpdateRequest(UpdateType.Unknown, obj, new BsonDocumentWrapper(null)) { IsMulti = true }));
+        }
+
+        // ---- Task 3: Builders entry point and the sort, index-keys and set-fields builders ----
+
+        private static bool IsObjectSelector(Type type) =>
+            type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Expression<>) &&
+            type.GetGenericArguments()[0] is var func && func.IsGenericType && func.GetGenericTypeDefinition() == typeof(Func<,>) &&
+            func.GetGenericArguments()[1] == typeof(object);
+
+        // Every public Expression<Func<TDocument, object>> parameter declared on the type is a non-null expression whose
+        // selector result is object? (decision row 89: only the member path is rendered, the value is never evaluated).
+        // `object` is not a type parameter, so its state is assertable. Returns the number of selectors checked.
+        private static int AssertObjectSelectors(Type type)
+        {
+            var count = 0;
+            foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                foreach (var parameter in method.GetParameters().Where(p => IsObjectSelector(p.ParameterType)))
+                {
+                    var info = __context.Create(parameter);
+                    info.ReadState.Should().Be(NullabilityState.NotNull, $"{type.Name}.{method.Name} {parameter.Name}");
+                    info.GenericTypeArguments[0].GenericTypeArguments[1].ReadState.Should().Be(NullabilityState.Nullable, $"{type.Name}.{method.Name} {parameter.Name} selector result");
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        private static Type DriverType(string name) => typeof(Builders<>).Assembly.GetType("MongoDB.Driver." + name, throwOnError: true);
+
+        [Fact]
+        public void Builders_properties_are_non_null()
+        {
+            AssertTypedSweep(typeof(Builders<>));
+            Builders<BsonDocument>.Filter.Should().NotBeNull();
+            Builders<BsonDocument>.IndexKeys.Should().NotBeNull();
+            Builders<BsonDocument>.Projection.Should().NotBeNull();
+            Builders<BsonDocument>.SetFields.Should().NotBeNull();
+            Builders<BsonDocument>.Sort.Should().NotBeNull();
+            Builders<BsonDocument>.Update.Should().NotBeNull();
+            Builders<BsonDocument>.SearchFacet.Should().NotBeNull();
+            Builders<BsonDocument>.SearchPath.Should().NotBeNull();
+            Builders<BsonDocument>.SearchScore.Should().NotBeNull();
+            Builders<BsonDocument>.SearchScoreFunction.Should().NotBeNull();
+            Builders<BsonDocument>.Search.Should().NotBeNull();
+            Builders<BsonDocument>.SearchSpan.Should().NotBeNull();
+        }
+
+        [Fact]
+        public void SortDefinitionBuilder_state()
+        {
+            AssertTypedSweep(typeof(SortDefinitionExtensions));
+            AssertTypedSweep(typeof(SortDefinitionBuilder<>));
+            AssertObjectSelectors(typeof(SortDefinitionExtensions)).Should().Be(2);
+            AssertObjectSelectors(typeof(SortDefinitionBuilder<>)).Should().Be(2);
+            ElementState(Param(Method(typeof(SortDefinitionBuilder<BsonDocument>), "Combine", typeof(SortDefinition<BsonDocument>[])), 0)).Should().Be(NullabilityState.NotNull);
+            ElementState(Param(Method(typeof(SortDefinitionBuilder<BsonDocument>), "Combine", typeof(IEnumerable<SortDefinition<BsonDocument>>)), 0)).Should().Be(NullabilityState.NotNull);
+            AssertTypedSweep(DriverType("CombinedSortDefinition`1"));
+            AssertTypedSweep(DriverType("DirectionalSortDefinition`1"));
+            AssertTypedSweep(DriverType("ValueDirectionalSortDefinition`1"));
+        }
+
+        [Fact]
+        public void SortDefinitionBuilder_behavior()
+        {
+            var args = BsonDocumentArgs();
+            var sort = Builders<BsonDocument>.Sort;
+            sort.Ascending("a").Descending("b").MetaTextScore("s").Render(args).Should().Be(BsonDocument.Parse("{ a : 1, b : -1, s : { $meta : 'textScore' } }"));
+            Builders<Doc>.Sort.Ascending(x => x.Name).Descending(x => x.Values).Render(DocArgs()).Should().Be(BsonDocument.Parse("{ n : 1, Values : -1 }"));
+            sort.Combine().Render(args).Should().Be(new BsonDocument());
+            sort.Combine(Enumerable.Empty<SortDefinition<BsonDocument>>()).Render(args).Should().Be(new BsonDocument());
+
+            // a null receiver or element is stored and dereferenced at render
+            var fromNullReceiver = ((SortDefinition<BsonDocument>)null).Ascending("a");
+            Record.Exception(() => fromNullReceiver.Render(args)).Should().BeOfType<NullReferenceException>();
+            var withNullElement = sort.Combine(sort.Ascending("a"), null);
+            Record.Exception(() => withNullElement.Render(args)).Should().BeOfType<NullReferenceException>();
+
+            AssertThrowsArgumentNull("sorts", () => sort.Combine((SortDefinition<BsonDocument>[])null));
+            AssertThrowsArgumentNull("sorts", () => sort.Combine((IEnumerable<SortDefinition<BsonDocument>>)null));
+            AssertThrowsArgumentNull("field", () => sort.Ascending((FieldDefinition<BsonDocument>)null));
+            AssertThrowsArgumentNull("field", () => sort.Descending((FieldDefinition<BsonDocument>)null));
+            AssertThrowsArgumentNull("expression", () => sort.Ascending((Expression<Func<BsonDocument, object>>)null));
+            AssertThrowsArgumentNull("expression", () => sort.Descending((Expression<Func<BsonDocument, object>>)null));
+            AssertThrowsArgumentNull("name", () => sort.MetaTextScore(null));
+        }
+
+        [Fact]
+        public void IndexKeysDefinitionBuilder_state()
+        {
+            AssertTypedSweep(typeof(IndexKeysDefinitionExtensions));
+            AssertTypedSweep(typeof(IndexKeysDefinitionBuilder<>), "Wildcard(FieldDefinition`1).field");
+            AssertObjectSelectors(typeof(IndexKeysDefinitionExtensions)).Should().Be(6);
+            AssertObjectSelectors(typeof(IndexKeysDefinitionBuilder<>)).Should().Be(7);
+            ElementState(Param(Method(typeof(IndexKeysDefinitionBuilder<BsonDocument>), "Combine", typeof(IndexKeysDefinition<BsonDocument>[])), 0)).Should().Be(NullabilityState.NotNull);
+            ElementState(Param(Method(typeof(IndexKeysDefinitionBuilder<BsonDocument>), "Combine", typeof(IEnumerable<IndexKeysDefinition<BsonDocument>>)), 0)).Should().Be(NullabilityState.NotNull);
+            AssertTypedSweep(DriverType("CombinedIndexKeysDefinition`1"));
+            AssertTypedSweep(DriverType("DirectionalIndexKeyDefinition`1"));
+            AssertTypedSweep(DriverType("SimpleIndexKeyDefinition`1"));
+            AssertTypedSweep(DriverType("WildcardIndexKeyDefinition`1"), ".ctor(FieldDefinition`1).field");
+        }
+
+        [Fact]
+        public void IndexKeysDefinitionBuilder_behavior()
+        {
+            var args = BsonDocumentArgs();
+            var keys = Builders<BsonDocument>.IndexKeys;
+            keys.Wildcard().Render(args).Should().Be(new BsonDocument("$**", 1));
+            keys.Wildcard((FieldDefinition<BsonDocument>)null).Render(args).Should().Be(new BsonDocument("$**", 1));
+            keys.Wildcard("a").Render(args).Should().Be(new BsonDocument("a.$**", 1));
+            Builders<Doc>.IndexKeys.Wildcard(x => x.Name).Render(DocArgs()).Should().Be(new BsonDocument("n.$**", 1));
+            keys.Ascending("a").Descending("b").Geo2D("c").Geo2DSphere("d").Hashed("e").Text("f").Render(args)
+                .Should().Be(BsonDocument.Parse("{ a : 1, b : -1, c : '2d', d : '2dsphere', e : 'hashed', f : 'text' }"));
+            Builders<Doc>.IndexKeys.Ascending(x => x.Name).Text(x => x.Values).Render(DocArgs()).Should().Be(BsonDocument.Parse("{ n : 1, Values : 'text' }"));
+            keys.Combine().Render(args).Should().Be(new BsonDocument());
+            keys.Combine(Enumerable.Empty<IndexKeysDefinition<BsonDocument>>()).Render(args).Should().Be(new BsonDocument());
+
+            // a null receiver or element is stored and dereferenced at render
+            var fromNullReceiver = ((IndexKeysDefinition<BsonDocument>)null).Ascending("a");
+            Record.Exception(() => fromNullReceiver.Render(args)).Should().BeOfType<NullReferenceException>();
+            var withNullElement = keys.Combine(keys.Ascending("a"), null);
+            Record.Exception(() => withNullElement.Render(args)).Should().BeOfType<NullReferenceException>();
+
+            AssertThrowsArgumentNull("keys", () => keys.Combine((IndexKeysDefinition<BsonDocument>[])null));
+            AssertThrowsArgumentNull("keys", () => keys.Combine((IEnumerable<IndexKeysDefinition<BsonDocument>>)null));
+            AssertThrowsArgumentNull("field", () => keys.Ascending((FieldDefinition<BsonDocument>)null));
+            AssertThrowsArgumentNull("field", () => keys.Hashed((FieldDefinition<BsonDocument>)null));
+            AssertThrowsArgumentNull("expression", () => keys.Text((Expression<Func<BsonDocument, object>>)null));
+            AssertThrowsArgumentNull("expression", () => keys.Wildcard((Expression<Func<BsonDocument, object>>)null));
+        }
+
+        [Fact]
+        public void SetFieldDefinitionsBuilder_state_and_behavior()
+        {
+            AssertTypedSweep(typeof(SetFieldDefinitionsBuilder<>));
+            AssertTypedSweep(typeof(ListSetFieldDefinitionsExtensions));
+
+            var args = BsonDocumentArgs();
+            Builders<BsonDocument>.SetFields.Set("a", 1).Set("b", (string)null).Render(args).Should().Be(BsonDocument.Parse("{ a : 1, b : null }"));
+            Builders<Doc>.SetFields.Set(x => x.Name, null).Render(DocArgs()).Should().Be(new BsonDocument("n", BsonNull.Value));
+
+            // the receiver is dereferenced immediately
+            Record.Exception(() => ((ListSetFieldDefinitions<BsonDocument>)null).Set("a", 1)).Should().BeOfType<NullReferenceException>();
+            AssertThrowsArgumentNull("field", () => Builders<BsonDocument>.SetFields.Set((FieldDefinition<BsonDocument, int>)null, 1));
+            AssertThrowsArgumentNull("expression", () => Builders<BsonDocument>.SetFields.Set((Expression<Func<BsonDocument, int>>)null, 1));
         }
     }
 }

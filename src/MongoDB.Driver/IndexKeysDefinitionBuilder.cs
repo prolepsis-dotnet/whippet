@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -51,7 +53,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined index keys definition.
         /// </returns>
-        public static IndexKeysDefinition<TDocument> Ascending<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field)
+        public static IndexKeysDefinition<TDocument> Ascending<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.IndexKeys;
             return builder.Combine(keys, builder.Ascending(field));
@@ -81,7 +83,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined index keys definition.
         /// </returns>
-        public static IndexKeysDefinition<TDocument> Descending<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field)
+        public static IndexKeysDefinition<TDocument> Descending<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.IndexKeys;
             return builder.Combine(keys, builder.Descending(field));
@@ -111,7 +113,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined index keys definition.
         /// </returns>
-        public static IndexKeysDefinition<TDocument> Geo2D<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field)
+        public static IndexKeysDefinition<TDocument> Geo2D<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.IndexKeys;
             return builder.Combine(keys, builder.Geo2D(field));
@@ -141,7 +143,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined index keys definition.
         /// </returns>
-        public static IndexKeysDefinition<TDocument> Geo2DSphere<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field)
+        public static IndexKeysDefinition<TDocument> Geo2DSphere<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.IndexKeys;
             return builder.Combine(keys, builder.Geo2DSphere(field));
@@ -171,7 +173,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined index keys definition.
         /// </returns>
-        public static IndexKeysDefinition<TDocument> Hashed<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field)
+        public static IndexKeysDefinition<TDocument> Hashed<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.IndexKeys;
             return builder.Combine(keys, builder.Hashed(field));
@@ -201,7 +203,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined index keys definition.
         /// </returns>
-        public static IndexKeysDefinition<TDocument> Text<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field)
+        public static IndexKeysDefinition<TDocument> Text<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.IndexKeys;
             return builder.Combine(keys, builder.Text(field));
@@ -229,7 +231,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The field.</param>
         /// <returns>An ascending index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Ascending(Expression<Func<TDocument, object>> field)
+        public IndexKeysDefinition<TDocument> Ascending(Expression<Func<TDocument, object?>> field)
         {
             return Ascending(new ExpressionFieldDefinition<TDocument>(field));
         }
@@ -269,7 +271,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The field.</param>
         /// <returns>A descending index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Descending(Expression<Func<TDocument, object>> field)
+        public IndexKeysDefinition<TDocument> Descending(Expression<Func<TDocument, object?>> field)
         {
             return Descending(new ExpressionFieldDefinition<TDocument>(field));
         }
@@ -289,7 +291,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The field.</param>
         /// <returns>A 2d index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Geo2D(Expression<Func<TDocument, object>> field)
+        public IndexKeysDefinition<TDocument> Geo2D(Expression<Func<TDocument, object?>> field)
         {
             return Geo2D(new ExpressionFieldDefinition<TDocument>(field));
         }
@@ -309,7 +311,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The field.</param>
         /// <returns>A 2dsphere index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Geo2DSphere(Expression<Func<TDocument, object>> field)
+        public IndexKeysDefinition<TDocument> Geo2DSphere(Expression<Func<TDocument, object?>> field)
         {
             return Geo2DSphere(new ExpressionFieldDefinition<TDocument>(field));
         }
@@ -329,7 +331,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The field.</param>
         /// <returns>A hashed index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Hashed(Expression<Func<TDocument, object>> field)
+        public IndexKeysDefinition<TDocument> Hashed(Expression<Func<TDocument, object?>> field)
         {
             return Hashed(new ExpressionFieldDefinition<TDocument>(field));
         }
@@ -349,7 +351,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The field.</param>
         /// <returns>A text index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Text(Expression<Func<TDocument, object>> field)
+        public IndexKeysDefinition<TDocument> Text(Expression<Func<TDocument, object?>> field)
         {
             return Text(new ExpressionFieldDefinition<TDocument>(field));
         }
@@ -359,7 +361,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The wildcard key name. If the wildcard name is empty, the generated key will be `All field paths`, otherwise `A single field path`.</param>
         /// <returns>A wildcard index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Wildcard(FieldDefinition<TDocument> field = null)
+        public IndexKeysDefinition<TDocument> Wildcard(FieldDefinition<TDocument>? field = null)
         {
             return new WildcardIndexKeyDefinition<TDocument>(field);
         }
@@ -369,7 +371,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The field expression representing the wildcard key name.</param>
         /// <returns>A wildcard index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Wildcard(Expression<Func<TDocument, object>> field)
+        public IndexKeysDefinition<TDocument> Wildcard(Expression<Func<TDocument, object?>> field)
         {
             return Wildcard(new ExpressionFieldDefinition<TDocument>(field));
         }
@@ -448,9 +450,9 @@ namespace MongoDB.Driver
 
     internal sealed class WildcardIndexKeyDefinition<TDocument> : IndexKeysDefinition<TDocument>
     {
-        private readonly FieldDefinition<TDocument> _field;
+        private readonly FieldDefinition<TDocument>? _field;
 
-        public WildcardIndexKeyDefinition(FieldDefinition<TDocument> field = null)
+        public WildcardIndexKeyDefinition(FieldDefinition<TDocument>? field = null)
         {
             _field = field;
         }

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -51,7 +53,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined sort.
         /// </returns>
-        public static SortDefinition<TDocument> Ascending<TDocument>(this SortDefinition<TDocument> sort, Expression<Func<TDocument, object>> field)
+        public static SortDefinition<TDocument> Ascending<TDocument>(this SortDefinition<TDocument> sort, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Sort;
             return builder.Combine(sort, builder.Ascending(field));
@@ -81,7 +83,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined sort.
         /// </returns>
-        public static SortDefinition<TDocument> Descending<TDocument>(this SortDefinition<TDocument> sort, Expression<Func<TDocument, object>> field)
+        public static SortDefinition<TDocument> Descending<TDocument>(this SortDefinition<TDocument> sort, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Sort;
             return builder.Combine(sort, builder.Descending(field));
@@ -157,7 +159,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The field.</param>
         /// <returns>An ascending sort.</returns>
-        public SortDefinition<TDocument> Ascending(Expression<Func<TDocument, object>> field)
+        public SortDefinition<TDocument> Ascending(Expression<Func<TDocument, object?>> field)
         {
             return Ascending(new ExpressionFieldDefinition<TDocument>(field));
         }
@@ -209,7 +211,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The field.</param>
         /// <returns>A descending sort.</returns>
-        public SortDefinition<TDocument> Descending(Expression<Func<TDocument, object>> field)
+        public SortDefinition<TDocument> Descending(Expression<Func<TDocument, object?>> field)
         {
             return Descending(new ExpressionFieldDefinition<TDocument>(field));
         }
