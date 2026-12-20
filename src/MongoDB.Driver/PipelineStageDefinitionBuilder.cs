@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -51,7 +53,7 @@ namespace MongoDB.Driver
         public static PipelineStageDefinition<TInput, AggregateBucketResult<TValue>> Bucket<TInput, TValue>(
             AggregateExpressionDefinition<TInput, TValue> groupBy,
             IEnumerable<TValue> boundaries,
-            AggregateBucketOptions<TValue> options = null)
+            AggregateBucketOptions<TValue>? options = null)
         {
             Ensure.IsNotNull(groupBy, nameof(groupBy));
             Ensure.IsNotNull(boundaries, nameof(boundaries));
@@ -100,7 +102,7 @@ namespace MongoDB.Driver
             AggregateExpressionDefinition<TInput, TValue> groupBy,
             IEnumerable<TValue> boundaries,
             ProjectionDefinition<TInput, TOutput> output,
-            AggregateBucketOptions<TValue> options = null)
+            AggregateBucketOptions<TValue>? options = null)
         {
             Ensure.IsNotNull(groupBy, nameof(groupBy));
             Ensure.IsNotNull(boundaries, nameof(boundaries));
@@ -125,7 +127,7 @@ namespace MongoDB.Driver
                                 { "groupBy", renderedGroupBy },
                                 { "boundaries", new BsonArray(serializedBoundaries) },
                                 { "default", serializedDefaultBucket, serializedDefaultBucket != null },
-                                { "output", renderedOutput.Document }
+                                { "output", renderedOutput.Document! } // invariant: none (deliberate, unchanged): a projection that renders a null Document (client-side, or x => x) still reaches Add(name, value), which throws ArgumentNullException("value") as before
                             }
                         }
                     };
@@ -150,7 +152,7 @@ namespace MongoDB.Driver
         public static PipelineStageDefinition<TInput, AggregateBucketResult<TValue>> Bucket<TInput, TValue>(
             Expression<Func<TInput, TValue>> groupBy,
             IEnumerable<TValue> boundaries,
-            AggregateBucketOptions<TValue> options = null)
+            AggregateBucketOptions<TValue>? options = null)
         {
             Ensure.IsNotNull(groupBy, nameof(groupBy));
             return Bucket(
@@ -174,7 +176,7 @@ namespace MongoDB.Driver
             Expression<Func<TInput, TValue>> groupBy,
             IEnumerable<TValue> boundaries,
             Expression<Func<IGrouping<TValue, TInput>, TOutput>> output,
-            AggregateBucketOptions<TValue> options = null)
+            AggregateBucketOptions<TValue>? options = null)
         {
             Ensure.IsNotNull(groupBy, nameof(groupBy));
             Ensure.IsNotNull(output, nameof(output));
@@ -193,7 +195,7 @@ namespace MongoDB.Driver
         public static PipelineStageDefinition<TInput, AggregateBucketAutoResult<TValue>> BucketAuto<TInput, TValue>(
             AggregateExpressionDefinition<TInput, TValue> groupBy,
             int buckets,
-            AggregateBucketAutoOptions options = null)
+            AggregateBucketAutoOptions? options = null)
         {
             Ensure.IsNotNull(groupBy, nameof(groupBy));
             Ensure.IsGreaterThanZero(buckets, nameof(buckets));
@@ -211,7 +213,7 @@ namespace MongoDB.Driver
                                 {
                                     { "groupBy", renderedGroupBy },
                                     { "buckets", buckets },
-                                    { "granularity", () => options.Granularity.Value.Value, options != null && options.Granularity.HasValue }
+                                    { "granularity", () => options!.Granularity.Value.Value, options != null && options.Granularity.HasValue } // invariant: BsonDocument.Add calls the factory only when its condition is true, so options is non-null
                                 }
                             }
                     };
@@ -239,7 +241,7 @@ namespace MongoDB.Driver
             AggregateExpressionDefinition<TInput, TValue> groupBy,
             int buckets,
             ProjectionDefinition<TInput, TOutput> output,
-            AggregateBucketAutoOptions options = null)
+            AggregateBucketAutoOptions? options = null)
         {
             Ensure.IsNotNull(groupBy, nameof(groupBy));
             Ensure.IsGreaterThanZero(buckets, nameof(buckets));
@@ -260,8 +262,8 @@ namespace MongoDB.Driver
                             {
                                 { "groupBy", renderedGroupBy },
                                 { "buckets", buckets },
-                                { "output", renderedOutput.Document },
-                                { "granularity", () => options.Granularity.Value.Value, options != null && options.Granularity.HasValue }
+                                { "output", renderedOutput.Document! }, // invariant: none (deliberate, unchanged): a projection that renders a null Document (client-side, or x => x) still reaches Add(name, value), which throws ArgumentNullException("value") as before
+                                { "granularity", () => options!.Granularity.Value.Value, options != null && options.Granularity.HasValue } // invariant: BsonDocument.Add calls the factory only when its condition is true, so options is non-null
                            }
                         }
                     };
@@ -286,7 +288,7 @@ namespace MongoDB.Driver
         public static PipelineStageDefinition<TInput, AggregateBucketAutoResult<TValue>> BucketAuto<TInput, TValue>(
             Expression<Func<TInput, TValue>> groupBy,
             int buckets,
-            AggregateBucketAutoOptions options = null)
+            AggregateBucketAutoOptions? options = null)
         {
             Ensure.IsNotNull(groupBy, nameof(groupBy));
             return BucketAuto(
@@ -310,7 +312,7 @@ namespace MongoDB.Driver
             Expression<Func<TInput, TValue>> groupBy,
             int buckets,
             Expression<Func<IGrouping<AggregateBucketAutoResultId<TValue>, TInput>, TOutput>> output,
-            AggregateBucketAutoOptions options = null)
+            AggregateBucketAutoOptions? options = null)
         {
             Ensure.IsNotNull(groupBy, nameof(groupBy));
             Ensure.IsNotNull(output, nameof(output));
@@ -327,7 +329,7 @@ namespace MongoDB.Driver
         /// <param name="options">The options.</param>
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, ChangeStreamDocument<TInput>> ChangeStream<TInput>(
-            ChangeStreamStageOptions options = null)
+            ChangeStreamStageOptions? options = null)
         {
             options = options ?? new ChangeStreamStageOptions();
 
@@ -347,10 +349,11 @@ namespace MongoDB.Driver
                     };
                     var document = new BsonDocument(operatorName, renderedOptions);
                     var outputSerializer = new ChangeStreamDocumentSerializer<TInput>(args.DocumentSerializer);
+                    // the serializer is an IBsonSerializer<ChangeStreamDocument<TInput>?> (it maps BSON null to null); the stage outputs change events
                     return new RenderedPipelineStageDefinition<ChangeStreamDocument<TInput>>(
                         operatorName,
                         document,
-                        outputSerializer);
+                        (IBsonSerializer<ChangeStreamDocument<TInput>>)outputSerializer);
                 });
 
             return stage;
@@ -396,7 +399,7 @@ namespace MongoDB.Driver
         public static PipelineStageDefinition<TInput, TInput> Densify<TInput>(
             FieldDefinition<TInput> field,
             DensifyRange range, // can be null
-            IEnumerable<FieldDefinition<TInput>> partitionByFields = null)
+            IEnumerable<FieldDefinition<TInput>>? partitionByFields = null)
         {
             Ensure.IsNotNull(field, nameof(field));
             Ensure.IsNotNull(range, nameof(range));
@@ -414,7 +417,7 @@ namespace MongoDB.Driver
                             operatorName, new BsonDocument
                             {
                                 { "field", field.Render(args).FieldName },
-                                { "partitionByFields", () => new BsonArray(renderedPartitionByFields), partitionByFields != null && renderedPartitionByFields.Count > 0 },
+                                { "partitionByFields", () => new BsonArray(renderedPartitionByFields!), partitionByFields != null && renderedPartitionByFields!.Count > 0 }, // invariant: renderedPartitionByFields is null only when partitionByFields is null; the && short-circuits and BsonDocument.Add calls the factory only when the condition is true
                                 { "range", range.Render() }
                             }
                         }
@@ -436,11 +439,11 @@ namespace MongoDB.Driver
         public static PipelineStageDefinition<TInput, TInput> Densify<TInput>(
             FieldDefinition<TInput> field,
             DensifyRange range, // can be null
-            params FieldDefinition<TInput>[] partitionByFields)
+            params FieldDefinition<TInput>[]? partitionByFields)
         {
             Ensure.IsNotNull(field, nameof(field));
             Ensure.IsNotNull(range, nameof(range));
-            return Densify(field, range, (IEnumerable<FieldDefinition<TInput>>)partitionByFields);
+            return Densify(field, range, (IEnumerable<FieldDefinition<TInput>>?)partitionByFields);
         }
 
         /// <summary>
@@ -452,9 +455,9 @@ namespace MongoDB.Driver
         /// <param name="partitionByFields">The partition by fields.</param>
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TInput> Densify<TInput>(
-            Expression<Func<TInput, object>> field,
+            Expression<Func<TInput, object?>> field,
             DensifyRange range, // can be null
-            IEnumerable<Expression<Func<TInput, object>>> partitionByFields = null)
+            IEnumerable<Expression<Func<TInput, object?>>>? partitionByFields = null)
         {
             Ensure.IsNotNull(field, nameof(field));
             Ensure.IsNotNull(range, nameof(range));
@@ -473,13 +476,13 @@ namespace MongoDB.Driver
         /// <param name="partitionByFields">The partition by fields.</param>
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TInput> Densify<TInput>(
-            Expression<Func<TInput, object>> field,
+            Expression<Func<TInput, object?>> field,
             DensifyRange range, // can be null
-            params Expression<Func<TInput, object>>[] partitionByFields)
+            params Expression<Func<TInput, object?>>[]? partitionByFields)
         {
             Ensure.IsNotNull(field, nameof(field));
             Ensure.IsNotNull(range, nameof(range));
-            return Densify(field, range, (IEnumerable<Expression<Func<TInput, object>>>)partitionByFields);
+            return Densify(field, range, (IEnumerable<Expression<Func<TInput, object?>>>?)partitionByFields);
         }
 
         /// <summary>
@@ -491,7 +494,7 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<NoPipelineInput, TDocument> Documents<TDocument>(
             AggregateExpressionDefinition<NoPipelineInput, IEnumerable<TDocument>> documents,
-            IBsonSerializer<TDocument> documentSerializer = null)
+            IBsonSerializer<TDocument>? documentSerializer = null)
         {
             if (typeof(TDocument) == typeof(NoPipelineInput))
             {
@@ -522,7 +525,7 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<NoPipelineInput, TDocument> Documents<TDocument>(
             IEnumerable<TDocument> documents,
-            IBsonSerializer<TDocument> documentSerializer = null)
+            IBsonSerializer<TDocument>? documentSerializer = null)
         {
             var aggregateExpression = new DocumentsAggregateExpressionDefinition<TDocument>(documents, documentSerializer);
             return Documents(aggregateExpression, documentSerializer);
@@ -538,7 +541,7 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> Facet<TInput, TOutput>(
             IEnumerable<AggregateFacet<TInput>> facets,
-            AggregateFacetOptions<TOutput> options = null)
+            AggregateFacetOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(facets, nameof(facets));
 
@@ -612,7 +615,7 @@ namespace MongoDB.Driver
 
         internal static PipelineStageDefinition<TInput, TOutput> GeoNear<TInput, TPoint, TOutput>(
             TPoint near,
-            GeoNearOptions<TInput, TOutput> options = null)
+            GeoNearOptions<TInput, TOutput>? options = null)
         // where TPoint is either a GeoJsonPoint or a legacy coordinate array
         {
             const string operatorName = "$geoNear";
@@ -654,7 +657,7 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> GeoNear<TInput, TCoordinates, TOutput>(
             GeoJsonPoint<TCoordinates> near,
-            GeoNearOptions<TInput, TOutput> options = null)
+            GeoNearOptions<TInput, TOutput>? options = null)
             where TCoordinates : GeoJsonCoordinates
         {
             Ensure.IsNotNull(near, nameof(near));
@@ -671,7 +674,7 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> GeoNear<TInput, TOutput>(
             double[] near,
-            GeoNearOptions<TInput, TOutput> options = null)
+            GeoNearOptions<TInput, TOutput>? options = null)
         {
             Ensure.IsNotNull(near, nameof(near));
             Ensure.That(near.Length, len => len is 2 or 3, nameof(near), "Legacy coordinates array should have 2 or 3 coordinates.");
@@ -703,8 +706,8 @@ namespace MongoDB.Driver
             FieldDefinition<TFrom, TConnectTo> connectToField,
             AggregateExpressionDefinition<TInput, TStartWith> startWith,
             FieldDefinition<TOutput, TAs> @as,
-            FieldDefinition<TAsElement, int> depthField,
-            AggregateGraphLookupOptions<TFrom, TAsElement, TOutput> options = null)
+            FieldDefinition<TAsElement, int>? depthField,
+            AggregateGraphLookupOptions<TFrom, TAsElement, TOutput>? options = null)
                 where TAs : IEnumerable<TAsElement>
         {
             Ensure.IsNotNull(from, nameof(from));
@@ -741,8 +744,8 @@ namespace MongoDB.Driver
                                 { "connectToField", renderedConnectToField.FieldName },
                                 { "startWith", renderedStartWith },
                                 { "as", renderedAs.FieldName },
-                                { "depthField", () => renderedDepthField.FieldName, renderedDepthField != null },
-                                { "maxDepth", () => options.MaxDepth.Value, options != null && options.MaxDepth.HasValue },
+                                { "depthField", () => renderedDepthField!.FieldName, renderedDepthField != null }, // invariant: BsonDocument.Add calls the factory only when its condition is true
+                                { "maxDepth", () => options!.MaxDepth!.Value, options != null && options.MaxDepth.HasValue }, // invariant: BsonDocument.Add calls the factory only when its condition is true, so options is non-null and MaxDepth has a value
                                 { "restrictSearchWithMatch", renderedRestrictSearchWithMatch, renderedRestrictSearchWithMatch != null }
                             }
                         }
@@ -776,7 +779,7 @@ namespace MongoDB.Driver
             FieldDefinition<TFrom, TConnectTo> connectToField,
             AggregateExpressionDefinition<TInput, TStartWith> startWith,
             FieldDefinition<TOutput, TAs> @as,
-            AggregateGraphLookupOptions<TFrom, TFrom, TOutput> options = null)
+            AggregateGraphLookupOptions<TFrom, TFrom, TOutput>? options = null)
                 where TAs : IEnumerable<TFrom>
         {
             return GraphLookup(from, connectFromField, connectToField, startWith, @as, null, options);
@@ -800,7 +803,7 @@ namespace MongoDB.Driver
             FieldDefinition<TFrom, BsonValue> connectToField,
             AggregateExpressionDefinition<TInput, BsonValue> startWith,
             FieldDefinition<BsonDocument, IEnumerable<BsonDocument>> @as,
-            FieldDefinition<BsonDocument, int> depthField = null)
+            FieldDefinition<BsonDocument, int>? depthField = null)
         {
             return GraphLookup(from, connectFromField, connectToField, startWith, @as, depthField, null);
         }
@@ -828,7 +831,7 @@ namespace MongoDB.Driver
             Expression<Func<TFrom, TConnectTo>> connectToField,
             Expression<Func<TInput, TStartWith>> startWith,
             Expression<Func<TOutput, TAs>> @as,
-            AggregateGraphLookupOptions<TFrom, TFrom, TOutput> options = null)
+            AggregateGraphLookupOptions<TFrom, TFrom, TOutput>? options = null)
                 where TAs : IEnumerable<TFrom>
         {
             Ensure.IsNotNull(connectFromField, nameof(connectFromField));
@@ -870,7 +873,7 @@ namespace MongoDB.Driver
             Expression<Func<TInput, TStartWith>> startWith,
             Expression<Func<TOutput, TAs>> @as,
             Expression<Func<TAsElement, int>> depthField,
-            AggregateGraphLookupOptions<TFrom, TAsElement, TOutput> options = null)
+            AggregateGraphLookupOptions<TFrom, TAsElement, TOutput>? options = null)
                 where TAs : IEnumerable<TAsElement>
         {
             Ensure.IsNotNull(connectFromField, nameof(connectFromField));
@@ -907,7 +910,7 @@ namespace MongoDB.Driver
                 {
                     ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var renderedProjection = group.Render(args);
-                    return new RenderedPipelineStageDefinition<TOutput>(operatorName, new BsonDocument(operatorName, renderedProjection.Document), renderedProjection.ProjectionSerializer);
+                    return new RenderedPipelineStageDefinition<TOutput>(operatorName, new BsonDocument(operatorName, renderedProjection.Document!), renderedProjection.ProjectionSerializer); // invariant: none (deliberate, unchanged): a projection that renders a null Document (client-side, or x => x) still reaches new BsonDocument(name, value), which throws ArgumentNullException("value") as before
                 });
 
             return stage;
@@ -974,7 +977,7 @@ namespace MongoDB.Driver
             FieldDefinition<TInput> localField,
             FieldDefinition<TForeignDocument> foreignField,
             FieldDefinition<TOutput> @as,
-            AggregateLookupOptions<TForeignDocument, TOutput> options = null)
+            AggregateLookupOptions<TForeignDocument, TOutput>? options = null)
         {
             Ensure.IsNotNull(foreignCollection, nameof(foreignCollection));
             Ensure.IsNotNull(localField, nameof(localField));
@@ -1018,10 +1021,10 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> Lookup<TInput, TForeignDocument, TOutput>(
             IMongoCollection<TForeignDocument> foreignCollection,
-            Expression<Func<TInput, object>> localField,
-            Expression<Func<TForeignDocument, object>> foreignField,
-            Expression<Func<TOutput, object>> @as,
-            AggregateLookupOptions<TForeignDocument, TOutput> options = null)
+            Expression<Func<TInput, object?>> localField,
+            Expression<Func<TForeignDocument, object?>> foreignField,
+            Expression<Func<TOutput, object?>> @as,
+            AggregateLookupOptions<TForeignDocument, TOutput>? options = null)
         {
             Ensure.IsNotNull(localField, nameof(localField));
             Ensure.IsNotNull(foreignField, nameof(foreignField));
@@ -1050,10 +1053,10 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> Lookup<TInput, TForeignDocument, TAsElement, TAs, TOutput>(
             IMongoCollection<TForeignDocument> foreignCollection,
-            BsonDocument let,
+            BsonDocument? let,
             PipelineDefinition<TForeignDocument, TAsElement> lookupPipeline,
             FieldDefinition<TOutput, TAs> @as,
-            AggregateLookupOptions<TForeignDocument, TOutput> options = null)
+            AggregateLookupOptions<TForeignDocument, TOutput>? options = null)
             where TAs : IEnumerable<TAsElement>
         {
             Ensure.IsNotNull(foreignCollection, nameof(foreignCollection));
@@ -1101,10 +1104,10 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> Lookup<TInput, TForeignDocument, TAsElement, TAs, TOutput>(
             IMongoCollection<TForeignDocument> foreignCollection,
-            BsonDocument let,
+            BsonDocument? let,
             PipelineDefinition<TForeignDocument, TAsElement> lookupPipeline,
             Expression<Func<TOutput, TAs>> @as,
-            AggregateLookupOptions<TForeignDocument, TOutput> options = null)
+            AggregateLookupOptions<TForeignDocument, TOutput>? options = null)
             where TAs : IEnumerable<TAsElement>
         {
             Ensure.IsNotNull(foreignCollection, nameof(foreignCollection));
@@ -1205,7 +1208,7 @@ namespace MongoDB.Driver
                         { "coll", outputCollectionNamespace.CollectionName }
                     };
 
-                    BsonValue renderedOn = null;
+                    BsonValue? renderedOn = null;
                     if (mergeOptions.OnFieldNames != null)
                     {
                         if (mergeOptions.OnFieldNames.Count == 1)
@@ -1218,13 +1221,13 @@ namespace MongoDB.Driver
                         }
                     }
 
-                    BsonValue renderedWhenMatched = null;
+                    BsonValue? renderedWhenMatched = null;
                     if (mergeOptions.WhenMatched.HasValue)
                     {
                         var whenMatched = mergeOptions.WhenMatched.Value;
                         if (whenMatched == MergeStageWhenMatched.Pipeline)
                         {
-                            var renderedPipeline = mergeOptions.WhenMatchedPipeline.Render(args.WithNewDocumentType(outputSerializer));
+                            var renderedPipeline = mergeOptions.WhenMatchedPipeline!.Render(args.WithNewDocumentType(outputSerializer)); // invariant: Merge threw ArgumentException when it was created unless WhenMatchedPipeline was set for WhenMatched == Pipeline; exception: options changed after the stage was created (the stage reads them at render) throw NullReferenceException as before
                             renderedWhenMatched = new BsonArray(renderedPipeline.Documents);
                         }
                         else
@@ -1233,11 +1236,11 @@ namespace MongoDB.Driver
                         }
                     }
 
-                    BsonString renderedWhenNotMatched = null;
+                    BsonString? renderedWhenNotMatched = null;
                     if (mergeOptions.WhenNotMatched.HasValue)
                     {
                         var whenNotMatched = mergeOptions.WhenNotMatched;
-                        renderedWhenNotMatched = MongoUtils.ToCamelCase(whenNotMatched.ToString());
+                        renderedWhenNotMatched = MongoUtils.ToCamelCase(whenNotMatched.ToString()!); // invariant: Nullable<T>.ToString() returns the enum name here (HasValue was checked), never null; net6.0+ declare it string?
                     }
 
                     var renderedMerge = new BsonDocument
@@ -1265,7 +1268,7 @@ namespace MongoDB.Driver
         /// <param name="outputSerializer">The output serializer.</param>
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> OfType<TInput, TOutput>(
-            IBsonSerializer<TOutput> outputSerializer = null)
+            IBsonSerializer<TOutput>? outputSerializer = null)
                 where TOutput : TInput
         {
             const string operatorName = "$match";
@@ -1320,7 +1323,7 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TInput> Out<TInput>(
             IMongoCollection<TInput> outputCollection,
-            TimeSeriesOptions timeSeriesOptions = null)
+            TimeSeriesOptions? timeSeriesOptions = null)
         {
             Ensure.IsNotNull(outputCollection, nameof(outputCollection));
             var outputDatabaseName = outputCollection.Database.DatabaseNamespace.DatabaseName;
@@ -1329,7 +1332,7 @@ namespace MongoDB.Driver
                 {
                     { "db", outputDatabaseName },
                     { "coll", outputCollectionName },
-                    { "timeseries", () => timeSeriesOptions.ToBsonDocument(), timeSeriesOptions != null}
+                    { "timeseries", () => timeSeriesOptions!.ToBsonDocument(), timeSeriesOptions != null} // invariant: BsonDocument.Add calls the factory only when its condition is true
                 };
             return new BsonDocumentPipelineStageDefinition<TInput, TInput>(new BsonDocument("$out", outDocument));
         }
@@ -1414,9 +1417,9 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TInput> Search<TInput>(
             SearchDefinition<TInput> searchDefinition,
-            SearchHighlightOptions<TInput> highlight = null,
-            string indexName = null,
-            SearchCountOptions count = null,
+            SearchHighlightOptions<TInput>? highlight = null,
+            string? indexName = null,
+            SearchCountOptions? count = null,
             bool returnStoredSource = false,
             bool scoreDetails = false)
         {
@@ -1441,7 +1444,7 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TInput> Search<TInput>(
             SearchDefinition<TInput> searchDefinition,
-            SearchOptions<TInput> searchOptions)
+            SearchOptions<TInput>? searchOptions)
             => Search<TInput, TInput>(searchDefinition, returnScope: null, searchOptions);
 
         /// <summary>
@@ -1455,8 +1458,8 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> Search<TInput, TOutput>(
             SearchDefinition<TInput> searchDefinition,
-            FieldDefinition<TInput, IEnumerable<TOutput>> returnScope,
-            SearchOptions<TInput> searchOptions)
+            FieldDefinition<TInput, IEnumerable<TOutput>>? returnScope,
+            SearchOptions<TInput>? searchOptions)
         {
             Ensure.IsNotNull(searchDefinition, nameof(searchDefinition));
 
@@ -1515,8 +1518,8 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, SearchMetaResult> SearchMeta<TInput>(
             SearchDefinition<TInput> searchDefinition,
-            string indexName = null,
-            SearchCountOptions count = null)
+            string? indexName = null,
+            SearchCountOptions? count = null)
             => SearchMeta(searchDefinition, returnScope: null, indexName, count);
 
         /// <summary>
@@ -1530,9 +1533,9 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, SearchMetaResult> SearchMeta<TInput>(
             SearchDefinition<TInput> searchDefinition,
-            FieldDefinition<TInput> returnScope,
-            string indexName = null,
-            SearchCountOptions count = null)
+            FieldDefinition<TInput>? returnScope,
+            string? indexName = null,
+            SearchCountOptions? count = null)
         {
             Ensure.IsNotNull(searchDefinition, nameof(searchDefinition));
 
@@ -1543,9 +1546,9 @@ namespace MongoDB.Driver
                 {
                     ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var renderedSearchDefinition = searchDefinition.Render(args);
-                    renderedSearchDefinition.Add("count", () => count.Render(), count != null);
+                    renderedSearchDefinition.Add("count", () => count!.Render(), count != null); // invariant: BsonDocument.Add calls the factory only when its condition is true
                     renderedSearchDefinition.Add("index", indexName, indexName != null);
-                    renderedSearchDefinition.Add("returnScope", () => new BsonDocument { { "path", returnScope!.Render(args).FieldName } }, returnScope != null);
+                    renderedSearchDefinition.Add("returnScope", () => new BsonDocument { { "path", returnScope!.Render(args).FieldName } }, returnScope != null); // invariant: BsonDocument.Add calls the factory only when its condition is true
 
                     var document = new BsonDocument(operatorName, renderedSearchDefinition);
                     return new RenderedPipelineStageDefinition<SearchMetaResult>(
@@ -1568,8 +1571,8 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> RankFusion<TInput, TOutput>(
             Dictionary<string, PipelineDefinition<TInput, TOutput>> pipelines,
-            Dictionary<string, double> weights = null,
-            RankFusionOptions<TOutput> options = null)
+            Dictionary<string, double>? weights = null,
+            RankFusionOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipelines, nameof(pipelines));
             if (pipelines.Any(pipeline => pipeline.Value == null))
@@ -1589,7 +1592,7 @@ namespace MongoDB.Driver
                         {
                             "combination", () => new BsonDocument
                             {
-                                { "weights", new BsonDocument(weights.Select(w => new BsonElement(w.Key, w.Value))) }
+                                { "weights", new BsonDocument(weights!.Select(w => new BsonElement(w.Key, w.Value))) } // invariant: BsonDocument.Add calls this factory only when its condition (weights != null, below) is true; net6.0+ only (net472's Enumerable is oblivious)
                             },
                             weights != null
                         },
@@ -1615,7 +1618,7 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> RankFusion<TInput, TOutput>(
             PipelineDefinition<TInput, TOutput>[] pipelines,
-            RankFusionOptions<TOutput> options = null)
+            RankFusionOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipelines, nameof(pipelines));
             return RankFusion(BuildAutoNamedPipelineMap(pipelines), null, options);
@@ -1631,7 +1634,7 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> RankFusion<TInput, TOutput>(
             (PipelineDefinition<TInput, TOutput> Pipeline, double? Weight)[] pipelinesWithWeights,
-            RankFusionOptions<TOutput> options = null)
+            RankFusionOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipelinesWithWeights, nameof(pipelinesWithWeights));
             var (pipelinesMap, weightsMap) = BuildAutoNamedPipelineMapWithWeights(pipelinesWithWeights);
@@ -1819,8 +1822,8 @@ namespace MongoDB.Driver
         public static PipelineStageDefinition<TInput, TOutput> ScoreFusion<TInput, TOutput>(
             Dictionary<string, PipelineDefinition<TInput, TOutput>> pipelines,
             ScoreFusionNormalization normalization,
-            Dictionary<string, double> weights = null,
-            ScoreFusionOptions<TOutput> options = null)
+            Dictionary<string, double>? weights = null,
+            ScoreFusionOptions<TOutput>? options = null)
         {
             Ensure.IsNotNullOrEmpty(pipelines, nameof(pipelines));
 
@@ -1844,7 +1847,7 @@ namespace MongoDB.Driver
         public static PipelineStageDefinition<TInput, TOutput> ScoreFusion<TInput, TOutput>(
             PipelineDefinition<TInput, TOutput>[] pipelines,
             ScoreFusionNormalization normalization,
-            ScoreFusionOptions<TOutput> options = null)
+            ScoreFusionOptions<TOutput>? options = null)
         {
             Ensure.IsNotNullOrEmpty(pipelines, nameof(pipelines));
 
@@ -1863,7 +1866,7 @@ namespace MongoDB.Driver
         public static PipelineStageDefinition<TInput, TOutput> ScoreFusion<TInput, TOutput>(
             (PipelineDefinition<TInput, TOutput> Pipeline, double? Weight)[] pipelinesWithWeights,
             ScoreFusionNormalization normalization,
-            ScoreFusionOptions<TOutput> options = null)
+            ScoreFusionOptions<TOutput>? options = null)
         {
             Ensure.IsNotNullOrEmpty(pipelinesWithWeights, nameof(pipelinesWithWeights));
 
@@ -2176,7 +2179,7 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TInput> UnionWith<TInput, TWith>(
             IMongoCollection<TWith> withCollection,
-            PipelineDefinition<TWith, TInput> withPipeline = null)
+            PipelineDefinition<TWith, TInput>? withPipeline = null)
         {
             Ensure.IsNotNull(withCollection, nameof(withCollection));
             if (withPipeline == null && typeof(TWith) != typeof(TInput))
@@ -2190,7 +2193,7 @@ namespace MongoDB.Driver
                 args =>
                 {
                     ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
-                    BsonArray withPipelineDocuments;
+                    BsonArray? withPipelineDocuments;
                     if (withPipeline != null)
                     {
                         var withSerializer = withCollection.DocumentSerializer ?? args.GetSerializer<TWith>();
@@ -2223,7 +2226,7 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> Unwind<TInput, TOutput>(
             FieldDefinition<TInput> field,
-            AggregateUnwindOptions<TOutput> options = null)
+            AggregateUnwindOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(field, nameof(field));
             options = options ?? new AggregateUnwindOptions<TOutput>();
@@ -2237,7 +2240,7 @@ namespace MongoDB.Driver
                     var outputSerializer = options.ResultSerializer ?? args.GetSerializer<TOutput>();
 
                     var fieldName = "$" + field.Render(args).FieldName;
-                    string includeArrayIndexFieldName = null;
+                    string? includeArrayIndexFieldName = null;
                     if (options.IncludeArrayIndex != null)
                     {
                         includeArrayIndexFieldName = options.IncludeArrayIndex.Render(args.WithNewDocumentType(outputSerializer)).FieldName;
@@ -2271,7 +2274,7 @@ namespace MongoDB.Driver
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, BsonDocument> Unwind<TInput>(
             FieldDefinition<TInput> field,
-            AggregateUnwindOptions<BsonDocument> options = null)
+            AggregateUnwindOptions<BsonDocument>? options = null)
         {
             return Unwind<TInput, BsonDocument>(field, options);
         }
@@ -2284,8 +2287,8 @@ namespace MongoDB.Driver
         /// <param name="options">The options.</param>
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, BsonDocument> Unwind<TInput>(
-            Expression<Func<TInput, object>> field,
-            AggregateUnwindOptions<BsonDocument> options = null)
+            Expression<Func<TInput, object?>> field,
+            AggregateUnwindOptions<BsonDocument>? options = null)
         {
             Ensure.IsNotNull(field, nameof(field));
             return Unwind(new ExpressionFieldDefinition<TInput>(field), options);
@@ -2300,8 +2303,8 @@ namespace MongoDB.Driver
         /// <param name="options">The options.</param>
         /// <returns>The stage.</returns>
         public static PipelineStageDefinition<TInput, TOutput> Unwind<TInput, TOutput>(
-            Expression<Func<TInput, object>> field,
-            AggregateUnwindOptions<TOutput> options = null)
+            Expression<Func<TInput, object?>> field,
+            AggregateUnwindOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(field, nameof(field));
             return Unwind(new ExpressionFieldDefinition<TInput>(field), options);
@@ -2321,7 +2324,7 @@ namespace MongoDB.Driver
             Expression<Func<TInput, TField>> field,
             QueryVector queryVector,
             int limit,
-            VectorSearchOptions<TInput> options)
+            VectorSearchOptions<TInput>? options)
             => VectorSearch(
                 new ExpressionFieldDefinition<TInput>(field),
                 queryVector,
@@ -2341,7 +2344,7 @@ namespace MongoDB.Driver
             FieldDefinition<TInput> field,
             QueryVector queryVector,
             int limit,
-            VectorSearchOptions<TInput> options = null)
+            VectorSearchOptions<TInput>? options = null)
         {
             Ensure.IsNotNull(field, nameof(field));
             Ensure.IsNotNull(queryVector, nameof(queryVector));
@@ -2365,7 +2368,7 @@ namespace MongoDB.Driver
                         { "limit", limit },
                         { "numCandidates", options?.NumberOfCandidates ?? limit * 10, options?.Exact != true },
                         { "index", options?.IndexName ?? "default" },
-                        { options?.NestedFilter != null ? "parentFilter" : "filter", () => options?.Filter.Render(args with { RenderDollarForm = true }), options?.Filter != null },
+                        { options?.NestedFilter != null ? "parentFilter" : "filter", () => (options?.Filter!.Render(args with { RenderDollarForm = true }))!, options?.Filter != null }, // invariant: BsonDocument.Add calls the factory only when its condition (options?.Filter != null) is true, so options and its Filter are non-null and the conditional access does not short-circuit
                         { "exact", true, options?.Exact == true },
                         { "returnStoredSource", true, options?.ReturnStoredSource == true },
                     };
@@ -2478,15 +2481,15 @@ namespace MongoDB.Driver
 
                 if (pipelinesWithWeights[i].Weight.HasValue)
                 {
-                    weightsMap[pipelineName] = pipelinesWithWeights[i].Weight.Value;
+                    weightsMap[pipelineName] = pipelinesWithWeights[i].Weight!.Value; // invariant: the same element's Weight.HasValue was checked just above
                 }
             }
             return (pipelinesMap, weightsMap);
         }
 
-        private static BsonDocument BuildScoreFusionCombination<TOutput>(
-            Dictionary<string, double> weights,
-            ScoreFusionOptions<TOutput> options)
+        private static BsonDocument? BuildScoreFusionCombination<TOutput>(
+            Dictionary<string, double>? weights,
+            ScoreFusionOptions<TOutput>? options)
         {
             var hasCombination = weights != null
                 || options?.CombinationMethod != null
@@ -2532,8 +2535,8 @@ namespace MongoDB.Driver
         private static PipelineStageDefinition<TInput, TOutput> ScoreFusionCore<TInput, TOutput>(
             Dictionary<string, PipelineDefinition<TInput, TOutput>> pipelines,
             ScoreFusionNormalization normalization,
-            Dictionary<string, double> weights,
-            ScoreFusionOptions<TOutput> options)
+            Dictionary<string, double>? weights,
+            ScoreFusionOptions<TOutput>? options)
         {
             if (options?.CombinationMethod == ScoreFusionCombinationMethod.Expression && options.CombinationExpression == null)
             {

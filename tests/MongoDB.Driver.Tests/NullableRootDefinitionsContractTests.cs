@@ -28,6 +28,8 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Core.Operations;
+using MongoDB.Driver.GeoJsonObjectModel;
+using MongoDB.Driver.Search;
 using Xunit;
 
 namespace MongoDB.Driver.Tests
@@ -1711,6 +1713,447 @@ namespace MongoDB.Driver.Tests
             Record.Exception(() => withNullElement.Render(args)).Should().BeOfType<NullReferenceException>();
             AssertThrowsArgumentNull("projections", () => projection.Combine((ProjectionDefinition<BsonDocument>[])null));
             AssertThrowsArgumentNull("projections", () => projection.Combine((IEnumerable<ProjectionDefinition<BsonDocument>>)null));
+        }
+
+        // ---- Task 7: pipeline stage and pipeline definition builders ----
+
+        // nested NotNull nodes: 40 selector Funcs, 2 Expression elements (Densify), 18 BsonDocument and 3 BsonValue type arguments,
+        // 6 pipeline, 4 facet and 3 field elements, 4 string map keys, 6 ISetWindowFieldsPartition, 3 IGrouping and 1 AggregateBucketAutoResultId
+        // nodes, 3 IEnumerable, 3 ChangeStreamDocument and 3 NoPipelineInput type arguments and 11 result types (hand-checked listing in the report)
+        private const int NestedStageBuilderCount = 110;
+        private const int NestedPipelineBuilderCount = 116; // the same + the ChangeStreamDocument (2) and NoPipelineInput (4) type arguments of the receivers
+
+        // The nullable parameters of PipelineStageDefinitionBuilder (typed sweep keys): the optional options and
+        // serializers, and the parameters whose body tolerates null (null-checked or defaulted). Everything else is
+        // NotNull (guarded, forwarded to a guard, or dereferenced at render). PipelineDefinitionBuilder mirrors these
+        // with the pipeline receiver prepended (see PipelineBuilderNullable and the parity test).
+        private static readonly string[] __stageBuilderNullable =
+        {
+            "Bucket(AggregateExpressionDefinition`2,IEnumerable`1,AggregateBucketOptions`1).options",
+            "Bucket(AggregateExpressionDefinition`2,IEnumerable`1,ProjectionDefinition`2,AggregateBucketOptions`1).options",
+            "Bucket(Expression`1,IEnumerable`1,AggregateBucketOptions`1).options",
+            "Bucket(Expression`1,IEnumerable`1,Expression`1,AggregateBucketOptions`1).options",
+            "BucketAuto(AggregateExpressionDefinition`2,Int32,AggregateBucketAutoOptions).options",
+            "BucketAuto(AggregateExpressionDefinition`2,Int32,ProjectionDefinition`2,AggregateBucketAutoOptions).options",
+            "BucketAuto(Expression`1,Int32,AggregateBucketAutoOptions).options",
+            "BucketAuto(Expression`1,Int32,Expression`1,AggregateBucketAutoOptions).options",
+            "ChangeStream(ChangeStreamStageOptions).options",
+            "Densify(FieldDefinition`1,DensifyRange,IEnumerable`1).partitionByFields",
+            "Densify(FieldDefinition`1,DensifyRange,FieldDefinition`1[]).partitionByFields",
+            "Densify(Expression`1,DensifyRange,IEnumerable`1).partitionByFields",
+            "Densify(Expression`1,DensifyRange,Expression`1[]).partitionByFields",
+            "Documents(AggregateExpressionDefinition`2,IBsonSerializer`1).documentSerializer",
+            "Documents(IEnumerable`1,IBsonSerializer`1).documentSerializer",
+            "Facet(IEnumerable`1,AggregateFacetOptions`1).options",
+            "GeoNear(GeoJsonPoint`1,GeoNearOptions`2).options",
+            "GeoNear(Double[],GeoNearOptions`2).options",
+            "GraphLookup(IMongoCollection`1,FieldDefinition`2,FieldDefinition`2,AggregateExpressionDefinition`2,FieldDefinition`2,FieldDefinition`2,AggregateGraphLookupOptions`3).depthField",
+            "GraphLookup(IMongoCollection`1,FieldDefinition`2,FieldDefinition`2,AggregateExpressionDefinition`2,FieldDefinition`2,FieldDefinition`2,AggregateGraphLookupOptions`3).options",
+            "GraphLookup(IMongoCollection`1,FieldDefinition`2,FieldDefinition`2,AggregateExpressionDefinition`2,FieldDefinition`2,AggregateGraphLookupOptions`3).options",
+            "GraphLookup(IMongoCollection`1,FieldDefinition`2,FieldDefinition`2,AggregateExpressionDefinition`2,FieldDefinition`2,FieldDefinition`2).depthField",
+            "GraphLookup(IMongoCollection`1,Expression`1,Expression`1,Expression`1,Expression`1,AggregateGraphLookupOptions`3).options",
+            "GraphLookup(IMongoCollection`1,Expression`1,Expression`1,Expression`1,Expression`1,Expression`1,AggregateGraphLookupOptions`3).options",
+            "Lookup(IMongoCollection`1,FieldDefinition`1,FieldDefinition`1,FieldDefinition`1,AggregateLookupOptions`2).options",
+            "Lookup(IMongoCollection`1,Expression`1,Expression`1,Expression`1,AggregateLookupOptions`2).options",
+            "Lookup(IMongoCollection`1,BsonDocument,PipelineDefinition`2,FieldDefinition`2,AggregateLookupOptions`2).let",
+            "Lookup(IMongoCollection`1,BsonDocument,PipelineDefinition`2,FieldDefinition`2,AggregateLookupOptions`2).options",
+            "Lookup(IMongoCollection`1,BsonDocument,PipelineDefinition`2,Expression`1,AggregateLookupOptions`2).let",
+            "Lookup(IMongoCollection`1,BsonDocument,PipelineDefinition`2,Expression`1,AggregateLookupOptions`2).options",
+            "OfType(IBsonSerializer`1).outputSerializer",
+            "Out(IMongoCollection`1,TimeSeriesOptions).timeSeriesOptions",
+            "RankFusion(Dictionary`2,Dictionary`2,RankFusionOptions`1).weights",
+            "RankFusion(Dictionary`2,Dictionary`2,RankFusionOptions`1).options",
+            "RankFusion(PipelineDefinition`2[],RankFusionOptions`1).options",
+            "RankFusion(ValueTuple`2[],RankFusionOptions`1).options",
+            "ScoreFusion(Dictionary`2,ScoreFusionNormalization,Dictionary`2,ScoreFusionOptions`1).weights",
+            "ScoreFusion(Dictionary`2,ScoreFusionNormalization,Dictionary`2,ScoreFusionOptions`1).options",
+            "ScoreFusion(PipelineDefinition`2[],ScoreFusionNormalization,ScoreFusionOptions`1).options",
+            "ScoreFusion(ValueTuple`2[],ScoreFusionNormalization,ScoreFusionOptions`1).options",
+            "Search(SearchDefinition`1,SearchHighlightOptions`1,String,SearchCountOptions,Boolean,Boolean).highlight",
+            "Search(SearchDefinition`1,SearchHighlightOptions`1,String,SearchCountOptions,Boolean,Boolean).indexName",
+            "Search(SearchDefinition`1,SearchHighlightOptions`1,String,SearchCountOptions,Boolean,Boolean).count",
+            "Search(SearchDefinition`1,SearchOptions`1).searchOptions",
+            "Search(SearchDefinition`1,FieldDefinition`2,SearchOptions`1).returnScope",
+            "Search(SearchDefinition`1,FieldDefinition`2,SearchOptions`1).searchOptions",
+            "SearchMeta(SearchDefinition`1,String,SearchCountOptions).indexName",
+            "SearchMeta(SearchDefinition`1,String,SearchCountOptions).count",
+            "SearchMeta(SearchDefinition`1,FieldDefinition`1,String,SearchCountOptions).returnScope",
+            "SearchMeta(SearchDefinition`1,FieldDefinition`1,String,SearchCountOptions).indexName",
+            "SearchMeta(SearchDefinition`1,FieldDefinition`1,String,SearchCountOptions).count",
+            "UnionWith(IMongoCollection`1,PipelineDefinition`2).withPipeline",
+            "Unwind(FieldDefinition`1,AggregateUnwindOptions`1).options",
+            "Unwind(Expression`1,AggregateUnwindOptions`1).options",
+            "VectorSearch(Expression`1,QueryVector,Int32,VectorSearchOptions`1).options",
+            "VectorSearch(FieldDefinition`1,QueryVector,Int32,VectorSearchOptions`1).options"
+        };
+
+        private static string[] PipelineBuilderNullable() =>
+            __stageBuilderNullable
+                .Select(key => key.Insert(key.IndexOf('(') + 1, "PipelineDefinition`2,"))
+                .Concat(new[]
+                {
+                    "AppendStage(PipelineDefinition`2,PipelineStageDefinition`2,IBsonSerializer`1).outputSerializer",
+                    "As(PipelineDefinition`2,IBsonSerializer`1).outputSerializer",
+                    "For(IBsonSerializer`1).inputSerializer"
+                })
+                .ToArray();
+
+        // The result state of the selector inside an IEnumerable<Expression<Func<T, object>>> or Expression<Func<T, object>>[] shell.
+        private static NullabilityState ElementSelectorResult(ParameterInfo parameter)
+        {
+            var info = __context.Create(parameter);
+            var element = info.ElementType ?? info.GenericTypeArguments[0];
+            return element.GenericTypeArguments[0].GenericTypeArguments[1].ReadState;
+        }
+
+        private static void AssertDensifyElementSelectors(Type type)
+        {
+            var shells = type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                .Where(m => m.Name == "Densify")
+                .Select(m => m.GetParameters().Last())
+                .Where(p => (p.ParameterType.IsArray ? p.ParameterType.GetElementType() : p.ParameterType.GetGenericArguments()[0]) is var element && IsObjectSelector(element))
+                .ToList();
+            shells.Should().HaveCount(2, $"{type.Name} has two Densify overloads with object selector elements");
+            foreach (var shell in shells)
+            {
+                ElementSelectorResult(shell).Should().Be(NullabilityState.Nullable, $"{type.Name}.Densify {shell.ParameterType.Name} element selector result");
+            }
+        }
+
+        [Fact]
+        public void PipelineStageDefinitionBuilder_state()
+        {
+            var type = typeof(PipelineStageDefinitionBuilder);
+            AssertTypedSweep(type, __stageBuilderNullable);
+            AssertObjectSelectors(type).Should().Be(7); // Densify x2, Lookup x3, Unwind x2 (U1)
+            AssertDensifyElementSelectors(type); // + the 2 element selectors of the Densify partitionByFields shells
+            // nested type arguments and elements: the shell elements (facets, fields, pipelines, the tuple pipelines), the
+            // string keys of the pipeline/weight maps, the fixed type arguments and every selector Func are NotNull
+            AssertNestedTypeArguments(type).Should().Be(NestedStageBuilderCount);
+
+            // internal and private members
+            const BindingFlags privateFlags = BindingFlags.NonPublic | BindingFlags.Static;
+            var internalGeoNear = type.GetMethods(privateFlags).Single(m => m.Name == "GeoNear");
+            Param(internalGeoNear, 1).ReadState.Should().Be(NullabilityState.Nullable); // the TPoint near is a bare type parameter
+            Return(internalGeoNear).ReadState.Should().Be(NullabilityState.NotNull);
+            var combination = type.GetMethod("BuildScoreFusionCombination", privateFlags);
+            Return(combination).ReadState.Should().Be(NullabilityState.Nullable); // no weights, method or expression
+            Param(combination, 0).ReadState.Should().Be(NullabilityState.Nullable);
+            Param(combination, 1).ReadState.Should().Be(NullabilityState.Nullable);
+            var scoreFusionCore = type.GetMethod("ScoreFusionCore", privateFlags);
+            Param(scoreFusionCore, 0).ReadState.Should().Be(NullabilityState.NotNull);
+            Param(scoreFusionCore, 2).ReadState.Should().Be(NullabilityState.Nullable);
+            Param(scoreFusionCore, 3).ReadState.Should().Be(NullabilityState.Nullable);
+            var withWeights = type.GetMethod("BuildAutoNamedPipelineMapWithWeights", privateFlags);
+            Return(withWeights).GenericTypeArguments.Select(a => a.ReadState).Should().Equal(NullabilityState.NotNull, NullabilityState.NotNull);
+
+            AssertTypedSweep(DriverType("ExpressionProjectionDefinition`2"));
+            AssertTypedSweep(DriverType("SortPipelineStageDefinition`1"));
+        }
+
+        [Fact]
+        public void PipelineDefinitionBuilder_state()
+        {
+            var type = typeof(PipelineDefinitionBuilder);
+            AssertTypedSweep(type, PipelineBuilderNullable());
+            AssertObjectSelectors(type).Should().Be(7); // Densify x2, Lookup x3, Unwind x2 (U1)
+            AssertDensifyElementSelectors(type); // + the 2 element selectors (9 in all, the plan's count)
+            AssertNestedTypeArguments(type).Should().Be(NestedPipelineBuilderCount);
+
+            // the public pipeline classes store an optional output (or input) serializer and return it as is (row 106)
+            AssertTypedSweep(typeof(AppendedStagePipelineDefinition<,,>), ".ctor(PipelineDefinition`2,PipelineStageDefinition`2,IBsonSerializer`1).outputSerializer", "OutputSerializer");
+            AssertTypedSweep(typeof(EmptyPipelineDefinition<>), ".ctor(IBsonSerializer`1).inputSerializer", "OutputSerializer");
+            AssertTypedSweep(typeof(PrependedStagePipelineDefinition<,,>), ".ctor(PipelineStageDefinition`2,PipelineDefinition`2,IBsonSerializer`1).outputSerializer", "OutputSerializer");
+            AssertTypedSweep(typeof(ReplaceOutputSerializerPipelineDefinition<,,>), ".ctor(PipelineDefinition`2,IBsonSerializer`1).outputSerializer", "OutputSerializer");
+            const BindingFlags fieldFlags = BindingFlags.NonPublic | BindingFlags.Instance;
+            foreach (var (pipelineType, field) in new[]
+            {
+                (typeof(AppendedStagePipelineDefinition<,,>), "_outputSerializer"), (typeof(EmptyPipelineDefinition<>), "_inputSerializer"),
+                (typeof(PrependedStagePipelineDefinition<,,>), "_outputSerializer"), (typeof(ReplaceOutputSerializerPipelineDefinition<,,>), "_outputSerializer")
+            })
+            {
+                __context.Create(pipelineType.GetField(field, fieldFlags)).ReadState.Should().Be(NullabilityState.Nullable, $"{pipelineType.Name}.{field}");
+                ElementState(Property(pipelineType, "Stages")).Should().Be(NullabilityState.NotNull, $"{pipelineType.Name}.Stages elements");
+            }
+        }
+
+        private static string Shape(Type type) =>
+            type.IsGenericParameter ? "T" :
+            type.IsArray ? Shape(type.GetElementType()) + "[]" :
+            type.IsGenericType ? $"{type.GetGenericTypeDefinition().Name}<{string.Join(",", type.GetGenericArguments().Select(Shape))}>" :
+            type.Name;
+
+        // Top-level and nested read states; type parameters (Unknown, TFM-variable) are masked as T.
+        private static string States(NullabilityInfo info) =>
+            (info.Type.IsGenericParameter ? "T" : info.ReadState.ToString()) +
+            (info.ElementType != null ? "[" + States(info.ElementType) + "]" : "") +
+            (info.GenericTypeArguments.Length > 0 ? "<" + string.Join(",", info.GenericTypeArguments.Select(States)) + ">" : "");
+
+        // Each PipelineDefinitionBuilder extension (other than AppendStage, As and For) appends the PipelineStageDefinitionBuilder
+        // stage of the same name, forwarding every parameter after the receiver: matched by name and parameter shape, each
+        // forwarded parameter carries the same annotations (top level and nested) as the stage parameter it feeds.
+        [Fact]
+        public void PipelineDefinitionBuilder_mirrors_PipelineStageDefinitionBuilder()
+        {
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly;
+            var stageMethods = typeof(PipelineStageDefinitionBuilder).GetMethods(flags);
+            var forwarding = typeof(PipelineDefinitionBuilder).GetMethods(flags).Where(m => m.Name is not ("AppendStage" or "As" or "For")).ToList();
+            stageMethods.Should().HaveCount(82);
+            forwarding.Should().HaveCount(82);
+
+            var pairs = 0;
+            var matchedStages = new HashSet<MethodInfo>();
+            foreach (var method in forwarding)
+            {
+                var forwarded = method.GetParameters().Skip(1).ToArray();
+                var shape = string.Join(",", forwarded.Select(p => Shape(p.ParameterType)));
+                var twins = stageMethods.Where(s => s.Name == method.Name && string.Join(",", s.GetParameters().Select(p => Shape(p.ParameterType))) == shape).ToList();
+                twins.Should().NotBeEmpty($"PipelineDefinitionBuilder.{method.Name}({shape}) should have a stage twin");
+                foreach (var twin in twins)
+                {
+                    var twinParameters = twin.GetParameters();
+                    for (var i = 0; i < forwarded.Length; i++)
+                    {
+                        States(__context.Create(forwarded[i])).Should().Be(States(__context.Create(twinParameters[i])), $"{method.Name}({shape}) parameter {forwarded[i].Name}");
+                    }
+                    matchedStages.Add(twin);
+                    pairs++;
+                }
+            }
+            matchedStages.Should().HaveCount(82, "every stage method has a pipeline twin");
+            pairs.Should().Be(84); // the two params Facet overloads share a shape, so each matches both stage twins
+        }
+
+        private static IMongoCollection<TDocument> MockCollection<TDocument>(string name)
+        {
+            var collectionNamespace = new CollectionNamespace("db", name);
+            var database = new Moq.Mock<IMongoDatabase>();
+            database.SetupGet(d => d.DatabaseNamespace).Returns(collectionNamespace.DatabaseNamespace);
+            var collection = new Moq.Mock<IMongoCollection<TDocument>>();
+            collection.SetupGet(c => c.CollectionNamespace).Returns(collectionNamespace);
+            collection.SetupGet(c => c.Database).Returns(database.Object);
+            return collection.Object; // DocumentSerializer is null (UnionWith falls back to the registry)
+        }
+
+        private static BsonDocument RenderStage<TOutput>(PipelineStageDefinition<BsonDocument, TOutput> stage) => stage.Render(BsonDocumentArgs()).Documents.Single();
+
+        [Fact]
+        public void PipelineStageDefinitionBuilder_optional_options_behavior()
+        {
+            var args = BsonDocumentArgs();
+            var groupBy = new BsonValueAggregateExpressionDefinition<BsonDocument, int>("$a");
+
+            // the options default to null and are omitted; a set option renders (the BsonDocument.Add factories)
+            RenderStage(PipelineStageDefinitionBuilder.Bucket(groupBy, new[] { 1, 2 }, options: null)).Should().Be(BsonDocument.Parse("{ $bucket : { groupBy : '$a', boundaries : [1, 2] } }"));
+            RenderStage(PipelineStageDefinitionBuilder.Bucket(groupBy, new[] { 1, 2 }, new AggregateBucketOptions<int> { DefaultBucket = 3 })).Should().Be(BsonDocument.Parse("{ $bucket : { groupBy : '$a', boundaries : [1, 2], default : 3 } }"));
+            RenderStage(PipelineStageDefinitionBuilder.BucketAuto(groupBy, 2, options: null)).Should().Be(BsonDocument.Parse("{ $bucketAuto : { groupBy : '$a', buckets : 2 } }"));
+            RenderStage(PipelineStageDefinitionBuilder.BucketAuto(groupBy, 2, new AggregateBucketAutoOptions { Granularity = AggregateBucketAutoGranularity.R5 })).Should().Be(BsonDocument.Parse("{ $bucketAuto : { groupBy : '$a', buckets : 2, granularity : 'R5' } }"));
+            RenderStage(PipelineStageDefinitionBuilder.GeoNear<BsonDocument, BsonDocument>(new[] { 1.0, 2.0 }, options: null)).Should().Be(BsonDocument.Parse("{ $geoNear : { near : [1.0, 2.0] } }"));
+            RenderStage(PipelineStageDefinitionBuilder.OfType<BsonDocument, BsonDocument>(outputSerializer: null)).Should().Be(BsonDocument.Parse("{ $match : { } }"));
+            PipelineStageDefinitionBuilder.OfType<BsonDocument, BsonDocument>().Render(args).OutputSerializer.Should().BeOfType<BsonDocumentSerializer>();
+
+            // ChangeStream: null options are defaulted; the output serializer is the change stream document serializer
+            var changeStream = PipelineStageDefinitionBuilder.ChangeStream<BsonDocument>().Render(args);
+            changeStream.Documents.Single().Should().Be(BsonDocument.Parse("{ $changeStream : { } }"));
+            changeStream.OutputSerializer.Should().BeOfType<ChangeStreamDocumentSerializer<BsonDocument>>();
+            var token = new BsonDocument("_data", "x");
+            RenderStage(PipelineStageDefinitionBuilder.ChangeStream<BsonDocument>(new ChangeStreamStageOptions { ResumeAfter = token })).Should().Be(new BsonDocument("$changeStream", new BsonDocument("resumeAfter", token)));
+
+            // Densify: null partition fields (IEnumerable or params) are omitted; the range is guarded
+            var range = DensifyRange.Numeric(0, 10, 1);
+            var densified = new BsonDocument("$densify", new BsonDocument { { "field", "a" }, { "range", range.Render() } });
+            RenderStage(PipelineStageDefinitionBuilder.Densify<BsonDocument>("a", range, (IEnumerable<FieldDefinition<BsonDocument>>)null)).Should().Be(densified);
+            RenderStage(PipelineStageDefinitionBuilder.Densify<BsonDocument>("a", range, (FieldDefinition<BsonDocument>[])null)).Should().Be(densified);
+            RenderStage(PipelineStageDefinitionBuilder.Densify<BsonDocument>("a", range, new FieldDefinition<BsonDocument>[0])).Should().Be(densified);
+            RenderStage(PipelineStageDefinitionBuilder.Densify<BsonDocument>("a", range, "p")).Should().Be(new BsonDocument("$densify", new BsonDocument { { "field", "a" }, { "partitionByFields", new BsonArray { "p" } }, { "range", range.Render() } }));
+            AssertThrowsArgumentNull("range", () => PipelineStageDefinitionBuilder.Densify<BsonDocument>("a", null, (IEnumerable<FieldDefinition<BsonDocument>>)null));
+
+            // Documents: the serializer is optional; the expression overload does not guard its documents (NRE at render)
+            var noInputArgs = new RenderArgs<NoPipelineInput>(NoPipelineInputSerializer.Instance, BsonSerializer.SerializerRegistry);
+            var documents = PipelineStageDefinitionBuilder.Documents(new[] { new BsonDocument("x", 1) }, documentSerializer: null).Render(noInputArgs);
+            documents.Documents.Single().Should().Be(BsonDocument.Parse("{ $documents : [{ x : 1 }] }"));
+            documents.OutputSerializer.Should().BeOfType<BsonDocumentSerializer>();
+            var nullDocuments = PipelineStageDefinitionBuilder.Documents<BsonDocument>((AggregateExpressionDefinition<NoPipelineInput, IEnumerable<BsonDocument>>)null);
+            Record.Exception(() => nullDocuments.Render(noInputArgs)).Should().BeOfType<NullReferenceException>();
+
+            // Facet: the options are optional
+            var facet = AggregateFacet.Create("f", new EmptyPipelineDefinition<BsonDocument>().Limit(1));
+            var facetStage = PipelineStageDefinitionBuilder.Facet<BsonDocument, BsonDocument>(new[] { facet }, options: null).Render(args);
+            facetStage.Documents.Single().Should().Be(BsonDocument.Parse("{ $facet : { f : [{ $limit : 1 }] } }"));
+            facetStage.OutputSerializer.Should().BeOfType<BsonDocumentSerializer>();
+
+            // GraphLookup: the depth field and the options are optional (MaxDepth renders through a factory)
+            var from = MockCollection<BsonDocument>("from");
+            var startWith = new BsonValueAggregateExpressionDefinition<BsonDocument, BsonValue>("$s");
+            RenderStage(PipelineStageDefinitionBuilder.GraphLookup<BsonDocument, BsonDocument>(from, "c", "t", startWith, "as"))
+                .Should().Be(BsonDocument.Parse("{ $graphLookup : { from : 'from', connectFromField : 'c', connectToField : 't', startWith : '$s', as : 'as' } }"));
+            RenderStage(PipelineStageDefinitionBuilder.GraphLookup<BsonDocument, BsonDocument, BsonValue, BsonValue, BsonValue, BsonDocument, IEnumerable<BsonDocument>, BsonDocument>(
+                    from, "c", "t", startWith, "as", "d", new AggregateGraphLookupOptions<BsonDocument, BsonDocument, BsonDocument> { MaxDepth = 2 }))
+                .Should().Be(BsonDocument.Parse("{ $graphLookup : { from : 'from', connectFromField : 'c', connectToField : 't', startWith : '$s', as : 'as', depthField : 'd', maxDepth : 2 } }"));
+
+            // Lookup and Unwind default null options (the lambdas read the defaulted options); the lookup let is optional
+            var foreign = MockCollection<BsonDocument>("foreign");
+            RenderStage(PipelineStageDefinitionBuilder.Lookup<BsonDocument, BsonDocument, BsonDocument>(foreign, "l", "f", "as", options: null))
+                .Should().Be(BsonDocument.Parse("{ $lookup : { from : 'foreign', localField : 'l', foreignField : 'f', as : 'as' } }"));
+            RenderStage(PipelineStageDefinitionBuilder.Lookup<BsonDocument, BsonDocument, BsonDocument, IEnumerable<BsonDocument>, BsonDocument>(foreign, null, new EmptyPipelineDefinition<BsonDocument>().Limit(1), "as", options: null))
+                .Should().Be(BsonDocument.Parse("{ $lookup : { from : 'foreign', pipeline : [{ $limit : 1 }], as : 'as' } }"));
+            RenderStage(PipelineStageDefinitionBuilder.Unwind<BsonDocument>("a", options: null)).Should().Be(BsonDocument.Parse("{ $unwind : '$a' }"));
+            RenderStage(PipelineStageDefinitionBuilder.Unwind<BsonDocument>("a", new AggregateUnwindOptions<BsonDocument> { IncludeArrayIndex = "i" }))
+                .Should().Be(BsonDocument.Parse("{ $unwind : { path : '$a', includeArrayIndex : 'i' } }"));
+
+            // Out: the time series options are optional; UnionWith: the pipeline is optional only when TWith == TInput
+            RenderStage(PipelineStageDefinitionBuilder.Out(MockCollection<BsonDocument>("o"), timeSeriesOptions: null)).Should().Be(BsonDocument.Parse("{ $out : { db : 'db', coll : 'o' } }"));
+            RenderStage(PipelineStageDefinitionBuilder.Out(MockCollection<BsonDocument>("o"), new TimeSeriesOptions("t"))).Should().Be(BsonDocument.Parse("{ $out : { db : 'db', coll : 'o', timeseries : { timeField : 't' } } }"));
+            RenderStage(PipelineStageDefinitionBuilder.UnionWith<BsonDocument, BsonDocument>(MockCollection<BsonDocument>("w"), withPipeline: null)).Should().Be(BsonDocument.Parse("{ $unionWith : { coll : 'w' } }"));
+            RenderStage(PipelineStageDefinitionBuilder.UnionWith(MockCollection<BsonDocument>("w"), new EmptyPipelineDefinition<BsonDocument>().Limit(1)))
+                .Should().Be(BsonDocument.Parse("{ $unionWith : { coll : 'w', pipeline : [{ $limit : 1 }] } }"));
+            Record.Exception(() => PipelineStageDefinitionBuilder.UnionWith<BsonDocument, object>(MockCollection<object>("w"))).Should().BeOfType<ArgumentException>().Which.ParamName.Should().Be("withPipeline");
+        }
+
+        [Fact]
+        public void PipelineStageDefinitionBuilder_search_and_fusion_behavior()
+        {
+            var args = BsonDocumentArgs();
+            var search = Builders<BsonDocument>.Search.Exists("a");
+
+            // Search: the options, highlight, index name, count and return scope are optional
+            RenderStage(PipelineStageDefinitionBuilder.Search(search, (SearchOptions<BsonDocument>)null))["$search"].AsBsonDocument.Names.Should().Equal("exists");
+            RenderStage(PipelineStageDefinitionBuilder.Search(search, highlight: null, indexName: "i", count: null))["$search"].AsBsonDocument.Names.Should().Equal("exists", "index");
+            var wrongOutput = PipelineStageDefinitionBuilder.Search<BsonDocument, Doc>(search, returnScope: null, searchOptions: null);
+            Record.Exception(() => wrongOutput.Render(args)).Should().BeOfType<InvalidOperationException>();
+            // SearchMeta: the count and return scope render through factories only when set
+            RenderStage(PipelineStageDefinitionBuilder.SearchMeta(search))["$searchMeta"].AsBsonDocument.Names.Should().Equal("exists");
+            RenderStage(PipelineStageDefinitionBuilder.SearchMeta(search, "r", "i", new SearchCountOptions { Type = SearchCountType.Total }))
+                ["$searchMeta"].AsBsonDocument.Names.Should().Equal("exists", "count", "index", "returnScope");
+            AssertThrowsArgumentNull("searchDefinition", () => PipelineStageDefinitionBuilder.SearchMeta<BsonDocument>(null));
+
+            // RankFusion and ScoreFusion: the weights and options are optional; null pipelines are rejected
+            var pipeline = new EmptyPipelineDefinition<BsonDocument>().Limit(1);
+            var pipelines = new Dictionary<string, PipelineDefinition<BsonDocument, BsonDocument>> { ["p"] = pipeline };
+            RenderStage(PipelineStageDefinitionBuilder.RankFusion(pipelines)).Should().Be(BsonDocument.Parse("{ $rankFusion : { input : { pipelines : { p : [{ $limit : 1 }] } } } }"));
+            RenderStage(PipelineStageDefinitionBuilder.RankFusion(pipelines, new Dictionary<string, double> { ["p"] = 2 }))
+                .Should().Be(BsonDocument.Parse("{ $rankFusion : { input : { pipelines : { p : [{ $limit : 1 }] } }, combination : { weights : { p : 2.0 } } } }"));
+            RenderStage(PipelineStageDefinitionBuilder.RankFusion(new (PipelineDefinition<BsonDocument, BsonDocument>, double?)[] { (pipeline, 2.0), (pipeline, null) }))
+                .Should().Be(BsonDocument.Parse("{ $rankFusion : { input : { pipelines : { pipeline1 : [{ $limit : 1 }], pipeline2 : [{ $limit : 1 }] } }, combination : { weights : { pipeline1 : 2.0 } } } }"));
+            RenderStage(PipelineStageDefinitionBuilder.ScoreFusion(pipelines, ScoreFusionNormalization.None))
+                .Should().Be(BsonDocument.Parse("{ $scoreFusion : { input : { pipelines : { p : [{ $limit : 1 }] }, normalization : 'none' } } }"));
+            RenderStage(PipelineStageDefinitionBuilder.ScoreFusion(pipelines, ScoreFusionNormalization.None, new Dictionary<string, double> { ["p"] = 2 }))
+                .Should().Be(BsonDocument.Parse("{ $scoreFusion : { input : { pipelines : { p : [{ $limit : 1 }] }, normalization : 'none' }, combination : { weights : { p : 2.0 } } } }"));
+            AssertThrowsArgumentNull("pipelines", () => PipelineStageDefinitionBuilder.RankFusion(new Dictionary<string, PipelineDefinition<BsonDocument, BsonDocument>> { ["p"] = null }));
+            AssertThrowsArgumentNull("pipelines", () => PipelineStageDefinitionBuilder.RankFusion(new PipelineDefinition<BsonDocument, BsonDocument>[] { null }));
+            AssertThrowsArgumentNull("pipelinesWithWeights", () => PipelineStageDefinitionBuilder.RankFusion(new (PipelineDefinition<BsonDocument, BsonDocument>, double?)[] { (null, 1.0) }));
+
+            // VectorSearch: the options are optional; a filter renders through a factory, a nested filter needs a nested path
+            QueryVector vector = new[] { 1.0f, 2.0f };
+            RenderStage(PipelineStageDefinitionBuilder.VectorSearch<BsonDocument>("v", vector, 10))["$vectorSearch"].AsBsonDocument.Names
+                .Should().Equal("path", "limit", "numCandidates", "index", "queryVector");
+            var filter = Builders<BsonDocument>.Filter.Eq("a", 1);
+            var withFilter = RenderStage(PipelineStageDefinitionBuilder.VectorSearch<BsonDocument>("v", vector, 10, new VectorSearchOptions<BsonDocument> { Filter = filter }))["$vectorSearch"];
+            withFilter.AsBsonDocument.Names.Should().Equal("path", "limit", "numCandidates", "index", "filter", "queryVector");
+            withFilter["filter"].Should().Be(filter.Render(args with { RenderDollarForm = true }));
+            var notNested = PipelineStageDefinitionBuilder.VectorSearch<BsonDocument>("v", vector, 10, new VectorSearchOptions<BsonDocument> { NestedFilter = filter });
+            Record.Exception(() => notNested.Render(args)).Should().BeOfType<InvalidOperationException>();
+            Record.Exception(() => PipelineStageDefinitionBuilder.VectorSearch<BsonDocument>("v", vector, 10, new VectorSearchOptions<BsonDocument> { Exact = true, NumberOfCandidates = 5 }))
+                .Should().BeOfType<ArgumentException>();
+        }
+
+        [Fact]
+        public void PipelineStageDefinitionBuilder_merge_and_projection_document_behavior()
+        {
+            var args = BsonDocumentArgs();
+            var output = MockCollection<BsonDocument>("out");
+            var whenMatchedPipeline = new EmptyPipelineDefinition<BsonDocument>().Limit(1);
+
+            // Merge validates WhenMatched against WhenMatchedPipeline when the stage is created
+            Record.Exception(() => PipelineStageDefinitionBuilder.Merge<BsonDocument, BsonDocument>(output, new MergeStageOptions<BsonDocument> { WhenMatched = MergeStageWhenMatched.Pipeline }))
+                .Should().BeOfType<ArgumentException>().Which.Message.Should().Be("WhenMatchedPipeline is required when WhenMatched == Pipeline.");
+            Record.Exception(() => PipelineStageDefinitionBuilder.Merge<BsonDocument, BsonDocument>(output, new MergeStageOptions<BsonDocument> { WhenMatchedPipeline = whenMatchedPipeline }))
+                .Should().BeOfType<ArgumentException>();
+            AssertThrowsArgumentNull("mergeOptions", () => PipelineStageDefinitionBuilder.Merge<BsonDocument, BsonDocument>(output, null));
+            RenderStage(PipelineStageDefinitionBuilder.Merge<BsonDocument, BsonDocument>(output, new MergeStageOptions<BsonDocument>()))
+                .Should().Be(BsonDocument.Parse("{ $merge : { into : { db : 'db', coll : 'out' } } }"));
+            var options = new MergeStageOptions<BsonDocument>
+            {
+                OnFieldNames = new[] { "a" },
+                WhenMatched = MergeStageWhenMatched.Pipeline,
+                WhenMatchedPipeline = whenMatchedPipeline,
+                WhenNotMatched = MergeStageWhenNotMatched.Insert
+            };
+            var merge = PipelineStageDefinitionBuilder.Merge<BsonDocument, BsonDocument>(output, options);
+            RenderStage(merge).Should().Be(BsonDocument.Parse("{ $merge : { into : { db : 'db', coll : 'out' }, on : 'a', whenMatched : [{ $limit : 1 }], whenNotMatched : 'insert' } }"));
+            RenderStage(PipelineStageDefinitionBuilder.Merge<BsonDocument, BsonDocument>(output, new MergeStageOptions<BsonDocument> { OnFieldNames = new[] { "a", "b" }, WhenMatched = MergeStageWhenMatched.Replace }))
+                .Should().Be(BsonDocument.Parse("{ $merge : { into : { db : 'db', coll : 'out' }, on : ['a', 'b'], whenMatched : 'replace' } }"));
+            // the stage reads the (mutable) options at render: clearing the pipeline afterwards fails with NullReferenceException, as before
+            options.WhenMatchedPipeline = null;
+            Record.Exception(() => merge.Render(args)).Should().BeOfType<NullReferenceException>();
+
+            // a projection that renders a null document (client-side): $project renders no stage; $group, $bucket and $bucketAuto
+            // pass the null document on, and new BsonDocument(name, value) / Add(name, value) throw (unchanged)
+            var clientSide = new ClientSideDeserializationProjectionDefinition<BsonDocument, BsonDocument>();
+            PipelineStageDefinitionBuilder.Project(clientSide).Render(args).Documents.Should().BeEmpty();
+            AssertThrowsArgumentNull("value", () => PipelineStageDefinitionBuilder.Group(clientSide).Render(args));
+            var groupBy = new BsonValueAggregateExpressionDefinition<BsonDocument, int>("$a");
+            AssertThrowsArgumentNull("value", () => PipelineStageDefinitionBuilder.Bucket(groupBy, new[] { 1 }, clientSide).Render(args));
+            AssertThrowsArgumentNull("value", () => PipelineStageDefinitionBuilder.BucketAuto(groupBy, 1, clientSide).Render(args));
+            PipelineStageDefinitionBuilder.Project<BsonDocument, BsonDocument>(x => x).Render(args).Documents.Should().BeEmpty(); // x => x renders a null document
+
+            // guards
+            AssertThrowsArgumentNull("near", () => PipelineStageDefinitionBuilder.GeoNear<BsonDocument, BsonDocument>((double[])null));
+            AssertThrowsArgumentNull("near", () => PipelineStageDefinitionBuilder.GeoNear<BsonDocument, GeoJson2DCoordinates, BsonDocument>((GeoJsonPoint<GeoJson2DCoordinates>)null));
+            AssertThrowsArgumentNull("filter", () => PipelineStageDefinitionBuilder.Match((FilterDefinition<BsonDocument>)null));
+            AssertThrowsArgumentNull("sort", () => PipelineStageDefinitionBuilder.Sort((SortDefinition<BsonDocument>)null));
+            AssertThrowsArgumentNull("fields", () => PipelineStageDefinitionBuilder.Set((SetFieldDefinitions<BsonDocument>)null));
+            AssertThrowsArgumentNull("expression", () => PipelineStageDefinitionBuilder.Set<BsonDocument, BsonDocument>((Expression<Func<BsonDocument, BsonDocument>>)null));
+            AssertThrowsArgumentNull("facets", () => PipelineStageDefinitionBuilder.Facet((AggregateFacet<BsonDocument>[])null));
+            AssertThrowsArgumentNull("query", () => PipelineStageDefinitionBuilder.Rerank<BsonDocument>(null, "p", 1, "m"));
+            AssertThrowsArgumentNull("model", () => PipelineStageDefinitionBuilder.Rerank<BsonDocument>(RerankQuery.Text("q"), "p", 1, null));
+            AssertThrowsArgumentNull("field", () => PipelineStageDefinitionBuilder.Unwind<BsonDocument>((Expression<Func<BsonDocument, object>>)null));
+            AssertThrowsArgumentNull("expression", () => PipelineStageDefinitionBuilder.VectorSearch<BsonDocument, BsonValue>(null, new[] { 1.0f }, 1, null));
+        }
+
+        [Fact]
+        public void PipelineDefinitionBuilder_behavior()
+        {
+            var args = BsonDocumentArgs();
+            var empty = new EmptyPipelineDefinition<BsonDocument>();
+
+            // the pipeline classes return their optional serializer as is; render falls back
+            empty.OutputSerializer.Should().BeNull();
+            empty.Render(args).OutputSerializer.Should().BeSameAs(BsonDocumentSerializer.Instance);
+            new EmptyPipelineDefinition<BsonDocument>(BsonDocumentSerializer.Instance).OutputSerializer.Should().BeSameAs(BsonDocumentSerializer.Instance);
+            PipelineDefinitionBuilder.For<BsonDocument>().OutputSerializer.Should().BeNull();
+            var appended = empty.AppendStage(PipelineStageDefinitionBuilder.Limit<BsonDocument>(1));
+            appended.Should().BeOfType<AppendedStagePipelineDefinition<BsonDocument, BsonDocument, BsonDocument>>().Which.OutputSerializer.Should().BeNull();
+            appended.Render(args).OutputSerializer.Should().NotBeNull();
+            var replaced = empty.As<BsonDocument, BsonDocument, BsonDocument>();
+            replaced.Should().BeOfType<ReplaceOutputSerializerPipelineDefinition<BsonDocument, BsonDocument, BsonDocument>>().Which.OutputSerializer.Should().BeNull();
+            replaced.Render(args).OutputSerializer.Should().BeOfType<BsonDocumentSerializer>();
+            var prepended = new PrependedStagePipelineDefinition<BsonDocument, BsonDocument, BsonDocument>(PipelineStageDefinitionBuilder.Limit<BsonDocument>(1), empty);
+            prepended.OutputSerializer.Should().BeNull();
+            prepended.Render(args).Documents.Should().Equal(BsonDocument.Parse("{ $limit : 1 }"));
+            prepended.Stages.Should().HaveCount(1);
+
+            // Rerank, UnionWith and VectorSearch forward the receiver's (nullable) OutputSerializer to AppendStage
+            QueryVector vector = new[] { 1.0f };
+            empty.VectorSearch("v", vector, 10).OutputSerializer.Should().BeNull();
+            new EmptyPipelineDefinition<BsonDocument>(BsonDocumentSerializer.Instance).VectorSearch("v", vector, 10).OutputSerializer.Should().BeSameAs(BsonDocumentSerializer.Instance);
+            empty.UnionWith(MockCollection<BsonDocument>("w")).OutputSerializer.Should().BeNull();
+            empty.Rerank(RerankQuery.Text("q"), "p", 1, "m").OutputSerializer.Should().BeNull();
+
+            // a chained pipeline
+            empty.Match("{ a : 1 }").Sort("{ a : 1 }").Project("{ a : 1 }").Limit(1).Skip(1).Count().Render(args).Documents
+                .Should().Equal(BsonDocument.Parse("{ $match : { a : 1 } }"), BsonDocument.Parse("{ $sort : { a : 1 } }"), BsonDocument.Parse("{ $project : { a : 1 } }"),
+                    BsonDocument.Parse("{ $limit : 1 }"), BsonDocument.Parse("{ $skip : 1 }"), BsonDocument.Parse("{ $count : 'count' }"));
+
+            // the receivers are guarded directly or by AppendStage
+            AssertThrowsArgumentNull("pipeline", () => ((PipelineDefinition<BsonDocument, BsonDocument>)null).Limit(1));
+            AssertThrowsArgumentNull("pipeline", () => ((PipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>>)null).ChangeStreamSplitLargeEvent());
+            AssertThrowsArgumentNull("pipeline", () => ((PipelineDefinition<BsonDocument, BsonDocument>)null).Set(Builders<BsonDocument>.SetFields.Set("a", 1)));
+            AssertThrowsArgumentNull("pipeline", () => ((PipelineDefinition<BsonDocument, BsonDocument>)null).SetWindowFields(new BsonValueAggregateExpressionDefinition<ISetWindowFieldsPartition<BsonDocument>, BsonDocument>("{ }")));
+            AssertThrowsArgumentNull("stage", () => empty.AppendStage<BsonDocument, BsonDocument, BsonDocument>(null));
+            AssertThrowsArgumentNull("pipeline", () => new AppendedStagePipelineDefinition<BsonDocument, BsonDocument, BsonDocument>(null, PipelineStageDefinitionBuilder.Limit<BsonDocument>(1)));
+            AssertThrowsArgumentNull("stage", () => new PrependedStagePipelineDefinition<BsonDocument, BsonDocument, BsonDocument>(null, empty));
+            AssertThrowsArgumentNull("pipeline", () => new ReplaceOutputSerializerPipelineDefinition<BsonDocument, BsonDocument, BsonDocument>(null));
         }
     }
 }

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -43,7 +45,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> AppendStage<TInput, TIntermediate, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             PipelineStageDefinition<TIntermediate, TOutput> stage,
-            IBsonSerializer<TOutput> outputSerializer = null)
+            IBsonSerializer<TOutput>? outputSerializer = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             Ensure.IsNotNull(stage, nameof(stage));
@@ -61,7 +63,7 @@ namespace MongoDB.Driver
         /// <returns>A new pipeline with an additional stage.</returns>
         public static PipelineDefinition<TInput, TOutput> As<TInput, TIntermediate, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
-            IBsonSerializer<TOutput> outputSerializer = null)
+            IBsonSerializer<TOutput>? outputSerializer = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return new ReplaceOutputSerializerPipelineDefinition<TInput, TIntermediate, TOutput>(pipeline, outputSerializer);
@@ -82,7 +84,7 @@ namespace MongoDB.Driver
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             AggregateExpressionDefinition<TIntermediate, TValue> groupBy,
             IEnumerable<TValue> boundaries,
-            AggregateBucketOptions<TValue> options = null)
+            AggregateBucketOptions<TValue>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Bucket(groupBy, boundaries, options));
@@ -106,7 +108,7 @@ namespace MongoDB.Driver
             AggregateExpressionDefinition<TIntermediate, TValue> groupBy,
             IEnumerable<TValue> boundaries,
             ProjectionDefinition<TIntermediate, TOutput> output,
-            AggregateBucketOptions<TValue> options = null)
+            AggregateBucketOptions<TValue>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Bucket(groupBy, boundaries, output, options));
@@ -127,7 +129,7 @@ namespace MongoDB.Driver
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             Expression<Func<TIntermediate, TValue>> groupBy,
             IEnumerable<TValue> boundaries,
-            AggregateBucketOptions<TValue> options = null)
+            AggregateBucketOptions<TValue>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Bucket(groupBy, boundaries, options));
@@ -151,7 +153,7 @@ namespace MongoDB.Driver
             Expression<Func<TIntermediate, TValue>> groupBy,
             IEnumerable<TValue> boundaries,
             Expression<Func<IGrouping<TValue, TIntermediate>, TOutput>> output,
-            AggregateBucketOptions<TValue> options = null)
+            AggregateBucketOptions<TValue>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Bucket(groupBy, boundaries, output, options));
@@ -172,7 +174,7 @@ namespace MongoDB.Driver
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             AggregateExpressionDefinition<TIntermediate, TValue> groupBy,
             int buckets,
-            AggregateBucketAutoOptions options = null)
+            AggregateBucketAutoOptions? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.BucketAuto(groupBy, buckets, options));
@@ -196,7 +198,7 @@ namespace MongoDB.Driver
             AggregateExpressionDefinition<TIntermediate, TValue> groupBy,
             int buckets,
             ProjectionDefinition<TIntermediate, TOutput> output,
-            AggregateBucketAutoOptions options = null)
+            AggregateBucketAutoOptions? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.BucketAuto(groupBy, buckets, output, options));
@@ -217,7 +219,7 @@ namespace MongoDB.Driver
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             Expression<Func<TIntermediate, TValue>> groupBy,
             int buckets,
-            AggregateBucketAutoOptions options = null)
+            AggregateBucketAutoOptions? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.BucketAuto(groupBy, buckets, options));
@@ -241,7 +243,7 @@ namespace MongoDB.Driver
             Expression<Func<TIntermediate, TValue>> groupBy,
             int buckets,
             Expression<Func<IGrouping<AggregateBucketAutoResultId<TValue>, TIntermediate>, TOutput>> output,
-            AggregateBucketAutoOptions options = null)
+            AggregateBucketAutoOptions? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.BucketAuto(groupBy, buckets, output, options));
@@ -260,7 +262,7 @@ namespace MongoDB.Driver
         /// <returns>A new pipeline with an additional stage.</returns>
         public static PipelineDefinition<TInput, ChangeStreamDocument<TIntermediate>> ChangeStream<TInput, TIntermediate>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
-            ChangeStreamStageOptions options = null)
+            ChangeStreamStageOptions? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.ChangeStream<TIntermediate>(options));
@@ -306,7 +308,7 @@ namespace MongoDB.Driver
             this PipelineDefinition<TInput, TOutput> pipeline,
             FieldDefinition<TOutput> field,
             DensifyRange range,
-            IEnumerable<FieldDefinition<TOutput>> partitionByFields = null)
+            IEnumerable<FieldDefinition<TOutput>>? partitionByFields = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Densify(field, range, partitionByFields));
@@ -326,7 +328,7 @@ namespace MongoDB.Driver
             this PipelineDefinition<TInput, TOutput> pipeline,
             FieldDefinition<TOutput> field,
             DensifyRange range,
-            params FieldDefinition<TOutput>[] partitionByFields)
+            params FieldDefinition<TOutput>[]? partitionByFields)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Densify(field, range, partitionByFields));
@@ -344,9 +346,9 @@ namespace MongoDB.Driver
         /// <returns>A new pipeline with an additional stage.</returns>
         public static PipelineDefinition<TInput, TOutput> Densify<TInput, TOutput>(
             this PipelineDefinition<TInput, TOutput> pipeline,
-            Expression<Func<TOutput, object>> field,
+            Expression<Func<TOutput, object?>> field,
             DensifyRange range,
-            IEnumerable<Expression<Func<TOutput, object>>> partitionByFields = null)
+            IEnumerable<Expression<Func<TOutput, object?>>>? partitionByFields = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Densify(field, range, partitionByFields));
@@ -364,9 +366,9 @@ namespace MongoDB.Driver
         /// <returns>A new pipeline with an additional stage.</returns>
         public static PipelineDefinition<TInput, TOutput> Densify<TInput, TOutput>(
             this PipelineDefinition<TInput, TOutput> pipeline,
-            Expression<Func<TOutput, object>> field,
+            Expression<Func<TOutput, object?>> field,
             DensifyRange range,
-            params Expression<Func<TOutput, object>>[] partitionByFields)
+            params Expression<Func<TOutput, object?>>[]? partitionByFields)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Densify(field, range, partitionByFields));
@@ -383,7 +385,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<NoPipelineInput, TDocument> Documents<TDocument>(
             this PipelineDefinition<NoPipelineInput, NoPipelineInput> pipeline,
             AggregateExpressionDefinition<NoPipelineInput, IEnumerable<TDocument>> documents,
-            IBsonSerializer<TDocument> documentSerializer = null)
+            IBsonSerializer<TDocument>? documentSerializer = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Documents(documents, documentSerializer));
@@ -400,7 +402,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<NoPipelineInput, TDocument> Documents<TDocument>(
             this PipelineDefinition<NoPipelineInput, NoPipelineInput> pipeline,
             IEnumerable<TDocument> documents,
-            IBsonSerializer<TDocument> documentSerializer = null)
+            IBsonSerializer<TDocument>? documentSerializer = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Documents(documents, documentSerializer));
@@ -419,7 +421,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> Facet<TInput, TIntermediate, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             IEnumerable<AggregateFacet<TIntermediate>> facets,
-            AggregateFacetOptions<TOutput> options = null)
+            AggregateFacetOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Facet(facets, options));
@@ -480,7 +482,7 @@ namespace MongoDB.Driver
         /// <typeparam name="TInput">The type of the output.</typeparam>
         /// <param name="inputSerializer">The inputSerializer serializer.</param>
         /// <returns>An empty pipeline.</returns>
-        public static PipelineDefinition<TInput, TInput> For<TInput>(IBsonSerializer<TInput> inputSerializer = null)
+        public static PipelineDefinition<TInput, TInput> For<TInput>(IBsonSerializer<TInput>? inputSerializer = null)
         {
             return new EmptyPipelineDefinition<TInput>(inputSerializer);
         }
@@ -499,7 +501,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> GeoNear<TInput, TIntermediate, TCoordinates, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             GeoJsonPoint<TCoordinates> near,
-            GeoNearOptions<TIntermediate, TOutput> options = null)
+            GeoNearOptions<TIntermediate, TOutput>? options = null)
             where TCoordinates : GeoJsonCoordinates
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
@@ -519,7 +521,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> GeoNear<TInput, TIntermediate, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             double[] near,
-            GeoNearOptions<TIntermediate, TOutput> options = null)
+            GeoNearOptions<TIntermediate, TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.GeoNear(near, options));
@@ -553,8 +555,8 @@ namespace MongoDB.Driver
             FieldDefinition<TFrom, TConnectTo> connectToField,
             AggregateExpressionDefinition<TIntermediate, TStartWith> startWith,
             FieldDefinition<TOutput, TAs> @as,
-            FieldDefinition<TAsElement, int> depthField,
-            AggregateGraphLookupOptions<TFrom, TAsElement, TOutput> options = null)
+            FieldDefinition<TAsElement, int>? depthField,
+            AggregateGraphLookupOptions<TFrom, TAsElement, TOutput>? options = null)
                 where TAs : IEnumerable<TAsElement>
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
@@ -587,7 +589,7 @@ namespace MongoDB.Driver
             FieldDefinition<TFrom, TConnectTo> connectToField,
             AggregateExpressionDefinition<TIntermediate, TStartWith> startWith,
             FieldDefinition<TOutput, TAs> @as,
-            AggregateGraphLookupOptions<TFrom, TFrom, TOutput> options = null)
+            AggregateGraphLookupOptions<TFrom, TFrom, TOutput>? options = null)
                 where TAs : IEnumerable<TFrom>
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
@@ -615,7 +617,7 @@ namespace MongoDB.Driver
             FieldDefinition<TFrom, BsonValue> connectToField,
             AggregateExpressionDefinition<TIntermediate, BsonValue> startWith,
             FieldDefinition<BsonDocument, IEnumerable<BsonDocument>> @as,
-            FieldDefinition<BsonDocument, int> depthField = null)
+            FieldDefinition<BsonDocument, int>? depthField = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, depthField));
@@ -647,7 +649,7 @@ namespace MongoDB.Driver
             Expression<Func<TFrom, TConnectTo>> connectToField,
             Expression<Func<TIntermediate, TStartWith>> startWith,
             Expression<Func<TOutput, TAs>> @as,
-            AggregateGraphLookupOptions<TFrom, TFrom, TOutput> options = null)
+            AggregateGraphLookupOptions<TFrom, TFrom, TOutput>? options = null)
                 where TAs : IEnumerable<TFrom>
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
@@ -683,7 +685,7 @@ namespace MongoDB.Driver
             Expression<Func<TIntermediate, TStartWith>> startWith,
             Expression<Func<TOutput, TAs>> @as,
             Expression<Func<TAsElement, int>> depthField,
-            AggregateGraphLookupOptions<TFrom, TAsElement, TOutput> options = null)
+            AggregateGraphLookupOptions<TFrom, TAsElement, TOutput>? options = null)
                 where TAs : IEnumerable<TAsElement>
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
@@ -779,7 +781,7 @@ namespace MongoDB.Driver
             FieldDefinition<TIntermediate> localField,
             FieldDefinition<TForeignDocument> foreignField,
             FieldDefinition<TOutput> @as,
-            AggregateLookupOptions<TForeignDocument, TOutput> options = null)
+            AggregateLookupOptions<TForeignDocument, TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Lookup(foreignCollection, localField, foreignField, @as, options));
@@ -802,10 +804,10 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> Lookup<TInput, TIntermediate, TForeignDocument, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             IMongoCollection<TForeignDocument> foreignCollection,
-            Expression<Func<TIntermediate, object>> localField,
-            Expression<Func<TForeignDocument, object>> foreignField,
-            Expression<Func<TOutput, object>> @as,
-            AggregateLookupOptions<TForeignDocument, TOutput> options = null)
+            Expression<Func<TIntermediate, object?>> localField,
+            Expression<Func<TForeignDocument, object?>> foreignField,
+            Expression<Func<TOutput, object?>> @as,
+            AggregateLookupOptions<TForeignDocument, TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Lookup(foreignCollection, localField, foreignField, @as, options));
@@ -830,10 +832,10 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> Lookup<TInput, TIntermediate, TForeignDocument, TAsElement, TAs, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             IMongoCollection<TForeignDocument> foreignCollection,
-            BsonDocument let,
+            BsonDocument? let,
             PipelineDefinition<TForeignDocument, TAsElement> lookupPipeline,
             FieldDefinition<TOutput, TAs> @as,
-            AggregateLookupOptions<TForeignDocument, TOutput> options = null)
+            AggregateLookupOptions<TForeignDocument, TOutput>? options = null)
             where TAs : IEnumerable<TAsElement>
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
@@ -865,10 +867,10 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> Lookup<TInput, TIntermediate, TForeignDocument, TAsElement, TAs, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             IMongoCollection<TForeignDocument> foreignCollection,
-            BsonDocument let,
+            BsonDocument? let,
             PipelineDefinition<TForeignDocument, TAsElement> lookupPipeline,
             Expression<Func<TOutput, TAs>> @as,
-            AggregateLookupOptions<TForeignDocument, TOutput> options = null)
+            AggregateLookupOptions<TForeignDocument, TOutput>? options = null)
             where TAs : IEnumerable<TAsElement>
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
@@ -925,7 +927,7 @@ namespace MongoDB.Driver
         /// <exception cref="System.NotSupportedException"></exception>
         public static PipelineDefinition<TInput, TOutput> OfType<TInput, TIntermediate, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
-            IBsonSerializer<TOutput> outputSerializer = null)
+            IBsonSerializer<TOutput>? outputSerializer = null)
                 where TOutput : TIntermediate
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
@@ -965,7 +967,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> Out<TInput, TOutput>(
             this PipelineDefinition<TInput, TOutput> pipeline,
             IMongoCollection<TOutput> outputCollection,
-            TimeSeriesOptions timeSeriesOptions = null)
+            TimeSeriesOptions? timeSeriesOptions = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Out<TOutput>(outputCollection, timeSeriesOptions));
@@ -1036,8 +1038,8 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> RankFusion<TInput, TIntermediate, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             Dictionary<string, PipelineDefinition<TIntermediate, TOutput>> pipelines,
-            Dictionary<string, double> weights = null,
-            RankFusionOptions<TOutput> options = null)
+            Dictionary<string, double>? weights = null,
+            RankFusionOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.RankFusion(pipelines, weights, options));
@@ -1056,7 +1058,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> RankFusion<TInput, TIntermediate, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             PipelineDefinition<TIntermediate, TOutput>[] pipelines,
-            RankFusionOptions<TOutput> options = null)
+            RankFusionOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.RankFusion(pipelines, options));
@@ -1075,7 +1077,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> RankFusion<TInput, TIntermediate, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             (PipelineDefinition<TIntermediate, TOutput>, double?)[] pipelinesWithWeights,
-            RankFusionOptions<TOutput> options = null)
+            RankFusionOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.RankFusion(pipelinesWithWeights, options));
@@ -1256,8 +1258,8 @@ namespace MongoDB.Driver
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             Dictionary<string, PipelineDefinition<TIntermediate, TOutput>> pipelines,
             ScoreFusionNormalization normalization,
-            Dictionary<string, double> weights = null,
-            ScoreFusionOptions<TOutput> options = null)
+            Dictionary<string, double>? weights = null,
+            ScoreFusionOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.ScoreFusion(pipelines, normalization, weights, options));
@@ -1278,7 +1280,7 @@ namespace MongoDB.Driver
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             PipelineDefinition<TIntermediate, TOutput>[] pipelines,
             ScoreFusionNormalization normalization,
-            ScoreFusionOptions<TOutput> options = null)
+            ScoreFusionOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.ScoreFusion(pipelines, normalization, options));
@@ -1299,7 +1301,7 @@ namespace MongoDB.Driver
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             (PipelineDefinition<TIntermediate, TOutput>, double?)[] pipelinesWithWeights,
             ScoreFusionNormalization normalization,
-            ScoreFusionOptions<TOutput> options = null)
+            ScoreFusionOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.ScoreFusion(pipelinesWithWeights, normalization, options));
@@ -1327,9 +1329,9 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> Search<TInput, TOutput>(
             this PipelineDefinition<TInput, TOutput> pipeline,
             SearchDefinition<TOutput> searchDefinition,
-            SearchHighlightOptions<TOutput> highlight = null,
-            string indexName = null,
-            SearchCountOptions count = null,
+            SearchHighlightOptions<TOutput>? highlight = null,
+            string? indexName = null,
+            SearchCountOptions? count = null,
             bool returnStoredSource = false,
             bool scoreDetails = false)
         {
@@ -1349,7 +1351,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> Search<TInput, TOutput>(
             this PipelineDefinition<TInput, TOutput> pipeline,
             SearchDefinition<TOutput> searchDefinition,
-            SearchOptions<TOutput> searchOptions)
+            SearchOptions<TOutput>? searchOptions)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Search(searchDefinition, searchOptions));
@@ -1369,8 +1371,8 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> Search<TInput, TIntermediate, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             SearchDefinition<TIntermediate> searchDefinition,
-            FieldDefinition<TIntermediate, IEnumerable<TOutput>> returnScope,
-            SearchOptions<TIntermediate> searchOptions)
+            FieldDefinition<TIntermediate, IEnumerable<TOutput>>? returnScope,
+            SearchOptions<TIntermediate>? searchOptions)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Search(searchDefinition, returnScope, searchOptions));
@@ -1389,8 +1391,8 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, SearchMetaResult> SearchMeta<TInput, TOutput>(
             this PipelineDefinition<TInput, TOutput> pipeline,
             SearchDefinition<TOutput> query,
-            string indexName = null,
-            SearchCountOptions count = null)
+            string? indexName = null,
+            SearchCountOptions? count = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.SearchMeta(query, indexName, count));
@@ -1410,9 +1412,9 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, SearchMetaResult> SearchMeta<TInput, TOutput>(
             this PipelineDefinition<TInput, TOutput> pipeline,
             SearchDefinition<TOutput> query,
-            FieldDefinition<TOutput> returnScope,
-            string indexName = null,
-            SearchCountOptions count = null)
+            FieldDefinition<TOutput>? returnScope,
+            string? indexName = null,
+            SearchCountOptions? count = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.SearchMeta(query, returnScope, indexName, count));
@@ -1655,7 +1657,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> UnionWith<TInput, TWith, TOutput>(
             this PipelineDefinition<TInput, TOutput> pipeline,
             IMongoCollection<TWith> withCollection,
-            PipelineDefinition<TWith, TOutput> withPipeline = null)
+            PipelineDefinition<TWith, TOutput>? withPipeline = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage<TInput, TOutput, TOutput>(
@@ -1676,7 +1678,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, TOutput> Unwind<TInput, TIntermediate, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             FieldDefinition<TIntermediate> field,
-            AggregateUnwindOptions<TOutput> options = null)
+            AggregateUnwindOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Unwind(field, options));
@@ -1694,7 +1696,7 @@ namespace MongoDB.Driver
         public static PipelineDefinition<TInput, BsonDocument> Unwind<TInput, TIntermediate>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
             FieldDefinition<TIntermediate> field,
-            AggregateUnwindOptions<BsonDocument> options = null)
+            AggregateUnwindOptions<BsonDocument>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Unwind(field, options));
@@ -1711,8 +1713,8 @@ namespace MongoDB.Driver
         /// <returns>A new pipeline with an additional stage.</returns>
         public static PipelineDefinition<TInput, BsonDocument> Unwind<TInput, TIntermediate>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
-            Expression<Func<TIntermediate, object>> field,
-            AggregateUnwindOptions<BsonDocument> options = null)
+            Expression<Func<TIntermediate, object?>> field,
+            AggregateUnwindOptions<BsonDocument>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Unwind(field, options));
@@ -1730,8 +1732,8 @@ namespace MongoDB.Driver
         /// <returns>A new pipeline with an additional stage.</returns>
         public static PipelineDefinition<TInput, TOutput> Unwind<TInput, TIntermediate, TOutput>(
             this PipelineDefinition<TInput, TIntermediate> pipeline,
-            Expression<Func<TIntermediate, object>> field,
-            AggregateUnwindOptions<TOutput> options = null)
+            Expression<Func<TIntermediate, object?>> field,
+            AggregateUnwindOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Unwind(field, options));
@@ -1754,7 +1756,7 @@ namespace MongoDB.Driver
             Expression<Func<TOutput, TField>> field,
             QueryVector queryVector,
             int limit,
-            VectorSearchOptions<TOutput> options = null)
+            VectorSearchOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(
@@ -1778,7 +1780,7 @@ namespace MongoDB.Driver
             FieldDefinition<TOutput> field,
             QueryVector queryVector,
             int limit,
-            VectorSearchOptions<TOutput> options = null)
+            VectorSearchOptions<TOutput>? options = null)
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(
@@ -1795,7 +1797,7 @@ namespace MongoDB.Driver
     /// <typeparam name="TOutput">The type of the output documents.</typeparam>
     public sealed class AppendedStagePipelineDefinition<TInput, TIntermediate, TOutput> : PipelineDefinition<TInput, TOutput>
     {
-        private readonly IBsonSerializer<TOutput> _outputSerializer;
+        private readonly IBsonSerializer<TOutput>? _outputSerializer;
         private readonly PipelineDefinition<TInput, TIntermediate> _pipeline;
         private readonly PipelineStageDefinition<TIntermediate, TOutput> _stage;
 
@@ -1808,7 +1810,7 @@ namespace MongoDB.Driver
         public AppendedStagePipelineDefinition(
             PipelineDefinition<TInput, TIntermediate> pipeline,
             PipelineStageDefinition<TIntermediate, TOutput> stage,
-            IBsonSerializer<TOutput> outputSerializer = null)
+            IBsonSerializer<TOutput>? outputSerializer = null)
         {
             _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
             _stage = Ensure.IsNotNull(stage, nameof(stage));
@@ -1816,7 +1818,7 @@ namespace MongoDB.Driver
         }
 
         /// <inheritdoc/>
-        public override IBsonSerializer<TOutput> OutputSerializer => _outputSerializer;
+        public override IBsonSerializer<TOutput>? OutputSerializer => _outputSerializer;
 
         /// <inheritdoc/>
         public override IEnumerable<IPipelineStageDefinition> Stages => _pipeline.Stages.Concat(new[] { _stage });
@@ -1838,19 +1840,19 @@ namespace MongoDB.Driver
     /// <typeparam name="TInput">The type of the input documents.</typeparam>
     public sealed class EmptyPipelineDefinition<TInput> : PipelineDefinition<TInput, TInput>
     {
-        private readonly IBsonSerializer<TInput> _inputSerializer;
+        private readonly IBsonSerializer<TInput>? _inputSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="EmptyPipelineDefinition{TOutput}"/> class.
         /// </summary>
         /// <param name="inputSerializer">The output serializer.</param>
-        public EmptyPipelineDefinition(IBsonSerializer<TInput> inputSerializer = null)
+        public EmptyPipelineDefinition(IBsonSerializer<TInput>? inputSerializer = null)
         {
             _inputSerializer = inputSerializer; // can be null
         }
 
         /// <inheritdoc/>
-        public override IBsonSerializer<TInput> OutputSerializer => _inputSerializer;
+        public override IBsonSerializer<TInput>? OutputSerializer => _inputSerializer;
 
         /// <inheritdoc/>
         public override IEnumerable<IPipelineStageDefinition> Stages => Enumerable.Empty<IPipelineStageDefinition>();
@@ -1871,7 +1873,7 @@ namespace MongoDB.Driver
     /// <typeparam name="TOutput">The type of the output documents.</typeparam>
     public sealed class PrependedStagePipelineDefinition<TInput, TIntermediate, TOutput> : PipelineDefinition<TInput, TOutput>
     {
-        private readonly IBsonSerializer<TOutput> _outputSerializer;
+        private readonly IBsonSerializer<TOutput>? _outputSerializer;
         private readonly PipelineDefinition<TIntermediate, TOutput> _pipeline;
         private readonly PipelineStageDefinition<TInput, TIntermediate> _stage;
 
@@ -1884,7 +1886,7 @@ namespace MongoDB.Driver
         public PrependedStagePipelineDefinition(
             PipelineStageDefinition<TInput, TIntermediate> stage,
             PipelineDefinition<TIntermediate, TOutput> pipeline,
-            IBsonSerializer<TOutput> outputSerializer = null)
+            IBsonSerializer<TOutput>? outputSerializer = null)
         {
             _stage = Ensure.IsNotNull(stage, nameof(stage));
             _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
@@ -1892,7 +1894,7 @@ namespace MongoDB.Driver
         }
 
         /// <inheritdoc/>
-        public override IBsonSerializer<TOutput> OutputSerializer => _outputSerializer;
+        public override IBsonSerializer<TOutput>? OutputSerializer => _outputSerializer;
 
         /// <inheritdoc/>
         public override IEnumerable<IPipelineStageDefinition> Stages => new[] { _stage }.Concat(_pipeline.Stages);
@@ -1917,7 +1919,7 @@ namespace MongoDB.Driver
     /// <seealso cref="MongoDB.Driver.PipelineDefinition{TInput, TOutput}" />
     public sealed class ReplaceOutputSerializerPipelineDefinition<TInput, TIntermediate, TOutput> : PipelineDefinition<TInput, TOutput>
     {
-        private readonly IBsonSerializer<TOutput> _outputSerializer;
+        private readonly IBsonSerializer<TOutput>? _outputSerializer;
         private readonly PipelineDefinition<TInput, TIntermediate> _pipeline;
 
         /// <summary>
@@ -1927,14 +1929,14 @@ namespace MongoDB.Driver
         /// <param name="outputSerializer">The output serializer.</param>
         public ReplaceOutputSerializerPipelineDefinition(
             PipelineDefinition<TInput, TIntermediate> pipeline,
-            IBsonSerializer<TOutput> outputSerializer = null)
+            IBsonSerializer<TOutput>? outputSerializer = null)
         {
             _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
             _outputSerializer = outputSerializer; // can be null
         }
 
         /// <inheritdoc/>
-        public override IBsonSerializer<TOutput> OutputSerializer => _outputSerializer;
+        public override IBsonSerializer<TOutput>? OutputSerializer => _outputSerializer;
 
         /// <inheritdoc/>
         public override IEnumerable<IPipelineStageDefinition> Stages => _pipeline.Stages;
