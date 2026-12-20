@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -56,7 +58,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined projection.
         /// </returns>
-        public static ProjectionDefinition<TDocument> ElemMatch<TDocument, TItem>(this ProjectionDefinition<TDocument> projection, Expression<Func<TDocument, IEnumerable<TItem>>> field, FilterDefinition<TItem> filter)
+        public static ProjectionDefinition<TDocument> ElemMatch<TDocument, TItem>(this ProjectionDefinition<TDocument> projection, Expression<Func<TDocument, IEnumerable<TItem>?>> field, FilterDefinition<TItem> filter)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.ElemMatch(field, filter));
@@ -73,7 +75,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined projection.
         /// </returns>
-        public static ProjectionDefinition<TDocument> ElemMatch<TDocument, TItem>(this ProjectionDefinition<TDocument> projection, Expression<Func<TDocument, IEnumerable<TItem>>> field, Expression<Func<TItem, bool>> filter)
+        public static ProjectionDefinition<TDocument> ElemMatch<TDocument, TItem>(this ProjectionDefinition<TDocument> projection, Expression<Func<TDocument, IEnumerable<TItem>?>> field, Expression<Func<TItem, bool>> filter)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.ElemMatch(field, filter));
@@ -103,7 +105,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined projection.
         /// </returns>
-        public static ProjectionDefinition<TDocument> Exclude<TDocument>(this ProjectionDefinition<TDocument> projection, Expression<Func<TDocument, object>> field)
+        public static ProjectionDefinition<TDocument> Exclude<TDocument>(this ProjectionDefinition<TDocument> projection, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.Exclude(field));
@@ -133,7 +135,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined projection.
         /// </returns>
-        public static ProjectionDefinition<TDocument> Include<TDocument>(this ProjectionDefinition<TDocument> projection, Expression<Func<TDocument, object>> field)
+        public static ProjectionDefinition<TDocument> Include<TDocument>(this ProjectionDefinition<TDocument> projection, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.Include(field));
@@ -185,7 +187,7 @@ namespace MongoDB.Driver
         /// </returns>
         public static ProjectionDefinition<TDocument> MetaScore<TDocument>(
             this ProjectionDefinition<TDocument> projection,
-            Expression<Func<TDocument, object>> field)
+            Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.MetaScore(field));
@@ -221,7 +223,7 @@ namespace MongoDB.Driver
         /// </returns>
         public static ProjectionDefinition<TDocument> MetaScoreDetails<TDocument>(
             this ProjectionDefinition<TDocument> projection,
-            Expression<Func<TDocument, object>> field)
+            Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.MetaScoreDetails(field));
@@ -255,7 +257,7 @@ namespace MongoDB.Driver
         /// </returns>
         public static ProjectionDefinition<TDocument> MetaSearchHighlights<TDocument>(
             this ProjectionDefinition<TDocument> projection,
-            Expression<Func<TDocument, object>> field)
+            Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.MetaSearchHighlights(field));
@@ -289,7 +291,7 @@ namespace MongoDB.Driver
         /// </returns>
         public static ProjectionDefinition<TDocument> MetaSearchScore<TDocument>(
             this ProjectionDefinition<TDocument> projection,
-            Expression<Func<TDocument, object>> field)
+            Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.MetaSearchScore(field));
@@ -323,7 +325,7 @@ namespace MongoDB.Driver
         /// </returns>
         public static ProjectionDefinition<TDocument> MetaSearchScoreDetails<TDocument>(
             this ProjectionDefinition<TDocument> projection,
-            Expression<Func<TDocument, object>> field)
+            Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.MetaSearchScoreDetails(field));
@@ -357,7 +359,7 @@ namespace MongoDB.Driver
         /// </returns>
         public static ProjectionDefinition<TDocument> MetaSearchSequenceToken<TDocument>(
             this ProjectionDefinition<TDocument> projection,
-            Expression<Func<TDocument, object>> field)
+            Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.MetaSearchSequenceToken(field));
@@ -391,7 +393,7 @@ namespace MongoDB.Driver
         /// </returns>
         public static ProjectionDefinition<TDocument> MetaTextScore<TDocument>(
             this ProjectionDefinition<TDocument> projection,
-            Expression<Func<TDocument, object>> field)
+            Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.MetaTextScore(field));
@@ -425,7 +427,7 @@ namespace MongoDB.Driver
         /// </returns>
         public static ProjectionDefinition<TDocument> MetaVectorSearchScore<TDocument>(
             this ProjectionDefinition<TDocument> projection,
-            Expression<Func<TDocument, object>> field)
+            Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.MetaVectorSearchScore(field));
@@ -459,7 +461,7 @@ namespace MongoDB.Driver
         /// </returns>
         public static ProjectionDefinition<TDocument> SearchMeta<TDocument>(
             this ProjectionDefinition<TDocument> projection,
-            Expression<Func<TDocument, object>> field)
+            Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.SearchMeta(field));
@@ -508,7 +510,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined projection.
         /// </returns>
-        public static ProjectionDefinition<TDocument> Slice<TDocument>(this ProjectionDefinition<TDocument> projection, Expression<Func<TDocument, object>> field, int limit)
+        public static ProjectionDefinition<TDocument> Slice<TDocument>(this ProjectionDefinition<TDocument> projection, Expression<Func<TDocument, object?>> field, int limit)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.Slice(field, limit));
@@ -525,7 +527,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined projection.
         /// </returns>
-        public static ProjectionDefinition<TDocument> Slice<TDocument>(this ProjectionDefinition<TDocument> projection, Expression<Func<TDocument, object>> field, int skip, int limit)
+        public static ProjectionDefinition<TDocument> Slice<TDocument>(this ProjectionDefinition<TDocument> projection, Expression<Func<TDocument, object?>> field, int skip, int limit)
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.Slice(field, skip, limit));
@@ -544,7 +546,7 @@ namespace MongoDB.Driver
         /// <typeparam name="TProjection">The type of the projection.</typeparam>
         /// <param name="projectionSerializer">The projection serializer.</param>
         /// <returns>A client side deserialization projection.</returns>
-        public ProjectionDefinition<TSource, TProjection> As<TProjection>(IBsonSerializer<TProjection> projectionSerializer = null)
+        public ProjectionDefinition<TSource, TProjection> As<TProjection>(IBsonSerializer<TProjection>? projectionSerializer = null)
         {
             return new ClientSideDeserializationProjectionDefinition<TSource, TProjection>(projectionSerializer);
         }
@@ -596,7 +598,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// An array filtering projection.
         /// </returns>
-        public ProjectionDefinition<TSource> ElemMatch<TItem>(Expression<Func<TSource, IEnumerable<TItem>>> field, FilterDefinition<TItem> filter)
+        public ProjectionDefinition<TSource> ElemMatch<TItem>(Expression<Func<TSource, IEnumerable<TItem>?>> field, FilterDefinition<TItem> filter)
         {
             return ElemMatch(new ExpressionFieldDefinition<TSource>(field), filter);
         }
@@ -610,7 +612,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// An array filtering projection.
         /// </returns>
-        public ProjectionDefinition<TSource> ElemMatch<TItem>(Expression<Func<TSource, IEnumerable<TItem>>> field, Expression<Func<TItem, bool>> filter)
+        public ProjectionDefinition<TSource> ElemMatch<TItem>(Expression<Func<TSource, IEnumerable<TItem>?>> field, Expression<Func<TItem, bool>> filter)
         {
             return ElemMatch(new ExpressionFieldDefinition<TSource>(field), new ExpressionFilterDefinition<TItem>(filter));
         }
@@ -634,7 +636,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// An exclusion projection.
         /// </returns>
-        public ProjectionDefinition<TSource> Exclude(Expression<Func<TSource, object>> field)
+        public ProjectionDefinition<TSource> Exclude(Expression<Func<TSource, object?>> field)
         {
             return Exclude(new ExpressionFieldDefinition<TSource>(field));
         }
@@ -671,7 +673,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// An inclusion projection.
         /// </returns>
-        public ProjectionDefinition<TSource> Include(Expression<Func<TSource, object>> field)
+        public ProjectionDefinition<TSource> Include(Expression<Func<TSource, object?>> field)
         {
             return Include(new ExpressionFieldDefinition<TSource>(field));
         }
@@ -904,7 +906,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A search metadata projection.
         /// </returns>
-        public ProjectionDefinition<TSource> SearchMeta(Expression<Func<TSource, object>> field)
+        public ProjectionDefinition<TSource> SearchMeta(Expression<Func<TSource, object?>> field)
         {
             return SearchMeta(new ExpressionFieldDefinition<TSource>(field));
         }
@@ -944,7 +946,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// An array slice projection.
         /// </returns>
-        public ProjectionDefinition<TSource> Slice(Expression<Func<TSource, object>> field, int limit)
+        public ProjectionDefinition<TSource> Slice(Expression<Func<TSource, object?>> field, int limit)
         {
             return Slice(new ExpressionFieldDefinition<TSource>(field), limit);
         }
@@ -958,7 +960,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// An array slice projection.
         /// </returns>
-        public ProjectionDefinition<TSource> Slice(Expression<Func<TSource, object>> field, int skip, int limit)
+        public ProjectionDefinition<TSource> Slice(Expression<Func<TSource, object?>> field, int skip, int limit)
         {
             return Slice(new ExpressionFieldDefinition<TSource>(field), skip, limit);
         }
@@ -1026,7 +1028,7 @@ namespace MongoDB.Driver
             if (renderedField.FieldSerializer != null)
             {
                 var arraySerializer = renderedField.FieldSerializer as IBsonArraySerializer;
-                BsonSerializationInfo itemSerializationInfo;
+                BsonSerializationInfo? itemSerializationInfo;
                 if (arraySerializer == null || !arraySerializer.TryGetItemSerializationInfo(out itemSerializationInfo))
                 {
                     var message = string.Format("The serializer for field '{0}' must implement IBsonArraySerializer and provide item serialization info.", renderedField.FieldName);
@@ -1067,7 +1069,7 @@ namespace MongoDB.Driver
     {
         private readonly FieldDefinition<TSource> _field;
         private readonly BsonValue _limit;
-        private readonly BsonValue _skip;
+        private readonly BsonValue? _skip;
 
         public SliceProjectionDefinition(FieldDefinition<TSource> field, BsonValue limit)
         {
@@ -1075,7 +1077,7 @@ namespace MongoDB.Driver
             _limit = Ensure.IsNotNull(limit, nameof(limit));
         }
 
-        public SliceProjectionDefinition(FieldDefinition<TSource> field, BsonValue skip, BsonValue limit)
+        public SliceProjectionDefinition(FieldDefinition<TSource> field, BsonValue? skip, BsonValue limit)
         {
             _field = Ensure.IsNotNull(field, nameof(field));
             _skip = skip; // can be null

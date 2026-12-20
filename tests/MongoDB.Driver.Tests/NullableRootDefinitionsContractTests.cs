@@ -1583,6 +1583,135 @@ namespace MongoDB.Driver.Tests
             var pipeline = new PipelineStagePipelineDefinition<BsonDocument, BsonDocument>(new IPipelineStageDefinition[] { new BsonDocumentPipelineStageDefinition<BsonDocument, BsonDocument>(BsonDocument.Parse("{ $set : { a : 1 } }")) });
             Record.Exception(() => update.Combine(update.Pipeline(pipeline), update.Set("b", 1))).Should().BeOfType<InvalidOperationException>();
         }
+
+        // ---- Task 6: projection definition builder ----
+
+        private const int NestedProjectionExtensionsCount = 16; // 15 selector Funcs + the ElemMatch predicate Func
+        private const int NestedProjectionBuilderCount = 19; // 16 selector Funcs (incl. 8 generic Meta*) + the ElemMatch predicate Func + the two Combine elements
+
+        [Fact]
+        public void ProjectionDefinitionBuilder_state()
+        {
+            var extensions = typeof(ProjectionDefinitionExtensions);
+            AssertTypedSweep(extensions);
+            AssertObjectSelectors(extensions).Should().Be(13);
+            AssertNullableResultSelectors(extensions, IsEnumerable).Should().Be(2);
+            AssertNestedTypeArguments(extensions).Should().Be(NestedProjectionExtensionsCount);
+
+            var builder = typeof(ProjectionDefinitionBuilder<>);
+            AssertTypedSweep(builder, "As(IBsonSerializer`1).projectionSerializer");
+            AssertObjectSelectors(builder).Should().Be(5);
+            AssertNullableResultSelectors(builder, IsEnumerable).Should().Be(2);
+            AssertNestedTypeArguments(builder).Should().Be(NestedProjectionBuilderCount);
+            // the Combine shells are non-null with non-null elements (each projection is rendered)
+            ElementState(Param(Method(typeof(ProjectionDefinitionBuilder<BsonDocument>), "Combine", typeof(ProjectionDefinition<BsonDocument>[])), 0)).Should().Be(NullabilityState.NotNull);
+            ElementState(Param(Method(typeof(ProjectionDefinitionBuilder<BsonDocument>), "Combine", typeof(IEnumerable<ProjectionDefinition<BsonDocument>>)), 0)).Should().Be(NullabilityState.NotNull);
+
+            foreach (var name in new[] { "CombinedProjectionDefinition`1", "ElementMatchProjectionDefinition`2", "SingleFieldProjectionDefinition`1" })
+            {
+                AssertTypedSweep(DriverType(name));
+            }
+            AssertTypedSweep(DriverType("SliceProjectionDefinition`1"), ".ctor(FieldDefinition`1,BsonValue,BsonValue).skip");
+
+            // SliceProjectionDefinition: the two-argument constructor leaves _skip null (Render tests it); ElementMatchProjectionDefinition stores the filter unguarded
+            const BindingFlags fieldFlags = BindingFlags.NonPublic | BindingFlags.Instance;
+            var slice = DriverType("SliceProjectionDefinition`1");
+            __context.Create(slice.GetField("_skip", fieldFlags)).ReadState.Should().Be(NullabilityState.Nullable);
+            __context.Create(slice.GetField("_limit", fieldFlags)).ReadState.Should().Be(NullabilityState.NotNull);
+            __context.Create(slice.GetField("_field", fieldFlags)).ReadState.Should().Be(NullabilityState.NotNull);
+            __context.Create(DriverType("ElementMatchProjectionDefinition`2").GetField("_filter", fieldFlags)).ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void ProjectionDefinitionBuilder_fields_meta_and_slice_behavior()
+        {
+            var docArgs = DocArgs();
+            var findArgs = docArgs with { RenderForFind = true };
+            var projection = Builders<Doc>.Projection;
+
+            // the object? selectors (U1) render member paths, including over a nullable member
+            projection.Include(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ n : 1 }"));
+            projection.Exclude(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ n : 0 }"));
+            projection.Include(x => x.Name).Exclude("_id").Render(docArgs).Should().Be(BsonDocument.Parse("{ n : 1, _id : 0 }"));
+            projection.SearchMeta(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ n : '$$SEARCH_META' }"));
+            projection.Include("Values").MetaTextScore(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ Values : 1, n : { $meta : 'textScore' } }"));
+
+            // Meta and the meta shortcuts (generic TField selectors on the builder, object? selectors on the extensions)
+            projection.Meta("s", "textScore").Render(docArgs).Should().Be(BsonDocument.Parse("{ s : { $meta : 'textScore' } }"));
+            projection.MetaTextScore("score").Render(docArgs).Should().Be(BsonDocument.Parse("{ score : { $meta : 'textScore' } }"));
+            projection.MetaScore(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ n : { $meta : 'score' } }"));
+            projection.MetaScoreDetails(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ n : { $meta : 'scoreDetails' } }"));
+            projection.MetaSearchHighlights(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ n : { $meta : 'searchHighlights' } }"));
+            projection.MetaSearchScore(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ n : { $meta : 'searchScore' } }"));
+            projection.MetaSearchScoreDetails(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ n : { $meta : 'searchScoreDetails' } }"));
+            projection.MetaSearchSequenceToken(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ n : { $meta : 'searchSequenceToken' } }"));
+            projection.MetaVectorSearchScore(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ n : { $meta : 'vectorSearchScore' } }"));
+            projection.Include("Values").Meta("s", "searchScore").Render(docArgs).Should().Be(BsonDocument.Parse("{ Values : 1, s : { $meta : 'searchScore' } }"));
+            // a null meta field name reaches new BsonDocument("$meta", value), which rejects it immediately
+            AssertThrowsArgumentNull("value", () => projection.Meta("s", null));
+
+            // Slice: without a skip (_skip null) and with one, for find and for aggregation
+            projection.Slice(x => x.Values, 5).Render(findArgs).Should().Be(BsonDocument.Parse("{ Values : { $slice : 5 } }"));
+            projection.Slice(x => x.Values, 1, 5).Render(findArgs).Should().Be(BsonDocument.Parse("{ Values : { $slice : [1, 5] } }"));
+            projection.Slice(x => x.Values, 5).Render(docArgs).Should().Be(BsonDocument.Parse("{ Values : { $slice : ['$Values', 5] } }"));
+            projection.Slice(x => x.Values, 1, 5).Render(docArgs).Should().Be(BsonDocument.Parse("{ Values : { $slice : ['$Values', 1, 5] } }"));
+            projection.Include(x => x.Name).Slice("Values", 2).Render(findArgs).Should().Be(BsonDocument.Parse("{ n : 1, Values : { $slice : 2 } }"));
+
+            // As: the result serializer is optional (null renders a null document, as before); Expression guards
+            projection.As<BsonDocument>().Render(docArgs).Document.Should().BeNull();
+            projection.As<BsonDocument>(null).Render(docArgs).ProjectionSerializer.Should().BeOfType<BsonDocumentSerializer>(); // falls back to args.GetSerializer
+            projection.As(BsonDocumentSerializer.Instance).Render(docArgs).ProjectionSerializer.Should().BeSameAs(BsonDocumentSerializer.Instance);
+            projection.Expression(x => x.Name).Render(findArgs).Document.Should().Be(BsonDocument.Parse("{ n : 1, _id : 0 }"));
+            AssertThrowsArgumentNull("expression", () => projection.Expression((Expression<Func<Doc, string>>)null));
+
+            // guards: fields (SingleField/Slice/ElementMatch constructors) and selectors (ExpressionFieldDefinition)
+            AssertThrowsArgumentNull("field", () => projection.Include((FieldDefinition<Doc>)null));
+            AssertThrowsArgumentNull("field", () => projection.Exclude((FieldDefinition<Doc>)null));
+            AssertThrowsArgumentNull("field", () => projection.Meta(null, "textScore"));
+            AssertThrowsArgumentNull("field", () => projection.SearchMeta((FieldDefinition<Doc>)null));
+            AssertThrowsArgumentNull("field", () => projection.Slice((FieldDefinition<Doc>)null, 1));
+            AssertThrowsArgumentNull("field", () => projection.Slice((FieldDefinition<Doc>)null, 1, 2));
+            AssertThrowsArgumentNull("expression", () => projection.Include((Expression<Func<Doc, object>>)null));
+            AssertThrowsArgumentNull("expression", () => projection.Slice((Expression<Func<Doc, object>>)null, 1));
+            AssertThrowsArgumentNull("expression", () => projection.MetaTextScore((Expression<Func<Doc, string>>)null));
+        }
+
+        [Fact]
+        public void ProjectionDefinitionBuilder_elem_match_and_combine_behavior()
+        {
+            var args = BsonDocumentArgs();
+            var projection = Builders<BsonDocument>.Projection;
+
+            // ElemMatch: the IEnumerable<TItem>? selectors (U2) render member paths; a field without a field serializer falls back to the registry
+            Builders<Doc>.Projection.ElemMatch(x => x.Values, v => v > 1).Render(DocArgs())["Values"].AsBsonDocument.Names.Should().Equal("$elemMatch");
+            Builders<Doc>.Projection.ElemMatch(x => x.Values, (FilterDefinition<int>)"{ $gt : 1 }").Render(DocArgs()).Should().Be(BsonDocument.Parse("{ Values : { $elemMatch : { $gt : 1 } } }"));
+            projection.ElemMatch<BsonDocument>("a", "{ b : 1 }").Render(args).Should().Be(BsonDocument.Parse("{ a : { $elemMatch : { b : 1 } } }"));
+            projection.Include("x").ElemMatch<BsonDocument, BsonDocument>("a", "{ b : 1 }").Render(args).Should().Be(BsonDocument.Parse("{ x : 1, a : { $elemMatch : { b : 1 } } }"));
+            // a non-array field serializer throws; a null filter is stored unguarded and fails at render
+            var elemMatchOnString = Builders<Doc>.Projection.ElemMatch<BsonDocument>("Name", "{ b : 1 }");
+            Record.Exception(() => elemMatchOnString.Render(DocArgs())).Should().BeOfType<InvalidOperationException>();
+            var elemMatchWithNullFilter = projection.ElemMatch("a", (FilterDefinition<BsonDocument>)null);
+            Record.Exception(() => elemMatchWithNullFilter.Render(args)).Should().BeOfType<NullReferenceException>();
+            AssertThrowsArgumentNull("field", () => projection.ElemMatch((FieldDefinition<BsonDocument>)null, (FilterDefinition<BsonDocument>)"{ b : 1 }"));
+            AssertThrowsArgumentNull("expression", () => Builders<Doc>.Projection.ElemMatch((Expression<Func<Doc, IEnumerable<int>>>)null, v => v > 1));
+            AssertThrowsArgumentNull("expression", () => Builders<Doc>.Projection.ElemMatch(x => x.Values, (Expression<Func<int, bool>>)null));
+
+            // Combine: empty renders { }, nested combinations are unwound, the last one wins
+            projection.Combine().Render(args).Should().Be(new BsonDocument());
+            projection.Combine(Enumerable.Empty<ProjectionDefinition<BsonDocument>>()).Render(args).Should().Be(new BsonDocument());
+            projection.Combine(projection.Include("a"), projection.Combine(projection.Include("b"), projection.Exclude("a"))).Render(args)
+                .Should().Be(BsonDocument.Parse("{ b : 1, a : 0 }"));
+            projection.Include("a").Exclude("b").Slice("c", 1, 2).Render(args)
+                .Should().Be(BsonDocument.Parse("{ a : 1, b : 0, c : { $slice : ['$c', 1, 2] } }"));
+
+            // a null receiver or element is stored and dereferenced at render; the shells are guarded
+            var fromNullReceiver = ((ProjectionDefinition<BsonDocument>)null).Include("a");
+            Record.Exception(() => fromNullReceiver.Render(args)).Should().BeOfType<NullReferenceException>();
+            var withNullElement = projection.Combine(projection.Include("a"), null);
+            Record.Exception(() => withNullElement.Render(args)).Should().BeOfType<NullReferenceException>();
+            AssertThrowsArgumentNull("projections", () => projection.Combine((ProjectionDefinition<BsonDocument>[])null));
+            AssertThrowsArgumentNull("projections", () => projection.Combine((IEnumerable<ProjectionDefinition<BsonDocument>>)null));
+        }
     }
 }
 #endif
