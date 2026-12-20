@@ -1659,7 +1659,7 @@ namespace MongoDB.Driver.Tests
             projection.Slice(x => x.Values, 1, 5).Render(docArgs).Should().Be(BsonDocument.Parse("{ Values : { $slice : ['$Values', 1, 5] } }"));
             projection.Include(x => x.Name).Slice("Values", 2).Render(findArgs).Should().Be(BsonDocument.Parse("{ n : 1, Values : { $slice : 2 } }"));
 
-            // As: the result serializer is optional (null renders a null document, as before); Expression guards
+            // As: always renders a null Document; the optional result serializer only affects ProjectionSerializer (null falls back to args.GetSerializer, as before); Expression guards
             projection.As<BsonDocument>().Render(docArgs).Document.Should().BeNull();
             projection.As<BsonDocument>(null).Render(docArgs).ProjectionSerializer.Should().BeOfType<BsonDocumentSerializer>(); // falls back to args.GetSerializer
             projection.As(BsonDocumentSerializer.Instance).Render(docArgs).ProjectionSerializer.Should().BeSameAs(BsonDocumentSerializer.Instance);
@@ -1834,7 +1834,7 @@ namespace MongoDB.Driver.Tests
             // internal and private members
             const BindingFlags privateFlags = BindingFlags.NonPublic | BindingFlags.Static;
             var internalGeoNear = type.GetMethods(privateFlags).Single(m => m.Name == "GeoNear");
-            Param(internalGeoNear, 1).ReadState.Should().Be(NullabilityState.Nullable); // the TPoint near is a bare type parameter
+            Param(internalGeoNear, 1).ReadState.Should().Be(NullabilityState.Nullable); // options defaults to null; the TPoint near (param 0) is a bare type parameter and is not asserted
             Return(internalGeoNear).ReadState.Should().Be(NullabilityState.NotNull);
             var combination = type.GetMethod("BuildScoreFusionCombination", privateFlags);
             Return(combination).ReadState.Should().Be(NullabilityState.Nullable); // no weights, method or expression
@@ -1922,6 +1922,75 @@ namespace MongoDB.Driver.Tests
             }
             matchedStages.Should().HaveCount(82, "every stage method has a pipeline twin");
             pairs.Should().Be(84); // the two params Facet overloads share a shape, so each matches both stage twins
+        }
+
+        // The nullability of a where-clause constraint type is stored as a NullableAttribute on the GenericParamConstraint
+        // metadata row, which System.Reflection does not expose (NullabilityInfoContext does not cover constraints), so it
+        // is read with System.Reflection.Metadata. Returns the top-level flag: 1 = not annotated, 2 = annotated (nullable).
+        private static byte ConstraintNullableFlag(MethodInfo method, string typeParameterName)
+        {
+            using var peReader = new System.Reflection.PortableExecutable.PEReader(System.IO.File.OpenRead(method.Module.Assembly.Location));
+            var reader = System.Reflection.Metadata.PEReaderExtensions.GetMetadataReader(peReader);
+            var definition = reader.GetMethodDefinition(System.Reflection.Metadata.Ecma335.MetadataTokens.MethodDefinitionHandle(method.MetadataToken));
+            var typeParameter = definition.GetGenericParameters().Select(reader.GetGenericParameter).Single(p => reader.GetString(p.Name) == typeParameterName);
+            var constraint = reader.GetGenericParameterConstraint(typeParameter.GetConstraints().Single());
+            foreach (var attribute in constraint.GetCustomAttributes().Select(reader.GetCustomAttribute))
+            {
+                var attributeTypeName = attribute.Constructor.Kind == System.Reflection.Metadata.HandleKind.MethodDefinition
+                    ? reader.GetString(reader.GetTypeDefinition(reader.GetMethodDefinition((System.Reflection.Metadata.MethodDefinitionHandle)attribute.Constructor).GetDeclaringType()).Name)
+                    : reader.GetMemberReference((System.Reflection.Metadata.MemberReferenceHandle)attribute.Constructor).Parent is var parent && parent.Kind == System.Reflection.Metadata.HandleKind.TypeReference
+                        ? reader.GetString(reader.GetTypeReference((System.Reflection.Metadata.TypeReferenceHandle)parent).Name)
+                        : null;
+                if (attributeTypeName != "NullableAttribute")
+                {
+                    continue;
+                }
+
+                var blob = reader.GetBlobReader(attribute.Value);
+                blob.ReadUInt16(); // prolog
+                if (blob.Length == 5)
+                {
+                    return blob.ReadByte(); // NullableAttribute(byte)
+                }
+
+                blob.ReadInt32(); // NullableAttribute(byte[]): the length, then the top-level flag first
+                return blob.ReadByte();
+            }
+
+            // no NullableAttribute on the constraint: the nearest NullableContextAttribute applies
+            for (MemberInfo scope = method; scope != null; scope = scope.DeclaringType)
+            {
+                var context = scope.CustomAttributes.SingleOrDefault(a => a.AttributeType.Name == "NullableContextAttribute");
+                if (context != null)
+                {
+                    return (byte)context.ConstructorArguments[0].Value;
+                }
+            }
+
+            return 0;
+        }
+
+        [Fact]
+        public void Lookup_and_GraphLookup_TAs_constraints_are_nullable()
+        {
+            // where TAs : IEnumerable<TAsElement>? (or IEnumerable<TFrom>?): a nullable as member (List<Other>? Others)
+            // binds without CS8631/CS8621, as before the pass. Annotation-only: the as selector or field is only rendered
+            // as a field name, so behavior is unchanged (pinned by the GraphLookup/Lookup renders in
+            // PipelineStageDefinitionBuilder_optional_options_behavior).
+            foreach (var type in new[] { typeof(PipelineStageDefinitionBuilder), typeof(PipelineDefinitionBuilder) })
+            {
+                var overloads = type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                    .Where(m => (m.Name == "Lookup" || m.Name == "GraphLookup") && m.IsGenericMethodDefinition && m.GetGenericArguments().Any(a => a.Name == "TAs"))
+                    .ToList();
+                overloads.Should().HaveCount(6, $"{type.Name} has 4 GraphLookup and 2 Lookup overloads constraining TAs");
+                foreach (var overload in overloads)
+                {
+                    var tAs = overload.GetGenericArguments().Single(a => a.Name == "TAs");
+                    var constraint = tAs.GetGenericParameterConstraints().Single();
+                    constraint.GetGenericTypeDefinition().Should().Be(typeof(IEnumerable<>));
+                    ConstraintNullableFlag(overload, "TAs").Should().Be(2, $"{type.Name}.{overload} TAs constraint {constraint} is nullable");
+                }
+            }
         }
 
         private static IMongoCollection<TDocument> MockCollection<TDocument>(string name)

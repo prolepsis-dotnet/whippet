@@ -328,7 +328,7 @@ namespace MongoDB.Driver
         /// <returns>An in filter.</returns>
         public FilterDefinition<TDocument> AnyStringIn(Expression<Func<TDocument, IEnumerable<string>?>> field, IEnumerable<StringOrRegularExpression> values)
         {
-            return new StringArrayFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, IEnumerable<string>>(field!), "$in", values); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
+            return new StringArrayFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, IEnumerable<string>>(field!), "$in", values); // invariant: only the selector's member path is rendered, so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -372,7 +372,7 @@ namespace MongoDB.Driver
         /// <returns>A not in filter.</returns>
         public FilterDefinition<TDocument> AnyStringNin(Expression<Func<TDocument, IEnumerable<string>?>> field, IEnumerable<StringOrRegularExpression> values)
         {
-            return new StringArrayFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, IEnumerable<string>>(field!), "$nin", values); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
+            return new StringArrayFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, IEnumerable<string>>(field!), "$nin", values); // invariant: only the selector's member path is rendered, so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -555,7 +555,7 @@ namespace MongoDB.Driver
         /// <returns>A filter.</returns>
         public FilterDefinition<TDocument> EncStrContains(Expression<Func<TDocument, string?>> field, string value)
         {
-            return EncStrContains(new ExpressionFieldDefinition<TDocument, string>(field!), value); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
+            return EncStrContains(new ExpressionFieldDefinition<TDocument, string>(field!), value); // invariant: only the selector's member path is rendered, so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -577,7 +577,7 @@ namespace MongoDB.Driver
         /// <returns>A filter.</returns>
         public FilterDefinition<TDocument> EncStrEndsWith(Expression<Func<TDocument, string?>> field, string value)
         {
-            return EncStrEndsWith(new ExpressionFieldDefinition<TDocument, string>(field!), value); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
+            return EncStrEndsWith(new ExpressionFieldDefinition<TDocument, string>(field!), value); // invariant: only the selector's member path is rendered, so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -599,7 +599,7 @@ namespace MongoDB.Driver
         /// <returns>A filter.</returns>
         public FilterDefinition<TDocument> EncStrNormalizedEq(Expression<Func<TDocument, string?>> field, string value)
         {
-            return EncStrNormalizedEq(new ExpressionFieldDefinition<TDocument, string>(field!), value); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
+            return EncStrNormalizedEq(new ExpressionFieldDefinition<TDocument, string>(field!), value); // invariant: only the selector's member path is rendered, so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -621,7 +621,7 @@ namespace MongoDB.Driver
         /// <returns>A filter.</returns>
         public FilterDefinition<TDocument> EncStrStartsWith(Expression<Func<TDocument, string?>> field, string value)
         {
-            return EncStrStartsWith(new ExpressionFieldDefinition<TDocument, string>(field!), value); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
+            return EncStrStartsWith(new ExpressionFieldDefinition<TDocument, string>(field!), value); // invariant: only the selector's member path is rendered, so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -1647,7 +1647,7 @@ namespace MongoDB.Driver
         /// <returns>An in filter.</returns>
         public FilterDefinition<TDocument> StringIn(Expression<Func<TDocument, string?>> field, IEnumerable<StringOrRegularExpression> values)
         {
-            return new StringFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, string>(field!), "$in", values); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
+            return new StringFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, string>(field!), "$in", values); // invariant: only the selector's member path is rendered, so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -1691,7 +1691,7 @@ namespace MongoDB.Driver
         /// <returns>A not in filter.</returns>
         public FilterDefinition<TDocument> StringNin(Expression<Func<TDocument, string?>> field, IEnumerable<StringOrRegularExpression> values)
         {
-            return new StringFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, string>(field!), "$nin", values); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
+            return new StringFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, string>(field!), "$nin", values); // invariant: only the selector's member path is rendered, so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -1868,7 +1868,7 @@ namespace MongoDB.Driver
                     if (!IsOperatorDocument(existingClauseValue) ||
                         !IsOperatorDocument(clauseValue) ||
                         clauseValue.Names.Any(op => existingClauseValue.Contains(op)) ||
-                        __operatorsThatCannotBeCombined.Contains(clauseOperator!)) // invariant: evaluated only after IsOperatorDocument(clauseValue) returned true, so clauseValue has an element and clauseOperator is its name
+                        __operatorsThatCannotBeCombined.Contains(clauseOperator!)) // invariant: evaluated only after IsOperatorDocument(clauseValue) returned true, so clauseValue has an element and clauseOperator is its name (the ! is needed on net6.0 only: CS8631, because string[].Contains binds to MemoryExtensions.Contains<T> there; redundant on the other target frameworks)
                     {
                         PromoteFilterToDollarForm(document, clause);
                     }
@@ -2301,7 +2301,7 @@ namespace MongoDB.Driver
             }
             else
             {
-                var discriminatorConvention = renderedField.FieldSerializer!.GetDiscriminatorConvention(); // invariant: a field (expression or string) that resolves to a member whose serializer is an IBsonSerializer<TField> renders that serializer; exception: an unresolvable string field (for example on a BsonDocument document) or a member serializer for another type renders null, and GetDiscriminatorConvention throws NullReferenceException as before
+                var discriminatorConvention = renderedField.FieldSerializer!.GetDiscriminatorConvention(); // invariant: a field (expression or string) that resolves to a member whose serializer is an IBsonSerializer<TField> renders that serializer; exception: an unresolvable string field (for example on a BsonDocument document), a member serializer for another type, or a custom FieldDefinition<TDocument, TField> subclass that renders no field serializer renders null, and GetDiscriminatorConvention throws NullReferenceException as before
                 if (discriminatorConvention == null)
                 {
                     var message = string.Format("OfType requires a discriminator convention for type: {0}.", BsonUtils.GetFriendlyTypeName(typeof(TField)));

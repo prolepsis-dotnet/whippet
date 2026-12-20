@@ -396,7 +396,7 @@ namespace MongoDB.Driver
             // first, lets try the quick and easy one, which will be a majority of cases
             if (documentSerializer.TryGetMemberSerializationInfo(fieldName, out serializationInfo))
             {
-                resolvedFieldName = serializationInfo.ElementName!; // invariant: TryGetMemberSerializationInfo returned true, and every in-repo IBsonDocumentSerializer returns member infos with an element name (only item infos are built without one); exception: a third-party serializer returning an unnamed member info still passes null on, as before (RenderedFieldDefinition then throws ArgumentNullException)
+                resolvedFieldName = serializationInfo.ElementName!; // invariant: TryGetMemberSerializationInfo returned true, and the in-repo IBsonDocumentSerializers return either member infos with an element name (only item infos are built without one) or path infos (Linq3 WrappedValueSerializer), whose ElementName getter throws InvalidOperationException before this line completes; exception: a third-party serializer returning an unnamed member info still passes null on, as before (RemoveSubPathRoot then throws NullReferenceException when SubPathRoot is set, otherwise the RenderedFieldDefinition constructor throws ArgumentNullException)
                 resolvedFieldSerializer = serializationInfo.Serializer;
                 return;
             }
@@ -448,7 +448,7 @@ namespace MongoDB.Driver
                     }
                 }
 
-                nameParts[i] = serializationInfo.ElementName!; // invariant: serializationInfo is the member info from the last successful TryGetMemberSerializationInfo (an item info read above is always replaced by one), and every in-repo IBsonDocumentSerializer returns member infos with an element name; exception: a third-party serializer returning an unnamed member info still joins an empty path segment, as before
+                nameParts[i] = serializationInfo.ElementName!; // invariant: serializationInfo is the member info from the last successful TryGetMemberSerializationInfo (an item info read above is always replaced by one), and the in-repo IBsonDocumentSerializers return either member infos with an element name or path infos (Linq3 WrappedValueSerializer), whose ElementName getter throws InvalidOperationException before this line completes; exception: a third-party serializer returning an unnamed member info still joins an empty path segment, as before
                 resolvedFieldSerializer = serializationInfo.Serializer;
             }
 

@@ -708,7 +708,7 @@ namespace MongoDB.Driver
             FieldDefinition<TOutput, TAs> @as,
             FieldDefinition<TAsElement, int>? depthField,
             AggregateGraphLookupOptions<TFrom, TAsElement, TOutput>? options = null)
-                where TAs : IEnumerable<TAsElement>
+                where TAs : IEnumerable<TAsElement>?
         {
             Ensure.IsNotNull(from, nameof(from));
             Ensure.IsNotNull(connectFromField, nameof(connectFromField));
@@ -780,7 +780,7 @@ namespace MongoDB.Driver
             AggregateExpressionDefinition<TInput, TStartWith> startWith,
             FieldDefinition<TOutput, TAs> @as,
             AggregateGraphLookupOptions<TFrom, TFrom, TOutput>? options = null)
-                where TAs : IEnumerable<TFrom>
+                where TAs : IEnumerable<TFrom>?
         {
             return GraphLookup(from, connectFromField, connectToField, startWith, @as, null, options);
         }
@@ -832,7 +832,7 @@ namespace MongoDB.Driver
             Expression<Func<TInput, TStartWith>> startWith,
             Expression<Func<TOutput, TAs>> @as,
             AggregateGraphLookupOptions<TFrom, TFrom, TOutput>? options = null)
-                where TAs : IEnumerable<TFrom>
+                where TAs : IEnumerable<TFrom>?
         {
             Ensure.IsNotNull(connectFromField, nameof(connectFromField));
             Ensure.IsNotNull(connectToField, nameof(connectToField));
@@ -874,7 +874,7 @@ namespace MongoDB.Driver
             Expression<Func<TOutput, TAs>> @as,
             Expression<Func<TAsElement, int>> depthField,
             AggregateGraphLookupOptions<TFrom, TAsElement, TOutput>? options = null)
-                where TAs : IEnumerable<TAsElement>
+                where TAs : IEnumerable<TAsElement>?
         {
             Ensure.IsNotNull(connectFromField, nameof(connectFromField));
             Ensure.IsNotNull(connectToField, nameof(connectToField));
@@ -1057,7 +1057,7 @@ namespace MongoDB.Driver
             PipelineDefinition<TForeignDocument, TAsElement> lookupPipeline,
             FieldDefinition<TOutput, TAs> @as,
             AggregateLookupOptions<TForeignDocument, TOutput>? options = null)
-            where TAs : IEnumerable<TAsElement>
+            where TAs : IEnumerable<TAsElement>?
         {
             Ensure.IsNotNull(foreignCollection, nameof(foreignCollection));
             Ensure.IsNotNull(lookupPipeline, nameof(lookupPipeline));
@@ -1108,7 +1108,7 @@ namespace MongoDB.Driver
             PipelineDefinition<TForeignDocument, TAsElement> lookupPipeline,
             Expression<Func<TOutput, TAs>> @as,
             AggregateLookupOptions<TForeignDocument, TOutput>? options = null)
-            where TAs : IEnumerable<TAsElement>
+            where TAs : IEnumerable<TAsElement>?
         {
             Ensure.IsNotNull(foreignCollection, nameof(foreignCollection));
             Ensure.IsNotNull(lookupPipeline, nameof(lookupPipeline));

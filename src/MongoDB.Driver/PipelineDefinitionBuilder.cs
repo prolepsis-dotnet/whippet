@@ -557,7 +557,7 @@ namespace MongoDB.Driver
             FieldDefinition<TOutput, TAs> @as,
             FieldDefinition<TAsElement, int>? depthField,
             AggregateGraphLookupOptions<TFrom, TAsElement, TOutput>? options = null)
-                where TAs : IEnumerable<TAsElement>
+                where TAs : IEnumerable<TAsElement>?
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, depthField, options));
@@ -590,7 +590,7 @@ namespace MongoDB.Driver
             AggregateExpressionDefinition<TIntermediate, TStartWith> startWith,
             FieldDefinition<TOutput, TAs> @as,
             AggregateGraphLookupOptions<TFrom, TFrom, TOutput>? options = null)
-                where TAs : IEnumerable<TFrom>
+                where TAs : IEnumerable<TFrom>?
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, options));
@@ -650,7 +650,7 @@ namespace MongoDB.Driver
             Expression<Func<TIntermediate, TStartWith>> startWith,
             Expression<Func<TOutput, TAs>> @as,
             AggregateGraphLookupOptions<TFrom, TFrom, TOutput>? options = null)
-                where TAs : IEnumerable<TFrom>
+                where TAs : IEnumerable<TFrom>?
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, options));
@@ -686,7 +686,7 @@ namespace MongoDB.Driver
             Expression<Func<TOutput, TAs>> @as,
             Expression<Func<TAsElement, int>> depthField,
             AggregateGraphLookupOptions<TFrom, TAsElement, TOutput>? options = null)
-                where TAs : IEnumerable<TAsElement>
+                where TAs : IEnumerable<TAsElement>?
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, depthField, options));
@@ -836,7 +836,7 @@ namespace MongoDB.Driver
             PipelineDefinition<TForeignDocument, TAsElement> lookupPipeline,
             FieldDefinition<TOutput, TAs> @as,
             AggregateLookupOptions<TForeignDocument, TOutput>? options = null)
-            where TAs : IEnumerable<TAsElement>
+            where TAs : IEnumerable<TAsElement>?
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Lookup<TIntermediate, TForeignDocument, TAsElement, TAs, TOutput>(
@@ -871,7 +871,7 @@ namespace MongoDB.Driver
             PipelineDefinition<TForeignDocument, TAsElement> lookupPipeline,
             Expression<Func<TOutput, TAs>> @as,
             AggregateLookupOptions<TForeignDocument, TOutput>? options = null)
-            where TAs : IEnumerable<TAsElement>
+            where TAs : IEnumerable<TAsElement>?
         {
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             return pipeline.AppendStage(PipelineStageDefinitionBuilder.Lookup<TIntermediate, TForeignDocument, TAsElement, TAs, TOutput>(
