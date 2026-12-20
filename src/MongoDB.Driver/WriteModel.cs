@@ -146,7 +146,7 @@ namespace MongoDB.Driver
                 {
                     return new BsonDocumentFilterDefinition<TDocument>((BsonDocument)wrapper.Wrapped);
                 }
-                return new ObjectFilterDefinition<TDocument>(wrapper.Wrapped);
+                return new ObjectFilterDefinition<TDocument>(wrapper.Wrapped!); // invariant: none (deliberate, unchanged): a wrapper around null still reaches the guarded constructor, which throws ArgumentNullException("obj") as before
             }
 
             return new BsonDocumentFilterDefinition<TDocument>(filter);
@@ -161,7 +161,7 @@ namespace MongoDB.Driver
                 {
                     return new BsonDocumentUpdateDefinition<TDocument>((BsonDocument)wrapper.Wrapped);
                 }
-                return new ObjectUpdateDefinition<TDocument>(wrapper.Wrapped);
+                return new ObjectUpdateDefinition<TDocument>(wrapper.Wrapped!); // invariant: none (deliberate, unchanged): a wrapper around null still reaches the guarded constructor, which throws ArgumentNullException("obj") as before
             }
 
             if (update is BsonArray stages)

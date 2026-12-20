@@ -13,8 +13,11 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Transactions;
 using MongoDB.Bson;
@@ -154,7 +157,7 @@ namespace MongoDB.Driver
         /// <param name="serializerRegistry">The serializer registry.</param>
         /// <param name="translationOptions">The translation options.</param>
         /// <returns>An <see cref="IRenderedPipelineStageDefinition" /></returns>
-        IRenderedPipelineStageDefinition Render(IBsonSerializer inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions translationOptions);
+        IRenderedPipelineStageDefinition Render(IBsonSerializer inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions? translationOptions);
 
         /// <summary>
         /// Returns a <see cref="System.String" /> that represents this instance.
@@ -228,7 +231,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A <see cref="System.String" /> that represents this instance.
         /// </returns>
-        public string ToString(IBsonSerializer<TInput> inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions translationOptions)
+        public string ToString(IBsonSerializer<TInput> inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions? translationOptions)
         {
             var renderedStage = Render(new(inputSerializer, serializerRegistry, translationOptions: translationOptions));
             var documents = renderedStage.Documents;
@@ -254,7 +257,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator PipelineStageDefinition<TInput, TOutput>(BsonDocument document)
+        [return: NotNullIfNotNull(nameof(document))]
+        public static implicit operator PipelineStageDefinition<TInput, TOutput>?(BsonDocument? document)
         {
             if (document == null)
             {
@@ -271,7 +275,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator PipelineStageDefinition<TInput, TOutput>(string json)
+        [return: NotNullIfNotNull(nameof(json))]
+        public static implicit operator PipelineStageDefinition<TInput, TOutput>?(string? json)
         {
             if (json == null)
             {
@@ -288,7 +293,7 @@ namespace MongoDB.Driver
         }
 
         /// <inheritdoc />
-        IRenderedPipelineStageDefinition IPipelineStageDefinition.Render(IBsonSerializer inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions translationOptions)
+        IRenderedPipelineStageDefinition IPipelineStageDefinition.Render(IBsonSerializer inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions? translationOptions)
         {
             return Render(new((IBsonSerializer<TInput>)inputSerializer, serializerRegistry, translationOptions: translationOptions));
         }
@@ -302,14 +307,14 @@ namespace MongoDB.Driver
     public sealed class BsonDocumentPipelineStageDefinition<TInput, TOutput> : PipelineStageDefinition<TInput, TOutput>
     {
         private readonly BsonDocument _document;
-        private readonly IBsonSerializer<TOutput> _outputSerializer;
+        private readonly IBsonSerializer<TOutput>? _outputSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonDocumentPipelineStageDefinition{TInput, TOutput}"/> class.
         /// </summary>
         /// <param name="document">The document.</param>
         /// <param name="outputSerializer">The output serializer.</param>
-        public BsonDocumentPipelineStageDefinition(BsonDocument document, IBsonSerializer<TOutput> outputSerializer = null)
+        public BsonDocumentPipelineStageDefinition(BsonDocument document, IBsonSerializer<TOutput>? outputSerializer = null)
         {
             _document = Ensure.IsNotNull(document, nameof(document));
             _outputSerializer = outputSerializer;
@@ -340,14 +345,14 @@ namespace MongoDB.Driver
     {
         private readonly BsonDocument _document;
         private readonly string _json;
-        private readonly IBsonSerializer<TOutput> _outputSerializer;
+        private readonly IBsonSerializer<TOutput>? _outputSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="JsonPipelineStageDefinition{TInput, TOutput}" /> class.
         /// </summary>
         /// <param name="json">The json.</param>
         /// <param name="outputSerializer">The output serializer.</param>
-        public JsonPipelineStageDefinition(string json, IBsonSerializer<TOutput> outputSerializer = null)
+        public JsonPipelineStageDefinition(string json, IBsonSerializer<TOutput>? outputSerializer = null)
         {
             _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
             _outputSerializer = outputSerializer;
@@ -372,7 +377,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the output serializer.
         /// </summary>
-        public IBsonSerializer<TOutput> OutputSerializer
+        public IBsonSerializer<TOutput>? OutputSerializer
         {
             get { return _outputSerializer; }
         }

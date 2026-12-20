@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
+using System.Diagnostics.CodeAnalysis;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
@@ -57,7 +60,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator SortDefinition<TDocument>(BsonDocument document)
+        [return: NotNullIfNotNull(nameof(document))]
+        public static implicit operator SortDefinition<TDocument>?(BsonDocument? document)
         {
             if (document == null)
             {
@@ -74,7 +78,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator SortDefinition<TDocument>(string json)
+        [return: NotNullIfNotNull(nameof(json))]
+        public static implicit operator SortDefinition<TDocument>?(string? json)
         {
             if (json == null)
             {

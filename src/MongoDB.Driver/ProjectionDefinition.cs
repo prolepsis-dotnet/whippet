@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -28,7 +31,7 @@ namespace MongoDB.Driver
     /// <typeparam name="TProjection">The type of the projection.</typeparam>
     public sealed class RenderedProjectionDefinition<TProjection>
     {
-        private readonly BsonDocument _projection;
+        private readonly BsonDocument? _projection;
         private readonly IBsonSerializer<TProjection> _projectionSerializer;
 
         /// <summary>
@@ -36,7 +39,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="document">The document.</param>
         /// <param name="projectionSerializer">The projection serializer.</param>
-        public RenderedProjectionDefinition(BsonDocument document, IBsonSerializer<TProjection> projectionSerializer)
+        public RenderedProjectionDefinition(BsonDocument? document, IBsonSerializer<TProjection> projectionSerializer)
         {
             _projection = document;
             _projectionSerializer = Ensure.IsNotNull(projectionSerializer, nameof(projectionSerializer));
@@ -45,7 +48,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the document.
         /// </summary>
-        public BsonDocument Document
+        public BsonDocument? Document
         {
             get { return _projection; }
         }
@@ -79,7 +82,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator ProjectionDefinition<TSource>(BsonDocument document)
+        [return: NotNullIfNotNull(nameof(document))]
+        public static implicit operator ProjectionDefinition<TSource>?(BsonDocument? document)
         {
             if (document == null)
             {
@@ -96,7 +100,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator ProjectionDefinition<TSource>(string json)
+        [return: NotNullIfNotNull(nameof(json))]
+        public static implicit operator ProjectionDefinition<TSource>?(string? json)
         {
             if (json == null)
             {
@@ -128,7 +133,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator ProjectionDefinition<TSource, TProjection>(BsonDocument document)
+        [return: NotNullIfNotNull(nameof(document))]
+        public static implicit operator ProjectionDefinition<TSource, TProjection>?(BsonDocument? document)
         {
             if (document == null)
             {
@@ -145,7 +151,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator ProjectionDefinition<TSource, TProjection>(string json)
+        [return: NotNullIfNotNull(nameof(json))]
+        public static implicit operator ProjectionDefinition<TSource, TProjection>?(string? json)
         {
             if (json == null)
             {
@@ -208,14 +215,14 @@ namespace MongoDB.Driver
     public sealed class BsonDocumentProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
     {
         private readonly BsonDocument _document;
-        private readonly IBsonSerializer<TProjection> _projectionSerializer;
+        private readonly IBsonSerializer<TProjection>? _projectionSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonDocumentProjectionDefinition{TSource, TProjection}"/> class.
         /// </summary>
         /// <param name="document">The document.</param>
         /// <param name="projectionSerializer">The projection serializer.</param>
-        public BsonDocumentProjectionDefinition(BsonDocument document, IBsonSerializer<TProjection> projectionSerializer = null)
+        public BsonDocumentProjectionDefinition(BsonDocument document, IBsonSerializer<TProjection>? projectionSerializer = null)
         {
             _document = Ensure.IsNotNull(document, nameof(document));
             _projectionSerializer = projectionSerializer;
@@ -232,7 +239,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the projection serializer.
         /// </summary>
-        public IBsonSerializer<TProjection> ProjectionSerializer
+        public IBsonSerializer<TProjection>? ProjectionSerializer
         {
             get { return _projectionSerializer; }
         }
@@ -326,14 +333,14 @@ namespace MongoDB.Driver
     public sealed class JsonProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
     {
         private readonly string _json;
-        private readonly IBsonSerializer<TProjection> _projectionSerializer;
+        private readonly IBsonSerializer<TProjection>? _projectionSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonDocumentSortDefinition{TDocument}" /> class.
         /// </summary>
         /// <param name="json">The json.</param>
         /// <param name="projectionSerializer">The projection serializer.</param>
-        public JsonProjectionDefinition(string json, IBsonSerializer<TProjection> projectionSerializer = null)
+        public JsonProjectionDefinition(string json, IBsonSerializer<TProjection>? projectionSerializer = null)
         {
             _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
             _projectionSerializer = projectionSerializer;
@@ -350,7 +357,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the projection serializer.
         /// </summary>
-        public IBsonSerializer<TProjection> ProjectionSerializer
+        public IBsonSerializer<TProjection>? ProjectionSerializer
         {
             get { return _projectionSerializer; }
         }
@@ -405,14 +412,14 @@ namespace MongoDB.Driver
     public sealed class ObjectProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
     {
         private readonly object _obj;
-        private readonly IBsonSerializer<TProjection> _projectionSerializer;
+        private readonly IBsonSerializer<TProjection>? _projectionSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ObjectProjectionDefinition{TSource, TProjection}" /> class.
         /// </summary>
         /// <param name="obj">The object.</param>
         /// <param name="projectionSerializer">The projection serializer.</param>
-        public ObjectProjectionDefinition(object obj, IBsonSerializer<TProjection> projectionSerializer = null)
+        public ObjectProjectionDefinition(object obj, IBsonSerializer<TProjection>? projectionSerializer = null)
         {
             _obj = Ensure.IsNotNull(obj, nameof(obj));
             _projectionSerializer = projectionSerializer;
@@ -429,7 +436,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the projection serializer.
         /// </summary>
-        public IBsonSerializer<TProjection> ProjectionSerializer
+        public IBsonSerializer<TProjection>? ProjectionSerializer
         {
             get { return _projectionSerializer; }
         }
@@ -447,9 +454,9 @@ namespace MongoDB.Driver
     internal sealed class KnownResultTypeProjectionDefinitionAdapter<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
     {
         private readonly ProjectionDefinition<TSource> _projection;
-        private readonly IBsonSerializer<TProjection> _projectionSerializer;
+        private readonly IBsonSerializer<TProjection>? _projectionSerializer;
 
-        public KnownResultTypeProjectionDefinitionAdapter(ProjectionDefinition<TSource> projection, IBsonSerializer<TProjection> projectionSerializer = null)
+        public KnownResultTypeProjectionDefinitionAdapter(ProjectionDefinition<TSource> projection, IBsonSerializer<TProjection>? projectionSerializer = null)
         {
             _projection = Ensure.IsNotNull(projection, nameof(projection));
             _projectionSerializer = projectionSerializer;
@@ -460,7 +467,7 @@ namespace MongoDB.Driver
             get { return _projection; }
         }
 
-        public IBsonSerializer<TProjection> ResultSerializer
+        public IBsonSerializer<TProjection>? ResultSerializer
         {
             get { return _projectionSerializer; }
         }
@@ -481,13 +488,13 @@ namespace MongoDB.Driver
     /// <typeparam name="TProjection">The type of the projection.</typeparam>
     public sealed class ClientSideDeserializationProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
     {
-        private readonly IBsonSerializer<TProjection> _projectionSerializer;
+        private readonly IBsonSerializer<TProjection>? _projectionSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ClientSideDeserializationProjectionDefinition{TSource, TProjection}"/> class.
         /// </summary>
         /// <param name="projectionSerializer">The projection serializer.</param>
-        public ClientSideDeserializationProjectionDefinition(IBsonSerializer<TProjection> projectionSerializer = null)
+        public ClientSideDeserializationProjectionDefinition(IBsonSerializer<TProjection>? projectionSerializer = null)
         {
             _projectionSerializer = projectionSerializer;
         }
@@ -498,7 +505,7 @@ namespace MongoDB.Driver
         /// <value>
         /// The result serializer.
         /// </value>
-        public IBsonSerializer<TProjection> ResultSerializer
+        public IBsonSerializer<TProjection>? ResultSerializer
         {
             get { return _projectionSerializer; }
         }

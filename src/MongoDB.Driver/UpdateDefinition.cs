@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
+using System.Diagnostics.CodeAnalysis;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
@@ -40,7 +43,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator UpdateDefinition<TDocument>(BsonDocument document)
+        [return: NotNullIfNotNull(nameof(document))]
+        public static implicit operator UpdateDefinition<TDocument>?(BsonDocument? document)
         {
             if (document == null)
             {
@@ -57,7 +61,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator UpdateDefinition<TDocument>(string json)
+        [return: NotNullIfNotNull(nameof(json))]
+        public static implicit operator UpdateDefinition<TDocument>?(string? json)
         {
             if (json == null)
             {
@@ -73,7 +78,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator UpdateDefinition<TDocument>(PipelineDefinition<TDocument, TDocument> pipeline)
+        [return: NotNullIfNotNull(nameof(pipeline))]
+        public static implicit operator UpdateDefinition<TDocument>?(PipelineDefinition<TDocument, TDocument>? pipeline)
         {
             if (pipeline == null)
             {
@@ -140,7 +146,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A <see cref="System.String" /> that represents this instance.
         /// </returns>
-        public string ToString(IBsonSerializer<TDocument> inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions translationOptions)
+        public string ToString(IBsonSerializer<TDocument> inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions? translationOptions)
         {
             var renderedPipeline = Render(new(inputSerializer, serializerRegistry, translationOptions: translationOptions));
             return renderedPipeline.ToJson();

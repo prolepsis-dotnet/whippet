@@ -27,6 +27,7 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Serializers;
+using MongoDB.Driver.Core.Operations;
 using Xunit;
 
 namespace MongoDB.Driver.Tests
@@ -604,6 +605,457 @@ namespace MongoDB.Driver.Tests
             AssertThrowsArgumentNull("obj", () => new ObjectCommand<BsonDocument>(null));
             AssertThrowsArgumentNull("document", () => new RenderedCommand<BsonDocument>(null, BsonDocumentSerializer.Instance));
             AssertThrowsArgumentNull("resultSerializer", () => new RenderedCommand<BsonDocument>(new BsonDocument(), null));
+        }
+
+        // ---- Task 2: definition base types ----
+
+        // Sweeps every public/protected constructor, method (including operators) and property declared on the
+        // (open generic) type: each parameter and return whose type is neither a value type nor a bare type
+        // parameter must be NotNull, except the allow-listed keys, which must be Nullable. Keys are
+        // "Name(paramNames).paramName", "Name(paramNames).return" and "PropertyName".
+        private static void AssertSweep(Type type, params string[] nullable)
+        {
+            var expectedNullable = new HashSet<string>(nullable);
+            var seen = new HashSet<string>();
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+            void Check(string key, Type memberType, Func<NullabilityState> state)
+            {
+                if (memberType.IsGenericParameter || memberType.IsValueType)
+                {
+                    return;
+                }
+
+                var isNullable = expectedNullable.Contains(key);
+                if (isNullable)
+                {
+                    seen.Add(key);
+                }
+                state().Should().Be(isNullable ? NullabilityState.Nullable : NullabilityState.NotNull, $"{type.Name} {key}");
+            }
+
+            static bool IsVisible(MethodBase m) => m.IsPublic || m.IsFamily || m.IsFamilyOrAssembly;
+
+            foreach (var method in type.GetConstructors(flags).Cast<MethodBase>().Concat(type.GetMethods(flags)))
+            {
+                if (!IsVisible(method) || (method.IsSpecialName && (method.Name.StartsWith("get_") || method.Name.StartsWith("set_"))))
+                {
+                    continue;
+                }
+
+                var name = $"{method.Name}({string.Join(",", method.GetParameters().Select(p => p.Name))})";
+                foreach (var parameter in method.GetParameters())
+                {
+                    Check($"{name}.{parameter.Name}", parameter.ParameterType, () => __context.Create(parameter).ReadState);
+                }
+                if (method is MethodInfo methodInfo && methodInfo.ReturnType != typeof(void))
+                {
+                    Check($"{name}.return", methodInfo.ReturnType, () => __context.Create(methodInfo.ReturnParameter).ReadState);
+                }
+            }
+
+            foreach (var property in type.GetProperties(flags))
+            {
+                var getter = property.GetGetMethod(nonPublic: true);
+                if (getter != null && IsVisible(getter))
+                {
+                    Check(property.Name, property.PropertyType, () => __context.Create(property).ReadState);
+                }
+            }
+
+            expectedNullable.Except(seen).Should().BeEmpty($"every allow-listed member of {type.Name} should exist");
+        }
+
+        private static NullabilityState ElementState(NullabilityInfo info) => info.GenericTypeArguments.Length > 0 ? info.GenericTypeArguments[0].ReadState : info.ElementType.ReadState;
+
+        private static readonly string[] __nullInNullOutDocumentAndJson =
+        {
+            "op_Implicit(document).document", "op_Implicit(document).return", "op_Implicit(json).json", "op_Implicit(json).return"
+        };
+
+        private static void AssertConversionAttributes(Type type, params string[] parameterNames)
+        {
+            foreach (var parameterName in parameterNames)
+            {
+                var conversions = type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                    .Where(m => m.Name == "op_Implicit" && m.GetParameters()[0].Name == parameterName)
+                    .ToList();
+                conversions.Should().NotBeEmpty($"{type.Name} conversion from {parameterName}");
+                foreach (var conversion in conversions)
+                {
+                    HasNotNullIfNotNull(conversion, parameterName).Should().BeTrue($"{type.Name} conversion from {conversion.GetParameters()[0].ParameterType.Name}");
+                }
+            }
+        }
+
+        [Fact]
+        public void FilterDefinition_state()
+        {
+            AssertSweep(typeof(FilterDefinition<>), __nullInNullOutDocumentAndJson.Concat(new[] { "op_Implicit(predicate).predicate", "op_Implicit(predicate).return" }).ToArray());
+            AssertConversionAttributes(typeof(FilterDefinition<>), "document", "json", "predicate");
+            AssertSweep(typeof(BsonDocumentFilterDefinition<>));
+            AssertSweep(typeof(ExpressionFilterDefinition<>));
+            AssertSweep(typeof(JsonFilterDefinition<>));
+            AssertSweep(typeof(ObjectFilterDefinition<>));
+            AssertSweep(typeof(FilterDefinition<>).Assembly.GetType("MongoDB.Driver.EmptyFilterDefinition`1"));
+        }
+
+        [Fact]
+        public void FilterDefinition_conversions_and_operators_behavior()
+        {
+            FilterDefinition<BsonDocument> fromNullDocument = (BsonDocument)null;
+            fromNullDocument.Should().BeNull();
+            FilterDefinition<BsonDocument> fromNullJson = (string)null;
+            fromNullJson.Should().BeNull();
+            FilterDefinition<BsonDocument> fromNullPredicate = (Expression<Func<BsonDocument, bool>>)null;
+            fromNullPredicate.Should().BeNull();
+            FilterDefinition<BsonDocument> fromDocument = new BsonDocument("a", 1);
+            fromDocument.Should().BeOfType<BsonDocumentFilterDefinition<BsonDocument>>();
+            FilterDefinition<BsonDocument> fromJson = "{ a : 1 }";
+            fromJson.Should().BeOfType<JsonFilterDefinition<BsonDocument>>();
+            FilterDefinition<BsonDocument> fromPredicate = (Expression<Func<BsonDocument, bool>>)(x => x["a"] == 1);
+            fromPredicate.Should().BeOfType<ExpressionFilterDefinition<BsonDocument>>();
+
+            var args = BsonDocumentArgs();
+            FilterDefinition<BsonDocument>.Empty.Render(args).Should().Be(new BsonDocument());
+            (FilterDefinition<BsonDocument>.Empty & fromDocument).Render(args).Should().Be(new BsonDocument("a", 1));
+            (fromDocument | fromJson).Render(args).Should().Be(BsonDocument.Parse("{ $or : [{ a : 1 }, { a : 1 }] }"));
+            (!fromDocument).Render(args).Should().Be(BsonDocument.Parse("{ a : { $ne : 1 } }"));
+
+            // the operands are stored and dereferenced at render (operator ! guards)
+            var andWithNull = fromDocument & null;
+            Record.Exception(() => andWithNull.Render(args)).Should().BeOfType<NullReferenceException>();
+            var orWithNull = fromDocument | null;
+            Record.Exception(() => orWithNull.Render(args)).Should().BeOfType<NullReferenceException>();
+            AssertThrowsArgumentNull("filter", () => { var notNull = !(FilterDefinition<BsonDocument>)null; });
+
+            AssertThrowsArgumentNull("document", () => new BsonDocumentFilterDefinition<BsonDocument>(null));
+            AssertThrowsArgumentNull("expression", () => new ExpressionFilterDefinition<BsonDocument>(null));
+            AssertThrowsArgumentNull("json", () => new JsonFilterDefinition<BsonDocument>(null));
+            AssertThrowsArgumentNull("obj", () => new ObjectFilterDefinition<BsonDocument>(null));
+        }
+
+        [Fact]
+        public void SortDefinition_state_and_behavior()
+        {
+            AssertSweep(typeof(SortDefinition<>), __nullInNullOutDocumentAndJson);
+            AssertConversionAttributes(typeof(SortDefinition<>), "document", "json");
+            Return(Method(typeof(SortDefinition<BsonDocument>), "RenderAsBsonValue", typeof(RenderArgs<BsonDocument>))).ReadState.Should().Be(NullabilityState.NotNull);
+            AssertSweep(typeof(BsonDocumentSortDefinition<>));
+            AssertSweep(typeof(JsonSortDefinition<>));
+            AssertSweep(typeof(ObjectSortDefinition<>));
+            var render = Method(typeof(SortDefinition<>).Assembly.GetType("MongoDB.Driver.SortDirectionExtensions"), "Render", typeof(SortDirection));
+            Return(render).ReadState.Should().Be(NullabilityState.NotNull);
+
+            SortDefinition<BsonDocument> fromNullDocument = (BsonDocument)null;
+            fromNullDocument.Should().BeNull();
+            SortDefinition<BsonDocument> fromNullJson = (string)null;
+            fromNullJson.Should().BeNull();
+            SortDefinition<BsonDocument> fromJson = "{ a : 1 }";
+            fromJson.Render(BsonDocumentArgs()).Should().Be(new BsonDocument("a", 1));
+            SortDefinition<BsonDocument> fromDocument = new BsonDocument("a", -1);
+            fromDocument.Should().BeOfType<BsonDocumentSortDefinition<BsonDocument>>();
+            render.Invoke(null, new object[] { SortDirection.Descending }).Should().Be(new BsonInt32(-1));
+
+            AssertThrowsArgumentNull("document", () => new BsonDocumentSortDefinition<BsonDocument>(null));
+            AssertThrowsArgumentNull("json", () => new JsonSortDefinition<BsonDocument>(null));
+            AssertThrowsArgumentNull("obj", () => new ObjectSortDefinition<BsonDocument>(null));
+        }
+
+        [Fact]
+        public void IndexKeysDefinition_state_and_behavior()
+        {
+            AssertSweep(typeof(IndexKeysDefinition<>), __nullInNullOutDocumentAndJson);
+            AssertConversionAttributes(typeof(IndexKeysDefinition<>), "document", "json");
+            AssertSweep(typeof(BsonDocumentIndexKeysDefinition<>));
+            AssertSweep(typeof(JsonIndexKeysDefinition<>));
+
+            IndexKeysDefinition<BsonDocument> fromNullDocument = (BsonDocument)null;
+            fromNullDocument.Should().BeNull();
+            IndexKeysDefinition<BsonDocument> fromNullJson = (string)null;
+            fromNullJson.Should().BeNull();
+            IndexKeysDefinition<BsonDocument> fromJson = "{ a : 1 }";
+            fromJson.Render(BsonDocumentArgs()).Should().Be(new BsonDocument("a", 1));
+            IndexKeysDefinition<BsonDocument> fromDocument = new BsonDocument("a", 1);
+            fromDocument.Should().BeOfType<BsonDocumentIndexKeysDefinition<BsonDocument>>();
+
+            AssertThrowsArgumentNull("document", () => new BsonDocumentIndexKeysDefinition<BsonDocument>(null));
+            AssertThrowsArgumentNull("json", () => new JsonIndexKeysDefinition<BsonDocument>(null));
+        }
+
+        [Fact]
+        public void UpdateDefinition_state()
+        {
+            AssertSweep(typeof(UpdateDefinition<>), __nullInNullOutDocumentAndJson.Concat(new[] { "op_Implicit(pipeline).pipeline", "op_Implicit(pipeline).return" }).ToArray());
+            AssertConversionAttributes(typeof(UpdateDefinition<>), "document", "json", "pipeline");
+            AssertSweep(typeof(PipelineUpdateDefinition<>), "ToString(inputSerializer,serializerRegistry,translationOptions).translationOptions");
+            AssertSweep(typeof(BsonDocumentUpdateDefinition<>));
+            AssertSweep(typeof(JsonUpdateDefinition<>));
+            AssertSweep(typeof(ObjectUpdateDefinition<>));
+        }
+
+        [Fact]
+        public void UpdateDefinition_behavior()
+        {
+            UpdateDefinition<BsonDocument> fromNullDocument = (BsonDocument)null;
+            fromNullDocument.Should().BeNull();
+            UpdateDefinition<BsonDocument> fromNullJson = (string)null;
+            fromNullJson.Should().BeNull();
+            UpdateDefinition<BsonDocument> fromNullPipeline = (PipelineDefinition<BsonDocument, BsonDocument>)null;
+            fromNullPipeline.Should().BeNull();
+            UpdateDefinition<BsonDocument> fromJson = "{ $set : { a : 1 } }";
+            fromJson.Render(BsonDocumentArgs()).Should().Be(BsonDocument.Parse("{ $set : { a : 1 } }"));
+            UpdateDefinition<BsonDocument> fromDocument = new BsonDocument("$set", new BsonDocument("a", 1));
+            fromDocument.Should().BeOfType<BsonDocumentUpdateDefinition<BsonDocument>>();
+            UpdateDefinition<BsonDocument> fromPipeline = new PipelineStagePipelineDefinition<BsonDocument, BsonDocument>(new IPipelineStageDefinition[] { new BsonDocumentPipelineStageDefinition<BsonDocument, BsonDocument>(BsonDocument.Parse("{ $set : { a : 1 } }")) });
+            var pipelineUpdate = fromPipeline.Should().BeOfType<PipelineUpdateDefinition<BsonDocument>>().Subject;
+            pipelineUpdate.Render(BsonDocumentArgs()).Should().Be(BsonArray.Create(new[] { BsonDocument.Parse("{ $set : { a : 1 } }") }));
+            pipelineUpdate.ToString(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry, translationOptions: null).Should().Contain("$set");
+
+            AssertThrowsArgumentNull("pipeline", () => new PipelineUpdateDefinition<BsonDocument>(null));
+            AssertThrowsArgumentNull("document", () => new BsonDocumentUpdateDefinition<BsonDocument>(null));
+            AssertThrowsArgumentNull("json", () => new JsonUpdateDefinition<BsonDocument>(null));
+            AssertThrowsArgumentNull("obj", () => new ObjectUpdateDefinition<BsonDocument>(null));
+        }
+
+        [Fact]
+        public void ProjectionDefinition_state()
+        {
+            var renderedType = typeof(RenderedProjectionDefinition<>);
+            AssertSweep(renderedType, ".ctor(document,projectionSerializer).document", "Document");
+
+            AssertSweep(typeof(ProjectionDefinition<>), __nullInNullOutDocumentAndJson);
+            AssertConversionAttributes(typeof(ProjectionDefinition<>), "document", "json");
+            AssertSweep(typeof(ProjectionDefinition<,>), __nullInNullOutDocumentAndJson);
+            AssertConversionAttributes(typeof(ProjectionDefinition<,>), "document", "json");
+            HasNotNullIfNotNull(typeof(ProjectionDefinition<,>).GetMethods().Single(m => m.Name == "op_Implicit" && m.GetParameters()[0].Name == "projection"), "projection").Should().BeFalse();
+
+            AssertSweep(typeof(BsonDocumentProjectionDefinition<>));
+            AssertSweep(typeof(BsonDocumentProjectionDefinition<,>), ".ctor(document,projectionSerializer).projectionSerializer", "ProjectionSerializer");
+            AssertSweep(typeof(FindExpressionProjectionDefinition<,>));
+            AssertSweep(typeof(JsonProjectionDefinition<>));
+            AssertSweep(typeof(JsonProjectionDefinition<,>), ".ctor(json,projectionSerializer).projectionSerializer", "ProjectionSerializer");
+            AssertSweep(typeof(ObjectProjectionDefinition<>));
+            AssertSweep(typeof(ObjectProjectionDefinition<,>), ".ctor(obj,projectionSerializer).projectionSerializer", "ProjectionSerializer");
+            AssertSweep(typeof(ClientSideDeserializationProjectionDefinition<,>), ".ctor(projectionSerializer).projectionSerializer", "ResultSerializer");
+            AssertSweep(typeof(ProjectionDefinition<>).Assembly.GetType("MongoDB.Driver.KnownResultTypeProjectionDefinitionAdapter`2"), ".ctor(projection,projectionSerializer).projectionSerializer", "ResultSerializer");
+        }
+
+        [Fact]
+        public void ProjectionDefinition_behavior()
+        {
+            var args = BsonDocumentArgs();
+
+            ProjectionDefinition<BsonDocument> untypedFromNullDocument = (BsonDocument)null;
+            untypedFromNullDocument.Should().BeNull();
+            ProjectionDefinition<BsonDocument> untypedFromNullJson = (string)null;
+            untypedFromNullJson.Should().BeNull();
+            ProjectionDefinition<BsonDocument, BsonDocument> typedFromNullDocument = (BsonDocument)null;
+            typedFromNullDocument.Should().BeNull();
+            ProjectionDefinition<BsonDocument, BsonDocument> typedFromNullJson = (string)null;
+            typedFromNullJson.Should().BeNull();
+            ProjectionDefinition<BsonDocument> untypedFromJson = "{ a : 1 }";
+            untypedFromJson.Render(args).Should().Be(new BsonDocument("a", 1));
+            ProjectionDefinition<BsonDocument> untypedFromDocument = new BsonDocument("a", 1);
+            untypedFromDocument.Should().BeOfType<BsonDocumentProjectionDefinition<BsonDocument>>();
+            ProjectionDefinition<BsonDocument, BsonDocument> typedFromJson = "{ a : 1 }";
+            typedFromJson.Render(args).Document.Should().Be(new BsonDocument("a", 1));
+            ProjectionDefinition<BsonDocument, BsonDocument> typedFromDocument = new BsonDocument("a", 1);
+            typedFromDocument.Should().BeOfType<BsonDocumentProjectionDefinition<BsonDocument, BsonDocument>>();
+
+            // untyped to typed: the adapter guards
+            ProjectionDefinition<BsonDocument, BsonDocument> adapted = untypedFromJson;
+            adapted.Render(args).Document.Should().Be(new BsonDocument("a", 1));
+            AssertThrowsArgumentNull("projection", () => { ProjectionDefinition<BsonDocument, BsonDocument> p = (ProjectionDefinition<BsonDocument>)null; });
+
+            // a client-side projection and the identity projection render a null Document
+            var clientSide = new ClientSideDeserializationProjectionDefinition<BsonDocument, BsonDocument>();
+            clientSide.ResultSerializer.Should().BeNull();
+            var renderedClientSide = clientSide.Render(args);
+            renderedClientSide.Document.Should().BeNull();
+            renderedClientSide.ProjectionSerializer.Should().NotBeNull();
+            new FindExpressionProjectionDefinition<BsonDocument, BsonDocument>(x => x).Render(args).Document.Should().BeNull();
+            new RenderedProjectionDefinition<BsonDocument>(null, BsonDocumentSerializer.Instance).Document.Should().BeNull();
+            AssertThrowsArgumentNull("projectionSerializer", () => new RenderedProjectionDefinition<BsonDocument>(new BsonDocument(), null));
+
+            // optional projection serializers are stored as is and fall back at render
+            new BsonDocumentProjectionDefinition<BsonDocument, BsonDocument>(new BsonDocument("a", 1)).ProjectionSerializer.Should().BeNull();
+            new JsonProjectionDefinition<BsonDocument, BsonDocument>("{ a : 1 }").ProjectionSerializer.Should().BeNull();
+            var objectProjection = new ObjectProjectionDefinition<BsonDocument, BsonDocument>(new BsonDocument("a", 1));
+            objectProjection.ProjectionSerializer.Should().BeNull();
+            objectProjection.Render(args).ProjectionSerializer.Should().NotBeNull();
+
+            AssertThrowsArgumentNull("document", () => new BsonDocumentProjectionDefinition<BsonDocument>(null));
+            AssertThrowsArgumentNull("document", () => new BsonDocumentProjectionDefinition<BsonDocument, BsonDocument>(null));
+            AssertThrowsArgumentNull("expression", () => new FindExpressionProjectionDefinition<BsonDocument, BsonDocument>(null));
+            AssertThrowsArgumentNull("json", () => new JsonProjectionDefinition<BsonDocument>(null));
+            AssertThrowsArgumentNull("json", () => new JsonProjectionDefinition<BsonDocument, BsonDocument>(null));
+            AssertThrowsArgumentNull("obj", () => new ObjectProjectionDefinition<BsonDocument>(null));
+            AssertThrowsArgumentNull("obj", () => new ObjectProjectionDefinition<BsonDocument, BsonDocument>(null));
+        }
+
+        [Fact]
+        public void SetFieldDefinitions_state_and_behavior()
+        {
+            AssertSweep(typeof(SetFieldDefinition<>));
+            AssertSweep(typeof(ConstantSetFieldDefinition<,>));
+            AssertSweep(typeof(SetFieldDefinitions<>));
+            AssertSweep(typeof(ListSetFieldDefinitions<>));
+            AssertSweep(typeof(ExpressionSetFieldDefinitions<,>));
+            ElementState(Param(Constructor(typeof(ListSetFieldDefinitions<BsonDocument>), typeof(IEnumerable<SetFieldDefinition<BsonDocument>>)), 0)).Should().Be(NullabilityState.NotNull);
+            ElementState(Property(typeof(ListSetFieldDefinitions<BsonDocument>), nameof(ListSetFieldDefinitions<BsonDocument>.List))).Should().Be(NullabilityState.NotNull);
+
+            var args = BsonDocumentArgs();
+            var constant = new ConstantSetFieldDefinition<BsonDocument, string>("a", null);
+            constant.Render(args).Should().Be(new BsonElement("a", BsonNull.Value));
+            new ListSetFieldDefinitions<BsonDocument>(new SetFieldDefinition<BsonDocument>[] { constant }).Render(args).Should().Be(new BsonDocument("a", BsonNull.Value));
+            var withNullElement = new ListSetFieldDefinitions<BsonDocument>(new SetFieldDefinition<BsonDocument>[] { null });
+            Record.Exception(() => withNullElement.Render(args)).Should().BeOfType<NullReferenceException>();
+
+            AssertThrowsArgumentNull("field", () => new ConstantSetFieldDefinition<BsonDocument, int>(null, 1));
+            AssertThrowsArgumentNull("setFieldDefinitions", () => new ListSetFieldDefinitions<BsonDocument>(null));
+            AssertThrowsArgumentNull("expression", () => new ExpressionSetFieldDefinitions<BsonDocument, BsonDocument>(null));
+        }
+
+        [Fact]
+        public void PipelineStageDefinition_state()
+        {
+            AssertSweep(typeof(IRenderedPipelineStageDefinition));
+            ElementState(Property(typeof(IRenderedPipelineStageDefinition), nameof(IRenderedPipelineStageDefinition.Documents))).Should().Be(NullabilityState.NotNull);
+            AssertSweep(typeof(RenderedPipelineStageDefinition<>));
+            ElementState(Param(Constructor(typeof(RenderedPipelineStageDefinition<BsonDocument>), typeof(string), typeof(IEnumerable<BsonDocument>), typeof(IBsonSerializer<BsonDocument>)), 1)).Should().Be(NullabilityState.NotNull);
+            ElementState(Property(typeof(RenderedPipelineStageDefinition<BsonDocument>), nameof(RenderedPipelineStageDefinition<BsonDocument>.Documents))).Should().Be(NullabilityState.NotNull);
+
+            AssertSweep(typeof(IPipelineStageDefinition), "Render(inputSerializer,serializerRegistry,translationOptions).translationOptions");
+            AssertSweep(typeof(PipelineStageDefinition<,>), __nullInNullOutDocumentAndJson.Concat(new[] { "ToString(inputSerializer,serializerRegistry,translationOptions).translationOptions" }).ToArray());
+            AssertConversionAttributes(typeof(PipelineStageDefinition<,>), "document", "json");
+            AssertSweep(typeof(BsonDocumentPipelineStageDefinition<,>), ".ctor(document,outputSerializer).outputSerializer");
+            AssertSweep(typeof(JsonPipelineStageDefinition<,>), ".ctor(json,outputSerializer).outputSerializer", "OutputSerializer");
+            AssertSweep(typeof(PipelineStageDefinition<,>).Assembly.GetType("MongoDB.Driver.DelegatedPipelineStageDefinition`2"));
+        }
+
+        [Fact]
+        public void PipelineStageDefinition_behavior()
+        {
+            PipelineStageDefinition<BsonDocument, BsonDocument> fromNullDocument = (BsonDocument)null;
+            fromNullDocument.Should().BeNull();
+            PipelineStageDefinition<BsonDocument, BsonDocument> fromNullJson = (string)null;
+            fromNullJson.Should().BeNull();
+            PipelineStageDefinition<BsonDocument, BsonDocument> fromJson = "{ $limit : 1 }";
+            fromJson.OperatorName.Should().Be("$limit");
+            PipelineStageDefinition<BsonDocument, BsonDocument> fromDocument = new BsonDocument("$limit", 1);
+            fromDocument.Should().BeOfType<BsonDocumentPipelineStageDefinition<BsonDocument, BsonDocument>>();
+
+            // the interface render forwards a null translationOptions; the stage falls back to the registry serializer
+            IPipelineStageDefinition stage = fromDocument;
+            var rendered = stage.Render(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry, translationOptions: null);
+            rendered.Document.Should().Be(new BsonDocument("$limit", 1));
+            rendered.OutputSerializer.Should().NotBeNull();
+            fromDocument.ToString(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry, translationOptions: null).Should().Be("{ \"$limit\" : 1 }");
+            new JsonPipelineStageDefinition<BsonDocument, BsonDocument>("{ $limit : 1 }").OutputSerializer.Should().BeNull();
+
+            AssertThrowsArgumentNull("operatorName", () => new RenderedPipelineStageDefinition<BsonDocument>(null, new BsonDocument(), BsonDocumentSerializer.Instance));
+            AssertThrowsArgumentNull("documents", () => new RenderedPipelineStageDefinition<BsonDocument>("$x", (IEnumerable<BsonDocument>)null, BsonDocumentSerializer.Instance));
+            AssertThrowsArgumentNull("outputSerializer", () => new RenderedPipelineStageDefinition<BsonDocument>("$x", new BsonDocument(), null));
+            AssertThrowsArgumentNull("document", () => new BsonDocumentPipelineStageDefinition<BsonDocument, BsonDocument>(null));
+            AssertThrowsArgumentNull("json", () => new JsonPipelineStageDefinition<BsonDocument, BsonDocument>(null));
+        }
+
+        [Fact]
+        public void PipelineDefinition_state()
+        {
+            AssertSweep(typeof(RenderedPipelineDefinition<>));
+            ElementState(Param(Constructor(typeof(RenderedPipelineDefinition<BsonDocument>), typeof(IEnumerable<BsonDocument>), typeof(IBsonSerializer<BsonDocument>)), 0)).Should().Be(NullabilityState.NotNull);
+            ElementState(Property(typeof(RenderedPipelineDefinition<BsonDocument>), nameof(RenderedPipelineDefinition<BsonDocument>.Documents))).Should().Be(NullabilityState.NotNull);
+
+            AssertSweep(
+                typeof(PipelineDefinition<,>),
+                "OutputSerializer",
+                "ToString(inputSerializer,serializerRegistry,translationOptions).translationOptions",
+                "Create(stages,outputSerializer).stages",
+                "Create(stages,outputSerializer).outputSerializer",
+                "Create(stages,outputSerializer).return",
+                "Create(stages).stages",
+                "Create(stages).return",
+                "op_Implicit(stages).stages",
+                "op_Implicit(stages).return");
+            ElementState(Property(typeof(PipelineDefinition<BsonDocument, BsonDocument>), nameof(PipelineDefinition<BsonDocument, BsonDocument>.Stages))).Should().Be(NullabilityState.NotNull);
+            var creates = typeof(PipelineDefinition<BsonDocument, BsonDocument>).GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.Name == "Create" || m.Name == "op_Implicit").ToList();
+            creates.Should().HaveCount(9);
+            foreach (var create in creates)
+            {
+                HasNotNullIfNotNull(create, "stages").Should().BeTrue($"{create.Name}({create.GetParameters()[0].ParameterType.Name})");
+                ElementState(Param(create, 0)).Should().Be(NullabilityState.NotNull, $"{create.Name}({create.GetParameters()[0].ParameterType.Name}) elements");
+            }
+
+            AssertSweep(typeof(BsonDocumentStagePipelineDefinition<,>), ".ctor(stages,outputSerializer).outputSerializer", "OutputSerializer");
+            ElementState(Property(typeof(BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>), nameof(BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>.Documents))).Should().Be(NullabilityState.NotNull);
+            AssertSweep(typeof(PipelineStagePipelineDefinition<,>), ".ctor(stages,outputSerializer).outputSerializer", "OutputSerializer");
+            AssertSweep(typeof(PipelineDefinition<,>).Assembly.GetType("MongoDB.Driver.OptimizingPipelineDefinition`2"), "OutputSerializer");
+        }
+
+        [Fact]
+        public void PipelineDefinition_behavior()
+        {
+            PipelineDefinition<BsonDocument, BsonDocument>.Create((IEnumerable<IPipelineStageDefinition>)null).Should().BeNull();
+            PipelineDefinition<BsonDocument, BsonDocument>.Create((IEnumerable<BsonDocument>)null).Should().BeNull();
+            PipelineDefinition<BsonDocument, BsonDocument>.Create((IEnumerable<string>)null).Should().BeNull();
+            PipelineDefinition<BsonDocument, BsonDocument>.Create((BsonDocument[])null).Should().BeNull();
+            PipelineDefinition<BsonDocument, BsonDocument>.Create((string[])null).Should().BeNull();
+            PipelineDefinition<BsonDocument, BsonDocument> fromNullStageArray = (IPipelineStageDefinition[])null;
+            fromNullStageArray.Should().BeNull();
+            PipelineDefinition<BsonDocument, BsonDocument> fromNullStageList = (List<IPipelineStageDefinition>)null;
+            fromNullStageList.Should().BeNull();
+            PipelineDefinition<BsonDocument, BsonDocument> fromNullDocumentArray = (BsonDocument[])null;
+            fromNullDocumentArray.Should().BeNull();
+            PipelineDefinition<BsonDocument, BsonDocument> fromNullDocumentList = (List<BsonDocument>)null;
+            fromNullDocumentList.Should().BeNull();
+
+            var args = BsonDocumentArgs();
+            var limit = new BsonDocument("$limit", 1);
+            PipelineDefinition<BsonDocument, BsonDocument>.Create("{ $limit : 1 }").Render(args).Documents.Should().Equal(limit);
+            PipelineDefinition<BsonDocument, BsonDocument>.Create(new[] { "{ $limit : 1 }" }).Render(args).Documents.Should().Equal(limit);
+            PipelineDefinition<BsonDocument, BsonDocument>.Create(limit).Render(args).Documents.Should().Equal(limit);
+            PipelineDefinition<BsonDocument, BsonDocument> fromDocumentArray = new[] { limit };
+            fromDocumentArray.Should().BeOfType<BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>>();
+            PipelineDefinition<BsonDocument, BsonDocument> fromDocumentList = new List<BsonDocument> { limit };
+            fromDocumentList.Should().BeOfType<BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>>();
+            PipelineDefinition<BsonDocument, BsonDocument> fromStageArray = new IPipelineStageDefinition[] { new BsonDocumentPipelineStageDefinition<BsonDocument, BsonDocument>(limit) };
+            fromStageArray.Should().BeOfType<PipelineStagePipelineDefinition<BsonDocument, BsonDocument>>();
+            PipelineDefinition<BsonDocument, BsonDocument> fromStageList = new List<IPipelineStageDefinition> { new BsonDocumentPipelineStageDefinition<BsonDocument, BsonDocument>(limit) };
+            fromStageList.Should().BeOfType<PipelineStagePipelineDefinition<BsonDocument, BsonDocument>>();
+
+            // the optional output serializer is returned as is (row 77); render falls back to the registry
+            var bsonDocumentStages = new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(new[] { limit });
+            bsonDocumentStages.OutputSerializer.Should().BeNull();
+            bsonDocumentStages.Render(args).OutputSerializer.Should().NotBeNull();
+            var pipelineStages = new PipelineStagePipelineDefinition<BsonDocument, BsonDocument>(new IPipelineStageDefinition[] { new BsonDocumentPipelineStageDefinition<BsonDocument, BsonDocument>(limit) });
+            pipelineStages.OutputSerializer.Should().BeNull();
+            pipelineStages.Render(args).OutputSerializer.Should().NotBeNull();
+            AggregateFacet.Create("f", fromDocumentArray).OutputSerializer.Should().BeNull();
+            pipelineStages.ToString(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry, translationOptions: null).Should().Be("[{ \"$limit\" : 1 }]");
+
+            AssertThrowsArgumentNull("documents", () => new RenderedPipelineDefinition<BsonDocument>(null, BsonDocumentSerializer.Instance));
+            AssertThrowsArgumentNull("outputSerializer", () => new RenderedPipelineDefinition<BsonDocument>(new BsonDocument[0], null));
+            AssertThrowsArgumentNull("stages", () => new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(null));
+            AssertThrowsArgumentNull("stages", () => new PipelineStagePipelineDefinition<BsonDocument, BsonDocument>(null));
+            Record.Exception(() => new PipelineStagePipelineDefinition<BsonDocument, BsonDocument>(new IPipelineStageDefinition[] { null })).Should().BeOfType<NullReferenceException>();
+        }
+
+        [Fact]
+        public void WriteModel_FromCore_passes_a_wrapped_object_to_the_guarded_object_definitions()
+        {
+            // consumer of the now-annotated ObjectFilterDefinition/ObjectUpdateDefinition constructors (WriteModel.cs pass-through `!`)
+            var obj = new BsonDocument("x", 1);
+            var filter = new BsonDocumentWrapper(new Doc { Name = "a" });
+            var deleteOne = (DeleteOneModel<BsonDocument>)WriteModel<BsonDocument>.FromCore(new DeleteRequest(filter) { Limit = 1 });
+            deleteOne.Filter.Should().BeOfType<ObjectFilterDefinition<BsonDocument>>();
+            var update = new BsonDocumentWrapper(new Dictionary<string, object> { ["$set"] = new Dictionary<string, object> { ["x"] = 2 } });
+            var updateOne = (UpdateOneModel<BsonDocument>)WriteModel<BsonDocument>.FromCore(new UpdateRequest(UpdateType.Update, obj, update));
+            updateOne.Update.Should().BeOfType<ObjectUpdateDefinition<BsonDocument>>();
+
+            // a wrapper around null still reaches the guarded constructor, as before
+            AssertThrowsArgumentNull("obj", () => WriteModel<BsonDocument>.FromCore(new DeleteRequest(new BsonDocumentWrapper(null)) { Limit = 1 }));
         }
     }
 }

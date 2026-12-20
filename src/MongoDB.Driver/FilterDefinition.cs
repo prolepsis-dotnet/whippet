@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
@@ -51,7 +54,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator FilterDefinition<TDocument>(BsonDocument document)
+        [return: NotNullIfNotNull(nameof(document))]
+        public static implicit operator FilterDefinition<TDocument>?(BsonDocument? document)
         {
             if (document == null)
             {
@@ -68,7 +72,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator FilterDefinition<TDocument>(Expression<Func<TDocument, bool>> predicate)
+        [return: NotNullIfNotNull(nameof(predicate))]
+        public static implicit operator FilterDefinition<TDocument>?(Expression<Func<TDocument, bool>>? predicate)
         {
             if (predicate == null)
             {
@@ -85,7 +90,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator FilterDefinition<TDocument>(string json)
+        [return: NotNullIfNotNull(nameof(json))]
+        public static implicit operator FilterDefinition<TDocument>?(string? json)
         {
             if (json == null)
             {

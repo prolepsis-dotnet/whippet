@@ -13,8 +13,11 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -71,7 +74,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the output serializer.
         /// </summary>
-        public abstract IBsonSerializer<TOutput> OutputSerializer { get; }
+        public abstract IBsonSerializer<TOutput>? OutputSerializer { get; }
 
         /// <summary>
         /// Gets the stages.
@@ -113,7 +116,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A <see cref="System.String" /> that represents this instance.
         /// </returns>
-        public string ToString(IBsonSerializer<TInput> inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions translationOptions)
+        public string ToString(IBsonSerializer<TInput> inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions? translationOptions)
         {
             var renderedPipeline = Render(new(inputSerializer, serializerRegistry, translationOptions: translationOptions));
             return $"[{string.Join(", ", renderedPipeline.Documents.Select(stage => stage.ToJson()))}]";
@@ -125,9 +128,10 @@ namespace MongoDB.Driver
         /// <param name="stages">The stages.</param>
         /// <param name="outputSerializer">The output serializer.</param>
         /// <returns>A <see cref="PipelineDefinition{TInput, TOutput}"/>.</returns>
-        public static PipelineDefinition<TInput, TOutput> Create(
-            IEnumerable<IPipelineStageDefinition> stages,
-            IBsonSerializer<TOutput> outputSerializer = null)
+        [return: NotNullIfNotNull(nameof(stages))]
+        public static PipelineDefinition<TInput, TOutput>? Create(
+            IEnumerable<IPipelineStageDefinition>? stages,
+            IBsonSerializer<TOutput>? outputSerializer = null)
         {
             if (stages == null)
             {
@@ -143,9 +147,10 @@ namespace MongoDB.Driver
         /// <param name="stages">The stages.</param>
         /// <param name="outputSerializer">The output serializer.</param>
         /// <returns>A <see cref="PipelineDefinition{TInput, TOutput}"/>.</returns>
-        public static PipelineDefinition<TInput, TOutput> Create(
-            IEnumerable<BsonDocument> stages,
-            IBsonSerializer<TOutput> outputSerializer = null)
+        [return: NotNullIfNotNull(nameof(stages))]
+        public static PipelineDefinition<TInput, TOutput>? Create(
+            IEnumerable<BsonDocument>? stages,
+            IBsonSerializer<TOutput>? outputSerializer = null)
         {
             if (stages == null)
             {
@@ -161,9 +166,10 @@ namespace MongoDB.Driver
         /// <param name="stages">The stages.</param>
         /// <param name="outputSerializer">The output serializer.</param>
         /// <returns>A <see cref="PipelineDefinition{TInput, TOutput}"/>.</returns>
-        public static PipelineDefinition<TInput, TOutput> Create(
-            IEnumerable<string> stages,
-            IBsonSerializer<TOutput> outputSerializer = null)
+        [return: NotNullIfNotNull(nameof(stages))]
+        public static PipelineDefinition<TInput, TOutput>? Create(
+            IEnumerable<string>? stages,
+            IBsonSerializer<TOutput>? outputSerializer = null)
         {
             return Create(stages?.Select(s => BsonDocument.Parse(s)), outputSerializer);
         }
@@ -173,10 +179,11 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="stages">The stages.</param>
         /// <returns>A <see cref="PipelineDefinition{TInput, TOutput}"/>.</returns>
-        public static PipelineDefinition<TInput, TOutput> Create(
-            params BsonDocument[] stages)
+        [return: NotNullIfNotNull(nameof(stages))]
+        public static PipelineDefinition<TInput, TOutput>? Create(
+            params BsonDocument[]? stages)
         {
-            return Create((IEnumerable<BsonDocument>)stages);
+            return Create((IEnumerable<BsonDocument>?)stages);
         }
 
         /// <summary>
@@ -184,10 +191,11 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="stages">The stages.</param>
         /// <returns>A <see cref="PipelineDefinition{TInput, TOutput}"/>.</returns>
-        public static PipelineDefinition<TInput, TOutput> Create(
-            params string[] stages)
+        [return: NotNullIfNotNull(nameof(stages))]
+        public static PipelineDefinition<TInput, TOutput>? Create(
+            params string[]? stages)
         {
-            return Create((IEnumerable<string>)stages);
+            return Create((IEnumerable<string>?)stages);
         }
 
         /// <summary>
@@ -197,7 +205,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator PipelineDefinition<TInput, TOutput>(IPipelineStageDefinition[] stages)
+        [return: NotNullIfNotNull(nameof(stages))]
+        public static implicit operator PipelineDefinition<TInput, TOutput>?(IPipelineStageDefinition[]? stages)
         {
             return Create(stages);
         }
@@ -209,7 +218,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator PipelineDefinition<TInput, TOutput>(List<IPipelineStageDefinition> stages)
+        [return: NotNullIfNotNull(nameof(stages))]
+        public static implicit operator PipelineDefinition<TInput, TOutput>?(List<IPipelineStageDefinition>? stages)
         {
             return Create(stages);
         }
@@ -221,7 +231,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator PipelineDefinition<TInput, TOutput>(BsonDocument[] stages)
+        [return: NotNullIfNotNull(nameof(stages))]
+        public static implicit operator PipelineDefinition<TInput, TOutput>?(BsonDocument[]? stages)
         {
             return Create(stages);
         }
@@ -233,7 +244,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator PipelineDefinition<TInput, TOutput>(List<BsonDocument> stages)
+        [return: NotNullIfNotNull(nameof(stages))]
+        public static implicit operator PipelineDefinition<TInput, TOutput>?(List<BsonDocument>? stages)
         {
             return Create(stages);
         }
@@ -246,7 +258,7 @@ namespace MongoDB.Driver
     /// <typeparam name="TOutput">The type of the output.</typeparam>
     public sealed class BsonDocumentStagePipelineDefinition<TInput, TOutput> : PipelineDefinition<TInput, TOutput>
     {
-        private readonly IBsonSerializer<TOutput> _outputSerializer;
+        private readonly IBsonSerializer<TOutput>? _outputSerializer;
         private readonly List<BsonDocument> _stages;
 
         /// <summary>
@@ -254,14 +266,14 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="stages">The stages.</param>
         /// <param name="outputSerializer">The output serializer.</param>
-        public BsonDocumentStagePipelineDefinition(IEnumerable<BsonDocument> stages, IBsonSerializer<TOutput> outputSerializer = null)
+        public BsonDocumentStagePipelineDefinition(IEnumerable<BsonDocument> stages, IBsonSerializer<TOutput>? outputSerializer = null)
         {
             _stages = Ensure.IsNotNull(stages, nameof(stages)).ToList();
             _outputSerializer = outputSerializer;
         }
 
         /// <inheritdoc />
-        public override IBsonSerializer<TOutput> OutputSerializer => _outputSerializer;
+        public override IBsonSerializer<TOutput>? OutputSerializer => _outputSerializer;
 
         /// <summary>
         /// Gets the stages.
@@ -291,21 +303,21 @@ namespace MongoDB.Driver
     public sealed class PipelineStagePipelineDefinition<TInput, TOutput> : PipelineDefinition<TInput, TOutput>
     {
         private readonly IList<IPipelineStageDefinition> _stages;
-        private readonly IBsonSerializer<TOutput> _outputSerializer;
+        private readonly IBsonSerializer<TOutput>? _outputSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PipelineStagePipelineDefinition{TInput, TOutput}"/> class.
         /// </summary>
         /// <param name="stages">The stages.</param>
         /// <param name="outputSerializer">The output serializer.</param>
-        public PipelineStagePipelineDefinition(IEnumerable<IPipelineStageDefinition> stages, IBsonSerializer<TOutput> outputSerializer = null)
+        public PipelineStagePipelineDefinition(IEnumerable<IPipelineStageDefinition> stages, IBsonSerializer<TOutput>? outputSerializer = null)
         {
             _stages = VerifyStages(Ensure.IsNotNull(stages, nameof(stages)).ToList());
             _outputSerializer = outputSerializer;
         }
 
         /// <inheritdoc />
-        public override IBsonSerializer<TOutput> OutputSerializer => _outputSerializer;
+        public override IBsonSerializer<TOutput>? OutputSerializer => _outputSerializer;
 
         /// <summary>
         /// Gets the stages.
@@ -373,7 +385,7 @@ namespace MongoDB.Driver
         }
 
         /// <inheritdoc />
-        public override IBsonSerializer<TOutput> OutputSerializer => _wrapped.OutputSerializer;
+        public override IBsonSerializer<TOutput>? OutputSerializer => _wrapped.OutputSerializer;
 
         /// <inheritdoc />
         public override IEnumerable<IPipelineStageDefinition> Stages => _wrapped.Stages;
