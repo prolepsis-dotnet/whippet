@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using MongoDB.Bson.Serialization;
@@ -29,14 +32,14 @@ namespace MongoDB.Driver
     public sealed class RenderedFieldDefinition
     {
         private readonly string _fieldName;
-        private readonly IBsonSerializer _fieldSerializer;
+        private readonly IBsonSerializer? _fieldSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="RenderedFieldDefinition{TField}" /> class.
         /// </summary>
         /// <param name="fieldName">The field name.</param>
         /// <param name="fieldSerializer">The field serializer.</param>
-        public RenderedFieldDefinition(string fieldName, IBsonSerializer fieldSerializer = null)
+        public RenderedFieldDefinition(string fieldName, IBsonSerializer? fieldSerializer = null)
         {
             _fieldName = Ensure.IsNotNull(fieldName, nameof(fieldName));
             _fieldSerializer = fieldSerializer;
@@ -53,12 +56,12 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the field serializer.
         /// </summary>
-        public IBsonSerializer FieldSerializer
+        public IBsonSerializer? FieldSerializer
         {
             get { return _fieldSerializer; }
         }
 
-        internal static string RemoveSubPathRoot(string fieldName, string subPathRoot)
+        internal static string RemoveSubPathRoot(string fieldName, string? subPathRoot)
         {
             if (subPathRoot == null)
             {
@@ -82,8 +85,8 @@ namespace MongoDB.Driver
     public sealed class RenderedFieldDefinition<TField>
     {
         private readonly string _fieldName;
-        private readonly IBsonSerializer<TField> _fieldSerializer;
-        private readonly IBsonSerializer _underlyingSerializer;
+        private readonly IBsonSerializer<TField>? _fieldSerializer;
+        private readonly IBsonSerializer? _underlyingSerializer;
         private readonly IBsonSerializer<TField> _valueSerializer;
 
         /// <summary>
@@ -93,7 +96,7 @@ namespace MongoDB.Driver
         /// <param name="fieldSerializer">The field serializer.</param>
         /// <param name="valueSerializer">The value serializer.</param>
         /// <param name="underlyingSerializer">The underlying serializer.</param>
-        public RenderedFieldDefinition(string fieldName, IBsonSerializer<TField> fieldSerializer, IBsonSerializer<TField> valueSerializer, IBsonSerializer underlyingSerializer)
+        public RenderedFieldDefinition(string fieldName, IBsonSerializer<TField>? fieldSerializer, IBsonSerializer<TField> valueSerializer, IBsonSerializer? underlyingSerializer)
         {
             _fieldName = Ensure.IsNotNull(fieldName, nameof(fieldName));
             _fieldSerializer = fieldSerializer;
@@ -112,7 +115,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the field serializer.
         /// </summary>
-        public IBsonSerializer<TField> FieldSerializer
+        public IBsonSerializer<TField>? FieldSerializer
         {
             get { return _fieldSerializer; }
         }
@@ -120,7 +123,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the underlying serializer.
         /// </summary>
-        public IBsonSerializer UnderlyingSerializer
+        public IBsonSerializer? UnderlyingSerializer
         {
             get { return _underlyingSerializer; }
         }
@@ -154,7 +157,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator FieldDefinition<TDocument>(string fieldName)
+        [return: NotNullIfNotNull(nameof(fieldName))]
+        public static implicit operator FieldDefinition<TDocument>?(string? fieldName)
         {
             if (fieldName == null)
             {
@@ -186,7 +190,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator FieldDefinition<TDocument, TField>(string fieldName)
+        [return: NotNullIfNotNull(nameof(fieldName))]
+        public static implicit operator FieldDefinition<TDocument, TField>?(string? fieldName)
         {
             if (fieldName == null)
             {
@@ -308,7 +313,7 @@ namespace MongoDB.Driver
         public override RenderedFieldDefinition Render(RenderArgs<TDocument> args)
         {
             string resolvedName;
-            IBsonSerializer resolvedSerializer;
+            IBsonSerializer? resolvedSerializer;
             StringFieldDefinitionHelper.Resolve<TDocument>(_fieldName, args.DocumentSerializer, out resolvedName, out resolvedSerializer);
 
             resolvedName = RenderedFieldDefinition.RemoveSubPathRoot(resolvedName, args.SubPathRoot);
@@ -325,14 +330,14 @@ namespace MongoDB.Driver
     public sealed class StringFieldDefinition<TDocument, TField> : FieldDefinition<TDocument, TField>
     {
         private readonly string _fieldName;
-        private readonly IBsonSerializer<TField> _fieldSerializer;
+        private readonly IBsonSerializer<TField>? _fieldSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="StringFieldDefinition{TDocument, TField}" /> class.
         /// </summary>
         /// <param name="fieldName">Name of the field.</param>
         /// <param name="fieldSerializer">The field serializer.</param>
-        public StringFieldDefinition(string fieldName, IBsonSerializer<TField> fieldSerializer = null)
+        public StringFieldDefinition(string fieldName, IBsonSerializer<TField>? fieldSerializer = null)
         {
             _fieldName = Ensure.IsNotNull(fieldName, nameof(fieldName));
             _fieldSerializer = fieldSerializer;
@@ -342,7 +347,7 @@ namespace MongoDB.Driver
         public override RenderedFieldDefinition<TField> Render(RenderArgs<TDocument> args)
         {
             string resolvedName;
-            IBsonSerializer underlyingSerializer;
+            IBsonSerializer? underlyingSerializer;
             StringFieldDefinitionHelper.Resolve<TDocument>(_fieldName, args.DocumentSerializer, out resolvedName, out underlyingSerializer);
 
             var fieldSerializer = underlyingSerializer as IBsonSerializer<TField>;
@@ -369,7 +374,7 @@ namespace MongoDB.Driver
 
     internal static class StringFieldDefinitionHelper
     {
-        public static void Resolve<TDocument>(string fieldName, IBsonSerializer<TDocument> serializer, out string resolvedFieldName, out IBsonSerializer resolvedFieldSerializer)
+        public static void Resolve<TDocument>(string fieldName, IBsonSerializer<TDocument> serializer, out string resolvedFieldName, out IBsonSerializer? resolvedFieldSerializer)
         {
             resolvedFieldName = fieldName;
             resolvedFieldSerializer = null;
@@ -386,12 +391,12 @@ namespace MongoDB.Driver
                 return;
             }
 
-            BsonSerializationInfo serializationInfo;
+            BsonSerializationInfo? serializationInfo;
 
             // first, lets try the quick and easy one, which will be a majority of cases
             if (documentSerializer.TryGetMemberSerializationInfo(fieldName, out serializationInfo))
             {
-                resolvedFieldName = serializationInfo.ElementName;
+                resolvedFieldName = serializationInfo.ElementName!; // invariant: TryGetMemberSerializationInfo returned true, and every in-repo IBsonDocumentSerializer returns member infos with an element name (only item infos are built without one); exception: a third-party serializer returning an unnamed member info still passes null on, as before (RenderedFieldDefinition then throws ArgumentNullException)
                 resolvedFieldSerializer = serializationInfo.Serializer;
                 return;
             }
@@ -405,7 +410,7 @@ namespace MongoDB.Driver
                 return;
             }
 
-            IBsonArraySerializer arraySerializer;
+            IBsonArraySerializer? arraySerializer;
             resolvedFieldSerializer = documentSerializer;
             for (int i = 0; i < nameParts.Length; i++)
             {
@@ -443,7 +448,7 @@ namespace MongoDB.Driver
                     }
                 }
 
-                nameParts[i] = serializationInfo.ElementName;
+                nameParts[i] = serializationInfo.ElementName!; // invariant: serializationInfo is the member info from the last successful TryGetMemberSerializationInfo (an item info read above is always replaced by one), and every in-repo IBsonDocumentSerializer returns member infos with an element name; exception: a third-party serializer returning an unnamed member info still joins an empty path segment, as before
                 resolvedFieldSerializer = serializationInfo.Serializer;
             }
 

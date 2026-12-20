@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
+using System.Diagnostics.CodeAnalysis;
 using MongoDB.Bson.Serialization;
 
 namespace MongoDB.Driver
@@ -59,7 +62,7 @@ namespace MongoDB.Driver
         }
 
         /// <inheritdoc/>
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (object.ReferenceEquals(obj, null)) { return false; }
             if (object.ReferenceEquals(this, obj)) { return true; }
@@ -69,7 +72,7 @@ namespace MongoDB.Driver
         /// <inheritdoc/>
         public override int GetHashCode() => 0;
 
-        void IBsonSerializer.Serialize(BsonSerializationContext context, BsonSerializationArgs args, object value)
+        void IBsonSerializer.Serialize(BsonSerializationContext context, BsonSerializationArgs args, object? value)
         {
             throw new NotSupportedException();
         }
@@ -81,7 +84,7 @@ namespace MongoDB.Driver
         }
 
         /// <inheritdoc/>
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+        public bool TryGetMemberSerializationInfo(string memberName, [NotNullWhen(true)] out BsonSerializationInfo? serializationInfo)
         {
             serializationInfo = null;
             return false;

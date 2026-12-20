@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -102,14 +104,14 @@ namespace MongoDB.Driver
     public sealed class BsonDocumentCommand<TResult> : Command<TResult>
     {
         private readonly BsonDocument _document;
-        private readonly IBsonSerializer<TResult> _resultSerializer;
+        private readonly IBsonSerializer<TResult>? _resultSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonDocumentCommand{TResult}"/> class.
         /// </summary>
         /// <param name="document">The document.</param>
         /// <param name="resultSerializer">The result serializer.</param>
-        public BsonDocumentCommand(BsonDocument document, IBsonSerializer<TResult> resultSerializer = null)
+        public BsonDocumentCommand(BsonDocument document, IBsonSerializer<TResult>? resultSerializer = null)
         {
             _document = Ensure.IsNotNull(document, nameof(document));
             _resultSerializer = resultSerializer;
@@ -126,7 +128,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the result serializer.
         /// </summary>
-        public IBsonSerializer<TResult> ResultSerializer
+        public IBsonSerializer<TResult>? ResultSerializer
         {
             get { return _resultSerializer; }
         }
@@ -147,14 +149,14 @@ namespace MongoDB.Driver
     public sealed class JsonCommand<TResult> : Command<TResult>
     {
         private readonly string _json;
-        private readonly IBsonSerializer<TResult> _resultSerializer;
+        private readonly IBsonSerializer<TResult>? _resultSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="JsonCommand{TResult}"/> class.
         /// </summary>
         /// <param name="json">The json.</param>
         /// <param name="resultSerializer">The result serializer.</param>
-        public JsonCommand(string json, IBsonSerializer<TResult> resultSerializer = null)
+        public JsonCommand(string json, IBsonSerializer<TResult>? resultSerializer = null)
         {
             _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
             _resultSerializer = resultSerializer; // can be null
@@ -171,7 +173,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the result serializer.
         /// </summary>
-        public IBsonSerializer<TResult> ResultSerializer
+        public IBsonSerializer<TResult>? ResultSerializer
         {
             get { return _resultSerializer; }
         }
@@ -192,14 +194,14 @@ namespace MongoDB.Driver
     public sealed class ObjectCommand<TResult> : Command<TResult>
     {
         private readonly object _obj;
-        private readonly IBsonSerializer<TResult> _resultSerializer;
+        private readonly IBsonSerializer<TResult>? _resultSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ObjectCommand{TResult}"/> class.
         /// </summary>
         /// <param name="obj">The object.</param>
         /// <param name="resultSerializer">The result serializer.</param>
-        public ObjectCommand(object obj, IBsonSerializer<TResult> resultSerializer = null)
+        public ObjectCommand(object obj, IBsonSerializer<TResult>? resultSerializer = null)
         {
             _obj = Ensure.IsNotNull(obj, nameof(obj));
             _resultSerializer = resultSerializer;
@@ -216,7 +218,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the result serializer.
         /// </summary>
-        public IBsonSerializer<TResult> ResultSerializer
+        public IBsonSerializer<TResult>? ResultSerializer
         {
             get { return _resultSerializer; }
         }

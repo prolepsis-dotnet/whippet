@@ -13,9 +13,12 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -67,7 +70,7 @@ namespace MongoDB.Driver
             {
                 var nullableSerializerType = typeof(NullableSerializer<>).MakeGenericType(fieldType);
                 var nullableSerializerConstructor = nullableSerializerType.GetTypeInfo().GetConstructor(new[] { fieldSerializerInterfaceType });
-                return (IBsonSerializer)nullableSerializerConstructor.Invoke(new object[] { fieldSerializer });
+                return (IBsonSerializer)nullableSerializerConstructor!.Invoke(new object[] { fieldSerializer }); // invariant: the closed generic type declares a public constructor taking exactly this parameter type (NullableSerializer<T>(IBsonSerializer<T>))
             }
 
             // synthesize an EnumConvertingSerializer using the field serializer
@@ -77,7 +80,7 @@ namespace MongoDB.Driver
                 {
                     var enumConvertingSerializerType = typeof(EnumConvertingSerializer<,>).MakeGenericType(valueType, fieldType);
                     var enumConvertingSerializerConstructor = enumConvertingSerializerType.GetTypeInfo().GetConstructor(new[] { fieldSerializerInterfaceType });
-                    return (IBsonSerializer)enumConvertingSerializerConstructor.Invoke(new object[] { fieldSerializer });
+                    return (IBsonSerializer)enumConvertingSerializerConstructor!.Invoke(new object[] { fieldSerializer }); // invariant: the closed generic type declares a public constructor taking exactly this parameter type (EnumConvertingSerializer<TFrom, TTo>(IBsonSerializer<TTo>))
                 }
 
                 if (valueType.IsNullable(out nonNullableValueType) && nonNullableValueType.IsConvertibleToEnum())
@@ -85,10 +88,10 @@ namespace MongoDB.Driver
                     var nonNullableValueSerializerInterfaceType = typeof(IBsonSerializer<>).MakeGenericType(nonNullableValueType);
                     var enumConvertingSerializerType = typeof(EnumConvertingSerializer<,>).MakeGenericType(nonNullableValueType, fieldType);
                     var enumConvertingSerializerConstructor = enumConvertingSerializerType.GetTypeInfo().GetConstructor(new[] { fieldSerializerInterfaceType });
-                    var enumConvertingSerializer = enumConvertingSerializerConstructor.Invoke(new object[] { fieldSerializer });
+                    var enumConvertingSerializer = enumConvertingSerializerConstructor!.Invoke(new object[] { fieldSerializer }); // invariant: the closed generic type declares a public constructor taking exactly this parameter type (EnumConvertingSerializer<TFrom, TTo>(IBsonSerializer<TTo>))
                     var nullableSerializerType = typeof(NullableSerializer<>).MakeGenericType(nonNullableValueType);
                     var nullableSerializerConstructor = nullableSerializerType.GetTypeInfo().GetConstructor(new[] { nonNullableValueSerializerInterfaceType });
-                    return (IBsonSerializer)nullableSerializerConstructor.Invoke(new object[] { enumConvertingSerializer });
+                    return (IBsonSerializer)nullableSerializerConstructor!.Invoke(new object[] { enumConvertingSerializer }); // invariant: the closed generic type declares a public constructor taking exactly this parameter type (NullableSerializer<T>(IBsonSerializer<T>))
                 }
             }
 
@@ -99,7 +102,7 @@ namespace MongoDB.Driver
                 var nonNullableFieldSerializerInterfaceType = typeof(IBsonSerializer<>).MakeGenericType(nonNullableFieldType);
                 var nullableEnumConvertingSerializerType = typeof(NullableEnumConvertingSerializer<,>).MakeGenericType(nonNullableValueType, nonNullableFieldType);
                 var nullableEnumConvertingSerializerConstructor = nullableEnumConvertingSerializerType.GetTypeInfo().GetConstructor(new[] { nonNullableFieldSerializerInterfaceType });
-                return (IBsonSerializer)nullableEnumConvertingSerializerConstructor.Invoke(new object[] { nonNullableFieldSerializer });
+                return (IBsonSerializer)nullableEnumConvertingSerializerConstructor!.Invoke(new object[] { nonNullableFieldSerializer }); // invariant: the closed generic type declares a public constructor taking exactly this parameter type (NullableEnumConvertingSerializer<TFrom, TTo>(IBsonSerializer<TTo>))
             }
 
             // synthesize an IEnumerableSerializer serializer using the item serializer from the field serializer
@@ -113,16 +116,16 @@ namespace MongoDB.Driver
                 var itemSerializerInterfaceType = typeof(IBsonSerializer<>).MakeGenericType(fieldItemType);
                 var ienumerableSerializerType = typeof(IEnumerableSerializer<>).MakeGenericType(fieldItemType);
                 var ienumerableSerializerConstructor = ienumerableSerializerType.GetTypeInfo().GetConstructor(new[] { itemSerializerInterfaceType });
-                return (IBsonSerializer)ienumerableSerializerConstructor.Invoke(new object[] { itemSerializer });
+                return (IBsonSerializer)ienumerableSerializerConstructor!.Invoke(new object[] { itemSerializer }); // invariant: the closed generic type declares a public constructor taking exactly this parameter type (IEnumerableSerializer<TItem>(IBsonSerializer<TItem>))
             }
 
             if (allowScalarValueForArrayField)
             {
                 // if the fieldSerializer is an array serializer try to adapt its itemSerializer for valueType
-                IBsonArraySerializer arraySerializer;
+                IBsonArraySerializer? arraySerializer;
                 if ((arraySerializer = fieldSerializer as IBsonArraySerializer) != null)
                 {
-                    BsonSerializationInfo itemSerializationInfo;
+                    BsonSerializationInfo? itemSerializationInfo;
                     if (arraySerializer.TryGetItemSerializationInfo(out itemSerializationInfo))
                     {
                         var itemSerializer = itemSerializationInfo.Serializer;
@@ -171,7 +174,7 @@ namespace MongoDB.Driver
             {
                 var convertIfPossibleSerializerType = typeof(ConvertIfPossibleSerializer<,>).MakeGenericType(valueType, fieldType);
                 var convertIfPossibleSerializerConstructor = convertIfPossibleSerializerType.GetTypeInfo().GetConstructor(new[] { fieldSerializer.GetType(), typeof(IBsonSerializerRegistry) });
-                return (IBsonSerializer)convertIfPossibleSerializerConstructor.Invoke(new object[] { fieldSerializer, serializerRegistry });
+                return (IBsonSerializer)convertIfPossibleSerializerConstructor!.Invoke(new object[] { fieldSerializer, serializerRegistry }); // invariant: fieldType is fieldSerializer.ValueType and every in-repo serializer implements IBsonSerializer<ValueType>, so the binder matches the public (IBsonSerializer<TTo>, IBsonSerializerRegistry) constructor; exception: a third-party serializer whose ValueType disagrees with its IBsonSerializer<T> interface still throws NullReferenceException here, as before
             }
         }
 
@@ -186,7 +189,7 @@ namespace MongoDB.Driver
                 _serializerRegistry = serializerRegistry;
             }
 
-            public override bool Equals(object obj)
+            public override bool Equals(object? obj)
             {
                 if (object.ReferenceEquals(obj, null)) { return false; }
                 if (object.ReferenceEquals(this, obj)) { return true; }
@@ -201,11 +204,11 @@ namespace MongoDB.Driver
 
             public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TFrom value)
             {
-                TTo convertedValue;
+                TTo? convertedValue;
                 if (TryConvertValue(value, out convertedValue))
                 {
                     args.NominalType = typeof(TTo);
-                    _serializer.Serialize(context, args, convertedValue);
+                    _serializer.Serialize(context, args, convertedValue!); // invariant: none (deliberate, unchanged): a null value (or a type converter returning null) converts to a null TTo, which is handed to the TTo serializer as before (it writes BSON null for reference and Nullable<T> types)
                 }
                 else
                 {
@@ -214,11 +217,11 @@ namespace MongoDB.Driver
                 }
             }
 
-            private bool TryConvertValue(TFrom value, out TTo convertedValue)
+            private bool TryConvertValue(TFrom value, out TTo? convertedValue)
             {
                 if (object.ReferenceEquals(value, null))
                 {
-                    convertedValue = (TTo)(object)null;
+                    convertedValue = (TTo?)(object?)null;
                     return true;
                 }
 
@@ -234,14 +237,14 @@ namespace MongoDB.Driver
                 var toConverter = TypeDescriptor.GetConverter(toType);
                 if (toConverter.CanConvertFrom(fromType))
                 {
-                    convertedValue = (TTo)toConverter.ConvertFrom(value);
+                    convertedValue = (TTo?)toConverter.ConvertFrom(value);
                     return true;
                 }
 
                 var fromConverter = TypeDescriptor.GetConverter(fromType);
                 if (fromConverter.CanConvertTo(toType))
                 {
-                    convertedValue = (TTo)fromConverter.ConvertTo(value, toType);
+                    convertedValue = (TTo?)fromConverter.ConvertTo(value, toType);
                     return true;
                 }
 
@@ -266,7 +269,7 @@ namespace MongoDB.Driver
                 _serializer = serializer;
             }
 
-            public override bool Equals(object obj)
+            public override bool Equals(object? obj)
             {
                 if (object.ReferenceEquals(obj, null)) { return false; }
                 if (object.ReferenceEquals(this, obj)) { return true; }
@@ -283,17 +286,17 @@ namespace MongoDB.Driver
                 TTo convertedValue;
                 if (typeof(TFrom) == typeof(string))
                 {
-                    convertedValue = (TTo)Enum.Parse(typeof(TTo), (string)(object)value);
+                    convertedValue = (TTo)Enum.Parse(typeof(TTo), (string)(object)value!); // invariant: none (deliberate, unchanged): a null string value still throws ArgumentNullException from Enum.Parse, as before
                 }
                 else
                 {
-                    convertedValue = (TTo)Enum.ToObject(typeof(TTo), (object)value);
+                    convertedValue = (TTo)Enum.ToObject(typeof(TTo), (object)value!); // invariant: none (deliberate, unchanged): TFrom is a numeric type or System.Enum (IsConvertibleToEnum), and a null System.Enum value still throws ArgumentNullException from Enum.ToObject, as before
                 }
                 _serializer.Serialize(context, args, convertedValue);
             }
         }
 
-        internal class IEnumerableSerializer<TItem> : SerializerBase<IEnumerable<TItem>>, IBsonArraySerializer
+        internal class IEnumerableSerializer<TItem> : SerializerBase<IEnumerable<TItem>?>, IBsonArraySerializer
         {
             private readonly IBsonSerializer<TItem> _itemSerializer;
 
@@ -302,7 +305,7 @@ namespace MongoDB.Driver
                 _itemSerializer = itemSerializer;
             }
 
-            public override bool Equals(object obj)
+            public override bool Equals(object? obj)
             {
                 if (object.ReferenceEquals(obj, null)) { return false; }
                 if (object.ReferenceEquals(this, obj)) { return true; }
@@ -314,7 +317,7 @@ namespace MongoDB.Driver
 
             public override int GetHashCode() => 0;
 
-            public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, IEnumerable<TItem> value)
+            public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, IEnumerable<TItem>? value)
             {
                 var bsonWriter = context.Writer;
                 if (value == null)
@@ -332,7 +335,7 @@ namespace MongoDB.Driver
                 }
             }
 
-            public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
+            public bool TryGetItemSerializationInfo([NotNullWhen(true)] out BsonSerializationInfo? serializationInfo)
             {
                 serializationInfo = new BsonSerializationInfo(null, _itemSerializer, typeof(TItem));
                 return true;
@@ -348,7 +351,7 @@ namespace MongoDB.Driver
                 _nonNullableEnumSerializer = nonNullableEnumSerializer;
             }
 
-            public override bool Equals(object obj)
+            public override bool Equals(object? obj)
             {
                 if (object.ReferenceEquals(obj, null)) { return false; }
                 if (object.ReferenceEquals(this, obj)) { return true; }

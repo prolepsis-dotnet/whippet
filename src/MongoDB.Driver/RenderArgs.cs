@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
 
@@ -21,7 +23,7 @@ namespace MongoDB.Driver
     /// <summary>
     /// Encapsulates settings needed for path rendering.
     /// </summary>
-    public record struct PathRenderArgs(string PathPrefix = null, bool AllowScalarValueForArray = false)
+    public record struct PathRenderArgs(string? PathPrefix = null, bool AllowScalarValueForArray = false)
     {
     }
 
@@ -31,15 +33,15 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public record struct RenderArgs<TDocument> : IHasSerializationDomain
     {
-        private readonly IBsonSerializer<TDocument> _documentSerializer = default;
+        private readonly IBsonSerializer<TDocument>? _documentSerializer = default;
         private readonly PathRenderArgs _pathRenderArgs = default;
-        private readonly string _subPathRoot = default;
+        private readonly string? _subPathRoot = default;
         private readonly bool _renderDollarForm = default;
         private readonly bool _renderForElemMatch = false;
         private readonly bool _renderForFind = false;
-        private readonly IBsonSerializerRegistry _serializerRegistry = default;
-        private readonly ExpressionTranslationOptions _translationOptions = default;
-        private readonly IBsonSerializationDomain _serializationDomain = default;
+        private readonly IBsonSerializerRegistry? _serializerRegistry = default;
+        private readonly ExpressionTranslationOptions? _translationOptions = default;
+        private readonly IBsonSerializationDomain? _serializationDomain = default;
 
         //DOMAIN-API We need to stop using this constructor, and use the one with the serialization domain instead.
         /// <summary>
@@ -59,7 +61,7 @@ namespace MongoDB.Driver
             bool renderDollarForm = default,
             bool renderForFind = false,
             bool renderForElemMatch = false,
-            ExpressionTranslationOptions translationOptions = null)
+            ExpressionTranslationOptions? translationOptions = null)
         {
             DocumentSerializer = documentSerializer;
             PathRenderArgs = pathRenderArgs;
@@ -84,12 +86,12 @@ namespace MongoDB.Driver
         /// <param name="translationOptions">The translation options.</param>
         internal RenderArgs(
             IBsonSerializer<TDocument> documentSerializer,
-            IBsonSerializationDomain serializationDomain,
+            IBsonSerializationDomain? serializationDomain,
             PathRenderArgs pathRenderArgs = default,
             bool renderDollarForm = default,
             bool renderForFind = false,
             bool renderForElemMatch = false,
-            ExpressionTranslationOptions translationOptions = null)
+            ExpressionTranslationOptions? translationOptions = null)
         {
             DocumentSerializer = documentSerializer;
             PathRenderArgs = pathRenderArgs;
@@ -106,7 +108,7 @@ namespace MongoDB.Driver
         /// </summary>
         public readonly IBsonSerializer<TDocument> DocumentSerializer
         {
-            get => _documentSerializer;
+            get => _documentSerializer!; // invariant: the init accessor guards and both constructors assign through it; exception: default(RenderArgs<TDocument>) still reads null, as before
             init => _documentSerializer = Ensure.IsNotNull(value, nameof(value));
         }
 
@@ -128,7 +130,7 @@ namespace MongoDB.Driver
         /// <summary>
         /// Gets the sub-path that should be used for the root of the rendered document.
         /// </summary>
-        public readonly string SubPathRoot { get => _subPathRoot; init => _subPathRoot = value; }
+        public readonly string? SubPathRoot { get => _subPathRoot; init => _subPathRoot = value; }
 
         /// <summary>
         /// Gets the value indicating whether full dollar form should be rendered.
@@ -141,22 +143,22 @@ namespace MongoDB.Driver
         //DOMAIN-API we should probably remove this property
         public readonly IBsonSerializerRegistry SerializerRegistry
         {
-            get => _serializerRegistry;
+            get => _serializerRegistry!; // invariant: the init accessor guards and both constructors assign through it; exception: default(RenderArgs<TDocument>) still reads null, as before
             init => _serializerRegistry = Ensure.IsNotNull(value, nameof(value));
         }
 
         internal readonly IBsonSerializationDomain SerializationDomain
         {
-            get => _serializationDomain;
+            get => _serializationDomain!; // invariant: both constructors assign a non-null domain (the internal one falls back to BsonSerializer.DefaultSerializationDomain) and the init accessor guards; exception: default(RenderArgs<TDocument>) still reads null, as before
             init => _serializationDomain = Ensure.IsNotNull(value, nameof(value));
         }
 
-        IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
+        IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain!; // invariant: both constructors assign a non-null domain (the internal one falls back to BsonSerializer.DefaultSerializationDomain) and the init accessor guards; exception: default(RenderArgs<TDocument>) still reads null, as before
 
         /// <summary>
         /// Gets the translation options used when translation Expressions to MQL.
         /// </summary>
-        public readonly ExpressionTranslationOptions TranslationOptions
+        public readonly ExpressionTranslationOptions? TranslationOptions
         {
             get => _translationOptions;
             init => _translationOptions = value;

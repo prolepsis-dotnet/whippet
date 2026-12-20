@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
+using System.Diagnostics.CodeAnalysis;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
@@ -41,7 +44,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A <see cref="BsonDocument" />.
         /// </returns>
-        public abstract BsonDocument Render(IBsonSerializer itemSerializer, IBsonSerializerRegistry serializerRegistry);
+        public abstract BsonDocument Render(IBsonSerializer? itemSerializer, IBsonSerializerRegistry serializerRegistry);
     }
 
     /// <summary>
@@ -60,7 +63,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator ArrayFilterDefinition<TItem>(BsonDocument document)
+        [return: NotNullIfNotNull(nameof(document))]
+        public static implicit operator ArrayFilterDefinition<TItem>?(BsonDocument? document)
         {
             if (document == null)
             {
@@ -77,7 +81,8 @@ namespace MongoDB.Driver
         /// <returns>
         /// The result of the conversion.
         /// </returns>
-        public static implicit operator ArrayFilterDefinition<TItem>(string json)
+        [return: NotNullIfNotNull(nameof(json))]
+        public static implicit operator ArrayFilterDefinition<TItem>?(string? json)
         {
             if (json == null)
             {
@@ -95,7 +100,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A <see cref="BsonDocument" />.
         /// </returns>
-        public abstract BsonDocument Render(IBsonSerializer<TItem> itemSerializer, IBsonSerializerRegistry serializerRegistry);
+        public abstract BsonDocument Render(IBsonSerializer<TItem>? itemSerializer, IBsonSerializerRegistry serializerRegistry);
     }
 
     /// <summary>
@@ -124,13 +129,13 @@ namespace MongoDB.Driver
         public BsonDocument Document => _document;
 
         /// <inheritdoc />
-        public override BsonDocument Render(IBsonSerializer itemSerializer, IBsonSerializerRegistry serializerRegistry)
+        public override BsonDocument Render(IBsonSerializer? itemSerializer, IBsonSerializerRegistry serializerRegistry)
         {
-            return Render((IBsonSerializer<TItem>)itemSerializer, serializerRegistry);
+            return Render((IBsonSerializer<TItem>?)itemSerializer, serializerRegistry);
         }
 
         /// <inheritdoc />
-        public override BsonDocument Render(IBsonSerializer<TItem> itemSerializer, IBsonSerializerRegistry serializerRegistry)
+        public override BsonDocument Render(IBsonSerializer<TItem>? itemSerializer, IBsonSerializerRegistry serializerRegistry)
         {
             return _document;
         }
@@ -172,13 +177,13 @@ namespace MongoDB.Driver
         public string Json => _json;
 
         /// <inheritdoc />
-        public override BsonDocument Render(IBsonSerializer itemSerializer, IBsonSerializerRegistry serializerRegistry)
+        public override BsonDocument Render(IBsonSerializer? itemSerializer, IBsonSerializerRegistry serializerRegistry)
         {
-            return Render((IBsonSerializer<TItem>)itemSerializer, serializerRegistry);
+            return Render((IBsonSerializer<TItem>?)itemSerializer, serializerRegistry);
         }
 
         /// <inheritdoc />
-        public override BsonDocument Render(IBsonSerializer<TItem> itemSerializer, IBsonSerializerRegistry serializerRegistry)
+        public override BsonDocument Render(IBsonSerializer<TItem>? itemSerializer, IBsonSerializerRegistry serializerRegistry)
         {
             return _document;
         }

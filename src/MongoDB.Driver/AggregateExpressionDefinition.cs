@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
@@ -109,7 +111,7 @@ namespace MongoDB.Driver
     /// <seealso cref="MongoDB.Driver.AggregateExpressionDefinition{TSource, TResult}" />
     public sealed class ExpressionAggregateExpressionDefinition<TSource, TResult> : AggregateExpressionDefinition<TSource, TResult>
     {
-        private readonly TranslationContextData _contextData;
+        private readonly TranslationContextData? _contextData;
         private readonly Expression<Func<TSource, TResult>> _expression;
 
         /// <summary>
@@ -123,7 +125,7 @@ namespace MongoDB.Driver
 
         internal ExpressionAggregateExpressionDefinition(
             Expression<Func<TSource, TResult>> expression,
-            TranslationContextData contextData)
+            TranslationContextData? contextData)
         {
             _expression = Ensure.IsNotNull(expression, nameof(expression));
             _contextData = contextData; // can be null
@@ -145,7 +147,7 @@ namespace MongoDB.Driver
     public sealed class DocumentsAggregateExpressionDefinition<TDocument> : AggregateExpressionDefinition<NoPipelineInput, IEnumerable<TDocument>>
     {
         private readonly IReadOnlyList<TDocument> _documents;
-        private readonly IBsonSerializer<TDocument> _documentSerializer;
+        private readonly IBsonSerializer<TDocument>? _documentSerializer;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ExpressionAggregateExpressionDefinition{TSource, TResult}" /> class.
@@ -154,7 +156,7 @@ namespace MongoDB.Driver
         /// <param name="documentSerializer">The document serializer.</param>
         public DocumentsAggregateExpressionDefinition(
             IEnumerable<TDocument> documents,
-            IBsonSerializer<TDocument> documentSerializer = null)
+            IBsonSerializer<TDocument>? documentSerializer = null)
         {
             _documents = Ensure.IsNotNull(documents, nameof(documents)).AsReadOnlyList();
             _documentSerializer = documentSerializer; // can be null
