@@ -1210,6 +1210,190 @@ namespace MongoDB.Driver.Tests
             AssertThrowsArgumentNull("field", () => Builders<BsonDocument>.SetFields.Set((FieldDefinition<BsonDocument, int>)null, 1));
             AssertThrowsArgumentNull("expression", () => Builders<BsonDocument>.SetFields.Set((Expression<Func<BsonDocument, int>>)null, 1));
         }
+
+        // ---- Task 4: filter definition builder ----
+
+        private static bool IsSelector(Type type, Func<Type, bool> isResult) =>
+            type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Expression<>) &&
+            type.GetGenericArguments()[0] is var func && func.IsGenericType && func.GetGenericTypeDefinition() == typeof(Func<,>) &&
+            isResult(func.GetGenericArguments()[1]);
+
+        // Every public selector parameter whose result type matches is a non-null expression with a nullable result
+        // (decision U2: fixed reference result types, like the object? selectors of row 89). Returns the count.
+        private static int AssertNullableResultSelectors(Type type, Func<Type, bool> isResult)
+        {
+            var count = 0;
+            foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                foreach (var parameter in method.GetParameters().Where(p => IsSelector(p.ParameterType, isResult)))
+                {
+                    var info = __context.Create(parameter);
+                    info.ReadState.Should().Be(NullabilityState.NotNull, $"{type.Name}.{method.Name} {parameter.Name}");
+                    info.GenericTypeArguments[0].GenericTypeArguments[1].ReadState.Should().Be(NullabilityState.Nullable, $"{type.Name}.{method.Name} {parameter.Name} selector result");
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        private static bool IsEnumerable(Type type) => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IEnumerable<>);
+
+        [Fact]
+        public void FilterDefinitionBuilder_state()
+        {
+            var type = typeof(FilterDefinitionBuilder<>);
+            AssertTypedSweep(type, "Text(String,TextSearchOptions).options", "Text(String,String).language");
+            AssertObjectSelectors(type).Should().Be(24);
+            AssertNullableResultSelectors(type, t => t == typeof(string)).Should().Be(8);
+            AssertNullableResultSelectors(type, IsEnumerable).Should().Be(15);
+
+            // params/IEnumerable shells are non-null with non-null elements (And/Or render each filter, StringIn/StringNin each value)
+            var elementChecks = 0;
+            foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            {
+                foreach (var parameter in method.GetParameters())
+                {
+                    var parameterType = parameter.ParameterType;
+                    var elementType = parameterType.IsArray ? parameterType.GetElementType() : IsEnumerable(parameterType) ? parameterType.GetGenericArguments()[0] : null;
+                    if (elementType != null && !elementType.IsGenericParameter && !elementType.IsValueType)
+                    {
+                        ElementState(__context.Create(parameter)).Should().Be(NullabilityState.NotNull, $"{method.Name} {parameter.Name} elements");
+                        elementChecks++;
+                    }
+                }
+            }
+            elementChecks.Should().Be(20); // And x2, Or x2, StringIn/StringNin x8, AnyStringIn/AnyStringNin x8
+
+            foreach (var name in new[]
+            {
+                "AndFilterDefinition`1", "ArrayOperatorFilterDefinition`2", "ElementMatchFilterDefinition`2", "GeometryOperatorFilterDefinition`2",
+                "NearFilterDefinition`2", "NotFilterDefinition`1", "OperatorFilterDefinition`1", "OperatorFilterDefinition`2", "OrFilterDefinition`1",
+                "SimpleFilterDefinition`1", "SimpleFilterDefinition`2", "SingleItemAsArrayOperatorFilterDefinition`2",
+                "ArrayAsSingleItemOperatorFilterDefinition`2", "ArrayAsSingleItemSimpleFilterDefinition`2", "ArrayIndexExistsFilterDefinition`1",
+                "StringInOrNinFilterDefinition`2", "StringArrayFieldInOrNinFilterDefinition`1", "StringFieldInOrNinFilterDefinition`1",
+                "UInt32GreaterThanFilterDefinition`1", "UInt32LessThanFilterDefinition`1", "UInt64GreaterThanFilterDefinition`1",
+                "UInt64LessThanFilterDefinition`1", "EncStrFilterDefinition`1"
+            })
+            {
+                AssertTypedSweep(DriverType(name));
+            }
+            AssertTypedSweep(DriverType("DocumentOfTypeFilterDefinition`2"), ".ctor(FilterDefinition`1).derivedDocumentFilter");
+            AssertTypedSweep(DriverType("FieldOfTypeFilterDefinition`3"), ".ctor(FieldDefinition`2,FilterDefinition`1).derivedFieldFilter");
+            var elementMatchField = DriverType("ElementMatchFilterDefinition`2").GetField("_field", BindingFlags.NonPublic | BindingFlags.Instance);
+            __context.Create(elementMatchField).ReadState.Should().Be(NullabilityState.Nullable); // null for the implied-element form
+        }
+
+        [Fact]
+        public void FilterDefinitionBuilder_values_and_selectors_behavior()
+        {
+            var args = DocArgs();
+            var filter = Builders<Doc>.Filter;
+            filter.Eq(x => x.Name, null).Render(args).Should().Be(new BsonDocument("n", BsonNull.Value));
+            filter.Ne(x => x.Name, null).Render(args).Should().Be(BsonDocument.Parse("{ n : { $ne : null } }"));
+            filter.Exists(x => x.Name).Render(args).Should().Be(BsonDocument.Parse("{ n : { $exists : true } }"));
+            filter.StringIn(x => x.Name, "a").Render(args).Should().Be(BsonDocument.Parse("{ n : { $in : ['a'] } }"));
+            filter.AnyEq(x => x.Values, 1).Render(args).Should().Be(BsonDocument.Parse("{ Values : 1 }"));
+            filter.In(x => x.Name, new[] { "a", null }).Render(args).Should().Be(BsonDocument.Parse("{ n : { $in : ['a', null] } }"));
+            filter.Empty.Render(args).Should().Be(new BsonDocument());
+
+            // the expression selectors are guarded by ExpressionFieldDefinition
+            AssertThrowsArgumentNull("expression", () => filter.Exists((Expression<Func<Doc, object>>)null));
+            AssertThrowsArgumentNull("expression", () => filter.StringIn((Expression<Func<Doc, string>>)null, "a"));
+            AssertThrowsArgumentNull("expression", () => filter.EncStrContains((Expression<Func<Doc, string>>)null, "a"));
+            AssertThrowsArgumentNull("expression", () => filter.AnyEq((Expression<Func<Doc, IEnumerable<int>>>)null, 1));
+            AssertThrowsArgumentNull("expression", () => filter.AnyStringIn((Expression<Func<Doc, IEnumerable<string>>>)null, "a"));
+            AssertThrowsArgumentNull("expression", () => filter.Eq((Expression<Func<Doc, string>>)null, "a"));
+            AssertThrowsArgumentNull("field", () => filter.Eq((FieldDefinition<Doc, string>)null, "a"));
+            AssertThrowsArgumentNull("field", () => filter.Exists((FieldDefinition<Doc>)null));
+
+            // In/Nin guard the values; All/AnyIn/AnyNin store them and enumerate at render
+            AssertThrowsArgumentNull("values", () => filter.In(x => x.Name, null));
+            AssertThrowsArgumentNull("values", () => filter.Nin("n", (IEnumerable<string>)null));
+            var allWithNullValues = filter.All("Values", (IEnumerable<int>)null);
+            Record.Exception(() => allWithNullValues.Render(args)).Should().BeOfType<NullReferenceException>();
+            var anyInWithNullValues = filter.AnyIn("Values", (IEnumerable<int>)null);
+            Record.Exception(() => anyInWithNullValues.Render(args)).Should().BeOfType<NullReferenceException>();
+
+            // geo arguments are guarded or dereferenced
+            AssertThrowsArgumentNull("geometry", () => filter.GeoWithin<MongoDB.Driver.GeoJsonObjectModel.GeoJson2DCoordinates>("loc", null));
+            AssertThrowsArgumentNull("point", () => filter.Near<MongoDB.Driver.GeoJsonObjectModel.GeoJson2DCoordinates>("loc", null));
+            Record.Exception(() => filter.GeoWithinPolygon("loc", null)).Should().BeOfType<NullReferenceException>();
+            filter.Near("loc", 1, 2, maxDistance: 10).Render(args).Should().Be(BsonDocument.Parse("{ loc : { $near : [1.0, 2.0], $maxDistance : 10.0 } }"));
+            filter.NearSphere("loc", 1, 2, minDistance: 3).Render(args).Should().Be(BsonDocument.Parse("{ loc : { $nearSphere : [1.0, 2.0], $minDistance : 3.0 } }"));
+            filter.Near("loc", 1, 2).Render(args).Should().Be(BsonDocument.Parse("{ loc : { $near : [1.0, 2.0] } }"));
+
+            // BsonValue arguments reach BsonDocument.Add, which rejects null (immediately or at render)
+            AssertThrowsArgumentNull("value", () => filter.JsonSchema(null));
+            var regexWithNull = filter.Regex(x => x.Name, null);
+            AssertThrowsArgumentNull("value", () => regexWithNull.Render(args));
+            var typeWithNull = filter.Type("n", (string)null);
+            AssertThrowsArgumentNull("value", () => typeWithNull.Render(args));
+            AssertThrowsArgumentNull("value", () => filter.EncStrContains("n", null));
+        }
+
+        [Fact]
+        public void FilterDefinitionBuilder_text_of_type_and_combinators_behavior()
+        {
+            var args = BsonDocumentArgs();
+            var filter = Builders<BsonDocument>.Filter;
+
+            // Text: options default to null and a null language is omitted
+            filter.Text("coffee").Render(args).Should().Be(BsonDocument.Parse("{ $text : { $search : 'coffee' } }"));
+            filter.Text("coffee", (TextSearchOptions)null).Render(args).Should().Be(BsonDocument.Parse("{ $text : { $search : 'coffee' } }"));
+            filter.Text("coffee", (string)null).Render(args).Should().Be(BsonDocument.Parse("{ $text : { $search : 'coffee' } }"));
+            filter.Text("coffee", "en").Render(args).Should().Be(BsonDocument.Parse("{ $text : { $search : 'coffee', $language : 'en' } }"));
+            filter.Text("coffee", new TextSearchOptions { CaseSensitive = true, DiacriticSensitive = false }).Render(args)
+                .Should().Be(BsonDocument.Parse("{ $text : { $search : 'coffee', $caseSensitive : true, $diacriticSensitive : false } }"));
+            AssertThrowsArgumentNull("value", () => filter.Text(null));
+
+            // OfType without a derived filter; the derived-filter overloads guard
+            filter.OfType<BsonDocument>().Render(args).Should().Be(new BsonDocument());
+            AssertThrowsArgumentNull("derivedDocumentFilter", () => filter.OfType<BsonDocument>((FilterDefinition<BsonDocument>)null));
+            AssertThrowsArgumentNull("derivedDocumentFilter", () => filter.OfType<BsonDocument>((Expression<Func<BsonDocument, bool>>)null));
+            AssertThrowsArgumentNull("field", () => filter.OfType<object, string>((FieldDefinition<BsonDocument, object>)null));
+            AssertThrowsArgumentNull("derivedFieldFilter", () => filter.OfType<object, string>("x", (FilterDefinition<string>)null));
+            // a field whose serializer cannot be resolved (FieldSerializer null) throws NullReferenceException from GetDiscriminatorConvention, as before
+            var ofTypeOnUnresolvedField = filter.OfType<object, string>("x");
+            Record.Exception(() => ofTypeOnUnresolvedField.Render(args)).Should().BeOfType<NullReferenceException>();
+
+            // And/Or: the shells are guarded, the elements are dereferenced at render; Not guards
+            var f = filter.Eq("a", 1);
+            filter.And(f, filter.Eq("b", 2)).Render(args).Should().Be(BsonDocument.Parse("{ a : 1, b : 2 }"));
+            var andWithNull = filter.And(f, null);
+            Record.Exception(() => andWithNull.Render(args)).Should().BeOfType<NullReferenceException>();
+            var orWithNull = filter.Or(new List<FilterDefinition<BsonDocument>> { f, null });
+            Record.Exception(() => orWithNull.Render(args)).Should().BeOfType<NullReferenceException>();
+            AssertThrowsArgumentNull("filters", () => filter.And((FilterDefinition<BsonDocument>[])null));
+            AssertThrowsArgumentNull("filters", () => filter.Or((IEnumerable<FilterDefinition<BsonDocument>>)null));
+            AssertThrowsArgumentNull("filter", () => filter.Not(null));
+
+            // ElemMatch: a field without a resolvable serializer falls back to the registry; a null filter fails at render
+            filter.ElemMatch<BsonDocument>("a", "{ b : 1 }").Render(args).Should().Be(BsonDocument.Parse("{ a : { $elemMatch : { b : 1 } } }"));
+            var elemMatchWithNullFilter = filter.ElemMatch("a", (FilterDefinition<BsonDocument>)null);
+            Record.Exception(() => elemMatchWithNullFilter.Render(args)).Should().BeOfType<NullReferenceException>();
+            var arrayArgs = new RenderArgs<int[]>(new ArraySerializer<int>(), BsonSerializer.SerializerRegistry);
+            var impliedElemMatchWithNullFilter = Builders<int[]>.Filter.ElemMatch((FilterDefinition<int>)null);
+            Record.Exception(() => impliedElemMatchWithNullFilter.Render(arrayArgs)).Should().BeOfType<NullReferenceException>();
+        }
+
+        [Fact]
+        public void FilterDefinitionBuilder_StringIn_null_elements_throw_at_render()
+        {
+            // extends the 1j pin (a null string value): a null element takes the same BsonString conversion (decision U4: unchanged)
+            var args = BsonDocumentArgs();
+            var filter = Builders<BsonDocument>.Filter;
+            var stringInWithNullElement = filter.StringIn("f", "a", null);
+            AssertThrowsArgumentNull("value", () => stringInWithNullElement.Render(args));
+            var stringNinWithNullString = filter.StringNin("f", new StringOrRegularExpression((string)null));
+            AssertThrowsArgumentNull("value", () => stringNinWithNullString.Render(args));
+            var anyStringInWithNullElement = filter.AnyStringIn("f", new StringOrRegularExpression[] { null });
+            AssertThrowsArgumentNull("value", () => anyStringInWithNullElement.Render(args));
+            // a null regular expression reaches BsonRegularExpressionSerializer, which rejects it (unchanged)
+            var stringInWithNullRegularExpression = filter.StringIn("f", new StringOrRegularExpression((BsonRegularExpression)null));
+            Record.Exception(() => stringInWithNullRegularExpression.Render(args)).Should().BeOfType<BsonSerializationException>();
+            AssertThrowsArgumentNull("values", () => filter.StringIn("f", (IEnumerable<StringOrRegularExpression>)null));
+            AssertThrowsArgumentNull("values", () => filter.AnyStringNin("f", (StringOrRegularExpression[])null));
+        }
     }
 }
 #endif

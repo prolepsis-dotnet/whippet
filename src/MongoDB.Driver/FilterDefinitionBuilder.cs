@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -64,7 +66,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>An all filter.</returns>
-        public FilterDefinition<TDocument> All<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, IEnumerable<TItem> values)
+        public FilterDefinition<TDocument> All<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, IEnumerable<TItem> values)
         {
             return All(new ExpressionFieldDefinition<TDocument>(field), values);
         }
@@ -108,7 +110,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>An equality filter.</returns>
-        public FilterDefinition<TDocument> AnyEq<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
+        public FilterDefinition<TDocument> AnyEq<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, TItem value)
         {
             return AnyEq(new ExpressionFieldDefinition<TDocument>(field), value);
         }
@@ -135,7 +137,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>A greater than filter.</returns>
-        public FilterDefinition<TDocument> AnyGt<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
+        public FilterDefinition<TDocument> AnyGt<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, TItem value)
         {
             return AnyGt(new ExpressionFieldDefinition<TDocument>(field), value);
         }
@@ -162,7 +164,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>A greater than or equal filter.</returns>
-        public FilterDefinition<TDocument> AnyGte<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
+        public FilterDefinition<TDocument> AnyGte<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, TItem value)
         {
             return AnyGte(new ExpressionFieldDefinition<TDocument>(field), value);
         }
@@ -189,7 +191,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>A less than filter.</returns>
-        public FilterDefinition<TDocument> AnyLt<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
+        public FilterDefinition<TDocument> AnyLt<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, TItem value)
         {
             return AnyLt(new ExpressionFieldDefinition<TDocument>(field), value);
         }
@@ -216,7 +218,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>A less than or equal filter.</returns>
-        public FilterDefinition<TDocument> AnyLte<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
+        public FilterDefinition<TDocument> AnyLte<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, TItem value)
         {
             return AnyLte(new ExpressionFieldDefinition<TDocument>(field), value);
         }
@@ -240,7 +242,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>An in filter.</returns>
-        public FilterDefinition<TDocument> AnyIn<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, IEnumerable<TItem> values)
+        public FilterDefinition<TDocument> AnyIn<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, IEnumerable<TItem> values)
         {
             return AnyIn(new ExpressionFieldDefinition<TDocument>(field), values);
         }
@@ -267,7 +269,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>A not equal filter.</returns>
-        public FilterDefinition<TDocument> AnyNe<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
+        public FilterDefinition<TDocument> AnyNe<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, TItem value)
         {
             return AnyNe(new ExpressionFieldDefinition<TDocument>(field), value);
         }
@@ -291,7 +293,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>A not in filter.</returns>
-        public FilterDefinition<TDocument> AnyNin<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, IEnumerable<TItem> values)
+        public FilterDefinition<TDocument> AnyNin<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, IEnumerable<TItem> values)
         {
             return AnyNin(new ExpressionFieldDefinition<TDocument>(field), values);
         }
@@ -324,9 +326,9 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>An in filter.</returns>
-        public FilterDefinition<TDocument> AnyStringIn(Expression<Func<TDocument, IEnumerable<string>>> field, IEnumerable<StringOrRegularExpression> values)
+        public FilterDefinition<TDocument> AnyStringIn(Expression<Func<TDocument, IEnumerable<string>?>> field, IEnumerable<StringOrRegularExpression> values)
         {
-            return new StringArrayFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, IEnumerable<string>>(field), "$in", values);
+            return new StringArrayFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, IEnumerable<string>>(field!), "$in", values); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -335,7 +337,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>An in filter.</returns>
-        public FilterDefinition<TDocument> AnyStringIn(Expression<Func<TDocument, IEnumerable<string>>> field, params StringOrRegularExpression[] values)
+        public FilterDefinition<TDocument> AnyStringIn(Expression<Func<TDocument, IEnumerable<string>?>> field, params StringOrRegularExpression[] values)
         {
             return AnyStringIn(field, (IEnumerable<StringOrRegularExpression>)values);
         }
@@ -368,9 +370,9 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>A not in filter.</returns>
-        public FilterDefinition<TDocument> AnyStringNin(Expression<Func<TDocument, IEnumerable<string>>> field, IEnumerable<StringOrRegularExpression> values)
+        public FilterDefinition<TDocument> AnyStringNin(Expression<Func<TDocument, IEnumerable<string>?>> field, IEnumerable<StringOrRegularExpression> values)
         {
-            return new StringArrayFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, IEnumerable<string>>(field), "$nin", values);
+            return new StringArrayFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, IEnumerable<string>>(field!), "$nin", values); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -379,7 +381,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>A not in filter.</returns>
-        public FilterDefinition<TDocument> AnyStringNin(Expression<Func<TDocument, IEnumerable<string>>> field, params StringOrRegularExpression[] values)
+        public FilterDefinition<TDocument> AnyStringNin(Expression<Func<TDocument, IEnumerable<string>?>> field, params StringOrRegularExpression[] values)
         {
             return AnyStringNin(field, (IEnumerable<StringOrRegularExpression>)values);
         }
@@ -401,7 +403,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="bitmask">The bitmask.</param>
         /// <returns>A bits all clear filter.</returns>
-        public FilterDefinition<TDocument> BitsAllClear(Expression<Func<TDocument, object>> field, long bitmask)
+        public FilterDefinition<TDocument> BitsAllClear(Expression<Func<TDocument, object?>> field, long bitmask)
         {
             return BitsAllClear(new ExpressionFieldDefinition<TDocument>(field), bitmask);
         }
@@ -423,7 +425,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="bitmask">The bitmask.</param>
         /// <returns>A bits all set filter.</returns>
-        public FilterDefinition<TDocument> BitsAllSet(Expression<Func<TDocument, object>> field, long bitmask)
+        public FilterDefinition<TDocument> BitsAllSet(Expression<Func<TDocument, object?>> field, long bitmask)
         {
             return BitsAllSet(new ExpressionFieldDefinition<TDocument>(field), bitmask);
         }
@@ -445,7 +447,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="bitmask">The bitmask.</param>
         /// <returns>A bits any clear filter.</returns>
-        public FilterDefinition<TDocument> BitsAnyClear(Expression<Func<TDocument, object>> field, long bitmask)
+        public FilterDefinition<TDocument> BitsAnyClear(Expression<Func<TDocument, object?>> field, long bitmask)
         {
             return BitsAnyClear(new ExpressionFieldDefinition<TDocument>(field), bitmask);
         }
@@ -467,7 +469,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="bitmask">The bitmask.</param>
         /// <returns>A bits any set filter.</returns>
-        public FilterDefinition<TDocument> BitsAnySet(Expression<Func<TDocument, object>> field, long bitmask)
+        public FilterDefinition<TDocument> BitsAnySet(Expression<Func<TDocument, object?>> field, long bitmask)
         {
             return BitsAnySet(new ExpressionFieldDefinition<TDocument>(field), bitmask);
         }
@@ -516,7 +518,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="filter">The filter.</param>
         /// <returns>An element match filter.</returns>
-        public FilterDefinition<TDocument> ElemMatch<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, FilterDefinition<TItem> filter)
+        public FilterDefinition<TDocument> ElemMatch<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, FilterDefinition<TItem> filter)
         // where TField : IEnumerable<TItem> (can only be checked at runtime)
         {
             return ElemMatch(new ExpressionFieldDefinition<TDocument>(field), filter);
@@ -529,7 +531,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="filter">The filter.</param>
         /// <returns>An element match filter.</returns>
-        public FilterDefinition<TDocument> ElemMatch<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, Expression<Func<TItem, bool>> filter)
+        public FilterDefinition<TDocument> ElemMatch<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, Expression<Func<TItem, bool>> filter)
         {
             return ElemMatch(new ExpressionFieldDefinition<TDocument>(field), new ExpressionFilterDefinition<TItem>(filter));
         }
@@ -551,9 +553,9 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>A filter.</returns>
-        public FilterDefinition<TDocument> EncStrContains(Expression<Func<TDocument, string>> field, string value)
+        public FilterDefinition<TDocument> EncStrContains(Expression<Func<TDocument, string?>> field, string value)
         {
-            return EncStrContains(new ExpressionFieldDefinition<TDocument, string>(field), value);
+            return EncStrContains(new ExpressionFieldDefinition<TDocument, string>(field!), value); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -573,9 +575,9 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>A filter.</returns>
-        public FilterDefinition<TDocument> EncStrEndsWith(Expression<Func<TDocument, string>> field, string value)
+        public FilterDefinition<TDocument> EncStrEndsWith(Expression<Func<TDocument, string?>> field, string value)
         {
-            return EncStrEndsWith(new ExpressionFieldDefinition<TDocument, string>(field), value);
+            return EncStrEndsWith(new ExpressionFieldDefinition<TDocument, string>(field!), value); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -595,9 +597,9 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>A filter.</returns>
-        public FilterDefinition<TDocument> EncStrNormalizedEq(Expression<Func<TDocument, string>> field, string value)
+        public FilterDefinition<TDocument> EncStrNormalizedEq(Expression<Func<TDocument, string?>> field, string value)
         {
-            return EncStrNormalizedEq(new ExpressionFieldDefinition<TDocument, string>(field), value);
+            return EncStrNormalizedEq(new ExpressionFieldDefinition<TDocument, string>(field!), value); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -617,9 +619,9 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>A filter.</returns>
-        public FilterDefinition<TDocument> EncStrStartsWith(Expression<Func<TDocument, string>> field, string value)
+        public FilterDefinition<TDocument> EncStrStartsWith(Expression<Func<TDocument, string?>> field, string value)
         {
-            return EncStrStartsWith(new ExpressionFieldDefinition<TDocument, string>(field), value);
+            return EncStrStartsWith(new ExpressionFieldDefinition<TDocument, string>(field!), value); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -663,7 +665,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="exists">if set to <c>true</c> [exists].</param>
         /// <returns>An exists filter.</returns>
-        public FilterDefinition<TDocument> Exists(Expression<Func<TDocument, object>> field, bool exists = true)
+        public FilterDefinition<TDocument> Exists(Expression<Func<TDocument, object?>> field, bool exists = true)
         {
             return Exists(new ExpressionFieldDefinition<TDocument>(field), exists);
         }
@@ -688,7 +690,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="geometry">The geometry.</param>
         /// <returns>A geo intersects filter.</returns>
-        public FilterDefinition<TDocument> GeoIntersects<TCoordinates>(Expression<Func<TDocument, object>> field, GeoJsonGeometry<TCoordinates> geometry)
+        public FilterDefinition<TDocument> GeoIntersects<TCoordinates>(Expression<Func<TDocument, object?>> field, GeoJsonGeometry<TCoordinates> geometry)
             where TCoordinates : GeoJsonCoordinates
         {
             return GeoIntersects(new ExpressionFieldDefinition<TDocument>(field), geometry);
@@ -714,7 +716,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="geometry">The geometry.</param>
         /// <returns>A geo within filter.</returns>
-        public FilterDefinition<TDocument> GeoWithin<TCoordinates>(Expression<Func<TDocument, object>> field, GeoJsonGeometry<TCoordinates> geometry)
+        public FilterDefinition<TDocument> GeoWithin<TCoordinates>(Expression<Func<TDocument, object?>> field, GeoJsonGeometry<TCoordinates> geometry)
             where TCoordinates : GeoJsonCoordinates
         {
             return GeoWithin(new ExpressionFieldDefinition<TDocument>(field), geometry);
@@ -751,7 +753,7 @@ namespace MongoDB.Driver
         /// <param name="upperRightX">The upper right x.</param>
         /// <param name="upperRightY">The upper right y.</param>
         /// <returns>A geo within box filter.</returns>
-        public FilterDefinition<TDocument> GeoWithinBox(Expression<Func<TDocument, object>> field, double lowerLeftX, double lowerLeftY, double upperRightX, double upperRightY)
+        public FilterDefinition<TDocument> GeoWithinBox(Expression<Func<TDocument, object?>> field, double lowerLeftX, double lowerLeftY, double upperRightX, double upperRightY)
         {
             return GeoWithinBox(new ExpressionFieldDefinition<TDocument>(field), lowerLeftX, lowerLeftY, upperRightX, upperRightY);
         }
@@ -777,7 +779,7 @@ namespace MongoDB.Driver
         /// <param name="y">The y.</param>
         /// <param name="radius">The radius.</param>
         /// <returns>A geo within center filter.</returns>
-        public FilterDefinition<TDocument> GeoWithinCenter(Expression<Func<TDocument, object>> field, double x, double y, double radius)
+        public FilterDefinition<TDocument> GeoWithinCenter(Expression<Func<TDocument, object?>> field, double x, double y, double radius)
         {
             return GeoWithinCenter(new ExpressionFieldDefinition<TDocument>(field), x, y, radius);
         }
@@ -803,7 +805,7 @@ namespace MongoDB.Driver
         /// <param name="y">The y.</param>
         /// <param name="radius">The radius.</param>
         /// <returns>A geo within center sphere filter.</returns>
-        public FilterDefinition<TDocument> GeoWithinCenterSphere(Expression<Func<TDocument, object>> field, double x, double y, double radius)
+        public FilterDefinition<TDocument> GeoWithinCenterSphere(Expression<Func<TDocument, object?>> field, double x, double y, double radius)
         {
             return GeoWithinCenterSphere(new ExpressionFieldDefinition<TDocument>(field), x, y, radius);
         }
@@ -831,7 +833,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="points">The points.</param>
         /// <returns>A geo within polygon filter.</returns>
-        public FilterDefinition<TDocument> GeoWithinPolygon(Expression<Func<TDocument, object>> field, double[,] points)
+        public FilterDefinition<TDocument> GeoWithinPolygon(Expression<Func<TDocument, object?>> field, double[,] points)
         {
             return GeoWithinPolygon(new ExpressionFieldDefinition<TDocument>(field), points);
         }
@@ -1177,7 +1179,7 @@ namespace MongoDB.Driver
         /// <param name="modulus">The modulus.</param>
         /// <param name="remainder">The remainder.</param>
         /// <returns>A modulo filter.</returns>
-        public FilterDefinition<TDocument> Mod(Expression<Func<TDocument, object>> field, long modulus, long remainder)
+        public FilterDefinition<TDocument> Mod(Expression<Func<TDocument, object?>> field, long modulus, long remainder)
         {
             return Mod(new ExpressionFieldDefinition<TDocument>(field), modulus, remainder);
         }
@@ -1220,8 +1222,8 @@ namespace MongoDB.Driver
             var document = new BsonDocument
             {
                 { "$near", new BsonArray { x, y } },
-                { "$maxDistance", () => maxDistance.Value, maxDistance.HasValue },
-                { "$minDistance", () => minDistance.Value, minDistance.HasValue }
+                { "$maxDistance", () => maxDistance!.Value, maxDistance.HasValue }, // invariant: BsonDocument.Add calls the factory only when the condition (maxDistance.HasValue) is true
+                { "$minDistance", () => minDistance!.Value, minDistance.HasValue } // invariant: BsonDocument.Add calls the factory only when the condition (minDistance.HasValue) is true
             };
 
             return new SimpleFilterDefinition<TDocument>(field, document);
@@ -1236,7 +1238,7 @@ namespace MongoDB.Driver
         /// <param name="maxDistance">The maximum distance.</param>
         /// <param name="minDistance">The minimum distance.</param>
         /// <returns>A near filter.</returns>
-        public FilterDefinition<TDocument> Near(Expression<Func<TDocument, object>> field, double x, double y, double? maxDistance = null, double? minDistance = null)
+        public FilterDefinition<TDocument> Near(Expression<Func<TDocument, object?>> field, double x, double y, double? maxDistance = null, double? minDistance = null)
         {
             return Near(new ExpressionFieldDefinition<TDocument>(field), x, y, maxDistance, minDistance);
         }
@@ -1265,7 +1267,7 @@ namespace MongoDB.Driver
         /// <param name="maxDistance">The maximum distance.</param>
         /// <param name="minDistance">The minimum distance.</param>
         /// <returns>A near filter.</returns>
-        public FilterDefinition<TDocument> Near<TCoordinates>(Expression<Func<TDocument, object>> field, GeoJsonPoint<TCoordinates> point, double? maxDistance = null, double? minDistance = null)
+        public FilterDefinition<TDocument> Near<TCoordinates>(Expression<Func<TDocument, object?>> field, GeoJsonPoint<TCoordinates> point, double? maxDistance = null, double? minDistance = null)
             where TCoordinates : GeoJsonCoordinates
         {
             return Near(new ExpressionFieldDefinition<TDocument>(field), point, maxDistance, minDistance);
@@ -1285,8 +1287,8 @@ namespace MongoDB.Driver
             var document = new BsonDocument
             {
                 { "$nearSphere", new BsonArray { x, y } },
-                { "$maxDistance", () => maxDistance.Value, maxDistance.HasValue },
-                { "$minDistance", () => minDistance.Value, minDistance.HasValue }
+                { "$maxDistance", () => maxDistance!.Value, maxDistance.HasValue }, // invariant: BsonDocument.Add calls the factory only when the condition (maxDistance.HasValue) is true
+                { "$minDistance", () => minDistance!.Value, minDistance.HasValue } // invariant: BsonDocument.Add calls the factory only when the condition (minDistance.HasValue) is true
             };
 
             return new SimpleFilterDefinition<TDocument>(field, document);
@@ -1301,7 +1303,7 @@ namespace MongoDB.Driver
         /// <param name="maxDistance">The maximum distance.</param>
         /// <param name="minDistance">The minimum distance.</param>
         /// <returns>A near sphere filter.</returns>
-        public FilterDefinition<TDocument> NearSphere(Expression<Func<TDocument, object>> field, double x, double y, double? maxDistance = null, double? minDistance = null)
+        public FilterDefinition<TDocument> NearSphere(Expression<Func<TDocument, object?>> field, double x, double y, double? maxDistance = null, double? minDistance = null)
         {
             return NearSphere(new ExpressionFieldDefinition<TDocument>(field), x, y, maxDistance, minDistance);
         }
@@ -1330,7 +1332,7 @@ namespace MongoDB.Driver
         /// <param name="maxDistance">The maximum distance.</param>
         /// <param name="minDistance">The minimum distance.</param>
         /// <returns>A near sphere filter.</returns>
-        public FilterDefinition<TDocument> NearSphere<TCoordinates>(Expression<Func<TDocument, object>> field, GeoJsonPoint<TCoordinates> point, double? maxDistance = null, double? minDistance = null)
+        public FilterDefinition<TDocument> NearSphere<TCoordinates>(Expression<Func<TDocument, object?>> field, GeoJsonPoint<TCoordinates> point, double? maxDistance = null, double? minDistance = null)
             where TCoordinates : GeoJsonCoordinates
         {
             return NearSphere(new ExpressionFieldDefinition<TDocument>(field), point, maxDistance, minDistance);
@@ -1500,7 +1502,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="regex">The regex.</param>
         /// <returns>A regular expression filter.</returns>
-        public FilterDefinition<TDocument> Regex(Expression<Func<TDocument, object>> field, BsonRegularExpression regex)
+        public FilterDefinition<TDocument> Regex(Expression<Func<TDocument, object?>> field, BsonRegularExpression regex)
         {
             return Regex(new ExpressionFieldDefinition<TDocument>(field), regex);
         }
@@ -1522,7 +1524,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="size">The size.</param>
         /// <returns>A size filter.</returns>
-        public FilterDefinition<TDocument> Size(Expression<Func<TDocument, object>> field, int size)
+        public FilterDefinition<TDocument> Size(Expression<Func<TDocument, object?>> field, int size)
         {
             return Size(new ExpressionFieldDefinition<TDocument>(field), size);
         }
@@ -1544,7 +1546,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="size">The size.</param>
         /// <returns>A size greater than filter.</returns>
-        public FilterDefinition<TDocument> SizeGt(Expression<Func<TDocument, object>> field, int size)
+        public FilterDefinition<TDocument> SizeGt(Expression<Func<TDocument, object?>> field, int size)
         {
             return SizeGt(new ExpressionFieldDefinition<TDocument>(field), size);
         }
@@ -1566,7 +1568,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="size">The size.</param>
         /// <returns>A size greater than or equal filter.</returns>
-        public FilterDefinition<TDocument> SizeGte(Expression<Func<TDocument, object>> field, int size)
+        public FilterDefinition<TDocument> SizeGte(Expression<Func<TDocument, object?>> field, int size)
         {
             return SizeGte(new ExpressionFieldDefinition<TDocument>(field), size);
         }
@@ -1588,7 +1590,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="size">The size.</param>
         /// <returns>A size less than filter.</returns>
-        public FilterDefinition<TDocument> SizeLt(Expression<Func<TDocument, object>> field, int size)
+        public FilterDefinition<TDocument> SizeLt(Expression<Func<TDocument, object?>> field, int size)
         {
             return SizeLt(new ExpressionFieldDefinition<TDocument>(field), size);
         }
@@ -1610,7 +1612,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="size">The size.</param>
         /// <returns>A size less than or equal filter.</returns>
-        public FilterDefinition<TDocument> SizeLte(Expression<Func<TDocument, object>> field, int size)
+        public FilterDefinition<TDocument> SizeLte(Expression<Func<TDocument, object?>> field, int size)
         {
             return SizeLte(new ExpressionFieldDefinition<TDocument>(field), size);
         }
@@ -1643,9 +1645,9 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>An in filter.</returns>
-        public FilterDefinition<TDocument> StringIn(Expression<Func<TDocument, string>> field, IEnumerable<StringOrRegularExpression> values)
+        public FilterDefinition<TDocument> StringIn(Expression<Func<TDocument, string?>> field, IEnumerable<StringOrRegularExpression> values)
         {
-            return new StringFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, string>(field), "$in", values);
+            return new StringFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, string>(field!), "$in", values); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -1654,7 +1656,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>An in filter.</returns>
-        public FilterDefinition<TDocument> StringIn(Expression<Func<TDocument, string>> field, params StringOrRegularExpression[] values)
+        public FilterDefinition<TDocument> StringIn(Expression<Func<TDocument, string?>> field, params StringOrRegularExpression[] values)
         {
             return StringIn(field, (IEnumerable<StringOrRegularExpression>)values);
         }
@@ -1687,9 +1689,9 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>A not in filter.</returns>
-        public FilterDefinition<TDocument> StringNin(Expression<Func<TDocument, string>> field, IEnumerable<StringOrRegularExpression> values)
+        public FilterDefinition<TDocument> StringNin(Expression<Func<TDocument, string?>> field, IEnumerable<StringOrRegularExpression> values)
         {
-            return new StringFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, string>(field), "$nin", values);
+            return new StringFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, string>(field!), "$nin", values); // invariant: the selector is only rendered as a member path (never compiled or evaluated), so the nullability of its result type has no effect
         }
 
         /// <summary>
@@ -1698,7 +1700,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>A not in filter.</returns>
-        public FilterDefinition<TDocument> StringNin(Expression<Func<TDocument, string>> field, params StringOrRegularExpression[] values)
+        public FilterDefinition<TDocument> StringNin(Expression<Func<TDocument, string?>> field, params StringOrRegularExpression[] values)
         {
             return StringNin(field, (IEnumerable<StringOrRegularExpression>)values);
         }
@@ -1709,14 +1711,14 @@ namespace MongoDB.Driver
         /// <param name="search">The search.</param>
         /// <param name="options">The text search options.</param>
         /// <returns>A text filter.</returns>
-        public FilterDefinition<TDocument> Text(string search, TextSearchOptions options = null)
+        public FilterDefinition<TDocument> Text(string search, TextSearchOptions? options = null)
         {
             var document = new BsonDocument
             {
                 { "$search", search },
-                { "$language", () => options.Language, options != null && options.Language != null },
-                { "$caseSensitive", () => options.CaseSensitive.Value, options != null && options.CaseSensitive.HasValue },
-                { "$diacriticSensitive", () => options.DiacriticSensitive.Value, options != null && options.DiacriticSensitive.HasValue }
+                { "$language", () => options!.Language!, options != null && options.Language != null }, // invariant: BsonDocument.Add calls the factory only when the condition (options and options.Language non-null) is true
+                { "$caseSensitive", () => options!.CaseSensitive!.Value, options != null && options.CaseSensitive.HasValue }, // invariant: BsonDocument.Add calls the factory only when the condition (options non-null, CaseSensitive.HasValue) is true
+                { "$diacriticSensitive", () => options!.DiacriticSensitive!.Value, options != null && options.DiacriticSensitive.HasValue } // invariant: BsonDocument.Add calls the factory only when the condition (options non-null, DiacriticSensitive.HasValue) is true
             };
             return new BsonDocumentFilterDefinition<TDocument>(new BsonDocument("$text", document));
         }
@@ -1727,7 +1729,7 @@ namespace MongoDB.Driver
         /// <param name="search">The search.</param>
         /// <param name="language">The language.</param>
         /// <returns>A text filter.</returns>
-        public FilterDefinition<TDocument> Text(string search, string language)
+        public FilterDefinition<TDocument> Text(string search, string? language)
         {
             var options = new TextSearchOptions { Language = language };
             return Text(search, options);
@@ -1761,7 +1763,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="type">The type.</param>
         /// <returns>A type filter.</returns>
-        public FilterDefinition<TDocument> Type(Expression<Func<TDocument, object>> field, BsonType type)
+        public FilterDefinition<TDocument> Type(Expression<Func<TDocument, object?>> field, BsonType type)
         {
             return Type(new ExpressionFieldDefinition<TDocument>(field), type);
         }
@@ -1771,7 +1773,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="type">The type.</param>
         /// <returns>A type filter.</returns>
-        public FilterDefinition<TDocument> Type(Expression<Func<TDocument, object>> field, string type)
+        public FilterDefinition<TDocument> Type(Expression<Func<TDocument, object?>> field, string type)
         {
             return Type(new ExpressionFieldDefinition<TDocument>(field), type);
         }
@@ -1866,7 +1868,7 @@ namespace MongoDB.Driver
                     if (!IsOperatorDocument(existingClauseValue) ||
                         !IsOperatorDocument(clauseValue) ||
                         clauseValue.Names.Any(op => existingClauseValue.Contains(op)) ||
-                        __operatorsThatCannotBeCombined.Contains(clauseOperator))
+                        __operatorsThatCannotBeCombined.Contains(clauseOperator!)) // invariant: evaluated only after IsOperatorDocument(clauseValue) returned true, so clauseValue has an element and clauseOperator is its name
                     {
                         PromoteFilterToDollarForm(document, clause);
                     }
@@ -1928,7 +1930,7 @@ namespace MongoDB.Driver
             if (renderedField.FieldSerializer != null)
             {
                 var arraySerializer = renderedField.FieldSerializer as IBsonArraySerializer;
-                BsonSerializationInfo itemSerializationInfo;
+                BsonSerializationInfo? itemSerializationInfo;
                 if (arraySerializer == null || !arraySerializer.TryGetItemSerializationInfo(out itemSerializationInfo))
                 {
                     var message = string.Format("The serializer for field '{0}' must implement IBsonArraySerializer and provide item serialization info.", renderedField.FieldName);
@@ -1965,7 +1967,7 @@ namespace MongoDB.Driver
 
     internal sealed class ElementMatchFilterDefinition<TDocument, TItem> : FilterDefinition<TDocument>
     {
-        private readonly FieldDefinition<TDocument> _field;
+        private readonly FieldDefinition<TDocument>? _field;
         private readonly FilterDefinition<TItem> _filter;
 
         public ElementMatchFilterDefinition(FilterDefinition<TItem> filter)
@@ -1987,8 +1989,8 @@ namespace MongoDB.Driver
 
         public override BsonDocument Render(RenderArgs<TDocument> args)
         {
-            string fieldName = null;
-            IBsonSerializer enumerableSerializer;
+            string? fieldName = null;
+            IBsonSerializer? enumerableSerializer;
 
             if (_field == null)
             {
@@ -2005,7 +2007,7 @@ namespace MongoDB.Driver
             if (enumerableSerializer != null)
             {
                 var arraySerializer = enumerableSerializer as IBsonArraySerializer;
-                BsonSerializationInfo itemSerializationInfo;
+                BsonSerializationInfo? itemSerializationInfo;
                 if (arraySerializer == null || !arraySerializer.TryGetItemSerializationInfo(out itemSerializationInfo))
                 {
                     var message = fieldName == null ?
@@ -2223,9 +2225,9 @@ namespace MongoDB.Driver
     internal sealed class DocumentOfTypeFilterDefinition<TDocument, TDerived> : FilterDefinition<TDocument>
         where TDerived : TDocument
     {
-        private readonly FilterDefinition<TDerived> _derivedDocumentFilter;
+        private readonly FilterDefinition<TDerived>? _derivedDocumentFilter;
 
-        public DocumentOfTypeFilterDefinition(FilterDefinition<TDerived> derivedDocumentFilter = null)
+        public DocumentOfTypeFilterDefinition(FilterDefinition<TDerived>? derivedDocumentFilter = null)
         {
             _derivedDocumentFilter = derivedDocumentFilter; // can be null
         }
@@ -2277,10 +2279,10 @@ namespace MongoDB.Driver
     internal sealed class FieldOfTypeFilterDefinition<TDocument, TField, TDerived> : FilterDefinition<TDocument>
         where TDerived : TField
     {
-        private readonly FilterDefinition<TDerived> _derivedFieldFilter;
+        private readonly FilterDefinition<TDerived>? _derivedFieldFilter;
         private readonly FieldDefinition<TDocument, TField> _field;
 
-        public FieldOfTypeFilterDefinition(FieldDefinition<TDocument, TField> field, FilterDefinition<TDerived> derivedFieldFilter = null)
+        public FieldOfTypeFilterDefinition(FieldDefinition<TDocument, TField> field, FilterDefinition<TDerived>? derivedFieldFilter = null)
         {
             _field = Ensure.IsNotNull(field, nameof(field));
             _derivedFieldFilter = derivedFieldFilter; // can be null
@@ -2299,7 +2301,7 @@ namespace MongoDB.Driver
             }
             else
             {
-                var discriminatorConvention = renderedField.FieldSerializer.GetDiscriminatorConvention();
+                var discriminatorConvention = renderedField.FieldSerializer!.GetDiscriminatorConvention(); // invariant: a field (expression or string) that resolves to a member whose serializer is an IBsonSerializer<TField> renders that serializer; exception: an unresolvable string field (for example on a BsonDocument document) or a member serializer for another type renders null, and GetDiscriminatorConvention throws NullReferenceException as before
                 if (discriminatorConvention == null)
                 {
                     var message = string.Format("OfType requires a discriminator convention for type: {0}.", BsonUtils.GetFriendlyTypeName(typeof(TField)));
@@ -2566,7 +2568,7 @@ namespace MongoDB.Driver
             if (renderedField.FieldSerializer != null)
             {
                 var arraySerializer = renderedField.FieldSerializer as IBsonArraySerializer;
-                BsonSerializationInfo itemSerializationInfo;
+                BsonSerializationInfo? itemSerializationInfo;
                 if (arraySerializer == null || !arraySerializer.TryGetItemSerializationInfo(out itemSerializationInfo))
                 {
                     var message = string.Format("The serializer for field '{0}' must implement IBsonArraySerializer and provide item serialization info.", renderedField.FieldName);
@@ -2615,7 +2617,7 @@ namespace MongoDB.Driver
             if (renderedField.FieldSerializer != null)
             {
                 var arraySerializer = renderedField.FieldSerializer as IBsonArraySerializer;
-                BsonSerializationInfo itemSerializationInfo;
+                BsonSerializationInfo? itemSerializationInfo;
                 if (arraySerializer == null || !arraySerializer.TryGetItemSerializationInfo(out itemSerializationInfo))
                 {
                     var message = string.Format("The serializer for field '{0}' must implement IBsonArraySerializer and provide item serialization info.", renderedField.FieldName);
@@ -2704,11 +2706,11 @@ namespace MongoDB.Driver
                 {
                     if (value?.Type == typeof(BsonRegularExpression))
                     {
-                        regularExpressionSerializer.Serialize(context, value.RegularExpression);
+                        regularExpressionSerializer.Serialize(context, value.RegularExpression!); // invariant: none (deliberate, unchanged): a null regular expression still reaches the serializer, which throws BsonSerializationException as before
                     }
                     else
                     {
-                        stringSerializer.Serialize(context, value?.String);
+                        stringSerializer.Serialize(context, (value?.String)!); // invariant: none (deliberate, unchanged): a null element or a null string still throws ArgumentNullException("value") from the BsonString conversion as before (the LINQ StringIn/StringNin translator renders BSON null; decision U4)
                     }
                 }
                 bsonWriter.WriteEndArray();
