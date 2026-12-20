@@ -1238,6 +1238,59 @@ namespace MongoDB.Driver.Tests
 
         private static bool IsEnumerable(Type type) => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IEnumerable<>);
 
+        // Walks the nested type arguments and array elements of every public parameter and return declared on the type
+        // (AssertTypedSweep covers the top level): every nested node that is neither a value type nor a bare type
+        // parameter must be NotNull, except the result of an Expression<Func<..., TResult>> selector, which must be
+        // Nullable (decisions U1/U2). This pins, for example, the string type argument of FieldDefinition<TDocument, string>
+        // and the element type of IEnumerable<string>? selector results. Returns the number of NotNull nodes checked.
+        private static int AssertNestedTypeArguments(Type type)
+        {
+            var count = 0;
+
+            void Children(string where, NullabilityInfo node, bool isSelectorFunc)
+            {
+                if (node.ElementType != null)
+                {
+                    Node($"{where}[]", node.ElementType, selectorResult: false, isSelectorFunc: false);
+                }
+
+                var isExpression = node.Type.IsGenericType && node.Type.GetGenericTypeDefinition() == typeof(Expression<>);
+                var arguments = node.GenericTypeArguments;
+                for (var i = 0; i < arguments.Length; i++)
+                {
+                    var childIsSelectorFunc = isExpression && arguments[i].Type.IsGenericType && arguments[i].Type.GetGenericTypeDefinition() == typeof(Func<,>);
+                    Node($"{where}<{i}>", arguments[i], selectorResult: isSelectorFunc && i == arguments.Length - 1, childIsSelectorFunc);
+                }
+            }
+
+            void Node(string where, NullabilityInfo node, bool selectorResult, bool isSelectorFunc)
+            {
+                if (!node.Type.IsGenericParameter && !node.Type.IsValueType)
+                {
+                    node.ReadState.Should().Be(selectorResult ? NullabilityState.Nullable : NullabilityState.NotNull, where);
+                    if (!selectorResult)
+                    {
+                        count++;
+                    }
+                }
+                Children(where, node, isSelectorFunc);
+            }
+
+            foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                var name = $"{type.Name}.{method.Name}({string.Join(",", method.GetParameters().Select(p => p.ParameterType.Name))})";
+                foreach (var parameter in method.GetParameters())
+                {
+                    Children($"{name}.{parameter.Name}", __context.Create(parameter), isSelectorFunc: false);
+                }
+                if (method.ReturnType != typeof(void))
+                {
+                    Children($"{name}.return", __context.Create(method.ReturnParameter), isSelectorFunc: false);
+                }
+            }
+            return count;
+        }
+
         [Fact]
         public void FilterDefinitionBuilder_state()
         {
@@ -1246,6 +1299,9 @@ namespace MongoDB.Driver.Tests
             AssertObjectSelectors(type).Should().Be(24);
             AssertNullableResultSelectors(type, t => t == typeof(string)).Should().Be(8);
             AssertNullableResultSelectors(type, IsEnumerable).Should().Be(15);
+            // nested type arguments: the string/IEnumerable<string> argument of the typed twins (row 115), the string element of the
+            // IEnumerable<string>? selector results, the Func of every selector and the reference elements of the shells are NotNull
+            AssertNestedTypeArguments(type).Should().Be(NestedFilterCount);
 
             // params/IEnumerable shells are non-null with non-null elements (And/Or render each filter, StringIn/StringNin each value)
             var elementChecks = 0;
@@ -1393,6 +1449,139 @@ namespace MongoDB.Driver.Tests
             Record.Exception(() => stringInWithNullRegularExpression.Render(args)).Should().BeOfType<BsonSerializationException>();
             AssertThrowsArgumentNull("values", () => filter.StringIn("f", (IEnumerable<StringOrRegularExpression>)null));
             AssertThrowsArgumentNull("values", () => filter.AnyStringNin("f", (StringOrRegularExpression[])null));
+        }
+
+        // ---- Task 5: update definition builder ----
+
+        private const int NestedFilterCount = 110; // counted at Task 4 HEAD (76cb27e454), unchanged
+        private const int NestedUpdateExtensionsCount = 23; // 22 selector Funcs + the PullFilter predicate Func
+        private const int NestedUpdateBuilderCount = 25; // the same 23 + the two Combine elements
+
+        [Fact]
+        public void UpdateDefinitionBuilder_state()
+        {
+            var extensions = typeof(UpdateDefinitionExtensions);
+            AssertTypedSweep(extensions,
+                "PushEach(UpdateDefinition`1,FieldDefinition`1,IEnumerable`1,Nullable`1,Nullable`1,SortDefinition`1).sort",
+                "PushEach(UpdateDefinition`1,Expression`1,IEnumerable`1,Nullable`1,Nullable`1,SortDefinition`1).sort");
+            AssertObjectSelectors(extensions).Should().Be(5);
+            AssertNullableResultSelectors(extensions, IsEnumerable).Should().Be(8);
+            AssertNestedTypeArguments(extensions).Should().Be(NestedUpdateExtensionsCount);
+
+            var builder = typeof(UpdateDefinitionBuilder<>);
+            AssertTypedSweep(builder,
+                "PushEach(FieldDefinition`1,IEnumerable`1,Nullable`1,Nullable`1,SortDefinition`1).sort",
+                "PushEach(Expression`1,IEnumerable`1,Nullable`1,Nullable`1,SortDefinition`1).sort");
+            AssertObjectSelectors(builder).Should().Be(5);
+            AssertNullableResultSelectors(builder, IsEnumerable).Should().Be(8);
+            AssertNestedTypeArguments(builder).Should().Be(NestedUpdateBuilderCount);
+            // the Combine shells are non-null with non-null elements (each update is rendered)
+            ElementState(Param(Method(typeof(UpdateDefinitionBuilder<BsonDocument>), "Combine", typeof(UpdateDefinition<BsonDocument>[])), 0)).Should().Be(NullabilityState.NotNull);
+            ElementState(Param(Method(typeof(UpdateDefinitionBuilder<BsonDocument>), "Combine", typeof(IEnumerable<UpdateDefinition<BsonDocument>>)), 0)).Should().Be(NullabilityState.NotNull);
+
+            foreach (var name in new[]
+            {
+                "AddToSetUpdateDefinition`2", "CombinedUpdateDefinition`1", "BitwiseOperatorUpdateDefinition`2", "OperatorUpdateDefinition`1",
+                "OperatorUpdateDefinition`2", "ArrayItemOperatorUpdateDefinition`2", "PullUpdateDefinition`2", "ArrayFieldSerializerHelper"
+            })
+            {
+                AssertTypedSweep(DriverType(name));
+            }
+            AssertTypedSweep(DriverType("PushUpdateDefinition`2"), ".ctor(FieldDefinition`1,IEnumerable`1,Nullable`1,Nullable`1,SortDefinition`1).sort");
+
+            // PullUpdateDefinition stores either a filter or values (one constructor each); PushUpdateDefinition's sort is optional
+            const BindingFlags fieldFlags = BindingFlags.NonPublic | BindingFlags.Instance;
+            var pull = DriverType("PullUpdateDefinition`2");
+            __context.Create(pull.GetField("_filter", fieldFlags)).ReadState.Should().Be(NullabilityState.Nullable);
+            __context.Create(pull.GetField("_values", fieldFlags)).ReadState.Should().Be(NullabilityState.Nullable);
+            __context.Create(pull.GetField("_field", fieldFlags)).ReadState.Should().Be(NullabilityState.NotNull);
+            var push = DriverType("PushUpdateDefinition`2");
+            __context.Create(push.GetField("_sort", fieldFlags)).ReadState.Should().Be(NullabilityState.Nullable);
+            __context.Create(push.GetField("_values", fieldFlags)).ReadState.Should().Be(NullabilityState.NotNull);
+        }
+
+        [Fact]
+        public void UpdateDefinitionBuilder_values_and_selectors_behavior()
+        {
+            var docArgs = DocArgs();
+            var update = Builders<Doc>.Update;
+
+            // value parameters are bare TField/TItem: a null value renders BSON null
+            update.Set(x => x.Name, null).Render(docArgs).Should().Be(BsonDocument.Parse("{ $set : { n : null } }"));
+            Builders<BsonDocument>.Update.Set("n", (string)null).Render(BsonDocumentArgs()).Should().Be(BsonDocument.Parse("{ $set : { n : null } }"));
+            update.SetOnInsert(x => x.Name, "a").Render(docArgs).Should().Be(BsonDocument.Parse("{ $setOnInsert : { n : 'a' } }"));
+            update.Push(x => x.Values, 1).Render(docArgs).Should().Be(BsonDocument.Parse("{ $push : { Values : 1 } }"));
+            update.AddToSet(x => x.Values, 1).Render(docArgs).Should().Be(BsonDocument.Parse("{ $addToSet : { Values : 1 } }"));
+            update.Pull(x => x.Values, 1).Render(docArgs).Should().Be(BsonDocument.Parse("{ $pull : { Values : 1 } }"));
+
+            // the object? selectors (U1) and IEnumerable<TItem>? selectors (U2) render member paths
+            update.Unset(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ $unset : { n : 1 } }"));
+            update.CurrentDate(x => x.Name).Render(docArgs).Should().Be(BsonDocument.Parse("{ $currentDate : { n : true } }"));
+            update.PopFirst(x => x.Values).Render(docArgs).Should().Be(BsonDocument.Parse("{ $pop : { Values : -1 } }"));
+            update.PopLast(x => x.Values).Render(docArgs).Should().Be(BsonDocument.Parse("{ $pop : { Values : 1 } }"));
+            update.Rename(x => x.Name, "m").Render(docArgs).Should().Be(BsonDocument.Parse("{ $rename : { n : 'm' } }"));
+            update.AddToSetEach(x => x.Values, new[] { 1, 2 }).Render(docArgs).Should().Be(BsonDocument.Parse("{ $addToSet : { Values : { $each : [1, 2] } } }"));
+            update.PullAll(x => x.Values, new[] { 1 }).Render(docArgs).Should().Be(BsonDocument.Parse("{ $pullAll : { Values : [1] } }"));
+            update.PullFilter(x => x.Values, v => v > 1).Render(docArgs).Should().Be(BsonDocument.Parse("{ $pull : { Values : { $gt : 1 } } }"));
+
+            // CurrentDate: a null type renders true; an undefined enum value throws immediately
+            var bsonUpdate = Builders<BsonDocument>.Update;
+            var args = BsonDocumentArgs();
+            bsonUpdate.CurrentDate("d", null).Render(args).Should().Be(BsonDocument.Parse("{ $currentDate : { d : true } }"));
+            bsonUpdate.CurrentDate("d", UpdateDefinitionCurrentDateType.Timestamp).Render(args).Should().Be(BsonDocument.Parse("{ $currentDate : { d : { $type : 'timestamp' } } }"));
+            Record.Exception(() => bsonUpdate.CurrentDate("d", (UpdateDefinitionCurrentDateType)5)).Should().BeOfType<InvalidOperationException>();
+            bsonUpdate.BitwiseAnd("a", 1).Render(args).Should().Be(BsonDocument.Parse("{ $bit : { a : { and : 1 } } }"));
+
+            // PushEach: the sort is optional (null by default, null explicitly), slice and position are optional
+            update.PushEach(x => x.Values, new[] { 1, 2 }).Render(docArgs).Should().Be(BsonDocument.Parse("{ $push : { Values : { $each : [1, 2] } } }"));
+            update.PushEach(x => x.Values, new[] { 1 }, sort: null).Render(docArgs).Should().Be(BsonDocument.Parse("{ $push : { Values : { $each : [1] } } }"));
+            update.PushEach(x => x.Values, new[] { 1 }, slice: 3, position: 0, sort: Builders<int>.Sort.Ascending()).Render(docArgs)
+                .Should().Be(BsonDocument.Parse("{ $push : { Values : { $each : [1], $slice : 3, $position : 0, $sort : 1 } } }"));
+
+            // a field without a field serializer falls back to the registry for its items; a non-array serializer throws
+            bsonUpdate.Push("a", 1).Render(args).Should().Be(BsonDocument.Parse("{ $push : { a : 1 } }"));
+            var pushOnString = update.Push("Name", "x");
+            Record.Exception(() => pushOnString.Render(docArgs)).Should().BeOfType<InvalidOperationException>();
+
+            // Rename's new name reaches new BsonDocument(name, value), which rejects null at render
+            var renameToNull = bsonUpdate.Rename("a", null);
+            AssertThrowsArgumentNull("value", () => renameToNull.Render(args));
+
+            // guards: fields and selectors (ExpressionFieldDefinition), values shells, filters, pipeline
+            AssertThrowsArgumentNull("field", () => bsonUpdate.Set((FieldDefinition<BsonDocument, int>)null, 1));
+            AssertThrowsArgumentNull("field", () => bsonUpdate.Unset((FieldDefinition<BsonDocument>)null));
+            AssertThrowsArgumentNull("field", () => bsonUpdate.Push((FieldDefinition<BsonDocument>)null, 1));
+            AssertThrowsArgumentNull("expression", () => update.Set((Expression<Func<Doc, string>>)null, "a"));
+            AssertThrowsArgumentNull("expression", () => update.Unset((Expression<Func<Doc, object>>)null));
+            AssertThrowsArgumentNull("expression", () => update.Push((Expression<Func<Doc, IEnumerable<int>>>)null, 1));
+            AssertThrowsArgumentNull("values", () => bsonUpdate.PushEach("a", (IEnumerable<int>)null));
+            AssertThrowsArgumentNull("values", () => bsonUpdate.AddToSetEach("a", (IEnumerable<int>)null));
+            AssertThrowsArgumentNull("values", () => bsonUpdate.PullAll("a", (IEnumerable<int>)null));
+            AssertThrowsArgumentNull("filter", () => bsonUpdate.PullFilter("a", (FilterDefinition<BsonDocument>)null));
+            AssertThrowsArgumentNull("expression", () => update.PullFilter(x => x.Values, (Expression<Func<int, bool>>)null));
+            AssertThrowsArgumentNull("pipeline", () => bsonUpdate.Pipeline(null));
+        }
+
+        [Fact]
+        public void UpdateDefinitionBuilder_combine_behavior()
+        {
+            var args = BsonDocumentArgs();
+            var update = Builders<BsonDocument>.Update;
+            update.Combine().Render(args).Should().Be(new BsonDocument());
+            update.Combine(Enumerable.Empty<UpdateDefinition<BsonDocument>>()).Render(args).Should().Be(new BsonDocument());
+            update.Set("a", 1).Inc("b", 2).Unset("c").Render(args).Should().Be(BsonDocument.Parse("{ $set : { a : 1 }, $inc : { b : 2 }, $unset : { c : 1 } }"));
+            update.Combine(update.Set("a", 1), update.Set("a", 2)).Render(args).Should().Be(BsonDocument.Parse("{ $set : { a : 2 } }"));
+
+            // a null receiver or element is stored and dereferenced at render
+            var fromNullReceiver = ((UpdateDefinition<BsonDocument>)null).Set("a", 1);
+            Record.Exception(() => fromNullReceiver.Render(args)).Should().BeOfType<NullReferenceException>();
+            var withNullElement = update.Combine(update.Set("a", 1), null);
+            Record.Exception(() => withNullElement.Render(args)).Should().BeOfType<NullReferenceException>();
+
+            AssertThrowsArgumentNull("updates", () => update.Combine((UpdateDefinition<BsonDocument>[])null));
+            AssertThrowsArgumentNull("updates", () => update.Combine((IEnumerable<UpdateDefinition<BsonDocument>>)null));
+            var pipeline = new PipelineStagePipelineDefinition<BsonDocument, BsonDocument>(new IPipelineStageDefinition[] { new BsonDocumentPipelineStageDefinition<BsonDocument, BsonDocument>(BsonDocument.Parse("{ $set : { a : 1 } }")) });
+            Record.Exception(() => update.Combine(update.Pipeline(pipeline), update.Set("b", 1))).Should().BeOfType<InvalidOperationException>();
         }
     }
 }

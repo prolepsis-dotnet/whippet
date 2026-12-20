@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -57,7 +59,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> AddToSet<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
+        public static UpdateDefinition<TDocument> AddToSet<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>?>> field, TItem value)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.AddToSet<TItem>(field, value));
@@ -91,7 +93,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> AddToSetEach<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>>> field, IEnumerable<TItem> values)
+        public static UpdateDefinition<TDocument> AddToSetEach<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>?>> field, IEnumerable<TItem> values)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.AddToSetEach<TItem>(field, values));
@@ -225,7 +227,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> CurrentDate<TDocument>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, object>> field, UpdateDefinitionCurrentDateType? type = null)
+        public static UpdateDefinition<TDocument> CurrentDate<TDocument>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, object?>> field, UpdateDefinitionCurrentDateType? type = null)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.CurrentDate(field, type));
@@ -391,7 +393,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> PopFirst<TDocument>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, object>> field)
+        public static UpdateDefinition<TDocument> PopFirst<TDocument>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.PopFirst(field));
@@ -421,7 +423,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> PopLast<TDocument>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, object>> field)
+        public static UpdateDefinition<TDocument> PopLast<TDocument>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.PopLast(field));
@@ -455,7 +457,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> Pull<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
+        public static UpdateDefinition<TDocument> Pull<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>?>> field, TItem value)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.Pull(field, value));
@@ -489,7 +491,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> PullAll<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>>> field, IEnumerable<TItem> values)
+        public static UpdateDefinition<TDocument> PullAll<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>?>> field, IEnumerable<TItem> values)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.PullAll(field, values));
@@ -523,7 +525,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> PullFilter<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>>> field, FilterDefinition<TItem> filter)
+        public static UpdateDefinition<TDocument> PullFilter<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>?>> field, FilterDefinition<TItem> filter)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.PullFilter(field, filter));
@@ -540,7 +542,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> PullFilter<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>>> field, Expression<Func<TItem, bool>> filter)
+        public static UpdateDefinition<TDocument> PullFilter<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>?>> field, Expression<Func<TItem, bool>> filter)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.PullFilter(field, filter));
@@ -574,7 +576,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> Push<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
+        public static UpdateDefinition<TDocument> Push<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>?>> field, TItem value)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.Push(field, value));
@@ -594,7 +596,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> PushEach<TDocument, TItem>(this UpdateDefinition<TDocument> update, FieldDefinition<TDocument> field, IEnumerable<TItem> values, int? slice = null, int? position = null, SortDefinition<TItem> sort = null)
+        public static UpdateDefinition<TDocument> PushEach<TDocument, TItem>(this UpdateDefinition<TDocument> update, FieldDefinition<TDocument> field, IEnumerable<TItem> values, int? slice = null, int? position = null, SortDefinition<TItem>? sort = null)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.PushEach(field, values, slice, position, sort));
@@ -614,7 +616,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> PushEach<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>>> field, IEnumerable<TItem> values, int? slice = null, int? position = null, SortDefinition<TItem> sort = null)
+        public static UpdateDefinition<TDocument> PushEach<TDocument, TItem>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, IEnumerable<TItem>?>> field, IEnumerable<TItem> values, int? slice = null, int? position = null, SortDefinition<TItem>? sort = null)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.PushEach(field, values, slice, position, sort));
@@ -646,7 +648,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> Rename<TDocument>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, object>> field, string newName)
+        public static UpdateDefinition<TDocument> Rename<TDocument>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, object?>> field, string newName)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.Rename(field, newName));
@@ -744,7 +746,7 @@ namespace MongoDB.Driver
         /// <returns>
         /// A combined update.
         /// </returns>
-        public static UpdateDefinition<TDocument> Unset<TDocument>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, object>> field)
+        public static UpdateDefinition<TDocument> Unset<TDocument>(this UpdateDefinition<TDocument> update, Expression<Func<TDocument, object?>> field)
         {
             var builder = Builders<TDocument>.Update;
             return builder.Combine(update, builder.Unset(field));
@@ -791,7 +793,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>An add to set operator.</returns>
-        public UpdateDefinition<TDocument> AddToSet<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
+        public UpdateDefinition<TDocument> AddToSet<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, TItem value)
         {
             return AddToSet<TItem>(new ExpressionFieldDefinition<TDocument>(field), value);
         }
@@ -815,7 +817,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>An add to set operator.</returns>
-        public UpdateDefinition<TDocument> AddToSetEach<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, IEnumerable<TItem> values)
+        public UpdateDefinition<TDocument> AddToSetEach<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, IEnumerable<TItem> values)
         {
             return AddToSetEach(new ExpressionFieldDefinition<TDocument>(field), values);
         }
@@ -949,7 +951,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="type">The type.</param>
         /// <returns>A current date operator.</returns>
-        public UpdateDefinition<TDocument> CurrentDate(Expression<Func<TDocument, object>> field, UpdateDefinitionCurrentDateType? type = null)
+        public UpdateDefinition<TDocument> CurrentDate(Expression<Func<TDocument, object?>> field, UpdateDefinitionCurrentDateType? type = null)
         {
             return CurrentDate(new ExpressionFieldDefinition<TDocument>(field), type);
         }
@@ -1075,7 +1077,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The field.</param>
         /// <returns>A pop first operator.</returns>
-        public UpdateDefinition<TDocument> PopFirst(Expression<Func<TDocument, object>> field)
+        public UpdateDefinition<TDocument> PopFirst(Expression<Func<TDocument, object?>> field)
         {
             return PopFirst(new ExpressionFieldDefinition<TDocument>(field));
         }
@@ -1095,7 +1097,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The field.</param>
         /// <returns>A pop last operator.</returns>
-        public UpdateDefinition<TDocument> PopLast(Expression<Func<TDocument, object>> field)
+        public UpdateDefinition<TDocument> PopLast(Expression<Func<TDocument, object?>> field)
         {
             return PopLast(new ExpressionFieldDefinition<TDocument>(field));
         }
@@ -1119,7 +1121,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>A pull operator.</returns>
-        public UpdateDefinition<TDocument> Pull<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
+        public UpdateDefinition<TDocument> Pull<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, TItem value)
         {
             return Pull<TItem>(new ExpressionFieldDefinition<TDocument>(field), value);
         }
@@ -1143,7 +1145,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="values">The values.</param>
         /// <returns>A pull operator.</returns>
-        public UpdateDefinition<TDocument> PullAll<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, IEnumerable<TItem> values)
+        public UpdateDefinition<TDocument> PullAll<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, IEnumerable<TItem> values)
         {
             return PullAll(new ExpressionFieldDefinition<TDocument>(field), values);
         }
@@ -1167,7 +1169,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="filter">The filter.</param>
         /// <returns>A pull operator.</returns>
-        public UpdateDefinition<TDocument> PullFilter<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, FilterDefinition<TItem> filter)
+        public UpdateDefinition<TDocument> PullFilter<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, FilterDefinition<TItem> filter)
         {
             return PullFilter(new ExpressionFieldDefinition<TDocument>(field), filter);
         }
@@ -1179,7 +1181,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="filter">The filter.</param>
         /// <returns>A pull operator.</returns>
-        public UpdateDefinition<TDocument> PullFilter<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, Expression<Func<TItem, bool>> filter)
+        public UpdateDefinition<TDocument> PullFilter<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, Expression<Func<TItem, bool>> filter)
         {
             return PullFilter(new ExpressionFieldDefinition<TDocument>(field), new ExpressionFilterDefinition<TItem>(filter));
         }
@@ -1203,7 +1205,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="value">The value.</param>
         /// <returns>A push operator.</returns>
-        public UpdateDefinition<TDocument> Push<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
+        public UpdateDefinition<TDocument> Push<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, TItem value)
         {
             return Push(new ExpressionFieldDefinition<TDocument>(field), value);
         }
@@ -1218,7 +1220,7 @@ namespace MongoDB.Driver
         /// <param name="position">The position.</param>
         /// <param name="sort">The sort.</param>
         /// <returns>A push operator.</returns>
-        public UpdateDefinition<TDocument> PushEach<TItem>(FieldDefinition<TDocument> field, IEnumerable<TItem> values, int? slice = null, int? position = null, SortDefinition<TItem> sort = null)
+        public UpdateDefinition<TDocument> PushEach<TItem>(FieldDefinition<TDocument> field, IEnumerable<TItem> values, int? slice = null, int? position = null, SortDefinition<TItem>? sort = null)
         {
             return new PushUpdateDefinition<TDocument, TItem>(field, values, slice, position, sort);
         }
@@ -1233,7 +1235,7 @@ namespace MongoDB.Driver
         /// <param name="position">The position.</param>
         /// <param name="sort">The sort.</param>
         /// <returns>A push operator.</returns>
-        public UpdateDefinition<TDocument> PushEach<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, IEnumerable<TItem> values, int? slice = null, int? position = null, SortDefinition<TItem> sort = null)
+        public UpdateDefinition<TDocument> PushEach<TItem>(Expression<Func<TDocument, IEnumerable<TItem>?>> field, IEnumerable<TItem> values, int? slice = null, int? position = null, SortDefinition<TItem>? sort = null)
         {
             return PushEach(new ExpressionFieldDefinition<TDocument>(field), values, slice, position, sort);
         }
@@ -1255,7 +1257,7 @@ namespace MongoDB.Driver
         /// <param name="field">The field.</param>
         /// <param name="newName">The new name.</param>
         /// <returns>A field rename operator.</returns>
-        public UpdateDefinition<TDocument> Rename(Expression<Func<TDocument, object>> field, string newName)
+        public UpdateDefinition<TDocument> Rename(Expression<Func<TDocument, object?>> field, string newName)
         {
             return Rename(new ExpressionFieldDefinition<TDocument>(field), newName);
         }
@@ -1323,7 +1325,7 @@ namespace MongoDB.Driver
         /// </summary>
         /// <param name="field">The field.</param>
         /// <returns>An unset operator.</returns>
-        public UpdateDefinition<TDocument> Unset(Expression<Func<TDocument, object>> field)
+        public UpdateDefinition<TDocument> Unset(Expression<Func<TDocument, object?>> field)
         {
             return Unset(new ExpressionFieldDefinition<TDocument>(field));
         }
@@ -1390,7 +1392,7 @@ namespace MongoDB.Driver
 
                 foreach (var element in renderedUpdate.Elements)
                 {
-                    BsonValue currentOperatorValue;
+                    BsonValue? currentOperatorValue;
                     if (document.TryGetValue(element.Name, out currentOperatorValue))
                     {
                         // last one wins
@@ -1544,8 +1546,8 @@ namespace MongoDB.Driver
     internal sealed class PullUpdateDefinition<TDocument, TItem> : UpdateDefinition<TDocument>
     {
         private readonly FieldDefinition<TDocument> _field;
-        private readonly FilterDefinition<TItem> _filter;
-        private readonly List<TItem> _values;
+        private readonly FilterDefinition<TItem>? _filter;
+        private readonly List<TItem>? _values;
 
         public PullUpdateDefinition(FieldDefinition<TDocument> field, FilterDefinition<TItem> filter)
         {
@@ -1581,7 +1583,7 @@ namespace MongoDB.Driver
                     bsonWriter.WriteStartDocument();
                     bsonWriter.WriteName(renderedField.FieldName);
                     bsonWriter.WriteStartArray();
-                    foreach (var value in _values)
+                    foreach (var value in _values!) // invariant: each constructor assigns exactly one of _filter and _values (both guarded), so with _filter null the values constructor ran and _values is non-null
                     {
                         itemSerializer.Serialize(context, value);
                     }
@@ -1599,10 +1601,10 @@ namespace MongoDB.Driver
         private readonly FieldDefinition<TDocument> _field;
         private readonly int? _position;
         private readonly int? _slice;
-        private readonly SortDefinition<TItem> _sort;
+        private readonly SortDefinition<TItem>? _sort;
         private readonly List<TItem> _values;
 
-        public PushUpdateDefinition(FieldDefinition<TDocument> field, IEnumerable<TItem> values, int? slice = null, int? position = null, SortDefinition<TItem> sort = null)
+        public PushUpdateDefinition(FieldDefinition<TDocument> field, IEnumerable<TItem> values, int? slice = null, int? position = null, SortDefinition<TItem>? sort = null)
         {
             _field = Ensure.IsNotNull(field, nameof(field));
             _values = Ensure.IsNotNull(values, nameof(values)).ToList();
