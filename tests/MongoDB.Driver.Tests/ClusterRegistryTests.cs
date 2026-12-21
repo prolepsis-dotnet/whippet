@@ -21,16 +21,16 @@ using System.Security.Authentication;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Compression;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.TestHelpers.Logging;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Compression;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     public class ClusterRegistryTests : LoggableTestClass
     {

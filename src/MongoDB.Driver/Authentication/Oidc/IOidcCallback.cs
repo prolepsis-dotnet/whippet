@@ -17,7 +17,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Whippet.Authentication.Oidc
 {
     /// <summary>
     /// Represents OIDC callback request.

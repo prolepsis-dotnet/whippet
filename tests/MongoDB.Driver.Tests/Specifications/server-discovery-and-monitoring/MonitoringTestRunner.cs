@@ -21,20 +21,20 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.TestHelpers;
-using MongoDB.Driver.Core.TestHelpers.Logging;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Core.TestHelpers;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring
+namespace MongoDB.Whippet.Tests.Specifications.server_discovery_and_monitoring
 {
     [Trait("Category", "SDAM")]
     public class MonitoringTestRunner : LoggableTestClass
@@ -354,7 +354,7 @@ namespace MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring
         // nested types
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
-            protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring.tests.monitoring.";
+            protected override string PathPrefix => "MongoDB.Whippet.Tests.Specifications.server_discovery_and_monitoring.tests.monitoring.";
 
             protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)
             {

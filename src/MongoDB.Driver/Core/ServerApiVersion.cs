@@ -14,10 +14,10 @@
 */
 
 using System;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents a server API version.

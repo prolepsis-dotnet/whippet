@@ -22,21 +22,21 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Authentication;
-using MongoDB.Driver.Authentication.Oidc;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Clusters.ServerSelectors;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.TestHelpers;
-using MongoDB.Driver.Core.TestHelpers.Logging;
+using MongoDB.Whippet.Authentication;
+using MongoDB.Whippet.Authentication.Oidc;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Clusters.ServerSelectors;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Core.TestHelpers;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests.Specifications.auth
+namespace MongoDB.Whippet.Tests.Specifications.auth
 {
     [Trait("Category", "Integration")]
     [Trait("Category", "Authentication")]

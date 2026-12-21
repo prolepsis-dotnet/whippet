@@ -18,9 +18,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     internal sealed class AsyncCursorEnumerator<TDocument> : IEnumerator<TDocument>, IAsyncEnumerator<TDocument>
     {

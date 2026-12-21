@@ -16,14 +16,14 @@
 using System;
 using System.Linq;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Encryption;
-using MongoDB.Driver.Tests;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Encryption;
+using MongoDB.Whippet.Tests;
 using Xunit.Sdk;
-using ClusterTypeEnum = MongoDB.Driver.Core.Clusters.ClusterType;
+using ClusterTypeEnum = MongoDB.Whippet.Core.Clusters.ClusterType;
 
-namespace MongoDB.Driver.Core.TestHelpers.XunitExtensions
+namespace MongoDB.Whippet.Core.TestHelpers.XunitExtensions
 {
     public class RequireServer
     {

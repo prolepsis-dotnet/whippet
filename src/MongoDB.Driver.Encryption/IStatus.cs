@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// Interface for checking the status of the various libmongocrypt options.

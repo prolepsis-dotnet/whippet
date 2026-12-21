@@ -19,15 +19,15 @@ using System.Linq;
 using System.Threading;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Operations;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Operations;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     [Trait("Category", "Integration")]
     public class MongoClientTests

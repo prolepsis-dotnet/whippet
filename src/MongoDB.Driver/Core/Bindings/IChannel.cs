@@ -19,12 +19,12 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.WireProtocol;
-using MongoDB.Driver.Core.WireProtocol.Messages;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.WireProtocol;
+using MongoDB.Whippet.Core.WireProtocol.Messages;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     internal interface IChannel : IDisposable
     {

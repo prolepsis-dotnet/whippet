@@ -17,10 +17,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests.Core.Misc
+namespace MongoDB.Whippet.Core.Tests.Core.Misc
 {
     public class FisherYatesShuffleTests
     {

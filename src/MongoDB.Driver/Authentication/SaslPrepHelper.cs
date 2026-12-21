@@ -34,7 +34,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Whippet.Authentication
 {
     /// <summary>
     /// Utility class for Sasl string preparation.

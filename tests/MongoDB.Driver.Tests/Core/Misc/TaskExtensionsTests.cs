@@ -23,7 +23,7 @@ using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     public class TaskExtensionsTests
     {

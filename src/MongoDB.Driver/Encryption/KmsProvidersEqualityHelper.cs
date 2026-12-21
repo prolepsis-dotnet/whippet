@@ -15,9 +15,9 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using MongoDB.Driver.Core;
+using MongoDB.Whippet.Core;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     internal static class KmsProvidersEqualityHelper
     {

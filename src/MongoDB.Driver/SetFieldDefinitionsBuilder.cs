@@ -17,7 +17,7 @@ using System;
 using System.Linq;
 using System.Linq.Expressions;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// A builder for SetFieldDefinitions.

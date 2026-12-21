@@ -16,9 +16,9 @@
 using System;
 using System.Text.RegularExpressions;
 using MongoDB.Bson.IO;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// The address of a MongoDB server.

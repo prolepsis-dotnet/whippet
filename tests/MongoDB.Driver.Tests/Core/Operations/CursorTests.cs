@@ -15,11 +15,11 @@
 
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Bindings;
+using MongoDB.Whippet.Core.Bindings;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     public class CursorTests
     {

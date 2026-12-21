@@ -17,14 +17,14 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Operations;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Operations;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     public class OperationExecutorTests
     {

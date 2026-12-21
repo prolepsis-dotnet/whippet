@@ -15,9 +15,9 @@
 
 using System.Threading;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.WireProtocol;
+using MongoDB.Whippet.Core.WireProtocol;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     internal class NoopBinaryDocumentFieldCryptor : IBinaryDocumentFieldDecryptor, IBinaryCommandFieldEncryptor
     {

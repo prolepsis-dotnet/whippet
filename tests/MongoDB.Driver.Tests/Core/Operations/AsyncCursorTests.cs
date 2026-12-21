@@ -26,20 +26,20 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Bson.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.TestHelpers;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.WireProtocol;
-using MongoDB.Driver.Core.WireProtocol.Messages;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Core.TestHelpers;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Core.WireProtocol;
+using MongoDB.Whippet.Core.WireProtocol.Messages;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     public class AsyncCursorTests
     {

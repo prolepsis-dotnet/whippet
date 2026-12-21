@@ -16,10 +16,10 @@
 using System;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Filters;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Ast.Filters
 {
     public class AstImpliedOperationFilterOperationTests
     {

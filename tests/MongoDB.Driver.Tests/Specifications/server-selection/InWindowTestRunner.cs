@@ -21,18 +21,18 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Clusters.ServerSelectors;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.TestHelpers.Logging;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Clusters.ServerSelectors;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
 using Moq;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests.Specifications.server_selection
+namespace MongoDB.Whippet.Tests.Specifications.server_selection
 {
     public sealed class InWindowTestRunner : LoggableTestClass
     {
@@ -154,7 +154,7 @@ namespace MongoDB.Driver.Tests.Specifications.server_selection
         {
             protected override string[] PathPrefixes => new[]
             {
-                "MongoDB.Driver.Tests.Specifications.server_selection.tests.in_window.",
+                "MongoDB.Whippet.Tests.Specifications.server_selection.tests.in_window.",
             };
 
             protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)

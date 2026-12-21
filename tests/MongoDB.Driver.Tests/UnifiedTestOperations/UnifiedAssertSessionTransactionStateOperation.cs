@@ -16,9 +16,9 @@
 using System;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Bindings;
+using MongoDB.Whippet.Core.Bindings;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
     public class UnifiedAssertSessionTransactionStateOperation : IUnifiedSpecialTestOperation
     {

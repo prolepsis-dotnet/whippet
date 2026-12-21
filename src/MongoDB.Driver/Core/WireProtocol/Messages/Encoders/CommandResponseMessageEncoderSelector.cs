@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders
+namespace MongoDB.Whippet.Core.WireProtocol.Messages.Encoders
 {
     internal sealed class CommandResponseMessageEncoderSelector : IMessageEncoderSelector
     {

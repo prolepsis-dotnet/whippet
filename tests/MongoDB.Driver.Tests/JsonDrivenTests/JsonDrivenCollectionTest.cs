@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     public abstract class JsonDrivenCollectionTest : JsonDrivenCommandTest
     {

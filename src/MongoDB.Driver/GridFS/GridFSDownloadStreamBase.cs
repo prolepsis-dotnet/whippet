@@ -17,9 +17,9 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Bindings;
+using MongoDB.Whippet.Core.Bindings;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Whippet.GridFS
 {
     internal abstract class GridFSDownloadStreamBase<TFileId> : GridFSDownloadStream<TFileId>
     {

@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Whippet.Search
 {
     /// <summary>
     /// Object that specifies the boundaries for a range query.

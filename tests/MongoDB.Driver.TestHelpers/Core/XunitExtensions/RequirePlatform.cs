@@ -17,7 +17,7 @@ using System;
 using System.Linq;
 using Xunit.Sdk;
 
-namespace MongoDB.Driver.TestHelpers
+namespace MongoDB.Whippet.TestHelpers
 {
     public enum SupportedTargetFramework
     {

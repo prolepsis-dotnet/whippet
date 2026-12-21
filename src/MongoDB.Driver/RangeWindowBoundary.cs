@@ -19,10 +19,10 @@ using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents a boundary for a range window in SetWindowFields.

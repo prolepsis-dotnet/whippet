@@ -16,14 +16,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.TestHelpers;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira;
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira;
 
 public class CSharp5532Tests : LinqIntegrationTest<CSharp5532Tests.ClassFixture>
 {

@@ -21,11 +21,11 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Tests;
+using MongoDB.Whippet.Tests;
 using Xunit;
-using MongoDB.Driver.GridFS;
+using MongoDB.Whippet.GridFS;
 
-namespace MongoDB.Driver.Tests.GridFS
+namespace MongoDB.Whippet.Tests.GridFS
 {
     [Trait("Category", "Integration")]
     public class GridFSUploadStreamTests

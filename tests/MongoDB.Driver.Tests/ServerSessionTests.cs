@@ -20,7 +20,7 @@ using MongoDB.Bson;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     public class ServerSessionTests
     {

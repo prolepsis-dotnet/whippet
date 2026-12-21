@@ -18,17 +18,17 @@ using System.Security;
 using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Authentication;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Authentication;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication
+namespace MongoDB.Whippet.Tests.Authentication
 {
     public class AuthenticationHelperTests
     {

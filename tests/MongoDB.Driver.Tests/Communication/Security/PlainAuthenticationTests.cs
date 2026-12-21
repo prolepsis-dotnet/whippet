@@ -17,10 +17,10 @@ using System;
 using System.Linq;
 using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver;
+using MongoDB.Whippet;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Communication.Security
+namespace MongoDB.Whippet.Tests.Communication.Security
 {
     [Trait("Category", "Authentication")]
     [Trait("Category", "PlainMechanism")]

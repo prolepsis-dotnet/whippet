@@ -14,12 +14,12 @@
 */
 
 using Microsoft.Extensions.Logging;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Servers;
-using static MongoDB.Driver.Core.Logging.StructuredLogTemplateProviders;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Servers;
+using static MongoDB.Whippet.Core.Logging.StructuredLogTemplateProviders;
 
-namespace MongoDB.Driver.Core.Logging
+namespace MongoDB.Whippet.Core.Logging
 {
     internal static class LoggerExtensions
     {

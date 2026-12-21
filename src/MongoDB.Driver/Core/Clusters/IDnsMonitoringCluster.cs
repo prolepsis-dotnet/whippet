@@ -17,7 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Whippet.Core.Clusters
 {
     internal interface IDnsMonitoringCluster
     {

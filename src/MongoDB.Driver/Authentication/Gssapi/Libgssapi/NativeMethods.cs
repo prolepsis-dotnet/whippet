@@ -16,7 +16,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
+namespace MongoDB.Whippet.Authentication.Gssapi.Libgssapi
 {
     internal static class NativeMethods
     {

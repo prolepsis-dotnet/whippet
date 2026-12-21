@@ -16,11 +16,11 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     internal sealed class RetryableReadContext : IDisposable
     {

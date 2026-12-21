@@ -15,7 +15,7 @@
 
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Serializers
 {
     internal interface IWrappedEnumerableSerializer
     {

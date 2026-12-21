@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Change stream FullDocument option.

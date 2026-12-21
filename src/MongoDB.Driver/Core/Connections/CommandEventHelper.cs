@@ -21,15 +21,15 @@ using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Logging;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.WireProtocol.Messages;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Logging;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.WireProtocol.Messages;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Whippet.Core.Connections
 {
     internal class CommandEventHelper
     {

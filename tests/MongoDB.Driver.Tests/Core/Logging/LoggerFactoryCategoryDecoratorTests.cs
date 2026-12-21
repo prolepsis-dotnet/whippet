@@ -14,30 +14,30 @@
 */
 
 using Microsoft.Extensions.Logging;
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Configuration;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Logging
+namespace MongoDB.Whippet.Core.Logging
 {
     public class LoggerFactoryCategoryDecoratorTests
     {
         [Theory]
-        [InlineData("MongoDB.Driver.Core.Logging.LogCategories.Command", "MongoDB.Command")]
-        [InlineData("MongoDB.Driver.Core.Logging.LogCategories.NewCategory", "MongoDB.NewCategory")]
+        [InlineData("MongoDB.Whippet.Core.Logging.LogCategories.Command", "MongoDB.Command")]
+        [InlineData("MongoDB.Whippet.Core.Logging.LogCategories.NewCategory", "MongoDB.NewCategory")]
         [InlineData("MongoDB.Bson.SomeType", "MongoDB.Internal.SomeType")]
         [InlineData("MongoDB.Bson.Namespace.SomeType", "MongoDB.Internal.SomeType")]
-        [InlineData("MongoDB.Driver.SomeType", "MongoDB.Internal.SomeType")]
-        [InlineData("MongoDB.Driver.Namespace.SomeType", "MongoDB.Internal.SomeType")]
-        [InlineData("MongoDB.Driver.Core.SomeType", "MongoDB.Internal.SomeType")]
-        [InlineData("MongoDB.Driver.Core.Namespace.SomeType", "MongoDB.Internal.SomeType")]
+        [InlineData("MongoDB.Whippet.SomeType", "MongoDB.Internal.SomeType")]
+        [InlineData("MongoDB.Whippet.Namespace.SomeType", "MongoDB.Internal.SomeType")]
+        [InlineData("MongoDB.Whippet.Core.SomeType", "MongoDB.Internal.SomeType")]
+        [InlineData("MongoDB.Whippet.Core.Namespace.SomeType", "MongoDB.Internal.SomeType")]
         [InlineData("MongoDB.Bson.Tests.SomeType", "MongoDB.Tests.SomeType")]
         [InlineData("MongoDB.Bson.Tests.Namespace.SomeType", "MongoDB.Tests.SomeType")]
-        [InlineData("MongoDB.Driver.Tests.Namespace.SomeType", "MongoDB.Tests.SomeType")]
-        [InlineData("MongoDB.Driver.Core.Tests.SomeType", "MongoDB.Tests.SomeType")]
-        [InlineData("MongoDB.Driver.Core.Tests.NameSpace.SomeType", "MongoDB.Tests.SomeType")]
-        [InlineData("MongoDB.Driver.Core.TestHelpers.SomeType", "MongoDB.Tests.SomeType")]
-        [InlineData("MongoDB.Driver.Core.TestHelpers.NameSpace.SomeType", "MongoDB.Tests.SomeType")]
+        [InlineData("MongoDB.Whippet.Tests.Namespace.SomeType", "MongoDB.Tests.SomeType")]
+        [InlineData("MongoDB.Whippet.Core.Tests.SomeType", "MongoDB.Tests.SomeType")]
+        [InlineData("MongoDB.Whippet.Core.Tests.NameSpace.SomeType", "MongoDB.Tests.SomeType")]
+        [InlineData("MongoDB.Whippet.Core.TestHelpers.SomeType", "MongoDB.Tests.SomeType")]
+        [InlineData("MongoDB.Whippet.Core.TestHelpers.NameSpace.SomeType", "MongoDB.Tests.SomeType")]
         [InlineData("MongoDB", "MongoDB")]
         [InlineData("Random", "Random")]
         internal void DecorateCategories_should_return_correct_category(string providedCategory, string expectedCategory)

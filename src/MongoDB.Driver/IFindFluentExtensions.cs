@@ -18,9 +18,9 @@ using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Extension methods for <see cref="IFindFluent{TDocument, TProjection}"/>

@@ -19,12 +19,12 @@ using FluentAssertions;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Linq;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 {
     public class CSharp4339Tests : Linq3IntegrationTest
     {

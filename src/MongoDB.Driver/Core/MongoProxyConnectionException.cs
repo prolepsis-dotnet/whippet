@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Core;
+namespace MongoDB.Whippet.Core;
 
 /// <summary>
 /// Represents an error that occurred while establishing a connection to the proxy.

@@ -21,14 +21,14 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     public class BulkMixedWriteOperationTests : OperationTestBase
     {

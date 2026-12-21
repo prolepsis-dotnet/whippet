@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Search;
+namespace MongoDB.Whippet.Search;
 
 /// <summary>
 /// Vector search options to use when the vector search is used as an operator instead of as a top-level query.

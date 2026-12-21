@@ -22,14 +22,14 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.GeoJsonObjectModel;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Optimizers;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.GeoJsonObjectModel;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Expressions;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Filters;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Optimizers;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// A builder for a <see cref="FilterDefinition{TDocument}"/>.

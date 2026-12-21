@@ -17,11 +17,11 @@ using System;
 using System.Linq;
 using System.Net;
 using FluentAssertions;
-using MongoDB.Driver.Core.Helpers;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Helpers;
+using MongoDB.Whippet.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Whippet.Core.Clusters.ServerSelectors
 {
     public class DelegateServerSelectorTests
     {

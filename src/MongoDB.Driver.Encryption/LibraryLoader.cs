@@ -20,7 +20,7 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// LibraryLoader abstracts loading C functions from a shared library across OS

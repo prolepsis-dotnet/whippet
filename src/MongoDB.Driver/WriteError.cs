@@ -17,7 +17,7 @@ using System;
 using System.Text;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents the details of a write error.

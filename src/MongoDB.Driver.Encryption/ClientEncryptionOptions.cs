@@ -15,9 +15,9 @@
 
 using System;
 using System.Collections.Generic;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// Client encryption options.

@@ -23,11 +23,11 @@ using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 
-namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
+namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption
 {
     public static class EncryptionTestHelper
     {

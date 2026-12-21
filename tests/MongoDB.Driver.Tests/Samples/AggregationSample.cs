@@ -17,11 +17,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Driver.Linq;
-using MongoDB.Driver.Tests.Linq.Linq3Implementation;
+using MongoDB.Whippet.Linq;
+using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Samples
+namespace MongoDB.Whippet.Tests.Samples
 {
     [Trait("Category", "Integration")]
     public class AggregationSample

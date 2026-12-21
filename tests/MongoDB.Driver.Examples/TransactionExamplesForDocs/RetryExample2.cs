@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Examples.TransactionExamplesForDocs
+namespace MongoDB.Whippet.Examples.TransactionExamplesForDocs
 {
     public class RetryExample2
     {

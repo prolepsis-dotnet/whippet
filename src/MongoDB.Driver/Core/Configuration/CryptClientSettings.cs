@@ -16,9 +16,9 @@
 using System;
 using System.Collections.Generic;
 using MongoDB.Bson;
-using MongoDB.Driver.Encryption;
+using MongoDB.Whippet.Encryption;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Whippet.Core.Configuration
 {
     /// <summary>
     /// Represents settings for a crypt client.

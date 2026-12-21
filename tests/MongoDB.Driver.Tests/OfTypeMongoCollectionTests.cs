@@ -23,17 +23,17 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     public class OfTypeMongoCollectionTests
     {

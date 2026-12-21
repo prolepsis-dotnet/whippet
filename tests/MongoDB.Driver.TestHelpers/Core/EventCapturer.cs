@@ -20,10 +20,10 @@ using System.Text;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core
+namespace MongoDB.Whippet.Core
 {
     public interface IEventFormatter
     {

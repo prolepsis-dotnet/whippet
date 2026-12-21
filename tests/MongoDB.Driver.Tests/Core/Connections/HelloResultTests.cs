@@ -18,13 +18,13 @@ using System.Net;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Compression;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Compression;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Whippet.Core.Connections
 {
     public class HelloResultTests
     {

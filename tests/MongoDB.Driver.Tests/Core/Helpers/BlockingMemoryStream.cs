@@ -22,7 +22,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Helpers
+namespace MongoDB.Whippet.Core.Helpers
 {
     public class BlockingMemoryStream : MemoryStream
     {

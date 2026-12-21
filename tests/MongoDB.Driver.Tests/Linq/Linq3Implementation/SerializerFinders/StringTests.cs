@@ -19,12 +19,12 @@ using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using FluentAssertions;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Linq;
-using MongoDB.Driver.Linq.Linq3Implementation.SerializerFinders;
-using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+using MongoDB.Whippet.Linq;
+using MongoDB.Whippet.Linq.Linq3Implementation.SerializerFinders;
+using MongoDB.Whippet.Linq.Linq3Implementation.Serializers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.SerializerFinders;
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.SerializerFinders;
 
 public class StringTests
 {

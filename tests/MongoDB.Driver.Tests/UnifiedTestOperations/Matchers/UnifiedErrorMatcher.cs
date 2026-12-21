@@ -18,10 +18,10 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.GridFS;
+using MongoDB.Whippet.GridFS;
 using MongoDB.TestHelpers.XunitExtensions;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations.Matchers
 {
     public class UnifiedErrorMatcher
     {

@@ -19,7 +19,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver;
+namespace MongoDB.Whippet;
 
 /// <summary>
 /// Defines a vector index model for pre-embedded vector indexes using strongly-typed C# APIs.

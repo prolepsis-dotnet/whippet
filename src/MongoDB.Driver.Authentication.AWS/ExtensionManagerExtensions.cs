@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Whippet.Authentication.AWS
 {
     /// <summary>
     /// Auth Registry Extensions.

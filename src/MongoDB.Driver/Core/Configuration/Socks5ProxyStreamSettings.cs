@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-using MongoDB.Driver.Core.Connections;
+using MongoDB.Whippet.Core.Connections;
 
-namespace MongoDB.Driver.Core.Configuration;
+namespace MongoDB.Whippet.Core.Configuration;
 
 /// <summary>
 /// Represents settings for a SOCKS5 proxy stream.

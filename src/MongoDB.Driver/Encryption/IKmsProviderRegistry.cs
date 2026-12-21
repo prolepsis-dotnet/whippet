@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// Kms Provider Registry.

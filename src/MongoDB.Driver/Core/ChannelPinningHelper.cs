@@ -13,13 +13,13 @@
 * limitations under the License.
 */
 
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.ConnectionPools;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.ConnectionPools;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core
+namespace MongoDB.Whippet.Core
 {
     internal static class ChannelPinningHelper
     {

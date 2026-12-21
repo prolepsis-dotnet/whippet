@@ -19,7 +19,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Whippet.GridFS
 {
     /// <summary>
     /// Represents a GridFS system bucket.

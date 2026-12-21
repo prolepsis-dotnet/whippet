@@ -14,7 +14,7 @@
 */
 
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
+namespace MongoDB.Whippet.Core.WireProtocol.Messages
 {
     internal enum MongoDBMessageType
     {

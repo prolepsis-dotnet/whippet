@@ -22,19 +22,19 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Operations;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.TestHelpers;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Operations;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Core.TestHelpers;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.client_backpressure.prose_tests;
+namespace MongoDB.Whippet.Tests.Specifications.client_backpressure.prose_tests;
 
 // Test 1 requires controlling the RNG for precise timing assertions, so it uses unit tests with mocks.
 public class ClientBackpressureProseTestsUnit

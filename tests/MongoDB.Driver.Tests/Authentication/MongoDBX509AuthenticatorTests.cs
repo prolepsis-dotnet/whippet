@@ -19,19 +19,19 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Authentication;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Helpers;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.TestHelpers;
-using MongoDB.Driver.Core.WireProtocol.Messages;
+using MongoDB.Whippet.Authentication;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Helpers;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Core.TestHelpers;
+using MongoDB.Whippet.Core.WireProtocol.Messages;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication
+namespace MongoDB.Whippet.Tests.Authentication
 {
     public class MongoDBX509AuthenticatorTests
     {

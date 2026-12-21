@@ -16,7 +16,7 @@
 using System;
 using System.IO;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Whippet.Authentication.Oidc
 {
     internal sealed class GcpOidcCallback : HttpRequestOidcCallback
     {

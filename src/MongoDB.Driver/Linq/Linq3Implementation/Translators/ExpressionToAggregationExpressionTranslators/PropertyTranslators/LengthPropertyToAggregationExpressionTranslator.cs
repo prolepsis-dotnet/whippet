@@ -16,9 +16,9 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.PropertyTranslators
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.PropertyTranslators
 {
     internal static class LengthPropertyToAggregationExpressionTranslator
     {

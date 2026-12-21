@@ -19,10 +19,10 @@ using System.Linq.Expressions;
 using BenchmarkDotNet.Attributes;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver;
-using MongoDB.Driver.Linq;
-using MongoDB.Driver.Linq.Linq3Implementation;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+using MongoDB.Whippet;
+using MongoDB.Whippet.Linq;
+using MongoDB.Whippet.Linq.Linq3Implementation;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
 
 namespace MongoDB.Benchmarks.Linq;
 

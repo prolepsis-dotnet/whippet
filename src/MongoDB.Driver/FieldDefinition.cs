@@ -18,10 +18,10 @@ using System.Linq;
 using System.Linq.Expressions;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Linq;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Linq;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// A rendered field.

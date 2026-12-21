@@ -17,10 +17,10 @@ using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     public class JsonDrivenRecordedPrimaryState
     {

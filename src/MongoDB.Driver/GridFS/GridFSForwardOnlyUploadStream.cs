@@ -21,10 +21,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Operations;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Operations;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Whippet.GridFS
 {
     internal class GridFSForwardOnlyUploadStream<TFileId> : GridFSUploadStream<TFileId>
     {

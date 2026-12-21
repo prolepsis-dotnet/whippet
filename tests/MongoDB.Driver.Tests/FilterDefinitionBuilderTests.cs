@@ -20,12 +20,12 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.GeoJsonObjectModel;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.GeoJsonObjectModel;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     public class FilterDefinitionBuilderTests
     {

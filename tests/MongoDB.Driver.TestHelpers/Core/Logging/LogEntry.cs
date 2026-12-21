@@ -17,9 +17,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Extensions.Logging;
-using MongoDB.Driver.Core.Logging;
+using MongoDB.Whippet.Core.Logging;
 
-namespace MongoDB.Driver.Core.TestHelpers.Logging
+namespace MongoDB.Whippet.Core.TestHelpers.Logging
 {
     public sealed class LogEntry
     {

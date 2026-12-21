@@ -14,9 +14,9 @@
  */
 
 using System;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     // TODO: CSOT: Make it public when CSOT will be ready for GA
     internal sealed class AbortTransactionOptions

@@ -16,10 +16,10 @@
 using System;
 using System.Linq.Expressions;
 using FluentAssertions;
-using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
+using MongoDB.Whippet.Linq.Linq3Implementation.ExtensionMethods;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.ExtensionMethods;
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.ExtensionMethods;
 
 public class ExpressionExtensionsTests : IDisposable
 {

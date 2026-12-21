@@ -20,7 +20,7 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Whippet.Core.Events
 {
     public class EventPublisherTests
     {

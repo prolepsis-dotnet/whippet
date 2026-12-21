@@ -21,7 +21,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace MongoDB.Driver.SmokeTests.Sdk
+namespace MongoDB.Whippet.SmokeTests.Sdk
 {
     internal static class InfrastructureUtilities
     {

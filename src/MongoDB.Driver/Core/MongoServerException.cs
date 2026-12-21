@@ -16,10 +16,10 @@
 using System;
 using MongoDB.Bson;
 using System.Runtime.Serialization;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents a MongoDB server exception.

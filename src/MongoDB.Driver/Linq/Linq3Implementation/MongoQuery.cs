@@ -21,9 +21,9 @@ using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation
+namespace MongoDB.Whippet.Linq.Linq3Implementation
 {
     internal abstract class MongoQuery<TOutput>
     {

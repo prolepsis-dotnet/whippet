@@ -17,7 +17,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Authentication.Plain
+namespace MongoDB.Whippet.Authentication.Plain
 {
     internal sealed class PlainSaslStep : ISaslStep
     {

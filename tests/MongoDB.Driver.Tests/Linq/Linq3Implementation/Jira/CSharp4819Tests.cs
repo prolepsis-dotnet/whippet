@@ -15,13 +15,13 @@
 
 using System;
 using System.Collections.Generic;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.TestHelpers;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira;
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira;
 
 public class CSharp4819Tests : LinqIntegrationTest<CSharp4819Tests.ClassFixture>
 {

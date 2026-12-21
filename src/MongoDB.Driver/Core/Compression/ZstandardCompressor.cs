@@ -15,9 +15,9 @@
 
 using ZstdSharp;
 using System.IO;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Compression
+namespace MongoDB.Whippet.Core.Compression
 {
     internal class ZstandardCompressor : ICompressor
     {

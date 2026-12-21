@@ -15,7 +15,7 @@
 
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents options for the $rankFusion stage.

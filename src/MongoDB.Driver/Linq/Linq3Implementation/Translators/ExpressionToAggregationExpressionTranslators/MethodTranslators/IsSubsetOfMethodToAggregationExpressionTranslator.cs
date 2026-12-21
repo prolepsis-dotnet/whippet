@@ -15,10 +15,10 @@
 
 using System.Linq.Expressions;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Expressions;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
 {
     internal static class IsSubsetOfMethodToAggregationExpressionTranslator
     {

@@ -19,7 +19,7 @@ using System.Runtime.Serialization.Formatters.Binary;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     public class MongoWaitQueueFullExceptionTests
     {

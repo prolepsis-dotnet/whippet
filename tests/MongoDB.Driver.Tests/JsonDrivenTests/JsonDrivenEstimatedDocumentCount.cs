@@ -20,7 +20,7 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenEstimatedCountTest : JsonDrivenCollectionTest
     {

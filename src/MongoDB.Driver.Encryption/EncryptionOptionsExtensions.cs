@@ -15,7 +15,7 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Encryption;
+namespace MongoDB.Whippet.Encryption;
 
 internal static class EncryptionOptionsExtensions
 {

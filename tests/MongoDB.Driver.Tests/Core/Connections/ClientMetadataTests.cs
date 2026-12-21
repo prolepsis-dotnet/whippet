@@ -15,11 +15,11 @@
 
 using System;
 using FluentAssertions;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Connections;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Connections;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Core.Connections;
+namespace MongoDB.Whippet.Tests.Core.Connections;
 
 public class ClientMetadataTests
 {

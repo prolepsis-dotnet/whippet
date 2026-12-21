@@ -18,12 +18,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     /// <summary>
     /// An object that represents no core session.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSession" />
+    /// <seealso cref="MongoDB.Whippet.Core.Bindings.ICoreSession" />
     public sealed class NoCoreSession : ICoreSession, ICoreSessionInternal
     {
         #region static

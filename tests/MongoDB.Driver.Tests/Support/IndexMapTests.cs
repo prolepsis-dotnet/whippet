@@ -14,10 +14,10 @@
 */
 
 using System.Collections.Generic;
-using MongoDB.Driver.Support;
+using MongoDB.Whippet.Support;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Support
+namespace MongoDB.Whippet.Tests.Support
 {
     public class IndexMapTests
     {

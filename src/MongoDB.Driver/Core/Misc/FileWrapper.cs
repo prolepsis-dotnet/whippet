@@ -16,7 +16,7 @@
 using System.IO;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     /// <summary>
     /// Abstraction for static methods in <see cref="System.IO.File" />.

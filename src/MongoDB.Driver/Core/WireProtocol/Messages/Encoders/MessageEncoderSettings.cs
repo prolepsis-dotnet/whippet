@@ -17,7 +17,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders
+namespace MongoDB.Whippet.Core.WireProtocol.Messages.Encoders
 {
     internal static class MessageEncoderSettingsName
     {

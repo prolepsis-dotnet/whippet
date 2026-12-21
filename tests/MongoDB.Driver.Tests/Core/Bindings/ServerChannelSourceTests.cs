@@ -16,14 +16,14 @@
 using System;
 using System.Threading.Tasks;
 using FluentAssertions;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.Helpers;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Core.Helpers;
 using Moq;
 using Xunit;
 using MongoDB.TestHelpers.XunitExtensions;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     public class ServerChannelSourceTests
     {

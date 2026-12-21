@@ -16,7 +16,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     // TODO: CSOT: Make it public when CSOT will be ready for GA
     internal static class ICoreSessionExtensions

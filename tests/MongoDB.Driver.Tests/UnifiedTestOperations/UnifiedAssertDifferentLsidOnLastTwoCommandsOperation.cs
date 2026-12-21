@@ -17,10 +17,10 @@ using System;
 using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Events;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Events;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
     public class UnifiedAssertDifferentLsidOnLastTwoCommandsOperation : IUnifiedSpecialTestOperation
     {

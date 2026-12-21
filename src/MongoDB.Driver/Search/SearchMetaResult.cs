@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Whippet.Search
 {
     /// <summary>
     /// A search count result set.

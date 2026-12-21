@@ -13,9 +13,9 @@
 * limitations under the License.
 */
 
-using MongoDB.Driver.Core.Clusters;
+using MongoDB.Whippet.Core.Clusters;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     internal interface IClusterSource
     {

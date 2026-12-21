@@ -15,7 +15,7 @@
 
 using System.Linq.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
 /// <summary>
 /// This class is called before we process any LINQ expression trees

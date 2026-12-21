@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
+namespace MongoDB.Whippet.Core.WireProtocol.Messages
 {
     internal abstract class ResponseMessage : MongoDBMessage
     {

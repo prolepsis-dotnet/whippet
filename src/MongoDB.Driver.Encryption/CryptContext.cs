@@ -17,7 +17,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// A encryption or decryption session. It may not be reused.

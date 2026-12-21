@@ -16,7 +16,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Encryption.Tests
+namespace MongoDB.Whippet.Encryption.Tests
 {
     internal static class CallbackUtils
     {

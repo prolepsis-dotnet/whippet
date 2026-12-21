@@ -17,10 +17,10 @@ using System;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
 using FluentAssertions;
-using MongoDB.Driver.GridFS;
+using MongoDB.Whippet.GridFS;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.GridFS
+namespace MongoDB.Whippet.Tests.GridFS
 {
     public class GridFSFileNotFoundExceptionTests
     {

@@ -15,10 +15,10 @@
 
 using System;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Clusters.ServerSelectors;
-using MongoDB.Driver.Core.TestHelpers;
+using MongoDB.Whippet.Core.Clusters.ServerSelectors;
+using MongoDB.Whippet.Core.TestHelpers;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
     internal sealed class UnifiedTargetedFailPointOperation : IUnifiedSpecialTestOperation
     {

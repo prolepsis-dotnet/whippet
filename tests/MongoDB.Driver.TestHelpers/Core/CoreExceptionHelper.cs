@@ -18,11 +18,11 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.TestHelpers
+namespace MongoDB.Whippet.Core.TestHelpers
 {
     public static class CoreExceptionHelper
     {

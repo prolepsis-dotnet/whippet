@@ -16,7 +16,7 @@
 using System;
 using System.Diagnostics;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     internal class SystemClock : IClock
     {

@@ -21,13 +21,13 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     public class CommandOperationBaseTests
     {

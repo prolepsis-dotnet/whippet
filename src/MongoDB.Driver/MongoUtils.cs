@@ -18,7 +18,7 @@ using System.Security.Cryptography;
 using System.Text;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Various static utility methods.

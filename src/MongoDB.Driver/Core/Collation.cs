@@ -15,10 +15,10 @@
 
 using System;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Controls whether spaces and punctuation are considered base characters.

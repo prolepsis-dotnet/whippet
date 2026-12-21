@@ -16,9 +16,9 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using MongoDB.Driver;
+using MongoDB.Whippet;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators.Finalizers
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators.Finalizers
 {
     internal class SingleFinalizer<TOutput> : IExecutableQueryFinalizer<TOutput, TOutput>
     {

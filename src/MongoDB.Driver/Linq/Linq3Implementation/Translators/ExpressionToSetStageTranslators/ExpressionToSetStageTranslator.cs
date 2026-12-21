@@ -18,13 +18,13 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Expressions;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Stages;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToSetStageTranslators
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToSetStageTranslators
 {
     internal static class ExpressionToSetStageTranslator
     {

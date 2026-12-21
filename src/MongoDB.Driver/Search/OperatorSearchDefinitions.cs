@@ -19,11 +19,11 @@ using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.GeoJsonObjectModel;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.GeoJsonObjectModel;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Whippet.Search
 {
     internal sealed class AutocompleteSearchDefinition<TDocument> : OperatorSearchDefinition<TDocument>
     {

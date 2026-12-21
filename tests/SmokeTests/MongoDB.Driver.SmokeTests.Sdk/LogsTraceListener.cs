@@ -18,7 +18,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 
-namespace MongoDB.Driver.SmokeTests.Sdk
+namespace MongoDB.Whippet.SmokeTests.Sdk
 {
     internal sealed class LogsTraceListener : TraceListener
     {

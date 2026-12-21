@@ -16,7 +16,7 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     internal class FindAndModifyValueDeserializer<TResult> : SerializerBase<TResult>
     {

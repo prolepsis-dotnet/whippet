@@ -18,15 +18,15 @@ using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Configuration;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Logging;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Logging;
+using MongoDB.Whippet.Core.Misc;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Whippet.Core.Connections
 {
     public class CommandEventHelperTests
     {
@@ -121,7 +121,7 @@ namespace MongoDB.Driver.Core.Connections
 
                 listener = new ActivityListener
                 {
-                    ShouldListenTo = source => source.Name == "MongoDB.Driver",
+                    ShouldListenTo = source => source.Name == "MongoDB.Whippet",
                     Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData
                 };
                 ActivitySource.AddActivityListener(listener);

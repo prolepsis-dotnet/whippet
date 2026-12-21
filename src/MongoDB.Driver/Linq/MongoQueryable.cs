@@ -21,10 +21,10 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Search;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Search;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Whippet.Linq
 {
     /// <summary>
     /// LINQ extension methods for <see cref="IQueryable" />.

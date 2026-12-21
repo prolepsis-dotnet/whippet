@@ -20,7 +20,7 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenStartTransactionTest : JsonDrivenSessionTest
     {

@@ -14,7 +14,7 @@
 */
 
 using FluentAssertions;
-using MongoDB.Driver;
+using MongoDB.Whippet;
 using Xunit;
 
 namespace MongoDB.Bson.Serialization.Serializers

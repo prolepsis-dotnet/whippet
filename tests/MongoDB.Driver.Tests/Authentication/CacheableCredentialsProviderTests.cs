@@ -18,13 +18,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Authentication.External;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Authentication.External;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication
+namespace MongoDB.Whippet.Tests.Authentication
 {
     public class CacheableCredentialsProviderTests
     {

@@ -16,7 +16,7 @@
 using System;
 using System.Diagnostics;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     /// <summary>
     /// Manages Activity.Current scope when executing operations within a transaction.

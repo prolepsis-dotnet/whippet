@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     internal sealed class JsonDrivenStartThreadTest : JsonDrivenWithThreadTest
     {

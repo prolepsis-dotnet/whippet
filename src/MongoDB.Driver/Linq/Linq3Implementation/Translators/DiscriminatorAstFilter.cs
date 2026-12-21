@@ -18,9 +18,9 @@ using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Filters;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators;
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Translators;
 
 internal static class DiscriminatorAstFilter
 {

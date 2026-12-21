@@ -17,12 +17,12 @@ using System.IO;
 using System.Net;
 using System.Runtime.Serialization.Formatters.Binary;
 using FluentAssertions;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     public class MongoIncompatibleDriverExceptionTests
     {

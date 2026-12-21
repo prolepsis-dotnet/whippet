@@ -17,11 +17,11 @@ using System;
 using System.Linq;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Configuration;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.SmokeTests.Sdk
+namespace MongoDB.Whippet.SmokeTests.Sdk
 {
     [Trait("Category", "Integration")]
     public sealed class LoggingTests

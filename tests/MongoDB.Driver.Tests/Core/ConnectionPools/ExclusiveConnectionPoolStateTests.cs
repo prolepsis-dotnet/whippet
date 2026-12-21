@@ -16,10 +16,10 @@
 using System;
 using FluentAssertions;
 using Xunit;
-using PoolState = MongoDB.Driver.Core.ConnectionPools.ExclusiveConnectionPool.PoolState;
-using State = MongoDB.Driver.Core.ConnectionPools.ExclusiveConnectionPool.State;
+using PoolState = MongoDB.Whippet.Core.ConnectionPools.ExclusiveConnectionPool.PoolState;
+using State = MongoDB.Whippet.Core.ConnectionPools.ExclusiveConnectionPool.State;
 
-namespace MongoDB.Driver.Core.Tests.Core.ConnectionPools
+namespace MongoDB.Whippet.Core.Tests.Core.ConnectionPools
 {
     public class ExclusiveConnectionPoolStateTests
     {

@@ -16,10 +16,10 @@
 using System;
 using System.Collections.Generic;
 using FluentAssertions;
-using MongoDB.Driver;
+using MongoDB.Whippet;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     public class MongoServerAddressTests
     {

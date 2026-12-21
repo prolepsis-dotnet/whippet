@@ -21,15 +21,15 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.initial_dns_seedlist_discovery.prose_tests;
+namespace MongoDB.Whippet.Tests.Specifications.initial_dns_seedlist_discovery.prose_tests;
 
 public class SrvPartsTests
 {

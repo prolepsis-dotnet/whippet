@@ -14,9 +14,9 @@
 */
 
 using System.Collections.Generic;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Whippet.Search
 {
     /// <summary>
     /// A builder for compound search definitions.

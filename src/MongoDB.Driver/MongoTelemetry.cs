@@ -17,13 +17,13 @@ using System;
 using System.Diagnostics;
 using System.Net;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Connections;
+using MongoDB.Whippet.Core.Connections;
 
 #if NET5_0_OR_GREATER || NETCOREAPP3_0_OR_GREATER
 using System.Net.Sockets;
 #endif
 
-namespace MongoDB.Driver;
+namespace MongoDB.Whippet;
 
 /// <summary>
 /// Provides access to MongoDB .NET/C# driver's OpenTelemetry instrumentation.
@@ -60,7 +60,7 @@ public static class MongoTelemetry
     /// The name of the ActivitySource used by MongoDB driver for OpenTelemetry tracing.
     /// Use this name when configuring OpenTelemetry: <c>.AddSource(MongoTelemetry.ActivitySourceName)</c>
     /// </summary>
-    public const string ActivitySourceName = "MongoDB.Driver";
+    public const string ActivitySourceName = "MongoDB.Whippet";
 
     internal static readonly ActivitySource ActivitySource = new(ActivitySourceName, __driverVersion);
 

@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Whippet.Search
 {
     /// <summary>
     /// The order in which to search for tokens in an autocomplete search definition.

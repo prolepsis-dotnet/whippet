@@ -18,7 +18,7 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search;
+namespace MongoDB.Whippet.Tests.Search;
 
 public class CreateVectorSearchIndexModelTests
 {

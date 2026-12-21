@@ -17,14 +17,14 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using FluentAssertions;
-using MongoDB.Driver.Authentication.Oidc;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.TestHelpers.Core;
+using MongoDB.Whippet.Authentication.Oidc;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.TestHelpers.Core;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication.Oidc;
+namespace MongoDB.Whippet.Tests.Authentication.Oidc;
 
 public class FileOidcCallbackTests
 {

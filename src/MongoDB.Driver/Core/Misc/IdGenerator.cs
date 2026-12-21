@@ -15,7 +15,7 @@
 
 using System.Threading;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     internal static class IdGenerator<T>
     {

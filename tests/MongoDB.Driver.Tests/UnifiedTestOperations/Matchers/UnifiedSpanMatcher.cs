@@ -18,11 +18,11 @@ using System.Collections.Generic;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
-using MongoDB.Driver.TestHelpers.Core;
+using MongoDB.Whippet.TestHelpers.Core;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit.Sdk;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations.Matchers
 {
     public class UnifiedSpanMatcher
     {

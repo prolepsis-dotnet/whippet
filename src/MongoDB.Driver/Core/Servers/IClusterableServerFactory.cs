@@ -14,9 +14,9 @@
 */
 
 using System.Net;
-using MongoDB.Driver.Core.Clusters;
+using MongoDB.Whippet.Core.Clusters;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     internal interface IClusterableServerFactory
     {

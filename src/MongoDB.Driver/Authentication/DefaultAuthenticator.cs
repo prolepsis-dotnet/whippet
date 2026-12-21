@@ -19,11 +19,11 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Authentication.ScramSha;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Authentication.ScramSha;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Whippet.Authentication
 {
     /// <summary>
     /// The default authenticator.

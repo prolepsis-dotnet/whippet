@@ -18,13 +18,13 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using FluentAssertions;
-using MongoDB.Driver.Core.Compression;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Compression;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Servers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     [Trait("Category", "ConnectionString")]
     public class MongoUrlTests

@@ -19,13 +19,13 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.GeoJsonObjectModel;
-using MongoDB.Driver.Search;
+using MongoDB.Whippet.GeoJsonObjectModel;
+using MongoDB.Whippet.Search;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     public class PipelineDefinitionBuilderTests
     {

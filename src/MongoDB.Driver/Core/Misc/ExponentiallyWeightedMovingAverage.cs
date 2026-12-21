@@ -14,9 +14,9 @@
 */
 
 using System;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     internal class ExponentiallyWeightedMovingAverage
     {

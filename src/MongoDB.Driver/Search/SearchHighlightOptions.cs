@@ -16,9 +16,9 @@
 using System;
 using System.Linq.Expressions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Whippet.Search
 {
     /// <summary>
     /// Options for highlighting.

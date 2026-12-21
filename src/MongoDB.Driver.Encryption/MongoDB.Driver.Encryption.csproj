@@ -1,12 +1,18 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <AssemblyName>MongoDB.Whippet.Encryption</AssemblyName>
+    <PackageId>Prolepsis.MongoDB.Whippet.Encryption</PackageId>
+    <RootNamespace>MongoDB.Whippet.Encryption</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <CodeAnalysisRuleSet>MongoDB.Driver.Encryption.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 
   <PropertyGroup>
-    <AssemblyTitle>MongoDB.Driver.Encryption</AssemblyTitle>
+    <AssemblyTitle>MongoDB.Whippet.Encryption</AssemblyTitle>
     <Description>Libmongocrypt wrapper for the .NET driver.</Description>
     <PackageDescription>Libmongocrypt wrapper for the .NET driver.</PackageDescription>
     <BuildInParallel>false</BuildInParallel>
@@ -162,7 +168,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="MongoDB.Driver.Encryption.targets">
+    <Content Include="Prolepsis.MongoDB.Whippet.Encryption.targets">
       <Pack>true</Pack>
       <PackagePath>build</PackagePath>
     </Content>

@@ -14,10 +14,10 @@
 */
 
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Connections;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Connections;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     /// <summary>
     /// Interface for operations that create commands dynamically based on session and connection information.

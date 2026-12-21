@@ -21,7 +21,7 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
     public abstract class UnifiedAggregateOperation : IUnifiedEntityTestOperation
     {

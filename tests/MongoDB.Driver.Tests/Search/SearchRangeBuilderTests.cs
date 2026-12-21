@@ -15,10 +15,10 @@
 
 using System;
 using FluentAssertions;
-using MongoDB.Driver.Search;
+using MongoDB.Whippet.Search;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Whippet.Tests.Search
 {
     public class SearchRangeBuilderTests
     {

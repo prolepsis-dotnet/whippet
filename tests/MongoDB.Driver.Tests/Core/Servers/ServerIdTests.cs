@@ -17,10 +17,10 @@ using System.IO;
 using System.Net;
 using System.Runtime.Serialization.Formatters.Binary;
 using FluentAssertions;
-using MongoDB.Driver.Core.Clusters;
+using MongoDB.Whippet.Core.Clusters;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     public class ServerIdTests
     {

@@ -15,11 +15,11 @@
 
 using System;
 using System.Net;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Helpers
+namespace MongoDB.Whippet.Core.Helpers
 {
     public class ServerDescriptionHelper
     {

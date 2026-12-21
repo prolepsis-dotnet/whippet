@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication.Gssapi
+namespace MongoDB.Whippet.Authentication.Gssapi
 {
     internal interface ISecurityContext : IDisposable
     {

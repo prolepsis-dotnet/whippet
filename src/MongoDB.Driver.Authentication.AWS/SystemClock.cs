@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Whippet.Authentication.AWS
 {
     // TODO: move this class to shared project when it will be ready
     internal sealed class SystemClock : IClock

@@ -28,7 +28,7 @@ namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing
     [DebuggerStepThrough]
     internal sealed class TimeoutEnforcingTestInvoker : XunitTestInvoker
     {
-        // This is a copy of MongoDB.Driver.Core.Misc.TaskExtensions.YieldNoContextAwaitable struct
+        // This is a copy of MongoDB.Whippet.Core.Misc.TaskExtensions.YieldNoContextAwaitable struct
         // Remove this copy when moving TaskExtensions to BSON level.
         private struct YieldNoContextAwaitable
         {

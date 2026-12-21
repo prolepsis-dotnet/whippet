@@ -15,7 +15,7 @@
 
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Core
+namespace MongoDB.Whippet.Core
 {
     internal static class IDictionaryExtensions
     {

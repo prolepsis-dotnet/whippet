@@ -16,10 +16,10 @@
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Expressions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Ast.Expressions
 {
     public class AstExpressionTests
     {

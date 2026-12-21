@@ -20,14 +20,14 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.WireProtocol.Messages;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.WireProtocol.Messages;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Compression
+namespace MongoDB.Whippet.Core.Compression
 {
     public class CompressedMessageBinaryEncoderTests
     {

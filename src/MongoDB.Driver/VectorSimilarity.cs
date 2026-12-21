@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver;
+namespace MongoDB.Whippet;
 
 /// <summary>
 /// Vector similarity function to use to search for top K-nearest neighbors.

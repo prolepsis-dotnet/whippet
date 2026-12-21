@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     /// <summary>
     /// Represents the hint for find and modify feature.

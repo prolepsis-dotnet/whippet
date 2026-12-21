@@ -15,7 +15,7 @@
 
 using System.Security.Cryptography;
 
-namespace MongoDB.Driver.Core.Misc;
+namespace MongoDB.Whippet.Core.Misc;
 
 internal sealed class DefaultRandom : IRandom
 {

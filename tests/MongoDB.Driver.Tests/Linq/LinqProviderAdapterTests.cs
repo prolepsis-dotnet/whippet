@@ -18,14 +18,14 @@ using System.Linq.Expressions;
 using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Linq;
-using MongoDB.Driver.Linq.Linq3Implementation;
-using MongoDB.Driver.Tests;
-using MongoDB.Driver.Tests.Linq.Linq3Implementation;
+using MongoDB.Whippet.Linq;
+using MongoDB.Whippet.Linq.Linq3Implementation;
+using MongoDB.Whippet.Tests;
+using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq
+namespace MongoDB.Whippet.Tests.Linq
 {
     public class LinqProviderAdapterTests
     {

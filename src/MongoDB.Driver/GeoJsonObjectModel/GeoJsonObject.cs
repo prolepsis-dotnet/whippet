@@ -15,9 +15,9 @@
 
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Driver.GeoJsonObjectModel.Serializers;
+using MongoDB.Whippet.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Whippet.GeoJsonObjectModel
 {
     /// <summary>
     /// Represents a GeoJson object (see subclasses).

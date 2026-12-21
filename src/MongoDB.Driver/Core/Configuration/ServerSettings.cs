@@ -16,10 +16,10 @@
 using System;
 using System.Net.Sockets;
 using System.Threading;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Whippet.Core.Configuration
 {
     /// <summary>
     /// Represents settings for a server.

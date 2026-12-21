@@ -16,9 +16,9 @@
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Authentication.External;
+using MongoDB.Whippet.Authentication.External;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     internal sealed class AzureKmsProvider : IKmsProvider
     {

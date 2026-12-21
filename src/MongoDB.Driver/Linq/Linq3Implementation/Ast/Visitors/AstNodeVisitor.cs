@@ -16,11 +16,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Expressions;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Filters;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Stages;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Ast.Visitors
 {
     internal abstract class AstNodeVisitor
     {

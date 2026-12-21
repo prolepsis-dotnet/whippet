@@ -16,7 +16,7 @@
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.JsonEncoders
+namespace MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.JsonEncoders
 {
     internal sealed class Type1SectionFormatter : ICommandMessageSectionFormatter<Type1CommandMessageSection>
     {

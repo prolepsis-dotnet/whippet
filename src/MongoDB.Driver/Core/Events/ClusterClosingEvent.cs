@@ -14,9 +14,9 @@
 */
 
 using System;
-using MongoDB.Driver.Core.Clusters;
+using MongoDB.Whippet.Core.Clusters;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Whippet.Core.Events
 {
     /// <summary>
     /// Occurs before a cluster is closed.

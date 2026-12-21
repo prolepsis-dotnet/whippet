@@ -19,8 +19,8 @@ using System.Threading;
 using BenchmarkDotNet.Attributes;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver;
-using MongoDB.Driver.Encryption;
+using MongoDB.Whippet;
+using MongoDB.Whippet.Encryption;
 
 namespace MongoDB.Benchmarks;
 

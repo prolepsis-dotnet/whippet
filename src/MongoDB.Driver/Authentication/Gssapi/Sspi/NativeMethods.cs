@@ -19,7 +19,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.ConstrainedExecution;
 #endif
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Whippet.Authentication.Gssapi.Sspi
 {
     internal static class NativeMethods
     {

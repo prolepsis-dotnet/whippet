@@ -15,11 +15,11 @@
 
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Expressions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Ast.Expressions
 {
     public class AstConstantExpressionTests
     {

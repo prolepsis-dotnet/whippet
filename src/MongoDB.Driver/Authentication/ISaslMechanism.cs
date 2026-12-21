@@ -14,9 +14,9 @@
 */
 
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Connections;
+using MongoDB.Whippet.Core.Connections;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Whippet.Authentication
 {
     /// <summary>
     /// Represents a SASL mechanism.

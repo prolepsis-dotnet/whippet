@@ -16,11 +16,11 @@
 using System;
 using System.Threading;
 using FluentAssertions;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using Xunit;
 
 
-namespace MongoDB.Driver.Core.Async
+namespace MongoDB.Whippet.Core.Async
 {
     public class MetronomeTests
     {

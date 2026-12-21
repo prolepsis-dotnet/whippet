@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents result <see cref="BulkWriteDeleteOneModel{TDocument}"/> or <see cref="BulkWriteDeleteManyModel{TDocument}"/> operation.

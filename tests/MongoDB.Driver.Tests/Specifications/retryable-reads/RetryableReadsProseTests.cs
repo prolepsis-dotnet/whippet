@@ -19,19 +19,19 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Clusters.ServerSelectors;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Support;
-using MongoDB.Driver.Core.Operations;
-using MongoDB.Driver.Core.TestHelpers;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Clusters.ServerSelectors;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Support;
+using MongoDB.Whippet.Core.Operations;
+using MongoDB.Whippet.Core.TestHelpers;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.retryable_reads
+namespace MongoDB.Whippet.Tests.Specifications.retryable_reads
 {
     [Trait("Category", "Integration")]
     public class RetryableReadsProseTests

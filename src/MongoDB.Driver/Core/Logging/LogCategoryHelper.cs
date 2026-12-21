@@ -17,9 +17,9 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Logging
+namespace MongoDB.Whippet.Core.Logging
 {
     internal static class LogCategoryHelper
     {
@@ -28,18 +28,18 @@ namespace MongoDB.Driver.Core.Logging
         private static readonly string[] __driverNamespaces = new []
         {
             "MongoDB.Bson",
-            "MongoDB.Driver",
-            "MongoDB.Driver.Core"
+            "MongoDB.Whippet",
+            "MongoDB.Whippet.Core"
         };
 
         private static readonly string[] __driverTestsNamespaces = new[]
         {
             "MongoDB.Bson.Tests",
             "MongoDB.Bson.TestHelpers",
-            "MongoDB.Driver.Tests",
-            "MongoDB.Driver.TestHelpers",
-            "MongoDB.Driver.Core.Tests",
-            "MongoDB.Driver.Core.TestHelpers"
+            "MongoDB.Whippet.Tests",
+            "MongoDB.Whippet.TestHelpers",
+            "MongoDB.Whippet.Core.Tests",
+            "MongoDB.Whippet.Core.TestHelpers"
         };
 
         private static readonly string __specCategoryPrefix = typeof(LogCategories).FullName;

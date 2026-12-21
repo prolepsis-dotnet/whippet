@@ -19,11 +19,11 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
-using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Reflection;
 using ExpressionVisitor = System.Linq.Expressions.ExpressionVisitor;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
 {
     internal class ClientSideProjectionRewriter: ExpressionVisitor
     {

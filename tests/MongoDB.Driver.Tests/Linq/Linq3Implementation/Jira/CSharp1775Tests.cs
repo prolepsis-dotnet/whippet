@@ -18,7 +18,7 @@ using System.Linq;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira;
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira;
 
 public class CSharp1775Tests : LinqIntegrationTest<CSharp1775Tests.ClassFixture>
 {

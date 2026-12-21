@@ -15,7 +15,7 @@
 
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Options for the aggregate $facet stage.

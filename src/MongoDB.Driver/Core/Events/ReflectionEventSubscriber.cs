@@ -17,9 +17,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Whippet.Core.Events
 {
     /// <summary>
     /// Subscribes methods with a single argument to events

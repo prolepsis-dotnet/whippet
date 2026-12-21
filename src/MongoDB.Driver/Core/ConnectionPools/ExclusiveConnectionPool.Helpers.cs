@@ -20,15 +20,15 @@ using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Logging;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.WireProtocol.Messages;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Logging;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.WireProtocol.Messages;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.ConnectionPools
+namespace MongoDB.Whippet.Core.ConnectionPools
 {
     internal sealed partial class ExclusiveConnectionPool
     {

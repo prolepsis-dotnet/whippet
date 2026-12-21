@@ -16,7 +16,7 @@
 using System;
 using System.Text;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     internal interface IInheritableMongoClientSettings
     {

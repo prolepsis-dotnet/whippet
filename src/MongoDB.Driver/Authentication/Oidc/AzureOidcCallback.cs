@@ -19,7 +19,7 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Whippet.Authentication.Oidc
 {
     internal sealed class AzureOidcCallback : HttpRequestOidcCallback
     {

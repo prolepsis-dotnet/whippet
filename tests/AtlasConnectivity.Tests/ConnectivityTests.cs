@@ -16,8 +16,8 @@
 using System;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver;
-using MongoDB.Driver.Core.TestHelpers.Logging;
+using MongoDB.Whippet;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;

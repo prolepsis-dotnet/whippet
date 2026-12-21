@@ -18,7 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     internal sealed class JsonDrivenAssertSessionDirtyTest : JsonDrivenTestRunnerTest
     {

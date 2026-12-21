@@ -19,12 +19,12 @@ using System.Linq;
 using System.Net;
 using System.Threading;
 using Microsoft.Extensions.Logging;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Logging;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Logging;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Whippet.Core.Clusters
 {
     internal class DnsMonitor : IDnsMonitor
     {

@@ -19,10 +19,10 @@ using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Operations.ElementNameValidators;
+using MongoDB.Whippet.Core.Operations.ElementNameValidators;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     // CSHARP-6158: a replacement is only ever meant to be a document, but nothing between the public
     // ReplaceOne API and the wire enforces that. An attacker-supplied array reaches the server as the

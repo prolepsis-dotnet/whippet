@@ -13,9 +13,9 @@
 * limitations under the License.
 */
 
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Configuration;
 
-namespace MongoDB.Driver.Core.TestHelpers.Logging
+namespace MongoDB.Whippet.Core.TestHelpers.Logging
 {
     public interface ILoggingService
     {

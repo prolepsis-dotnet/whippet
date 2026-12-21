@@ -18,9 +18,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using MongoDB.Driver.Core.Events;
+using MongoDB.Whippet.Core.Events;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     internal class MongocryptdFactory
     {

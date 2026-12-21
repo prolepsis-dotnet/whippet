@@ -18,7 +18,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Reflection;
 
 internal interface IReadOnlyMethodInfoSet : IEnumerable<MethodInfo>
 {

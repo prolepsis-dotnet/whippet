@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Whippet.Core.Events
 {
     internal interface IEvent
     {

@@ -17,12 +17,12 @@ using System;
 using System.Reflection;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Clusters;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Clusters;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     public class ClusterClockAdvancingCoreSessionTests
     {

@@ -22,11 +22,11 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Options;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Linq;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Linq;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 {
 #pragma warning disable CA1040 // Avoid empty interfaces
     public class DocumentSerializerHelperTests

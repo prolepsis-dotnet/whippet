@@ -14,9 +14,9 @@
 */
 
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Whippet.Core.Clusters
 {
     internal sealed class ClusterClock : IClusterClock
     {

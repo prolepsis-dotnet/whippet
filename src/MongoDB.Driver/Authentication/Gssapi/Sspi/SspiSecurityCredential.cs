@@ -20,7 +20,7 @@ using System.Security;
 using System.Runtime.CompilerServices;
 #endif
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Whippet.Authentication.Gssapi.Sspi
 {
     /// <summary>
     /// A wrapper around the SspiHandle structure specifically used as a credential handle.

@@ -21,7 +21,7 @@ using System.Reflection;
 using System.Threading;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Reflection
 {
     internal static class MongoQueryableMethod
     {

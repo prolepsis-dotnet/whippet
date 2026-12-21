@@ -20,7 +20,7 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Jira.CSharp624
+namespace MongoDB.Whippet.Tests.Jira.CSharp624
 {
     public class CSharp624Tests
     {

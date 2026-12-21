@@ -16,7 +16,7 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Defines a search index model using a <see cref="BsonDocument"/> definition. Consider using

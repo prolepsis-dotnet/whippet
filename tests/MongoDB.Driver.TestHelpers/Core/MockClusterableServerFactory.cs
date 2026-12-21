@@ -20,16 +20,16 @@ using System.Threading;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.ConnectionPools;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Logging;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.ConnectionPools;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Logging;
+using MongoDB.Whippet.Core.Servers;
 using Moq;
 
-namespace MongoDB.Driver.Core.TestHelpers
+namespace MongoDB.Whippet.Core.TestHelpers
 {
     internal class MockClusterableServerFactory : IClusterableServerFactory
     {

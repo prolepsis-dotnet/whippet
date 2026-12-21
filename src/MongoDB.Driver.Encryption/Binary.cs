@@ -18,7 +18,7 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// A pointer and length pair the contains raw bytes to pass or retrieve from libmongocrypt.

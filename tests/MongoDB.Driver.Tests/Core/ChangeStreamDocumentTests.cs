@@ -22,7 +22,7 @@ using MongoDB.Bson.TestHelpers.Reflectors;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     public class ChangeStreamDocumentTests
     {

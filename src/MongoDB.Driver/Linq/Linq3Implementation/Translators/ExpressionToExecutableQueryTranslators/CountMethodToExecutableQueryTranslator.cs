@@ -17,15 +17,15 @@ using System.Linq.Expressions;
 using System.Reflection;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
-using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
-using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators.Finalizers;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Stages;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Reflection;
+using MongoDB.Whippet.Linq.Linq3Implementation.Serializers;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators.Finalizers;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
 {
     internal static class CountMethodToExecutableQueryTranslator
     {

@@ -18,12 +18,12 @@ using System.Collections.Generic;
 using System.Linq.Expressions;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Linq;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+using MongoDB.Whippet.Linq;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Filters;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
 {
     public class ConstantExpressionToFilterTranslatorTests
     {

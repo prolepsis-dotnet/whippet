@@ -16,10 +16,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Stages;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Ast
 {
     internal sealed class TranslatedPipeline
     {

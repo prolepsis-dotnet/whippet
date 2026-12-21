@@ -16,7 +16,7 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// The interface for a server session.

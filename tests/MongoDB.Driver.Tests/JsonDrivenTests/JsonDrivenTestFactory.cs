@@ -17,10 +17,10 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
-using MongoDB.Driver.Core;
+using MongoDB.Whippet.Core;
 using Xunit.Sdk;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     internal sealed class JsonDrivenTestsStateHolder
     {

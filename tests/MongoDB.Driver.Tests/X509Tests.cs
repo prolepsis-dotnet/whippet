@@ -16,12 +16,12 @@
 using System;
 using System.Security.Cryptography.X509Certificates;
 using FluentAssertions;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests;
+namespace MongoDB.Whippet.Tests;
 
 [Trait("Category", "Integration")]
 [Trait("Category", "X509")]

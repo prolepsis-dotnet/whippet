@@ -16,11 +16,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.TestHelpers;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Integration;
+namespace MongoDB.Whippet.Tests.Linq.Integration;
 
 public class StringTrimTests : LinqIntegrationTest<StringTrimTests.ClassFixture>
 {

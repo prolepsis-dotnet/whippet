@@ -15,7 +15,7 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Whippet.Core.Clusters
 {
     internal interface IClusterClock
     {

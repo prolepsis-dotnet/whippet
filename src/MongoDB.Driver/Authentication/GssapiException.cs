@@ -16,7 +16,7 @@
 using System;
 using System.Runtime.Serialization;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Whippet.Authentication
 {
     /// <summary>
     /// Thrown from a GSSAPI-related method.

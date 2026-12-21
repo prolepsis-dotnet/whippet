@@ -16,7 +16,7 @@
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Whippet.Core.Connections
 {
     public class KeepAliveValuesTests
     {

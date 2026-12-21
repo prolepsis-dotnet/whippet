@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver.Core.Logging
+namespace MongoDB.Whippet.Core.Logging
 {
     internal static class LogCategories
     {

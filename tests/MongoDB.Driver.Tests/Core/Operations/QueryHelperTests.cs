@@ -15,10 +15,10 @@
 
 using System;
 using FluentAssertions;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     public class QueryHelperTests
     {

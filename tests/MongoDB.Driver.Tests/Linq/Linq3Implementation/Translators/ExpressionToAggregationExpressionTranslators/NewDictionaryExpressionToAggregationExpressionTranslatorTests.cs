@@ -21,11 +21,11 @@ using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Driver.Linq;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Linq;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
 {
     public class NewDictionaryExpressionToAggregationExpressionTranslatorTests : LinqIntegrationTest<NewDictionaryExpressionToAggregationExpressionTranslatorTests.ClassFixture>
     {

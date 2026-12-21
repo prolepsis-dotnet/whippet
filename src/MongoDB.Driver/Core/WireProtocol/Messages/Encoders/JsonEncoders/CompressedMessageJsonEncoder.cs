@@ -18,11 +18,11 @@ using System.IO;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Compression;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+using MongoDB.Whippet.Core.Compression;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.JsonEncoders
+namespace MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.JsonEncoders
 {
     internal sealed class CompressedMessageJsonEncoder : MessageJsonEncoderBase, IMessageEncoder
     {

@@ -17,7 +17,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Whippet.Authentication.Gssapi.Sspi
 {
     /// <summary>
     /// A SecBufferDesc structure.

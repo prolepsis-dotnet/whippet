@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver;
+namespace MongoDB.Whippet;
 
 /// <summary>
 /// Indicates the type of data that will be auto-embedded by an auto-embedding vector index defined by

@@ -18,7 +18,7 @@ using System.Collections.Generic;
 using System.Linq.Expressions;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
 {
     internal static class NewExpressionToAggregationExpressionTranslator
     {

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents an Atlas search index type.

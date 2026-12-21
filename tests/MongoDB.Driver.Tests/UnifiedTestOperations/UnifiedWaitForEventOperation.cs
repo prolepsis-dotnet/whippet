@@ -18,12 +18,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using MongoDB.Bson;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Tests.UnifiedTestOperations.Matchers;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Tests.UnifiedTestOperations.Matchers;
 using MongoDB.TestHelpers;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
     public sealed class UnifiedWaitForEventOperation : IUnifiedSpecialTestOperation
     {

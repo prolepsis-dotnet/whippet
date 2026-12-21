@@ -15,11 +15,11 @@
 
 using System;
 using FluentAssertions;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests.Core.Misc
+namespace MongoDB.Whippet.Core.Tests.Core.Misc
 {
     public class WireVersionTests
     {

@@ -21,23 +21,23 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Authentication.Oidc;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.ConnectionPools;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.TestHelpers;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Encryption;
-using MongoDB.Driver.GridFS;
-using MongoDB.Driver.TestHelpers.Core;
-using MongoDB.Driver.Tests.Specifications.client_side_encryption;
+using MongoDB.Whippet.Authentication.Oidc;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.ConnectionPools;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Core.TestHelpers;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Encryption;
+using MongoDB.Whippet.GridFS;
+using MongoDB.Whippet.TestHelpers.Core;
+using MongoDB.Whippet.Tests.Specifications.client_side_encryption;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
     public sealed class UnifiedEntityMap : IDisposable
     {

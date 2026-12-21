@@ -15,7 +15,7 @@
 
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Core.Operations.ElementNameValidators
+namespace MongoDB.Whippet.Core.Operations.ElementNameValidators
 {
     internal static class ElementNameValidatorFactory
     {

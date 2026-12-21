@@ -21,13 +21,13 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Operations;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
-using MongoDB.Driver.Search;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Operations;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Search;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocument>, IMongoCollection
     {

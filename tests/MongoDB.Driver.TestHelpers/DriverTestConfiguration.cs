@@ -17,17 +17,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using MongoDB.Driver.Authentication.AWS;
-using MongoDB.Driver.Authentication.Oidc;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Encryption;
+using MongoDB.Whippet.Authentication.AWS;
+using MongoDB.Whippet.Authentication.Oidc;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Encryption;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     /// <summary>
     /// A static class to handle online test configuration.

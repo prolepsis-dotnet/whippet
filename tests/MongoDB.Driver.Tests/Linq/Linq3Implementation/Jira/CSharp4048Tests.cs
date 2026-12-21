@@ -16,12 +16,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Linq;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Linq;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 {
     public class CSharp4048Tests : LinqIntegrationTest<CSharp4048Tests.ClassFixture>
     {

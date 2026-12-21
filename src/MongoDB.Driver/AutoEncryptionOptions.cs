@@ -19,13 +19,13 @@ using System.Linq;
 using System.Text;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Encryption;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Encryption;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Auto encryption options.

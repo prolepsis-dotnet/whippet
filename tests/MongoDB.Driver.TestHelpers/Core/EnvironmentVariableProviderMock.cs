@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using Moq;
 
-namespace MongoDB.Driver.TestHelpers.Core;
+namespace MongoDB.Whippet.TestHelpers.Core;
 
 internal static class EnvironmentVariableProviderMock
 {

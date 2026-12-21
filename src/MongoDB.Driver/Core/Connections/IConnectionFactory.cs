@@ -14,10 +14,10 @@
 */
 
 using System.Net;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Whippet.Core.Connections
 {
     internal interface IConnectionFactory
     {

@@ -16,7 +16,7 @@
 using System;
 using System.Buffers.Binary;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Whippet.Core.Connections
 {
     // see the tcp_keepalive struct at the following page for documentation of the buffer layout
     // https://msdn.microsoft.com/en-us/library/windows/desktop/dd877220(v=vs.85).aspx

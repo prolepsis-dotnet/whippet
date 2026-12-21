@@ -18,10 +18,10 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Driver.Search;
+using MongoDB.Whippet.Search;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Whippet.Tests.Search
 {
     public class SearchPathDefinitionBuilderTests
     {

@@ -22,7 +22,7 @@ using System.IO;
 using System.Linq;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     public class ChangeStreamUpdateDescriptionSerializerTests
     {

@@ -19,11 +19,11 @@ using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Driver.Linq;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Linq;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Integration;
+namespace MongoDB.Whippet.Tests.Linq.Integration;
 
 // Regression tests for CSHARP-6223.
 public class ClientSideProjectionWithMemberInitTests : LinqIntegrationTest<ClientSideProjectionWithMemberInitTests.ClassFixture>

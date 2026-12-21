@@ -18,10 +18,10 @@ using System.Threading;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     public class MapReduceOperationBaseTests : OperationTestBase
     {

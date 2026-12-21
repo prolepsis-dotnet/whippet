@@ -16,14 +16,14 @@
 using System;
 using System.Net;
 using FluentAssertions;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.ConnectionPools;
-using MongoDB.Driver.Core.Events;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.ConnectionPools;
+using MongoDB.Whippet.Core.Events;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     public class ServerFactoryTests
     {

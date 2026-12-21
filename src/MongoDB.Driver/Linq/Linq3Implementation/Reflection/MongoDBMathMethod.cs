@@ -15,7 +15,7 @@
 
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Reflection
 {
     internal static class MongoDBMathMethod
     {

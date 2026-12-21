@@ -16,12 +16,12 @@
 using System;
 using System.Net;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.ConnectionPools;
-using MongoDB.Driver.Core.Connections;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.ConnectionPools;
+using MongoDB.Whippet.Core.Connections;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     internal interface IServer
     {

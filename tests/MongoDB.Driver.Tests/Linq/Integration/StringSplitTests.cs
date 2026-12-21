@@ -18,10 +18,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using FluentAssertions;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Integration;
+namespace MongoDB.Whippet.Tests.Linq.Integration;
 
 public class StringSplitTests : LinqIntegrationTest<StringSplitTests.ClassFixture>
 {

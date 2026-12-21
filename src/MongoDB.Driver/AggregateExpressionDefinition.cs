@@ -18,12 +18,12 @@ using System.Collections.Generic;
 using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Linq;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Linq;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// An aggregation expression.
@@ -81,7 +81,7 @@ namespace MongoDB.Driver
     /// </summary>
     /// <typeparam name="TSource">The type of the source.</typeparam>
     /// <typeparam name="TResult">The type of the result.</typeparam>
-    /// <seealso cref="MongoDB.Driver.AggregateExpressionDefinition{TSource, TResult}" />
+    /// <seealso cref="MongoDB.Whippet.AggregateExpressionDefinition{TSource, TResult}" />
     public sealed class BsonValueAggregateExpressionDefinition<TSource, TResult> : AggregateExpressionDefinition<TSource, TResult>
     {
         // private fields
@@ -110,7 +110,7 @@ namespace MongoDB.Driver
     /// </summary>
     /// <typeparam name="TSource">The type of the source.</typeparam>
     /// <typeparam name="TResult">The type of the result.</typeparam>
-    /// <seealso cref="MongoDB.Driver.AggregateExpressionDefinition{TSource, TResult}" />
+    /// <seealso cref="MongoDB.Whippet.AggregateExpressionDefinition{TSource, TResult}" />
     public sealed class ExpressionAggregateExpressionDefinition<TSource, TResult> : AggregateExpressionDefinition<TSource, TResult>
     {
         // private fields
@@ -148,7 +148,7 @@ namespace MongoDB.Driver
     /// An aggregate expression for the $documents stage.
     /// </summary>
     /// <typeparam name="TDocument">The type of the documents.</typeparam>
-    /// <seealso cref="MongoDB.Driver.AggregateExpressionDefinition{TSource, TResult}" />
+    /// <seealso cref="MongoDB.Whippet.AggregateExpressionDefinition{TSource, TResult}" />
     public sealed class DocumentsAggregateExpressionDefinition<TDocument> : AggregateExpressionDefinition<NoPipelineInput, IEnumerable<TDocument>>
     {
         // private fields

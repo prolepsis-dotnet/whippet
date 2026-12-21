@@ -14,9 +14,9 @@
 */
 
 using System;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Whippet.Linq
 {
     /// <summary>
     /// Represents the unit for various DateTime operations.

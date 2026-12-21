@@ -14,10 +14,10 @@
  */
 
 using System.Text;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Core.Connections;
+namespace MongoDB.Whippet.Core.Connections;
 
 /// <summary>
 /// Represents the settings for SOCKS5 authentication.

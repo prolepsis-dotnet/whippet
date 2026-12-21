@@ -15,9 +15,9 @@
 
 using System;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Whippet.GridFS
 {
     /// <summary>
     /// Represents options for a GridFS Find operation.

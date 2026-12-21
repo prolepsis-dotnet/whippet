@@ -16,9 +16,9 @@
 using System;
 using System.Linq;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Connections;
+using MongoDB.Whippet.Core.Connections;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     /// <summary>
     /// A mapper from error responses to custom exceptions.

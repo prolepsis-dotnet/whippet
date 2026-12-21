@@ -17,10 +17,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     internal class BulkWriteOperationResultConverter
     {

@@ -20,7 +20,7 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using System.IO;
 
-namespace MongoDB.Driver.Encryption.Tests
+namespace MongoDB.Whippet.Encryption.Tests
 {
     class BsonUtil
     {

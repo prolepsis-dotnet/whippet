@@ -17,11 +17,11 @@ using System;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Configuration;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.read_write_concern.tests
+namespace MongoDB.Whippet.Tests.Specifications.read_write_concern.tests
 {
     public class ConnectionStringTestRunner
     {
@@ -109,7 +109,7 @@ namespace MongoDB.Driver.Tests.Specifications.read_write_concern.tests
 
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
-            protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.read_write_concern.tests.connection_string.";
+            protected override string PathPrefix => "MongoDB.Whippet.Tests.Specifications.read_write_concern.tests.connection_string.";
         }
     }
 }

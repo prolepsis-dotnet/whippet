@@ -17,14 +17,14 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using FluentAssertions;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Helpers;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Operations;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Helpers;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Operations;
+using MongoDB.Whippet.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Whippet.Core.Clusters.ServerSelectors
 {
     public class WritableServerSelectorTests
     {

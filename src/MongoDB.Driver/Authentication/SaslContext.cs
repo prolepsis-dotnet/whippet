@@ -16,7 +16,7 @@
 using System.Collections.Generic;
 using System.Net;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Whippet.Authentication
 {
     /// <summary>
     /// Represents SASL context.

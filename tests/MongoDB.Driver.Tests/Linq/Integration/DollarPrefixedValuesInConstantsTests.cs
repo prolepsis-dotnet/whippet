@@ -18,10 +18,10 @@ using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Options;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Integration;
+namespace MongoDB.Whippet.Tests.Linq.Integration;
 
 public class DollarPrefixedValuesInConstantsTests : LinqIntegrationTest<DollarPrefixedValuesInConstantsTests.ClassFixture>
 {

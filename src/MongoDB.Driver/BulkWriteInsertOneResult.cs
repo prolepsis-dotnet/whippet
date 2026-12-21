@@ -16,7 +16,7 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents result of <see cref="BulkWriteInsertOneModel{TDocument}"/> operation.

@@ -16,7 +16,7 @@
 using System;
 using System.Runtime.Serialization;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Whippet.GridFS
 {
     /// <summary>
     /// Represents a GridFS exception.

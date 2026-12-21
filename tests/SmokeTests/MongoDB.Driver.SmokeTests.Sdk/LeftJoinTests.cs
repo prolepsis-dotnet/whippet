@@ -18,11 +18,11 @@
 using System;
 using System.Linq;
 using FluentAssertions;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Linq;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.SmokeTests.Sdk
+namespace MongoDB.Whippet.SmokeTests.Sdk
 {
     [Trait("Category", "Integration")]
     public class LeftJoinTests

@@ -18,7 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Fluent interface for find.

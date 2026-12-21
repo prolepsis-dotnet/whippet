@@ -16,14 +16,14 @@
 using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.TestHelpers.Logging;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests.Specifications.transactions
+namespace MongoDB.Whippet.Tests.Specifications.transactions
 {
     [Trait("Category", "Integration")]
     public class TransactionsProseTests : LoggableTestClass

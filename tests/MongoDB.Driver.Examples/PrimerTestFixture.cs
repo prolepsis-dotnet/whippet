@@ -20,7 +20,7 @@ using System.Reflection;
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Driver.Examples
+namespace MongoDB.Whippet.Examples
 {
     [Trait("Category", "Integration")]
     public abstract class PrimerTestFixture
@@ -70,7 +70,7 @@ namespace MongoDB.Driver.Examples
             __dataset = new List<BsonDocument>();
 
             var assembly = typeof(PrimerTestFixture).GetTypeInfo().Assembly;
-            using (var stream = assembly.GetManifestResourceStream("MongoDB.Driver.Examples.dataset.json"))
+            using (var stream = assembly.GetManifestResourceStream("MongoDB.Whippet.Examples.dataset.json"))
             using (var reader = new StreamReader(stream))
             {
                 string line;

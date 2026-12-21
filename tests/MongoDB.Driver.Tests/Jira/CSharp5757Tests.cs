@@ -16,7 +16,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.TestHelpers;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
@@ -25,7 +25,7 @@ using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Jira;
+namespace MongoDB.Whippet.Tests.Jira;
 
 public class CSharp5757Tests : LinqIntegrationTest<CSharp5757Tests.ClassFixture>
 {

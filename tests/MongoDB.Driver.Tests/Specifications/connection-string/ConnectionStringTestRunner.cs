@@ -21,15 +21,15 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.Compression;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.TestHelpers.Logging;
+using MongoDB.Whippet.Core.Compression;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
 using Xunit;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
-namespace MongoDB.Driver.Tests.Specifications.connection_string
+namespace MongoDB.Whippet.Tests.Specifications.connection_string
 {
     public class ConnectionStringTestRunner : LoggableTestClass
     {
@@ -434,8 +434,8 @@ namespace MongoDB.Driver.Tests.Specifications.connection_string
             protected override string[] PathPrefixes =>
                 new[]
                 {
-                    "MongoDB.Driver.Tests.Specifications.connection_string.tests.",
-                    "MongoDB.Driver.Tests.Specifications.uri_options.tests."
+                    "MongoDB.Whippet.Tests.Specifications.connection_string.tests.",
+                    "MongoDB.Whippet.Tests.Specifications.uri_options.tests."
                 };
 
             protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)

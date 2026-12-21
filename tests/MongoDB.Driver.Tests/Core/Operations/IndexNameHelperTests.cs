@@ -18,7 +18,7 @@ using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     public class IndexNameHelperTests
     {

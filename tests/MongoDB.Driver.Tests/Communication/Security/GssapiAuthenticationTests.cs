@@ -19,7 +19,7 @@ using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Communication.Security
+namespace MongoDB.Whippet.Tests.Communication.Security
 {
     [Trait("Category", "Authentication")]
     [Trait("Category", "GssapiMechanism")]

@@ -16,10 +16,10 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Operations;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.Operations;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     internal static class ChangeStreamHelper
     {

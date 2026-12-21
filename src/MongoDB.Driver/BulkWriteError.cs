@@ -15,9 +15,9 @@
 
 using System;
 using MongoDB.Bson;
-using MongoDB.Driver.Support;
+using MongoDB.Whippet.Support;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents the details of a write error for a particular request.

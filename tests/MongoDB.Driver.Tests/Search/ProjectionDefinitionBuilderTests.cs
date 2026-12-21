@@ -19,7 +19,7 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Whippet.Tests.Search
 {
     public class ProjectionDefinitionBuilderTests
     {

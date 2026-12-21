@@ -16,7 +16,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// A handle to a binary that must be either in unsafe code or pinned by the GC.

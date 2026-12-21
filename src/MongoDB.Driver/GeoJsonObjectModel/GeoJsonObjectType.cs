@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Whippet.GeoJsonObjectModel
 {
     /// <summary>
     /// Represents the type of a GeoJson object.

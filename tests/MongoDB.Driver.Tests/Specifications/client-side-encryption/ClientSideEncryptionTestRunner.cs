@@ -19,13 +19,13 @@ using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.TestHelpers;
-using MongoDB.Driver.Tests.Specifications.Runner;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.TestHelpers;
+using MongoDB.Whippet.Tests.Specifications.Runner;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
+namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption
 {
     [Trait("Category", "CSFLE")]
     [Trait("Category", "Integration")]
@@ -341,7 +341,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
     public class TestCaseFactory : JsonDrivenTestCaseFactory
     {
         // protected properties
-        protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.client_side_encryption.tests.legacy.";
+        protected override string PathPrefix => "MongoDB.Whippet.Tests.Specifications.client_side_encryption.tests.legacy.";
 
         // protected methods
         protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)

@@ -16,10 +16,10 @@
 using System;
 using System.Threading;
 using FluentAssertions;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Whippet.Core.Configuration
 {
     public class ServerSettingsTests
     {

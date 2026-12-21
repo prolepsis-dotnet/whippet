@@ -19,12 +19,12 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Operations;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Operations;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests.Core.Operations
+namespace MongoDB.Whippet.Core.Tests.Core.Operations
 {
     public class CompositeWriteOperationTests
     {

@@ -21,20 +21,20 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.TestHelpers;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.TestHelpers;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     [Trait("Category", "Integration")]
     public abstract class OperationTestBase : IDisposable
     {
         private protected IClusterInternal _cluster;
-        protected Driver.CollectionNamespace _collectionNamespace;
+        protected MongoDB.Whippet.CollectionNamespace _collectionNamespace;
         protected DatabaseNamespace _databaseNamespace;
         private bool _hasOncePerFixtureRun;
         private protected MessageEncoderSettings _messageEncoderSettings;

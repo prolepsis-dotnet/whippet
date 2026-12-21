@@ -16,11 +16,11 @@
 using System;
 using System.Net;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.WireProtocol.Messages;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.WireProtocol.Messages;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Whippet.Core.Connections
 {
     internal interface IConnection : IDisposable
     {

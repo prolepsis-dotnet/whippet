@@ -15,15 +15,15 @@
 
 using System;
 using System.Threading;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.ConnectionPools;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Logging;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.ConnectionPools;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Logging;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Whippet.Core.Configuration
 {
     /// <summary>
     /// Represents a cluster builder.

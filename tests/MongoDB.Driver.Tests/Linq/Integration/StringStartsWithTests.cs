@@ -17,10 +17,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Integration;
+namespace MongoDB.Whippet.Tests.Linq.Integration;
 
 public class StringStartsWithTests : LinqIntegrationTest<StringStartsWithTests.ClassFixture>
 {

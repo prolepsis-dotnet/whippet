@@ -19,17 +19,17 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Operations;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Operations;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     /// <summary>
     /// Represents a session.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSession" />
+    /// <seealso cref="MongoDB.Whippet.Core.Bindings.ICoreSession" />
     public sealed class CoreSession : ICoreSession, ICoreSessionInternal
     {
         // private fields

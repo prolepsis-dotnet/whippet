@@ -17,9 +17,9 @@ using System;
 using System.IO;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.JsonEncoders
+namespace MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.JsonEncoders
 {
     internal abstract class MessageJsonEncoderBase
     {

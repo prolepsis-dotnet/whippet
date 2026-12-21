@@ -18,7 +18,7 @@ using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Examples.Aws
+namespace MongoDB.Whippet.Examples.Aws
 {
     /// <summary>
     /// Atlas preconditions for local run:

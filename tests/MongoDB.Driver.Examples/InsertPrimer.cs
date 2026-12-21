@@ -18,7 +18,7 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Driver.Examples
+namespace MongoDB.Whippet.Examples
 {
     public class InsertPrimer : PrimerTestFixture
     {

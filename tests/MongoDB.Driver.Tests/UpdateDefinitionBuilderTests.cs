@@ -22,11 +22,11 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Options;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Linq;
+using MongoDB.Whippet.Linq;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     [Collection(RegisterObjectSerializerFixture.CollectionName)]
     public class UpdateDefinitionBuilderTests

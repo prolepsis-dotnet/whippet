@@ -18,11 +18,11 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+using MongoDB.Whippet.Linq.Linq3Implementation.Serializers;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Serializers
 {
     public class WrappedValueSerializerTests
     {

@@ -15,7 +15,7 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
 internal static class BsonTypeExtensions
 {

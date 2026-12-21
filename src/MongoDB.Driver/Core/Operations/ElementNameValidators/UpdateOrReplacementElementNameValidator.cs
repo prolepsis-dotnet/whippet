@@ -14,9 +14,9 @@
 */
 
 using MongoDB.Bson.IO;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations.ElementNameValidators
+namespace MongoDB.Whippet.Core.Operations.ElementNameValidators
 {
     /// <summary>
     /// Represents an element name validator that will validate element names for either an update or a replacement based on whether the first element name starts with a "$".

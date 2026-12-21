@@ -16,10 +16,10 @@
 using System;
 using System.Linq;
 using FluentAssertions;
-using MongoDB.Driver.Core.Logging;
+using MongoDB.Whippet.Core.Logging;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Whippet.Core.Events
 {
     public class StructuredLogTemplateProvidersTests
     {

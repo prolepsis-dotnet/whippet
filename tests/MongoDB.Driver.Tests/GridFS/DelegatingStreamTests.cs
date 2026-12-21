@@ -18,12 +18,12 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using MongoDB.Driver.GridFS;
+using MongoDB.Whippet.GridFS;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.GridFS
+namespace MongoDB.Whippet.Tests.GridFS
 {
     public class DelegatingStreamTests
     {

@@ -17,7 +17,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// The low-level interface to libmongocrypt.

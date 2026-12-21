@@ -15,10 +15,10 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Whippet.Core.Clusters.ServerSelectors
 {
     /// <summary>
     /// Represents a server selector that selects writable servers.

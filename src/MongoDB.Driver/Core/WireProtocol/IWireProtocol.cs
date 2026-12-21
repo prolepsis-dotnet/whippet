@@ -14,9 +14,9 @@
 */
 
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Connections;
+using MongoDB.Whippet.Core.Connections;
 
-namespace MongoDB.Driver.Core.WireProtocol
+namespace MongoDB.Whippet.Core.WireProtocol
 {
     internal interface IWireProtocol
     {

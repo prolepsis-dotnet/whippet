@@ -18,7 +18,7 @@ using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing;
 using Xunit;
 
-namespace MongoDB.Driver.Tests;
+namespace MongoDB.Whippet.Tests;
 
 public class UnobservedTaskExceptionTracking
 {

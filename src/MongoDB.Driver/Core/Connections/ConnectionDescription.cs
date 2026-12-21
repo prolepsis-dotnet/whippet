@@ -16,11 +16,11 @@
 using System;
 using System.Collections.Generic;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Compression;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Compression;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Whippet.Core.Connections
 {
     /// <summary>
     /// Represents information describing a connection.

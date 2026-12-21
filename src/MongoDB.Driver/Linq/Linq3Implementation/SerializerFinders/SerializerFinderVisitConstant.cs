@@ -15,9 +15,9 @@
 
 using System.Linq.Expressions;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+using MongoDB.Whippet.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.SerializerFinders;
+namespace MongoDB.Whippet.Linq.Linq3Implementation.SerializerFinders;
 
 internal partial class SerializerFinderVisitor
 {

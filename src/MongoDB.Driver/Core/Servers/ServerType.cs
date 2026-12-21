@@ -14,9 +14,9 @@
 */
 
 using System;
-using MongoDB.Driver.Core.Clusters;
+using MongoDB.Whippet.Core.Clusters;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     /// <summary>
     /// Represents the server type.

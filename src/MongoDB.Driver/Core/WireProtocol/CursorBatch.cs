@@ -15,9 +15,9 @@
 
 using System.Collections.Generic;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.WireProtocol
+namespace MongoDB.Whippet.Core.WireProtocol
 {
     internal readonly struct CursorBatch<TDocument>
     {

@@ -15,7 +15,7 @@
 
 using System.Text;
 
-namespace MongoDB.Driver.Authentication.ScramSha
+namespace MongoDB.Whippet.Authentication.ScramSha
 {
     internal interface IScramShaAlgorithm
     {

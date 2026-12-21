@@ -16,7 +16,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Misc
 {
     internal static class AsReadOnlyListExtensions
     {

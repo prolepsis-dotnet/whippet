@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core
+namespace MongoDB.Whippet.Core
 {
     /// <summary>
     /// Describing the type of the changed object.

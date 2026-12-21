@@ -18,10 +18,10 @@ using System.Net.Security;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using FluentAssertions;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Whippet.Core.Configuration
 {
     public class SslStreamSettingsTests
     {

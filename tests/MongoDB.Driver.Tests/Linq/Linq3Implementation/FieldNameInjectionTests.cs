@@ -17,11 +17,11 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Linq;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Linq;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation;
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 
 // A field name is emitted into the pipeline as is, so unlike a value it cannot be quoted with $literal. These tests
 // cover the places where an element name can come from application data (and therefore from a user) and would

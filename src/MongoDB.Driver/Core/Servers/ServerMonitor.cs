@@ -19,13 +19,13 @@ using System.Net;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Logging;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.WireProtocol;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Logging;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.WireProtocol;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     internal sealed class ServerMonitor : IServerMonitor
     {

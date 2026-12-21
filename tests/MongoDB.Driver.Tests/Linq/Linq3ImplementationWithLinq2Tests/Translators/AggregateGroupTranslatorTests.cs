@@ -20,16 +20,16 @@ using System.Linq.Expressions;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Linq;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Optimizers;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Linq;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Optimizers;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translators
+namespace MongoDB.Whippet.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translators
 {
     public class AggregateGroupTranslatorTests : IntegrationTestBase
     {

@@ -20,9 +20,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Search;
+using MongoDB.Whippet.Search;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     internal abstract class FilteredMongoCollectionBase<TDocument> : MongoCollectionBase<TDocument>, IFilteredMongoCollection<TDocument>
     {

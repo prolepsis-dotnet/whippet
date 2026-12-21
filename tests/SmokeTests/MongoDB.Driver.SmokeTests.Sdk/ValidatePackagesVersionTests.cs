@@ -16,11 +16,11 @@
 using System;
 using System.Reflection;
 using FluentAssertions;
-using MongoDB.Driver.Encryption;
+using MongoDB.Whippet.Encryption;
 using Xunit;
 using Xunit.Sdk;
 
-namespace MongoDB.Driver.SmokeTests.Sdk
+namespace MongoDB.Whippet.SmokeTests.Sdk
 {
     public class ValidatePackagesVersionTests
     {

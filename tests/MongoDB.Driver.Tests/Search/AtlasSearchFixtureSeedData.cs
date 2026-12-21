@@ -21,7 +21,7 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Whippet.Tests.Search
 {
     internal static class AtlasSearchFixtureSeedData
     {

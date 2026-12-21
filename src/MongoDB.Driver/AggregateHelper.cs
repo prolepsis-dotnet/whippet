@@ -17,7 +17,7 @@ using System;
 using System.Linq;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     internal static class AggregateHelper
     {

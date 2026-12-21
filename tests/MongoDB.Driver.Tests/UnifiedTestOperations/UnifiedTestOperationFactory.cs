@@ -17,7 +17,7 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
     public class UnifiedTestOperationFactory
     {

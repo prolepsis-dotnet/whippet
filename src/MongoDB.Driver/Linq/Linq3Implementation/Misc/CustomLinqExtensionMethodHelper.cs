@@ -16,7 +16,7 @@
 using System;
 using System.Runtime.CompilerServices;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Misc
 {
     internal static class CustomLinqExtensionMethodHelper
     {

@@ -16,9 +16,9 @@
 using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
-using MongoDB.Driver.GridFS;
+using MongoDB.Whippet.GridFS;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     public abstract class JsonDrivenGridFSTest : JsonDrivenCommandTest
     {

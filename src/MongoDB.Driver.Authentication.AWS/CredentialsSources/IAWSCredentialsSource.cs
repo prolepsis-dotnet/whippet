@@ -17,7 +17,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Authentication.AWS.CredentialsSources
+namespace MongoDB.Whippet.Authentication.AWS.CredentialsSources
 {
     internal interface IAWSCredentialsSource : IDisposable
     {

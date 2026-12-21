@@ -16,11 +16,11 @@
 using System;
 using System.Collections.Generic;
 using FluentAssertions;
-using MongoDB.Driver.Encryption;
+using MongoDB.Whippet.Encryption;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Encryption
+namespace MongoDB.Whippet.Tests.Encryption
 {
     public class ClientEncryptionOptionsTests
     {

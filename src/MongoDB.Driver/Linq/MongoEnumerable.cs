@@ -16,10 +16,10 @@
 
 using System;
 using System.Collections.Generic;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Whippet.Linq
 {
     /// <summary>
     /// Enumerable Extensions for MongoDB.

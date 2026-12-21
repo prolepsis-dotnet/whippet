@@ -22,10 +22,10 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.Tests;
+using MongoDB.Whippet.Core.Tests;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     public class ReadPreferenceTests
     {

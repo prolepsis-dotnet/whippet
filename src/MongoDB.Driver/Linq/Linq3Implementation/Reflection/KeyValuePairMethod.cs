@@ -18,7 +18,7 @@ using System.Reflection;
 
 #if NET6_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Reflection
 {
     internal static class KeyValuePairMethod
     {

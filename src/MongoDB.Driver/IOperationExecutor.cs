@@ -15,9 +15,9 @@
 
 using System;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Operations;
+using MongoDB.Whippet.Core.Operations;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     internal interface IOperationExecutor : IDisposable
     {

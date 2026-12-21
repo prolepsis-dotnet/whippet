@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     internal interface IServerMonitor : IDisposable
     {

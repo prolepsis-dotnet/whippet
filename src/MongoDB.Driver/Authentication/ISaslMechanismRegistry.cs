@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Whippet.Authentication
 {
     /// <summary>
     /// SASL Mechanism Registry.

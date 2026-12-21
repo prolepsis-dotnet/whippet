@@ -19,7 +19,7 @@ using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests
+namespace MongoDB.Whippet.Core.Tests
 {
     public class CreateIndexCommitQuorumTests
     {

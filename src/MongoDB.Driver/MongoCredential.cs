@@ -18,13 +18,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Security;
-using MongoDB.Driver.Authentication;
-using MongoDB.Driver.Authentication.Oidc;
-using MongoDB.Driver.Authentication.Plain;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Authentication;
+using MongoDB.Whippet.Authentication.Oidc;
+using MongoDB.Whippet.Authentication.Plain;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Credential to access a MongoDB database.

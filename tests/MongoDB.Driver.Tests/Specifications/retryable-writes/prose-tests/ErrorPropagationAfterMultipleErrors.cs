@@ -15,14 +15,14 @@
 
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Operations;
-using MongoDB.Driver.Core.TestHelpers;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Operations;
+using MongoDB.Whippet.Core.TestHelpers;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.retryable_writes.prose_tests
+namespace MongoDB.Whippet.Tests.Specifications.retryable_writes.prose_tests
 {
     [Trait("Category", "Integration")]
     // https://github.com/mongodb/specifications/blob/master/source/retryable-writes/tests/README.md#6-test-error-propagation-after-encountering-multiple-errors

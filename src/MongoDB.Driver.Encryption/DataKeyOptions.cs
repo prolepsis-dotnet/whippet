@@ -16,7 +16,7 @@
 using System.Collections.Generic;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// Options for creating a data key.

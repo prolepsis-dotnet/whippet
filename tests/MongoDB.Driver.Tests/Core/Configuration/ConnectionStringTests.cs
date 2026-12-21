@@ -22,12 +22,12 @@ using System.Net.Sockets;
 using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Core.Compression;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Compression;
+using MongoDB.Whippet.Core.Servers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Whippet.Core.Configuration
 {
     [Trait("Category", "ConnectionString")]
     public class ConnectionStringTests

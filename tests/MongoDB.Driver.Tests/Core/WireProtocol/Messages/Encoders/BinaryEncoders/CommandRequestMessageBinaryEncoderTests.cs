@@ -20,7 +20,7 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
+namespace MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.BinaryEncoders
 {
     public class CommandRequestMessageBinaryEncoderTests
     {

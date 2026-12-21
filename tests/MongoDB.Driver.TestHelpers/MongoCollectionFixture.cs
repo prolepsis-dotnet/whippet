@@ -15,9 +15,9 @@
 
 using System;
 using System.Collections.Generic;
-using MongoDB.Driver.Tests;
+using MongoDB.Whippet.Tests;
 
-namespace MongoDB.Driver.TestHelpers
+namespace MongoDB.Whippet.TestHelpers
 {
     public abstract class MongoCollectionFixture<TDocument> : MongoCollectionFixture<TDocument, TDocument>
     {

@@ -18,17 +18,17 @@ using System.Linq;
 using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Linq.Linq3Implementation;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Optimizers;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToSetStageTranslators;
+using MongoDB.Whippet.Linq.Linq3Implementation;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Optimizers;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Stages;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToSetStageTranslators;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Whippet.Linq
 {
     internal static class LinqProviderAdapter
     {

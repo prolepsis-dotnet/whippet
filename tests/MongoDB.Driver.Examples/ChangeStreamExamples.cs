@@ -18,11 +18,11 @@ using System.Linq;
 using System.Threading;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Tests;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Tests;
 using Xunit;
 
-namespace MongoDB.Driver.Examples
+namespace MongoDB.Whippet.Examples
 {
     [Trait("Category", "Integration")]
     public class ChangeStreamExamples

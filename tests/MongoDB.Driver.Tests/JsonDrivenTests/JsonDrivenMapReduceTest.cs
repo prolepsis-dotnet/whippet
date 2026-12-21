@@ -20,9 +20,9 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
-using MongoDB.Driver.Core.Operations;
+using MongoDB.Whippet.Core.Operations;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenMapReduceTest : JsonDrivenCollectionTest
     {

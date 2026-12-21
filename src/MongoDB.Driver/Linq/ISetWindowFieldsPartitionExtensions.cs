@@ -17,7 +17,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Whippet.Linq
 {
     /// <summary>
     /// Extension methods that represent operations for SetWindowFields.

@@ -16,9 +16,9 @@
 using System;
 using System.Runtime.Serialization;
 using System.Text;
-using MongoDB.Driver.Core.Connections;
+using MongoDB.Whippet.Core.Connections;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents a write exception.

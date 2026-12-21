@@ -20,7 +20,7 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Whippet.Linq
 {
     /// <summary>
     /// An implementation of <see cref="IQueryProvider" /> for MongoDB.

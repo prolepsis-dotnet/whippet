@@ -33,27 +33,27 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
-using MongoDB.Driver.Authentication.External;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Operations;
-using MongoDB.Driver.Core.TestHelpers;
-using MongoDB.Driver.Core.TestHelpers.Logging;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Encryption;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Authentication.External;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Operations;
+using MongoDB.Whippet.Core.TestHelpers;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Encryption;
+using MongoDB.Whippet.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 using Reflector = MongoDB.Bson.TestHelpers.Reflector;
-using OperatingSystemHelper  = MongoDB.Driver.Core.Misc.OperatingSystemHelper;
-using OperatingSystemPlatform  = MongoDB.Driver.Core.Misc.OperatingSystemPlatform;
+using OperatingSystemHelper  = MongoDB.Whippet.Core.Misc.OperatingSystemHelper;
+using OperatingSystemPlatform  = MongoDB.Whippet.Core.Misc.OperatingSystemPlatform;
 
-namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
+namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_tests
 {
     [Trait("Category", "CSFLE")]
     [Trait("Category", "Integration")]
@@ -4048,11 +4048,11 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
 
             protected override string[] PathPrefixes => new[]
             {
-                "MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests.corpus.",
-                "MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests.external.",
-                "MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests.limits.",
-                "MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests.etc.data.",
-                "MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests.etc.data.keys"
+                "MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_tests.corpus.",
+                "MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_tests.external.",
+                "MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_tests.limits.",
+                "MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_tests.etc.data.",
+                "MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_tests.etc.data.keys"
             };
 
             public IReadOnlyDictionary<string, BsonDocument> Documents
@@ -4072,7 +4072,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                         key =>
                         {
                             var path = key["_path"].ToString();
-                            var testTitle = "MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests";
+                            var testTitle = "MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_tests";
                             var startIndex = path.IndexOf(testTitle, StringComparison.Ordinal);
                             if (startIndex != -1)
                             {

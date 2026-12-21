@@ -17,12 +17,12 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Tests.Linq.Linq3Implementation;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Jira.CSharp624
+namespace MongoDB.Whippet.Tests.Jira.CSharp624
 {
     public class CSharp4646Tests : Linq3IntegrationTest
     {

@@ -16,7 +16,7 @@
 using System;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     /// <summary>
     /// Represents a range between a minimum and a maximum value.

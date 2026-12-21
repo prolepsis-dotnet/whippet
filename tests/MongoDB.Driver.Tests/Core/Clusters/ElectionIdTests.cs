@@ -18,7 +18,7 @@ using MongoDB.Bson;
 using Xunit;
 
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Whippet.Core.Clusters
 {
     public class ElectionIdTests
     {

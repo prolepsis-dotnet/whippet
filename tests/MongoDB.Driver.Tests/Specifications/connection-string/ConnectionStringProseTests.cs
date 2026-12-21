@@ -16,7 +16,7 @@
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.connection_string;
+namespace MongoDB.Whippet.Tests.Specifications.connection_string;
 
 public class ConnectionStringProseTests
 {

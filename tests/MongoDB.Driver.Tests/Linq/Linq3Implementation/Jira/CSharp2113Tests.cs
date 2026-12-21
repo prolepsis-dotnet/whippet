@@ -16,10 +16,10 @@
 using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Linq;
+using MongoDB.Whippet.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 {
     [Collection(RegisterObjectSerializerFixture.CollectionName)]
     public class CSharp2113Tests : Linq3IntegrationTest

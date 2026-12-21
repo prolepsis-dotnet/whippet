@@ -18,7 +18,7 @@ using System.Runtime.InteropServices;
 using System.Security;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     internal sealed class DecryptedSecureString : IDisposable
     {

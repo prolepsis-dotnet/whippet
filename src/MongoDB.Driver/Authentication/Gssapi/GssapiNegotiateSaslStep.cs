@@ -17,7 +17,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Authentication.Gssapi
+namespace MongoDB.Whippet.Authentication.Gssapi
 {
     internal sealed class GssapiNegotiateSaslStep : ISaslStep
     {

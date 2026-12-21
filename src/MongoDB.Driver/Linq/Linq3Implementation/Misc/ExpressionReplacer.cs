@@ -14,9 +14,9 @@
 */
 
 using System.Linq.Expressions;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Misc
 {
     internal sealed class ExpressionReplacer : ExpressionVisitor
     {

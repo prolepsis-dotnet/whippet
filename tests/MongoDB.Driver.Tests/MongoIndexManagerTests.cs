@@ -16,11 +16,11 @@
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Operations;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Operations;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     [Trait("Category", "Integration")]
     public class MongoIndexManagerTests

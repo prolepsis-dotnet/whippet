@@ -16,12 +16,12 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// A server session.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.ICoreServerSession" />
+    /// <seealso cref="MongoDB.Whippet.ICoreServerSession" />
     internal sealed class CoreServerSession : ICoreServerSession
     {
         #region static

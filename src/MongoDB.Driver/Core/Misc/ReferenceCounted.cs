@@ -16,7 +16,7 @@
 using System;
 using System.Threading;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     internal sealed class ReferenceCounted<T> where T : class, IDisposable
     {

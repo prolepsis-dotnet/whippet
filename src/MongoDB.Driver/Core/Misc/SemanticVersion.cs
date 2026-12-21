@@ -17,7 +17,7 @@ using System;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     /// <summary>
     /// Represents a semantic version number.

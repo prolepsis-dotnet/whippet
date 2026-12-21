@@ -14,10 +14,10 @@
 */
 
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Operations;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Operations;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     /// <summary>
     /// Core session options.

@@ -15,7 +15,7 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Whippet.GeoJsonObjectModel
 {
     /// <summary>
     /// Represents additional args provided when creating a GeoJson object.

@@ -17,7 +17,7 @@ using System;
 using System.ComponentModel;
 using System.Globalization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>Implements a <see cref="TypeConverter"/> for converting <see cref="MongoUrl"/>.</summary>
     public sealed class MongoUrlTypeConverter : TypeConverter

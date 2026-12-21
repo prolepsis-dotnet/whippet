@@ -14,9 +14,9 @@
 */
 
 using System;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Whippet.Authentication.Oidc
 {
     internal sealed class OidcCredentials
     {

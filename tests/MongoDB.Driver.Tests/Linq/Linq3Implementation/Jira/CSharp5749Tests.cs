@@ -21,12 +21,12 @@ using System.Linq.Expressions;
 using System.Reflection;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
-using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Reflection;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira;
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira;
 
 #if NET6_0_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 public class CSharp5749Tests : LinqIntegrationTest<CSharp5749Tests.ClassFixture>

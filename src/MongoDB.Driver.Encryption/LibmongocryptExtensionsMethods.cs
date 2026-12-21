@@ -15,9 +15,9 @@
 
 using System.Linq;
 using System.Security.Cryptography.X509Certificates;
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Configuration;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     internal static class LibmongocryptExtensionsMethods
     {

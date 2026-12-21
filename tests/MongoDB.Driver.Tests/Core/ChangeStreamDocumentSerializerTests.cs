@@ -22,10 +22,10 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Bson.TestHelpers;
 using MongoDB.Bson.TestHelpers.Reflectors;
-using MongoDB.Driver.Core;
+using MongoDB.Whippet.Core;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     public class ChangeStreamDocumentSerializerTests
     {

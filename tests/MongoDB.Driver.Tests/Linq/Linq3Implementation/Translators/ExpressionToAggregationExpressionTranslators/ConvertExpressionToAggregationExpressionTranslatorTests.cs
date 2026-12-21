@@ -15,10 +15,10 @@
 
 using System.Linq;
 using FluentAssertions;
-using MongoDB.Driver.Linq;
+using MongoDB.Whippet.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
 {
     public class ConvertExpressionToAggregationExpressionTranslatorTests : Linq3IntegrationTest
     {

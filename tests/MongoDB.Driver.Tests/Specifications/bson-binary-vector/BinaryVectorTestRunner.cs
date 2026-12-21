@@ -22,7 +22,7 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.bson_corpus
+namespace MongoDB.Whippet.Tests.Specifications.bson_corpus
 {
     public class BinaryVectorTestRunner
     {
@@ -200,7 +200,7 @@ namespace MongoDB.Driver.Tests.Specifications.bson_corpus
                 "Underflow Vector INT8"// no applicable API
             };
 
-            protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.bson_binary_vector.tests.";
+            protected override string PathPrefix => "MongoDB.Whippet.Tests.Specifications.bson_binary_vector.tests.";
 
             protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)
             {

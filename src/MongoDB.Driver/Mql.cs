@@ -15,11 +15,11 @@
 
 using System;
 using System.Collections.Generic;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Contains methods that can be used to access MongoDB specific functionality in LINQ queries.

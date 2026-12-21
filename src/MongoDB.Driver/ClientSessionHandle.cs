@@ -17,15 +17,15 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// A client session handle.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.IClientSessionHandle" />
+    /// <seealso cref="MongoDB.Whippet.IClientSessionHandle" />
     internal sealed class ClientSessionHandle : IClientSessionHandle, IClientSessionInternal
     {
         // private fields

@@ -14,7 +14,7 @@
 *
 */
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Options for controlling translation from .NET expression trees into MongoDB expressions.

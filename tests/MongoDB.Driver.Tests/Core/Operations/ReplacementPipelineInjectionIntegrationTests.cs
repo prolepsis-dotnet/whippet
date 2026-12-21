@@ -18,13 +18,13 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.TestHelpers;
-using MongoDB.Driver.Tests;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.TestHelpers;
+using MongoDB.Whippet.Tests;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     // CSHARP-6158. A collection typed as IMongoCollection<BsonValue> let an attacker-controlled BsonArray be
     // passed where a replacement document was expected, because BsonArray is-a BsonValue and nothing on the

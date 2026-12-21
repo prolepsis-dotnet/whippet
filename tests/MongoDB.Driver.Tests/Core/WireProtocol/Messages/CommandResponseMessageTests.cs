@@ -18,11 +18,11 @@ using System.IO;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
 using Xunit;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
+namespace MongoDB.Whippet.Core.WireProtocol.Messages
 {
     public class CommandResponseMessageTests
     {

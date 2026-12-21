@@ -20,17 +20,17 @@ using System.Net;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
-using MongoDB.Driver.Authentication;
-using MongoDB.Driver.Authentication.Gssapi;
-using MongoDB.Driver.Authentication.Oidc;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.TestHelpers.Core;
+using MongoDB.Whippet.Authentication;
+using MongoDB.Whippet.Authentication.Gssapi;
+using MongoDB.Whippet.Authentication.Oidc;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.TestHelpers.Core;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Sdk;
 using Reflector = MongoDB.Bson.TestHelpers.Reflector;
 
-namespace MongoDB.Driver.Tests.Specifications.auth
+namespace MongoDB.Whippet.Tests.Specifications.auth
 {
     [Category("Authentication")]
     public class AuthTestRunner
@@ -216,7 +216,7 @@ namespace MongoDB.Driver.Tests.Specifications.auth
         // nested types
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
-            protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.auth.tests.legacy";
+            protected override string PathPrefix => "MongoDB.Whippet.Tests.Specifications.auth.tests.legacy";
         }
     }
 

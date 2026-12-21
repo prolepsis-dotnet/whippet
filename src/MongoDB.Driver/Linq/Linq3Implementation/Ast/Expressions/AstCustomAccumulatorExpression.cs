@@ -14,13 +14,13 @@
 */
 
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Visitors;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Ast.Expressions
 {
     internal sealed class AstCustomAccumulatorExpression : AstExpression
     {

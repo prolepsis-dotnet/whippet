@@ -1,13 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <AssemblyName>MongoDB.Whippet</AssemblyName>
+    <RootNamespace>MongoDB.Whippet</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <CodeAnalysisRuleSet>..\..\MongoDB.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 
   <PropertyGroup>
-    <AssemblyTitle>MongoDB.Driver</AssemblyTitle>
-    <Product>MongoDB.Driver</Product>
-    <PackageId>MongoDB.Driver</PackageId>
+    <AssemblyTitle>MongoDB.Whippet</AssemblyTitle>
+    <Product>MongoDB.Whippet</Product>
+    <PackageId>Prolepsis.MongoDB.Whippet</PackageId>
     <Description>Official MongoDB supported driver for MongoDB. See https://www.mongodb.com/docs/drivers/csharp/ for more details.</Description>
     <PackageDescription>Official .NET driver for MongoDB.</PackageDescription>
     <IsPackable>true</IsPackable>

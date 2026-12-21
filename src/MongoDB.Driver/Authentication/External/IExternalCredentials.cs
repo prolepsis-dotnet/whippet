@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication.External
+namespace MongoDB.Whippet.Authentication.External
 {
     internal interface IExternalCredentials
     {

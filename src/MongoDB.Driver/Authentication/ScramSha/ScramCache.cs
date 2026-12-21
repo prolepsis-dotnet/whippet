@@ -15,10 +15,10 @@
 
 using System.Linq;
 using System.Security;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Authentication.ScramSha
+namespace MongoDB.Whippet.Authentication.ScramSha
 {
     /// <summary>
     /// A cache for Client and Server keys, to be used during authentication.

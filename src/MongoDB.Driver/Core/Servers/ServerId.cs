@@ -17,11 +17,11 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Runtime.Serialization;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     /// <summary>
     /// Represents a server identifier.

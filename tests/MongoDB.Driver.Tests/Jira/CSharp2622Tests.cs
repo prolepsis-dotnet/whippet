@@ -18,7 +18,7 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Jira
+namespace MongoDB.Whippet.Tests.Jira
 {
     [Trait("Category", "Integration")]
     public class CSharp2622Tests

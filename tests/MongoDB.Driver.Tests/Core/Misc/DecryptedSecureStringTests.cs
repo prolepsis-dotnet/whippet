@@ -23,7 +23,7 @@ using MongoDB.Bson.IO;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Misc.Tests
+namespace MongoDB.Whippet.Core.Misc.Tests
 {
     public class DecryptedSecureStringTests
     {

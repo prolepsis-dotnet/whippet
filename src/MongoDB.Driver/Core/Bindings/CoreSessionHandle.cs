@@ -13,14 +13,14 @@
 * limitations under the License.
 */
 
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     /// <summary>
     /// A handle to a reference counted core session.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSessionHandle" />
+    /// <seealso cref="MongoDB.Whippet.Core.Bindings.ICoreSessionHandle" />
     public sealed class CoreSessionHandle : WrappingCoreSession, ICoreSessionHandle
     {
         // private fields

@@ -20,12 +20,12 @@ using System.Linq.Expressions;
 using System.Threading;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Tests.Linq.Linq3Implementation;
+using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     public class IMongoCollectionExtensionsTests
     {
@@ -74,8 +74,8 @@ namespace MongoDB.Driver.Tests
                 result = collection.AsQueryable(options);
             }
 
-            var queryable = result.Should().BeOfType<Driver.Linq.Linq3Implementation.MongoQuery<Person, Person>>().Subject;
-            var provider = queryable.Provider.Should().BeOfType<Driver.Linq.Linq3Implementation.MongoQueryProvider<Person>>().Subject;
+            var queryable = result.Should().BeOfType<MongoDB.Whippet.Linq.Linq3Implementation.MongoQuery<Person, Person>>().Subject;
+            var provider = queryable.Provider.Should().BeOfType<MongoDB.Whippet.Linq.Linq3Implementation.MongoQueryProvider<Person>>().Subject;
             provider._collection().Should().BeSameAs(collection);
             provider._options().Should().BeSameAs(options);
             provider._session().Should().BeSameAs(session);

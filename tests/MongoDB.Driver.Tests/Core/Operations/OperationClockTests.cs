@@ -18,7 +18,7 @@ using FluentAssertions;
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     public class OperationClockTests
     {

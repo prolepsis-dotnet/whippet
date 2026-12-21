@@ -17,10 +17,10 @@ using System;
 using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Driver.Linq;
+using MongoDB.Whippet.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
 {
     public class MemberInitExpressionToAggregationExpressionTranslatorTests : Linq3IntegrationTest
     {

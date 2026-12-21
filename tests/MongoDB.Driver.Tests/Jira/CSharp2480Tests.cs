@@ -16,7 +16,7 @@
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Jira
+namespace MongoDB.Whippet.Tests.Jira
 {
     public class CSharp2480Tests
     {

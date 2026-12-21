@@ -16,10 +16,10 @@
 using System;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.ConnectionPools
+namespace MongoDB.Whippet.Core.ConnectionPools
 {
     internal interface IConnectionPool : IDisposable
     {

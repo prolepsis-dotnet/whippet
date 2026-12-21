@@ -17,7 +17,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Security;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Whippet.Authentication.Gssapi.Sspi
 {
     /// <summary>
     /// SEC_WINNT_AUTH_IDENTITY

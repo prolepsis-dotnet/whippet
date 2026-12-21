@@ -16,20 +16,20 @@
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Misc;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     /// <summary>
     /// A change stream cursor.
     /// </summary>
     /// <typeparam name="TDocument">The type of the output documents.</typeparam>
-    /// <seealso cref="MongoDB.Driver.IAsyncCursor{TOutput}" />
+    /// <seealso cref="MongoDB.Whippet.IAsyncCursor{TOutput}" />
     internal sealed class ChangeStreamCursor<TDocument> : IChangeStreamCursor<TDocument>
     {
         // private fields

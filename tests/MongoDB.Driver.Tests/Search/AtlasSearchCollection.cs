@@ -15,7 +15,7 @@
 
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Whippet.Tests.Search
 {
     [CollectionDefinition(Name)]
     public sealed class AtlasSearchCollection : ICollectionFixture<AtlasSearchFixture>

@@ -17,9 +17,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// The settings used to access a collection.

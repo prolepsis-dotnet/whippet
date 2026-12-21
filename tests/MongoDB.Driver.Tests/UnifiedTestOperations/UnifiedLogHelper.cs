@@ -18,10 +18,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Logging;
-using MongoDB.Driver.Core.TestHelpers.Logging;
+using MongoDB.Whippet.Core.Logging;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
     public static class UnifiedLogHelper
     {

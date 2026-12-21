@@ -22,9 +22,9 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Connections;
+namespace MongoDB.Whippet.Core.Connections;
 
 internal static class Socks5Helper
 {

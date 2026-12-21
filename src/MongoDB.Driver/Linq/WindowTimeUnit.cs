@@ -17,7 +17,7 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Whippet.Linq
 {
     /// <summary>
     /// The time unit to use in DateTime SetWindowFields windows.

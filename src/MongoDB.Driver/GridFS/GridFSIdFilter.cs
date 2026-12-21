@@ -15,7 +15,7 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.GridFS;
+namespace MongoDB.Whippet.GridFS;
 
 internal static class GridFSIdFilter
 {

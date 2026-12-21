@@ -19,10 +19,10 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
-using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+using MongoDB.Whippet.Linq.Linq3Implementation.ExtensionMethods;
+using MongoDB.Whippet.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
 internal static class IBsonSerializerExtensions
 {

@@ -18,11 +18,11 @@ using System.Reflection;
 using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Servers;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     public class ChannelReadBindingTests
     {

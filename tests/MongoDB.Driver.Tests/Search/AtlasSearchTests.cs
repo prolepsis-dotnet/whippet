@@ -19,19 +19,19 @@ using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.TestHelpers.Logging;
-using MongoDB.Driver.GeoJsonObjectModel;
-using MongoDB.Driver.Search;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
+using MongoDB.Whippet.GeoJsonObjectModel;
+using MongoDB.Whippet.Search;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;
 using Xunit.Sdk;
-using Builders = MongoDB.Driver.Builders<MongoDB.Driver.Tests.Search.AtlasSearchTests.HistoricalDocument>;
-using GeoBuilders = MongoDB.Driver.Builders<MongoDB.Driver.Tests.Search.AtlasSearchTests.AirbnbListing>;
+using Builders = MongoDB.Whippet.Builders<MongoDB.Whippet.Tests.Search.AtlasSearchTests.HistoricalDocument>;
+using GeoBuilders = MongoDB.Whippet.Builders<MongoDB.Whippet.Tests.Search.AtlasSearchTests.AirbnbListing>;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Whippet.Tests.Search
 {
     [Trait("Category", "AtlasSearch")]
     [Collection(AtlasSearchCollection.Name)]

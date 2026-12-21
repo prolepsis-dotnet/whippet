@@ -14,10 +14,10 @@
 */
 
 using FluentAssertions;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Ast
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Ast
 {
     public class AstFieldNameTests
     {

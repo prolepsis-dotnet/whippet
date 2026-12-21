@@ -16,9 +16,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     internal interface IBinding : IDisposable
     {

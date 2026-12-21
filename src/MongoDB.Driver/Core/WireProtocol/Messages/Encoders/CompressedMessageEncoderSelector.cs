@@ -13,9 +13,9 @@
 * limitations under the License.
 */
 
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders
+namespace MongoDB.Whippet.Core.WireProtocol.Messages.Encoders
 {
     internal sealed class CompressedMessageEncoderSelector : IMessageEncoderSelector
     {

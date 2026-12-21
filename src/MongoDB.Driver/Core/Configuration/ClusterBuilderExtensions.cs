@@ -20,14 +20,14 @@ using System.Linq;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Cryptography.X509Certificates;
-using MongoDB.Driver.Authentication;
-using MongoDB.Driver.Authentication.Gssapi;
-using MongoDB.Driver.Authentication.Oidc;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Events.Diagnostics;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Authentication;
+using MongoDB.Whippet.Authentication.Gssapi;
+using MongoDB.Whippet.Authentication.Oidc;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Events.Diagnostics;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Whippet.Core.Configuration
 {
     /// <summary>
     /// Extension methods for a ClusterBuilder.

@@ -15,9 +15,9 @@
 
 using System;
 using System.Linq.Expressions;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Filters;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
 {
     // thrown instead of ExpressionNotSupportedException so that the translators that catch the latter and retry with
     // another strategy (aggregation operators, regex, client-side projection) cannot turn a rejected name into a

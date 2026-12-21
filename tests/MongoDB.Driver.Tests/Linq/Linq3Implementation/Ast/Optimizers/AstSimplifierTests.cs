@@ -15,11 +15,11 @@
 
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Optimizers;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Filters;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Optimizers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Ast.Optimizers
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Ast.Optimizers
 {
     public class AstSimplifierTests
     {

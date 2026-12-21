@@ -13,9 +13,9 @@
 * limitations under the License.
 */
 
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Whippet.Authentication.AWS
 {
     internal sealed class AWSCredentials
     {

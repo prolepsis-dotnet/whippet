@@ -15,9 +15,9 @@
 
 using System;
 using System.Net;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.ConnectionPools
+namespace MongoDB.Whippet.Core.ConnectionPools
 {
     internal interface IConnectionExceptionHandler
     {

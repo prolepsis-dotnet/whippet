@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver;
+namespace MongoDB.Whippet;
 
 /// <summary>
 /// Specifies the hash algorithm for use with <see cref="Mql.Hash"/> and <see cref="Mql.HexHash"/> methods.

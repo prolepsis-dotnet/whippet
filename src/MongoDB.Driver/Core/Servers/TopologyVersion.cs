@@ -17,7 +17,7 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     /// <summary>
     /// Represents a topology description.

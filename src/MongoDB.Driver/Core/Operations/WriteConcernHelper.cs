@@ -14,9 +14,9 @@
 */
 
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Bindings;
+using MongoDB.Whippet.Core.Bindings;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     internal static class WriteConcernHelper
     {

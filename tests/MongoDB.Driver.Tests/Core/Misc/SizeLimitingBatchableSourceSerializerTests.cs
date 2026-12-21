@@ -19,11 +19,11 @@ using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Operations.ElementNameValidators;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Operations.ElementNameValidators;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests.Core.Misc
+namespace MongoDB.Whippet.Core.Tests.Core.Misc
 {
     public class SizeLimitingBatchableSourceSerializerTests
     {

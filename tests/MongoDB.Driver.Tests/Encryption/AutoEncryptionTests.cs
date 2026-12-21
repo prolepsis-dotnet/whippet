@@ -20,17 +20,17 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.TestHelpers.Logging;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Encryption;
-using MongoDB.Driver.TestHelpers;
-using MongoDB.Driver.Tests.Specifications.client_side_encryption;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Encryption;
+using MongoDB.Whippet.TestHelpers;
+using MongoDB.Whippet.Tests.Specifications.client_side_encryption;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests.Encryption
+namespace MongoDB.Whippet.Tests.Encryption
 {
     [Trait("Category", "CSFLE")]
     [Trait("Category", "Integration")]

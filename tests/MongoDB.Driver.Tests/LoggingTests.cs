@@ -18,13 +18,13 @@ using System.Linq;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Logging;
-using MongoDB.Driver.Core.TestHelpers.Logging;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Logging;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     [Trait("Category", "Integration")]
     public class LoggingTests : LoggableTestClass

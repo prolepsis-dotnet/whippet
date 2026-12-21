@@ -15,12 +15,12 @@
 
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using System;
 using System.Collections.Generic;
 using Xunit;
 
-namespace MongoDB.Driver.Examples
+namespace MongoDB.Whippet.Examples
 {
     [Trait("Category", "Integration")]
     public class CausalConsistencyExamples

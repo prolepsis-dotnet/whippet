@@ -18,10 +18,10 @@ using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Examples
+namespace MongoDB.Whippet.Examples
 {
     [Trait("Category", "Integration")]
     public class DocumentationExamples

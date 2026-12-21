@@ -15,10 +15,10 @@
 
 using System;
 using System.Threading;
-using MongoDB.Driver.Core.Misc;
-using static MongoDB.Driver.Core.ConnectionPools.ExclusiveConnectionPool;
+using MongoDB.Whippet.Core.Misc;
+using static MongoDB.Whippet.Core.ConnectionPools.ExclusiveConnectionPool;
 
-namespace MongoDB.Driver.Core.ConnectionPools
+namespace MongoDB.Whippet.Core.ConnectionPools
 {
     // Not thread safe class. Start and Stop MUST be synchronized.
     internal sealed class MaintenanceHelper : IDisposable

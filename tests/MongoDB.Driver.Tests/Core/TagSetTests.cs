@@ -18,7 +18,7 @@ using System.Collections.Generic;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     public class TagSetTests
     {

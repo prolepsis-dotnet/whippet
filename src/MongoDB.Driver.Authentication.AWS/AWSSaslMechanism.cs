@@ -16,12 +16,12 @@
 using System;
 using System.Collections.Generic;
 using MongoDB.Bson;
-using MongoDB.Driver.Authentication.AWS.CredentialsSources;
-using MongoDB.Driver.Authentication.AWS.SaslSteps;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Authentication.AWS.CredentialsSources;
+using MongoDB.Whippet.Authentication.AWS.SaslSteps;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Whippet.Authentication.AWS
 {
     internal sealed class AWSSaslMechanism : ISaslMechanism
     {

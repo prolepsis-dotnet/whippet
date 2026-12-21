@@ -22,12 +22,12 @@ using Amazon.Lambda.APIGatewayEvents;
 using Amazon.Lambda.Core;
 using Amazon.Lambda.Serialization.SystemTextJson;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Events;
+using MongoDB.Whippet.Core.Events;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
 [assembly: LambdaSerializer(typeof(DefaultLambdaJsonSerializer))]
 
-namespace MongoDB.Driver.LambdaTest
+namespace MongoDB.Whippet.LambdaTest
 {
     public class LambdaFunction
     {

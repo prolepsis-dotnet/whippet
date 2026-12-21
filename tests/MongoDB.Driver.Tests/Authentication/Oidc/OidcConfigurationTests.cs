@@ -17,11 +17,11 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using FluentAssertions;
-using MongoDB.Driver.Authentication.Oidc;
+using MongoDB.Whippet.Authentication.Oidc;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication.Oidc
+namespace MongoDB.Whippet.Tests.Authentication.Oidc
 {
     public class OidcConfigurationTests
     {

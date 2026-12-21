@@ -18,9 +18,9 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     internal class FindFluent<TDocument, TProjection> : FindFluentBase<TDocument, TProjection>
     {

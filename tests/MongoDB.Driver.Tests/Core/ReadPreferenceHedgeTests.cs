@@ -17,7 +17,7 @@ using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests
+namespace MongoDB.Whippet.Core.Tests
 {
 #pragma warning disable CS0618 // Type or member is obsolete
     public class ReadPreferenceHedgeTests

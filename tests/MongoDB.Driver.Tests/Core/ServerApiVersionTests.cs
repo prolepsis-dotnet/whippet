@@ -17,7 +17,7 @@ using System;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests
+namespace MongoDB.Whippet.Core.Tests
 {
     public class ServerApiVersionTests
     {

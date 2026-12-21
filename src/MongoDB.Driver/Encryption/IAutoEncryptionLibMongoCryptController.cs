@@ -14,9 +14,9 @@
  */
 
 using System;
-using MongoDB.Driver.Core.WireProtocol;
+using MongoDB.Whippet.Core.WireProtocol;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// Represents an AutoCryptClientController.

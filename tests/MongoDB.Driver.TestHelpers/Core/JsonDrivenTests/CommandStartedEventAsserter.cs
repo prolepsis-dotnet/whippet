@@ -21,9 +21,9 @@ using FluentAssertions.Execution;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
-using MongoDB.Driver.Core.Events;
+using MongoDB.Whippet.Core.Events;
 
-namespace MongoDB.Driver.Core.TestHelpers.JsonDrivenTests
+namespace MongoDB.Whippet.Core.TestHelpers.JsonDrivenTests
 {
     public class CommandStartedEventAsserter : AspectAsserter<CommandStartedEvent>
     {

@@ -21,13 +21,13 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Operations;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Operations;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Core.Operations
+namespace MongoDB.Whippet.Tests.Core.Operations
 {
     public class AsyncCursorSourceEnumeratorTests
     {

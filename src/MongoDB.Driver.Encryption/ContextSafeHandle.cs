@@ -16,7 +16,7 @@
 
 using System.Runtime.ConstrainedExecution;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// SafeHandle to manage the lifetime of a mongocrypt_ctx_t.

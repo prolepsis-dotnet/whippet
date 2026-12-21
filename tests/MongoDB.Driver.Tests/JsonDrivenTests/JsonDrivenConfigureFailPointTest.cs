@@ -17,9 +17,9 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Clusters.ServerSelectors;
+using MongoDB.Whippet.Core.Clusters.ServerSelectors;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     internal class JsonDrivenConfigureFailPointTest : JsonDrivenTestRunnerTest
     {

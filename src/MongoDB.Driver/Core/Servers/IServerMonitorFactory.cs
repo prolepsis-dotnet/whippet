@@ -15,7 +15,7 @@
 
 using System.Net;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     internal interface IServerMonitorFactory
     {

@@ -15,9 +15,9 @@
 
 using System.Diagnostics;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     /// <summary>
     /// The state of a transaction.

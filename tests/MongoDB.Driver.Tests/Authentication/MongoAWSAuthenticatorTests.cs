@@ -20,21 +20,21 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Authentication;
-using MongoDB.Driver.Authentication.AWS;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Helpers;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.TestHelpers;
+using MongoDB.Whippet.Authentication;
+using MongoDB.Whippet.Authentication.AWS;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Helpers;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Core.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
-using SystemClock = MongoDB.Driver.Authentication.AWS.SystemClock;
+using SystemClock = MongoDB.Whippet.Authentication.AWS.SystemClock;
 
-namespace MongoDB.Driver.Tests.Authentication
+namespace MongoDB.Whippet.Tests.Authentication
 {
     public class MongoAWSAuthenticatorTests
     {
@@ -80,7 +80,7 @@ namespace MongoDB.Driver.Tests.Authentication
                 out var authHeader,
                 out var timestamp);
 
-            var mockClock = new Mock<MongoDB.Driver.Authentication.AWS.IClock>();
+            var mockClock = new Mock<MongoDB.Whippet.Authentication.AWS.IClock>();
             mockClock.Setup(x => x.UtcNow).Returns(dateTime);
 
             var mockRandomByteGenerator = new Mock<IRandomByteGenerator>();
@@ -160,7 +160,7 @@ namespace MongoDB.Driver.Tests.Authentication
                 out var authHeader,
                 out var timestamp);
 
-            var mockClock = new Mock<MongoDB.Driver.Authentication.AWS.IClock>();
+            var mockClock = new Mock<MongoDB.Whippet.Authentication.AWS.IClock>();
             mockClock.Setup(x => x.UtcNow).Returns(dateTime);
 
             var mockRandomByteGenerator = new Mock<IRandomByteGenerator>();
@@ -236,7 +236,7 @@ namespace MongoDB.Driver.Tests.Authentication
                 out var authHeader,
                 out var timestamp);
 
-            var mockClock = new Mock<MongoDB.Driver.Authentication.AWS.IClock>();
+            var mockClock = new Mock<MongoDB.Whippet.Authentication.AWS.IClock>();
             mockClock.Setup(x => x.UtcNow).Returns(dateTime);
 
             var mockRandomByteGenerator = new Mock<IRandomByteGenerator>();
@@ -444,7 +444,7 @@ namespace MongoDB.Driver.Tests.Authentication
                 out var authorizationHeader,
                 out var timestamp);
 
-            var mockClock = new Mock<MongoDB.Driver.Authentication.AWS.IClock>();
+            var mockClock = new Mock<MongoDB.Whippet.Authentication.AWS.IClock>();
             mockClock.Setup(x => x.UtcNow).Returns(dateTime);
 
             var mockRandomByteGenerator = new Mock<IRandomByteGenerator>();
@@ -508,7 +508,7 @@ namespace MongoDB.Driver.Tests.Authentication
         private static IAuthenticator CreateAwsSaslAuthenticator(
             IEnumerable<KeyValuePair<string, object>> mechanismProperties,
             IRandomByteGenerator randomByteGenerator,
-            MongoDB.Driver.Authentication.AWS.IClock clock,
+            MongoDB.Whippet.Authentication.AWS.IClock clock,
             ServerApi serverApi)
         {
             var saslContext = new SaslContext

@@ -15,7 +15,7 @@
 
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Whippet.GridFS
 {
     /// <summary>
     /// Represents a serializer for a GridFSFileInfo.

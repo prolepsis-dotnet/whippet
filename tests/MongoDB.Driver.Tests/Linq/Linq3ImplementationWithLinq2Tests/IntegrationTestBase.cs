@@ -20,7 +20,7 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
+namespace MongoDB.Whippet.Tests.Linq.Linq3ImplementationWithLinq2Tests
 {
     [Trait("Category", "Integration")]
     public abstract class IntegrationTestBase

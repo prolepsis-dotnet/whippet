@@ -17,7 +17,7 @@ using BenchmarkDotNet.Attributes;
 using MongoDB.Benchmarks.MultiDoc;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver;
+using MongoDB.Whippet;
 using static MongoDB.Benchmarks.BenchmarkHelper;
 
 namespace MongoDB.Benchmarks.SingleDoc;

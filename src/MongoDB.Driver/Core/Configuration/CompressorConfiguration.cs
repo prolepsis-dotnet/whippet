@@ -14,10 +14,10 @@
 */
 
 using System.Collections.Generic;
-using MongoDB.Driver.Core.Compression;
+using MongoDB.Whippet.Core.Compression;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Whippet.Core.Configuration
 {
     /// <summary>
     /// Represents a compressor configuration.

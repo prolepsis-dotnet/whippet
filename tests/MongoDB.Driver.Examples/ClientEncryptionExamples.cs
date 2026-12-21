@@ -17,13 +17,13 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Encryption;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Encryption;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Examples
+namespace MongoDB.Whippet.Examples
 {
     [Trait("Category", "Integration")]
     public class ClientEncryptionExamples

@@ -17,10 +17,10 @@ using System;
 using System.Collections.Generic;
 using FluentAssertions;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Authentication.AWS;
+using MongoDB.Whippet.Authentication.AWS;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication
+namespace MongoDB.Whippet.Tests.Authentication
 {
     public class AwsSignatureVersion4Tests
     {

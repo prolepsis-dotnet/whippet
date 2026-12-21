@@ -19,7 +19,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Serializers
 {
     internal class IOrderedEnumerableSerializer<TItem> : IEnumerableSerializerBase<IOrderedEnumerable<TItem>, TItem>
     {

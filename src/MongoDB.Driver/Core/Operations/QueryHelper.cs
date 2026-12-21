@@ -16,9 +16,9 @@
 using System;
 using System.Linq;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     internal static class QueryHelper
     {

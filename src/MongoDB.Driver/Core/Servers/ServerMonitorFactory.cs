@@ -15,11 +15,11 @@
 
 using System.Net;
 using Microsoft.Extensions.Logging;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     internal sealed class ServerMonitorFactory : IServerMonitorFactory
     {

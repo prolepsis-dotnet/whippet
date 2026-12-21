@@ -17,10 +17,10 @@ using System;
 using System.Net;
 using System.Net.Sockets;
 using FluentAssertions;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     public class EndPointHelperTests
     {

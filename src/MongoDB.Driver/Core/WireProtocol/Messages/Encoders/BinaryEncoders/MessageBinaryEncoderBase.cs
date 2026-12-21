@@ -17,9 +17,9 @@ using System.IO;
 using System.Text;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
+namespace MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.BinaryEncoders
 {
     internal abstract class MessageBinaryEncoderBase
     {

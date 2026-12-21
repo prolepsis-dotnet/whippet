@@ -18,9 +18,9 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
-using Linq3Serializers = MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+using Linq3Serializers = MongoDB.Whippet.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Serializers
 {
     public class IOrderedEnumerableSerializerTests
     {

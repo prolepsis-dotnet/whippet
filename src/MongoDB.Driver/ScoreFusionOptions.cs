@@ -16,7 +16,7 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver;
+namespace MongoDB.Whippet;
 
 /// <summary>
 /// Specifies how raw scores from each input pipeline of a $scoreFusion stage are normalized before combination.

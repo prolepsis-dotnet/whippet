@@ -18,11 +18,11 @@ using System;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Reflection;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Events.Diagnostics.PerformanceCounters;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events.Diagnostics
+namespace MongoDB.Whippet.Core.Events.Diagnostics
 {
     /// <summary>
     /// Represents an event subscriber that records certain events to Windows performance counters.

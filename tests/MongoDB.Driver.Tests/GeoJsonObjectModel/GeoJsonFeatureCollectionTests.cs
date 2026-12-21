@@ -14,11 +14,11 @@
 */
 
 using MongoDB.Bson;
-using MongoDB.Driver.GeoJsonObjectModel;
+using MongoDB.Whippet.GeoJsonObjectModel;
 using Xunit;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Tests.GeoJsonObjectModel
+namespace MongoDB.Whippet.Tests.GeoJsonObjectModel
 {
     public class GeoJsonFeatureCollectionTests
     {

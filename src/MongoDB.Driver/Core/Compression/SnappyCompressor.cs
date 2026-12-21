@@ -16,9 +16,9 @@
 using Snappier;
 using System.IO;
 using System.Threading;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Compression
+namespace MongoDB.Whippet.Core.Compression
 {
     internal class SnappyCompressor : ICompressor
     {

@@ -18,9 +18,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.WireProtocol.Messages;
+using MongoDB.Whippet.Core.WireProtocol.Messages;
 
-namespace MongoDB.Driver.Core.WireProtocol
+namespace MongoDB.Whippet.Core.WireProtocol
 {
     internal sealed class CommandMessageFieldDecryptor
     {

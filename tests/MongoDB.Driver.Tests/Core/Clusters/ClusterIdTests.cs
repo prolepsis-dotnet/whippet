@@ -14,12 +14,12 @@
 */
 
 using System;
-using MongoDB.Driver.Core.Clusters;
+using MongoDB.Whippet.Core.Clusters;
 using FluentAssertions;
 using Xunit;
 
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Whippet.Core.Clusters
 {
     public class ClusterIdTests
     {

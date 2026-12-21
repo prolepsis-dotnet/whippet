@@ -16,10 +16,10 @@
 using System;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
+namespace MongoDB.Whippet.Core.WireProtocol.Messages
 {
     internal sealed class QueryMessage : RequestMessage
     {

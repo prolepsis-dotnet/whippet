@@ -16,9 +16,9 @@
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Authentication.AWS.CredentialsSources;
+using MongoDB.Whippet.Authentication.AWS.CredentialsSources;
 
-namespace MongoDB.Driver.Authentication.AWS.SaslSteps
+namespace MongoDB.Whippet.Authentication.AWS.SaslSteps
 {
     internal sealed class AWSFirstSaslStep : ISaslStep
     {

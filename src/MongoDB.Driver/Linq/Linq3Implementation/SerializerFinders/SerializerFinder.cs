@@ -15,7 +15,7 @@
 
 using System.Linq.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.SerializerFinders;
+namespace MongoDB.Whippet.Linq.Linq3Implementation.SerializerFinders;
 
 internal static class SerializerFinder
 {

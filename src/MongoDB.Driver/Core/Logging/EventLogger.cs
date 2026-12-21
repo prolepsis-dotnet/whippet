@@ -15,9 +15,9 @@
 
 using System;
 using Microsoft.Extensions.Logging;
-using MongoDB.Driver.Core.Events;
+using MongoDB.Whippet.Core.Events;
 
-namespace MongoDB.Driver.Core.Logging
+namespace MongoDB.Whippet.Core.Logging
 {
     internal sealed class EventLogger<T> where T : LogCategories.EventCategory
     {

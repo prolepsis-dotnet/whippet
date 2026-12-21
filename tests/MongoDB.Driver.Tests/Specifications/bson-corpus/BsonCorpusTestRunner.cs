@@ -26,7 +26,7 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.bson_corpus
+namespace MongoDB.Whippet.Tests.Specifications.bson_corpus
 {
     public class BsonCorpusTestRunner
     {
@@ -273,7 +273,7 @@ namespace MongoDB.Driver.Tests.Specifications.bson_corpus
             #endregion
 
             // protected properties
-            protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.bson_corpus.tests.";
+            protected override string PathPrefix => "MongoDB.Whippet.Tests.Specifications.bson_corpus.tests.";
 
             // protected methods
             protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)

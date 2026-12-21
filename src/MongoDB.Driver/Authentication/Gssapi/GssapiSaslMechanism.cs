@@ -17,10 +17,10 @@ using System;
 using System.Net;
 using System.Security;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.Gssapi
+namespace MongoDB.Whippet.Authentication.Gssapi
 {
     internal sealed class GssapiSaslMechanism : ISaslMechanism
     {

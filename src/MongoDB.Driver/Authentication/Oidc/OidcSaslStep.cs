@@ -16,7 +16,7 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Whippet.Authentication.Oidc
 {
     internal abstract class OidcSaslStep
     {

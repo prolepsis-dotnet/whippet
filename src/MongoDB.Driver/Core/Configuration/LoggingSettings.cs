@@ -16,7 +16,7 @@
 using System;
 using Microsoft.Extensions.Logging;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Whippet.Core.Configuration
 {
     /// <summary>
     /// Represents the settings for logging.

@@ -20,7 +20,7 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.uuid.prose_tests
+namespace MongoDB.Whippet.Tests.Specifications.uuid.prose_tests
 {
     [Trait("Category", "Integration")]
     public class ImplicitEncodingTests

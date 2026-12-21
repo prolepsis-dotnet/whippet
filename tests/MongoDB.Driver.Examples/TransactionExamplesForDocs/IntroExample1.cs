@@ -16,7 +16,7 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Examples.TransactionExamplesForDocs
+namespace MongoDB.Whippet.Examples.TransactionExamplesForDocs
 {
     public class IntroExample1
     {

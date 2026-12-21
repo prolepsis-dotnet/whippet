@@ -14,9 +14,9 @@
 */
 
 using System;
-using MongoDB.Driver.Core.Bindings;
+using MongoDB.Whippet.Core.Bindings;
 
-namespace MongoDB.Driver.Core
+namespace MongoDB.Whippet.Core
 {
     internal static class TransactionHelper
     {

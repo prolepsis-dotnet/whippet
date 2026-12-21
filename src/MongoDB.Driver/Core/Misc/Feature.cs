@@ -16,9 +16,9 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Bindings;
+using MongoDB.Whippet.Core.Bindings;
 
-namespace MongoDB.Driver.Core.Misc;
+namespace MongoDB.Whippet.Core.Misc;
 
 /// <summary>
 /// Represents a feature that is not supported by all versions of the server.

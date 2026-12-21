@@ -19,7 +19,7 @@ using System.Security.Cryptography;
 using System.Text;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Authentication.ScramSha
+namespace MongoDB.Whippet.Authentication.ScramSha
 {
     internal sealed class ScramSha256Algorithm : IScramShaAlgorithm
     {

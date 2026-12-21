@@ -21,19 +21,19 @@ using System.Threading;
 using FluentAssertions;
 using MongoDB.Bson.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.ConnectionPools;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Helpers;
-using MongoDB.Driver.Core.Logging;
-using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.TestHelpers;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.ConnectionPools;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Helpers;
+using MongoDB.Whippet.Core.Logging;
+using MongoDB.Whippet.Core.Servers;
+using MongoDB.Whippet.Core.TestHelpers;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests.Core.ConnectionPools
+namespace MongoDB.Whippet.Core.Tests.Core.ConnectionPools
 {
     [Trait("Category", "Pool")]
     public class MaintenanceHelperTests

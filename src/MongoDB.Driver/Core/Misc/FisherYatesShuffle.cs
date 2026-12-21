@@ -15,7 +15,7 @@
 
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     internal static class FisherYatesShuffle
     {

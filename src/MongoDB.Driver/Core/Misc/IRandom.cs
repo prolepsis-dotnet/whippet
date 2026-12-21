@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver.Core.Misc;
+namespace MongoDB.Whippet.Core.Misc;
 
 internal interface IRandom
 {

@@ -14,9 +14,9 @@
 */
 
 using System;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.External
+namespace MongoDB.Whippet.Authentication.External
 {
     internal sealed class ExternalCredentialsAuthenticators
     {

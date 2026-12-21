@@ -16,11 +16,11 @@
 using System.Collections.Generic;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Search;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Search;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     public class AggregateRankFusionTests : IntegrationTest<AggregateRankFusionTests.ClassFixture>
     {

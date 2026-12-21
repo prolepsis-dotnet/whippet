@@ -17,9 +17,9 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.TestHelpers.Logging;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations.Matchers
 {
     public sealed class UnifiedLogMatcher
     {

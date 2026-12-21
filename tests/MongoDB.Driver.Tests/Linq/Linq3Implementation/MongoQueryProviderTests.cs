@@ -18,11 +18,11 @@ using System.Linq;
 using System.Linq.Expressions;
 using FluentAssertions;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Linq.Linq3Implementation;
-using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+using MongoDB.Whippet.Linq.Linq3Implementation;
+using MongoDB.Whippet.Linq.Linq3Implementation.Reflection;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation
 {
     [Trait("Category", "Integration")]
     public class MongoQueryProviderTests

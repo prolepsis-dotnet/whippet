@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
 #pragma warning disable CA1040 // Avoid empty interfaces
     public interface IUnifiedTestOperation

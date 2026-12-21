@@ -16,9 +16,9 @@
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson.IO;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.ScramSha
+namespace MongoDB.Whippet.Authentication.ScramSha
 {
     internal sealed class ScramShaFirstSaslStep : ISaslStep
     {

@@ -15,8 +15,8 @@
 
 using System.IO;
 using BenchmarkDotNet.Attributes;
-using MongoDB.Driver;
-using MongoDB.Driver.GridFS;
+using MongoDB.Whippet;
+using MongoDB.Whippet.GridFS;
 using static MongoDB.Benchmarks.BenchmarkHelper;
 
 namespace MongoDB.Benchmarks.MultiDoc;

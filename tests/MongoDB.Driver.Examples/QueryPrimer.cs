@@ -21,7 +21,7 @@ using FluentAssertions;
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Driver.Examples
+namespace MongoDB.Whippet.Examples
 {
     public class QueryPrimer : PrimerTestFixture
     {

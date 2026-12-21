@@ -14,9 +14,9 @@
 */
 
 using Microsoft.Extensions.Logging.Abstractions;
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Configuration;
 
-namespace MongoDB.Driver.Core.TestHelpers.Logging
+namespace MongoDB.Whippet.Core.TestHelpers.Logging
 {
     public sealed class NullLoggingService : ILoggingService
     {

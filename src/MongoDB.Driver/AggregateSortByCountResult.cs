@@ -15,7 +15,7 @@
 
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Result type for the aggregate $sortByCount stage.

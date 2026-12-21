@@ -16,7 +16,7 @@
 using System;
 using System.Security.Cryptography.X509Certificates;
 
-namespace MongoDB.Driver.TestHelpers;
+namespace MongoDB.Whippet.TestHelpers;
 
 #if !NET8_0_OR_GREATER
 

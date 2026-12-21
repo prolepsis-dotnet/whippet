@@ -16,7 +16,7 @@
 using System;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Whippet.Core.Misc
 {
     internal static class ApplicationNameHelper
     {

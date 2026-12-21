@@ -15,7 +15,7 @@
 
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders
+namespace MongoDB.Whippet.Core.WireProtocol.Messages.Encoders
 {
     internal interface ICommandMessageSectionFormatter<in TSection>
     {

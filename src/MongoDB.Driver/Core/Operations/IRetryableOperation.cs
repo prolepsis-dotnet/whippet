@@ -15,7 +15,7 @@
 
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     internal interface IExecutableInRetryableReadContext<TResult>
     {

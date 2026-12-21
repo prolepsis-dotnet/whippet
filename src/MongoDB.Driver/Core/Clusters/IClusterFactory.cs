@@ -14,7 +14,7 @@
 */
 
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Whippet.Core.Clusters
 {
     internal interface IClusterFactory
     {

@@ -16,9 +16,9 @@
 using System.Collections.Generic;
 using System.Net;
 using FluentAssertions;
-using MongoDB.Driver.Core.Clusters.ServerSelectors;
+using MongoDB.Whippet.Core.Clusters.ServerSelectors;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     internal sealed class JsonDrivenTargetedFailPointTest : JsonDrivenConfigureFailPointTest
     {

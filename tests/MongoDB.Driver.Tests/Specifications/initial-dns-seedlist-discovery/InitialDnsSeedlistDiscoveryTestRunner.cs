@@ -24,14 +24,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests.Specifications.initial_dns_seedlist_discovery;
+namespace MongoDB.Whippet.Tests.Specifications.initial_dns_seedlist_discovery;
 
 [Trait("Category", "ConnectionString")]
 [Trait("Category", "SupportLoadBalancing")]
@@ -225,7 +225,7 @@ public class InitialDnsSeedlistDiscoveryTestRunner
     {
         public IEnumerator<object[]> GetEnumerator()
         {
-            const string prefix = "MongoDB.Driver.Tests.Specifications.initial_dns_seedlist_discovery.tests.";
+            const string prefix = "MongoDB.Whippet.Tests.Specifications.initial_dns_seedlist_discovery.tests.";
             var executingAssembly = typeof(TestCaseFactory).GetTypeInfo().Assembly;
             return executingAssembly
                 .GetManifestResourceNames()

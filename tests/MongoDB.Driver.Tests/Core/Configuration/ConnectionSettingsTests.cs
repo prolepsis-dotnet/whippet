@@ -15,13 +15,13 @@
 
 using System;
 using FluentAssertions;
-using MongoDB.Driver.Authentication;
-using MongoDB.Driver.Core.Compression;
+using MongoDB.Whippet.Authentication;
+using MongoDB.Whippet.Core.Compression;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Whippet.Core.Configuration
 {
     public class ConnectionSettingsTests
     {

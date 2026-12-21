@@ -17,10 +17,10 @@ using System;
 using System.Net;
 using System.Text.RegularExpressions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.TestHelpers
+namespace MongoDB.Whippet.Core.TestHelpers
 {
     public static class ServerDescriptionParser
     {

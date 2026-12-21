@@ -16,11 +16,11 @@
 using System;
 using System.Linq;
 using FluentAssertions;
-using MongoDB.Driver.Linq;
+using MongoDB.Whippet.Linq;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq;
+namespace MongoDB.Whippet.Tests.Linq;
 
 public class IQueryableExtensionsTests
 {

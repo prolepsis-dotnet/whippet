@@ -18,7 +18,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     internal static class EncryptedCollectionHelper
     {

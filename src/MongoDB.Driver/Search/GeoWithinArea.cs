@@ -14,10 +14,10 @@
 */
 
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.GeoJsonObjectModel;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.GeoJsonObjectModel;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Whippet.Search
 {
     /// <summary>
     /// Base class for area argument for GeoWithin queries.

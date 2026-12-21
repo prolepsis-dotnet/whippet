@@ -16,7 +16,7 @@
 using System;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents the void input data type to a pipeline with no input, such as a database aggregation. No actual instances of this type can be created.

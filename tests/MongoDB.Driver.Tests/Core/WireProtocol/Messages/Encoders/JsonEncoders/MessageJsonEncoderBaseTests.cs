@@ -18,7 +18,7 @@ using System.Reflection;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.JsonEncoders
+namespace MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.JsonEncoders
 {
     public class MessageJsonEncoderBaseTests
     {

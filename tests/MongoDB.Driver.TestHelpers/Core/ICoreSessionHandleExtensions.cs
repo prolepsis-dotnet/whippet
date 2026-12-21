@@ -19,9 +19,9 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Bindings;
+using MongoDB.Whippet.Core.Bindings;
 
-namespace MongoDB.Driver.Core.TestHelpers
+namespace MongoDB.Whippet.Core.TestHelpers
 {
     public static class ICoreSessionHandleExtensions
     {

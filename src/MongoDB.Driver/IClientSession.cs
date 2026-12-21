@@ -17,9 +17,9 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Bindings;
+using MongoDB.Whippet.Core.Bindings;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// The interface for a client session.
@@ -178,7 +178,7 @@ namespace MongoDB.Driver
     /// <summary>
     /// A handle to an underlying reference counted IClientSession.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.IClientSession" />
+    /// <seealso cref="MongoDB.Whippet.IClientSession" />
     public interface IClientSessionHandle : IClientSession
     {
         /// <summary>

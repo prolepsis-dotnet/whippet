@@ -16,9 +16,9 @@
 using System;
 using System.Net.Sockets;
 using System.Threading;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Whippet.Core.Configuration
 {
     /// <summary>
     /// Represents settings for a TCP stream.

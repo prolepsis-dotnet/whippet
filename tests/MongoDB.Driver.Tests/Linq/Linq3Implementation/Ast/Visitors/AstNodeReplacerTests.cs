@@ -14,12 +14,12 @@
 */
 
 using FluentAssertions;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Expressions;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Visitors;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Ast.Visitors
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Ast.Visitors
 {
     public class AstNodeReplacerTests
     {

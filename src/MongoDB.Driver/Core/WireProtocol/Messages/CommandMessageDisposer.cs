@@ -16,7 +16,7 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
+namespace MongoDB.Whippet.Core.WireProtocol.Messages
 {
     internal readonly struct CommandMessageDisposer : IDisposable
     {

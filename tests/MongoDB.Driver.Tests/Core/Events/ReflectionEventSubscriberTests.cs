@@ -17,7 +17,7 @@ using System;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Whippet.Core.Events
 {
     public class ReflectionEventSubscriberTests
     {

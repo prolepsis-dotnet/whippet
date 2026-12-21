@@ -15,7 +15,7 @@
 
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Support
+namespace MongoDB.Whippet.Support
 {
     internal abstract class IndexMap
     {

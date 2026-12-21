@@ -17,14 +17,14 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     /// <summary>
     /// An abstract base class for a core session that wraps another core session.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSession" />
+    /// <seealso cref="MongoDB.Whippet.Core.Bindings.ICoreSession" />
     public abstract class WrappingCoreSession : ICoreSession, ICoreSessionInternal
     {
         // private fields

@@ -17,7 +17,7 @@ using System;
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Driver.Examples
+namespace MongoDB.Whippet.Examples
 {
     [Trait("Category", "Integration")]
     public class StableApiExamples

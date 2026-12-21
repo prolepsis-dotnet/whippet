@@ -15,9 +15,9 @@
 */
 
 using System;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Whippet.Linq
 {
     /// <summary>
     /// This static class holds methods that can be used to express MongoDB specific operations in LINQ queries.

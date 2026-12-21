@@ -18,7 +18,7 @@ using System.Linq;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Misc.Tests;
+namespace MongoDB.Whippet.Core.Misc.Tests;
 
 public class DefaultRandomTests
 {

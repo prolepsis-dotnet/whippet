@@ -17,12 +17,12 @@ using System;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.TestHelpers.Logging;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Core.TestHelpers.Logging;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     [Trait("Category", "OCSP")]
     public class OcspIntegrationTests : LoggableTestClass

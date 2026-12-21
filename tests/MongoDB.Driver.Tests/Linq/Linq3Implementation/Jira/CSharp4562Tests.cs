@@ -14,10 +14,10 @@
 */
 
 using System.Collections.Generic;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 {
     public class CSharp4562Tests : LinqIntegrationTest<CSharp4562Tests.ClassFixture>
     {

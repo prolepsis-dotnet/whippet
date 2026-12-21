@@ -14,10 +14,10 @@
 */
 
 using System;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Whippet.Core.Servers
 {
     /// <summary>
     /// Represents the arguments to the event that occurs when the server description changes.

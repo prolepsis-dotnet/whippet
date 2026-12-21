@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Whippet.Authentication.Gssapi.Sspi
 {
     /// <summary>
     /// Flags for InitiateSecurityContext.

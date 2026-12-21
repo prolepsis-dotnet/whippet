@@ -16,7 +16,7 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Core
+namespace MongoDB.Whippet.Core
 {
     internal static class ChangeStreamNamespaceTypeSerializer
     {

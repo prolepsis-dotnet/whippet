@@ -15,7 +15,7 @@
  */
 using System;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// An exception that indicates that an error occured while loading a library.

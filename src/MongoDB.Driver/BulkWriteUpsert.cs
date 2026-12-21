@@ -15,10 +15,10 @@
 
 using System;
 using MongoDB.Bson;
-using MongoDB.Driver.Support;
+using MongoDB.Whippet.Support;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents the information about one Upsert.

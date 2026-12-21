@@ -21,7 +21,7 @@ using MongoDB.Bson;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     public class WrappingCoreSessionTests
     {

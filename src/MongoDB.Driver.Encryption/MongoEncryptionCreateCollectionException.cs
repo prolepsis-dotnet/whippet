@@ -17,7 +17,7 @@ using System;
 using System.Runtime.Serialization;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// Represents an encryption exception.

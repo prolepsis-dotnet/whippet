@@ -13,12 +13,12 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     /// <summary>
     /// A handle to a core session that should not be disposed when the handle is disposed.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSessionHandle" />
+    /// <seealso cref="MongoDB.Whippet.Core.Bindings.ICoreSessionHandle" />
     internal sealed class NonDisposingCoreSessionHandle : WrappingCoreSession, ICoreSessionHandle
     {
         // private fields

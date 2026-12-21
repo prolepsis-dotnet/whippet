@@ -15,10 +15,10 @@
 
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.GeoJsonObjectModel;
+using MongoDB.Whippet.GeoJsonObjectModel;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.GeoJsonObjectModel
+namespace MongoDB.Whippet.Tests.GeoJsonObjectModel
 {
     public class GeoJsonMultiPointTests
     {

@@ -17,7 +17,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Amazon.Runtime;
 
-namespace MongoDB.Driver.Authentication.AWS.CredentialsSources
+namespace MongoDB.Whippet.Authentication.AWS.CredentialsSources
 {
     internal sealed class AWSFallbackCredentialsSource : IAWSCredentialsSource
     {

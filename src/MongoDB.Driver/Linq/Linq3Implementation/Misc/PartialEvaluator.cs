@@ -18,10 +18,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
-using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+using MongoDB.Whippet.Linq.Linq3Implementation.ExtensionMethods;
+using MongoDB.Whippet.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Misc
 {
     // adapted from a Microsoft article entitled "Walkthrough: Creating an IQueryable LINQ Provider"
     // https://msdn.microsoft.com/en-us/library/bb546158.aspx

@@ -19,7 +19,7 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     internal static class ClientSideProjectionSnippetsDeserializer
     {

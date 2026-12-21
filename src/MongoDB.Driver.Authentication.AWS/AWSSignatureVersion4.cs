@@ -20,7 +20,7 @@ using System.Security.Cryptography;
 using System.Text;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Whippet.Authentication.AWS
 {
     /// <summary>
     /// The AWS signature version 4.

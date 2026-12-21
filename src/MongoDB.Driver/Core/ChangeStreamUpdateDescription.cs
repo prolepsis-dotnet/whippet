@@ -16,10 +16,10 @@
 using System;
 using System.Linq;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// An UpdateDescription in a ChangeStreamDocument instance.

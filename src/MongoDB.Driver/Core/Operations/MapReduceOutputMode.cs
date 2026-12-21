@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     [Obsolete("Use Aggregation pipeline instead.")]
     internal enum MapReduceOutputMode

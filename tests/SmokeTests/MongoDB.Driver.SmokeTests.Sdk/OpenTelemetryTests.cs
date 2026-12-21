@@ -18,10 +18,10 @@ using System.Diagnostics;
 using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Configuration;
 using Xunit;
 
-namespace MongoDB.Driver.SmokeTests.Sdk
+namespace MongoDB.Whippet.SmokeTests.Sdk
 {
     [Trait("Category", "Integration")]
     public sealed class OpenTelemetryTests

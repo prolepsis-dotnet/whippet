@@ -15,10 +15,10 @@
 
 using System.Linq;
 using System.Security;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Evidence of a MongoIdentity via a shared secret.

@@ -13,10 +13,10 @@
 * limitations under the License.
 */
 
-using MongoDB.Driver.Authentication;
-using MongoDB.Driver.Encryption;
+using MongoDB.Whippet.Authentication;
+using MongoDB.Whippet.Encryption;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     internal sealed class ExtensionManager : IExtensionManager
     {

@@ -15,10 +15,10 @@
 
 using System;
 using System.Text;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Core.Connections;
+namespace MongoDB.Whippet.Core.Connections;
 
 /// <summary>
 /// Represents the settings for a SOCKS5 proxy connection.

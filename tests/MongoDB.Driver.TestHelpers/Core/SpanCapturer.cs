@@ -17,7 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace MongoDB.Driver.TestHelpers.Core
+namespace MongoDB.Whippet.TestHelpers.Core
 {
     public class CapturedSpan
     {

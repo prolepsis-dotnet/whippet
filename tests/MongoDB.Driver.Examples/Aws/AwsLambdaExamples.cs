@@ -16,7 +16,7 @@
 #if NETCOREAPP3_1_OR_GREATER
 using Amazon.Lambda.Core;
 using MongoDB.Bson;
-using MongoDB.Driver;
+using MongoDB.Whippet;
 using System;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.

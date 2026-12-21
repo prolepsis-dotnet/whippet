@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     internal enum LogLevel {
         MONGOCRYPT_LOG_LEVEL_FATAL = 0,

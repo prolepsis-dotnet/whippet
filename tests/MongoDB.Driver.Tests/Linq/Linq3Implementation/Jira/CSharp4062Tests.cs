@@ -17,7 +17,7 @@ using System.Linq;
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 {
     public class CSharp4062Tests : Linq3IntegrationTest
     {

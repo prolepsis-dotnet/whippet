@@ -17,7 +17,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Encryption;
+namespace MongoDB.Whippet.Encryption;
 
 /// <summary>
 /// Opens the transport connection used to reach a KMS host. When supplied via

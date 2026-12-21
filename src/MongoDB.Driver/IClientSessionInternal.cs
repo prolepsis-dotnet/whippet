@@ -16,7 +16,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver;
+namespace MongoDB.Whippet;
 
 // TODO: Merge this interface into ICoreSession on major release
 internal interface IClientSessionInternal

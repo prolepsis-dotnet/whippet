@@ -15,7 +15,7 @@
 
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents the result of the $bucket stage.

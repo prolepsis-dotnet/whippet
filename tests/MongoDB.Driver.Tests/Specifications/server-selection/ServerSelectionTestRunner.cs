@@ -19,13 +19,13 @@ using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Clusters.ServerSelectors;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Clusters.ServerSelectors;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.server_selection
+namespace MongoDB.Whippet.Tests.Specifications.server_selection
 {
     public class ServerSelectionTestRunner
     {
@@ -156,8 +156,8 @@ namespace MongoDB.Driver.Tests.Specifications.server_selection
         {
             protected override string[] PathPrefixes => new[]
             {
-                "MongoDB.Driver.Tests.Specifications.server_selection.tests.server_selection.",
-                "MongoDB.Driver.Tests.Specifications.max_staleness.tests."
+                "MongoDB.Whippet.Tests.Specifications.server_selection.tests.server_selection.",
+                "MongoDB.Whippet.Tests.Specifications.max_staleness.tests."
             };
 
             protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)

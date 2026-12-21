@@ -19,16 +19,16 @@ using System.Linq;
 using System.Reflection;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
-using MongoDB.Driver;
+using MongoDB.Whippet;
 using Xunit;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
     public sealed class UnifiedTestsDiscoverer(IMessageSink messageSink) : IXunitTestCaseDiscoverer
     {
-        private const string SpecPathPrefix = "MongoDB.Driver.Tests.Specifications";
+        private const string SpecPathPrefix = "MongoDB.Whippet.Tests.Specifications";
 
         private readonly IMessageSink _messageSink = messageSink;
 
@@ -138,7 +138,7 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
         }
     }
 
-    [XunitTestCaseDiscoverer("MongoDB.Driver.Tests.UnifiedTestOperations.UnifiedTestsDiscoverer", "MongoDB.Driver.Tests")]
+    [XunitTestCaseDiscoverer("MongoDB.Whippet.Tests.UnifiedTestOperations.UnifiedTestsDiscoverer", "MongoDB.Whippet.Tests")]
     public class UnifiedTestsTheoryAttribute(string path) : FactAttribute
     {
         public string Path { get; set; } = path;

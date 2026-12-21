@@ -16,10 +16,10 @@
 using System;
 using System.Threading;
 using FluentAssertions;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Tests;
+namespace MongoDB.Whippet.Tests;
 
 public class OperationContextExtensionsTests
 {

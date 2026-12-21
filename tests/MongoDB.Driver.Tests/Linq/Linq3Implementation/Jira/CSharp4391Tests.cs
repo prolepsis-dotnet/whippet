@@ -20,9 +20,9 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson;
 using Xunit;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.TestHelpers;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 {
     public class CSharp4391Tests : LinqIntegrationTest<CSharp4391Tests.ClassFixture>
     {

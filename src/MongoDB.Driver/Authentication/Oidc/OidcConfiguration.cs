@@ -16,10 +16,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Whippet.Authentication.Oidc
 {
     internal sealed class OidcConfiguration
     {

@@ -15,14 +15,14 @@
 
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Events;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Events;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     internal sealed class JsonDrivenAssertSameLsidOnLastTwoCommandsTest : JsonDrivenTestRunnerTest
     {

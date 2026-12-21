@@ -1,6 +1,6 @@
 ﻿using Moq;
 
-namespace MongoDB.Driver.Tests.GridFS
+namespace MongoDB.Whippet.Tests.GridFS
 {
     internal static class MockHelpers
     {

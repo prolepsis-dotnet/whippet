@@ -16,7 +16,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// An exception from libmongocrypt.

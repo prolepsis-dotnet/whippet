@@ -15,9 +15,9 @@
 
 using System;
 using System.Security;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
+namespace MongoDB.Whippet.Authentication.Gssapi.Libgssapi
 {
     internal sealed class GssapiSecurityCredential : GssapiSafeHandle
     {

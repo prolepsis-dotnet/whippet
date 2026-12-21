@@ -15,7 +15,7 @@
 
 using System.Security.Cryptography;
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Whippet.Authentication.AWS
 {
     internal class RandomByteGenerator : IRandomByteGenerator
     {

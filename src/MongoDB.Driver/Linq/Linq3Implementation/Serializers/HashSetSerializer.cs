@@ -18,7 +18,7 @@ using System.Collections.Generic;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Serializers;
 
 internal static class HashSetSerializer
 {

@@ -21,11 +21,11 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.GeoJsonObjectModel;
-using MongoDB.Driver.Search;
+using MongoDB.Whippet.GeoJsonObjectModel;
+using MongoDB.Whippet.Search;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Whippet.Tests.Search
 {
     public class SearchDefinitionBuilderTests
     {

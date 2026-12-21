@@ -18,7 +18,7 @@ using FluentAssertions;
 using System.Security.Cryptography;
 using Xunit;
 
-namespace MongoDB.Driver.Encryption.Tests
+namespace MongoDB.Whippet.Encryption.Tests
 {
     public class CipherCallbacksTests
     {

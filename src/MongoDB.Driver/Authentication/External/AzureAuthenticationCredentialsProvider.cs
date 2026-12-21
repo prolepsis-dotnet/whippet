@@ -18,9 +18,9 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.External
+namespace MongoDB.Whippet.Authentication.External
 {
     internal sealed class AzureCredentials : IExternalCredentials
     {

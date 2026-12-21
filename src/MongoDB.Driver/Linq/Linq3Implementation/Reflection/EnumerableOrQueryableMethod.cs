@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Reflection;
 
 internal static class EnumerableOrQueryableMethod
 {

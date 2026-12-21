@@ -16,7 +16,7 @@
 using System;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Core.Configuration;
+namespace MongoDB.Whippet.Core.Configuration;
 
 /// <summary>
 /// Tracing-related settings for MongoDB operations.

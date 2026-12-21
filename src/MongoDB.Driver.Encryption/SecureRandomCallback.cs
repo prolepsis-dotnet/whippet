@@ -17,7 +17,7 @@
 using System;
 using System.Security.Cryptography;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     internal static class SecureRandomCallback
     {

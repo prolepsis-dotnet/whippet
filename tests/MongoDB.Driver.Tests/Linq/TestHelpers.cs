@@ -17,11 +17,11 @@ using System;
 using System.Linq;
 using System.Linq.Expressions;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
-using MongoDB.Driver.Linq.Linq3Implementation.SerializerFinders;
-using MongoDB.Driver.Linq.Linq3Implementation.Translators;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.SerializerFinders;
+using MongoDB.Whippet.Linq.Linq3Implementation.Translators;
 
-namespace MongoDB.Driver.Tests.Linq;
+namespace MongoDB.Whippet.Tests.Linq;
 
 internal static class TestHelpers
 {

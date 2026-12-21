@@ -16,7 +16,7 @@
 using System.Linq.Expressions;
 using ExpressionVisitor = System.Linq.Expressions.ExpressionVisitor;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Misc
 {
     internal class ExpressionIsReferencedVisitor : ExpressionVisitor
     {

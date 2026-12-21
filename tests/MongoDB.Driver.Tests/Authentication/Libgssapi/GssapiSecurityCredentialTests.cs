@@ -15,13 +15,13 @@
 
 using System;
 using FluentAssertions;
-using MongoDB.Driver.Authentication.Gssapi.Libgssapi;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Authentication.Gssapi.Libgssapi;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication.Libgssapi
+namespace MongoDB.Whippet.Tests.Authentication.Libgssapi
 {
     [Trait("Category", "Authentication")]
     [Trait("Category", "GssapiMechanism")]

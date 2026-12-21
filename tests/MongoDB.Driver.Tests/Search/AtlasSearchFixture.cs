@@ -19,10 +19,10 @@ using System.Linq;
 using System.Threading;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core;
-using MongoDB.Driver.Core.Events;
+using MongoDB.Whippet.Core;
+using MongoDB.Whippet.Core.Events;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Whippet.Tests.Search
 {
     /// <summary>
     /// Shared XUnit fixture for all Atlas Search test classes. Owns the MongoClient and seeds

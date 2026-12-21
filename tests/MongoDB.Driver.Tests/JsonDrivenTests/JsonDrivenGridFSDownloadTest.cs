@@ -18,9 +18,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
-using MongoDB.Driver.GridFS;
+using MongoDB.Whippet.GridFS;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Whippet.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenGridFSDownloadTest : JsonDrivenGridFSTest
     {

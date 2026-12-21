@@ -15,7 +15,7 @@
 
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents the _id value in the result of a $bucketAuto stage.

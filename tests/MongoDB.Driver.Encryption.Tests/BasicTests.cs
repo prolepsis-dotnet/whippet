@@ -25,7 +25,7 @@ using System.Text;
 using FluentAssertions;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Encryption.Tests
+namespace MongoDB.Whippet.Encryption.Tests
 {
     public class BasicTests
     {

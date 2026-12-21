@@ -16,7 +16,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Authentication.External
+namespace MongoDB.Whippet.Authentication.External
 {
     internal interface IExternalAuthenticationCredentialsProvider<TCredentials> where TCredentials : IExternalCredentials
     {

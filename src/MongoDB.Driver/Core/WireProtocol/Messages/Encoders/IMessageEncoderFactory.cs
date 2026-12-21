@@ -15,7 +15,7 @@
 
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders
+namespace MongoDB.Whippet.Core.WireProtocol.Messages.Encoders
 {
     internal interface IMessageEncoderFactory
     {

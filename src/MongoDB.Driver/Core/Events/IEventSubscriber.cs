@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Whippet.Core.Events
 {
     /// <summary>
     /// A subscriber to events.

@@ -22,7 +22,7 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.JsonEncoders
+namespace MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.JsonEncoders
 {
     public class ReplyMessageJsonEncoderTests
     {

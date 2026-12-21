@@ -20,11 +20,11 @@ using System.Text;
 using FluentAssertions;
 using MongoDB.Bson.IO;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.Compression;
+using MongoDB.Whippet.Core.Compression;
 using SharpCompress.IO;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests.Core.Compression
+namespace MongoDB.Whippet.Core.Tests.Core.Compression
 {
     public class CompressorsTests
     {

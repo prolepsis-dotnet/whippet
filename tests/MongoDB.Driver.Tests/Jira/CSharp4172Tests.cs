@@ -20,10 +20,10 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Tests.Linq.Linq3Implementation;
+using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Jira
+namespace MongoDB.Whippet.Tests.Jira
 {
     public class CSharp4172Tests : Linq3IntegrationTest
     {

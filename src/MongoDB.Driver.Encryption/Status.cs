@@ -17,7 +17,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// A LibMongoCrypt Status

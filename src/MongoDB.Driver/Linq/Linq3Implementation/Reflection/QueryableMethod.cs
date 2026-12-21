@@ -19,7 +19,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Reflection
 {
     internal static class QueryableMethod
     {

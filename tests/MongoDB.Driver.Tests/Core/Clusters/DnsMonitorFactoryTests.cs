@@ -17,13 +17,13 @@ using System;
 using System.Threading;
 using FluentAssertions;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Misc;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests.Core.Clusters
+namespace MongoDB.Whippet.Core.Tests.Core.Clusters
 {
     public class DnsMonitorFactoryTests
     {

@@ -19,14 +19,14 @@ using System.Linq;
 using Microsoft.Diagnostics.Runtime;
 using Microsoft.Extensions.Logging;
 using MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.Core.Events;
-using MongoDB.Driver.Core.Logging;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.Core.Events;
+using MongoDB.Whippet.Core.Logging;
+using MongoDB.Whippet.Core.Misc;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
-namespace MongoDB.Driver.Core.TestHelpers.Logging
+namespace MongoDB.Whippet.Core.TestHelpers.Logging
 {
     [DebuggerStepThrough]
     public abstract class LoggableTestClass : IDisposable, ILoggingService, ITestExceptionHandler

@@ -19,11 +19,11 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using FluentAssertions;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Integration;
+namespace MongoDB.Whippet.Tests.Linq.Integration;
 
 public class RegexReplaceTests : LinqIntegrationTest<RegexReplaceTests.ClassFixture>
 {

@@ -17,7 +17,7 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.ConnectionPools
+namespace MongoDB.Whippet.Core.ConnectionPools
 {
     internal sealed class ServiceStates
     {

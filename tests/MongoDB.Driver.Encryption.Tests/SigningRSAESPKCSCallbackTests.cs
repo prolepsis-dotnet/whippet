@@ -19,7 +19,7 @@ using System.Text;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Encryption.Tests
+namespace MongoDB.Whippet.Encryption.Tests
 {
     public class SigningRSAESPKCSCallbackTests
     {

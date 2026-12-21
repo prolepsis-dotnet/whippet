@@ -16,7 +16,7 @@
 using System;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Core.TestHelpers.JsonDrivenTests
+namespace MongoDB.Whippet.Core.TestHelpers.JsonDrivenTests
 {
     public static class EventAsserterFactory
     {

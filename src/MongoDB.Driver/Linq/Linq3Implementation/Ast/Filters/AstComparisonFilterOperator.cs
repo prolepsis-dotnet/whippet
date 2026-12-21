@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Ast.Filters
 {
     internal enum AstComparisonFilterOperator
     {

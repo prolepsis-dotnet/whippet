@@ -13,9 +13,9 @@
 * limitations under the License.
 */
 
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver;
+namespace MongoDB.Whippet;
 
 internal interface ICoreServerSessionPool
 {

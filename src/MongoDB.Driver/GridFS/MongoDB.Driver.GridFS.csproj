@@ -1,13 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <AssemblyName>MongoDB.Whippet.GridFS</AssemblyName>
+    <RootNamespace>MongoDB.Whippet.GridFS</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <CodeAnalysisRuleSet>..\..\MongoDB.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 
   <PropertyGroup>
-    <AssemblyTitle>MongoDB.Driver.GridFS</AssemblyTitle>
-    <Product>MongoDB.Driver.GridFS</Product>
-    <PackageId>MongoDB.Driver.GridFS</PackageId>
+    <AssemblyTitle>MongoDB.Whippet.GridFS</AssemblyTitle>
+    <Product>MongoDB.Whippet.GridFS</Product>
+    <PackageId>Prolepsis.MongoDB.Whippet.GridFS</PackageId>
     <Description>Official MongoDB supported driver for MongoDB GridFS implementation. See https://www.mongodb.com/docs/drivers/csharp/ for more details.</Description>
     <PackageDescription>GridFS Component of the Official MongoDB .NET Driver.</PackageDescription>
     <PackageTags>$(PackageTags);gridfs</PackageTags>

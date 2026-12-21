@@ -16,12 +16,12 @@
 using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
-using MongoDB.Driver.GridFS;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.GridFS;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.gridfs.prose_tests;
+namespace MongoDB.Whippet.Tests.Specifications.gridfs.prose_tests;
 
 [Trait("Category", "Integration")]
 public class GridFSProseTests

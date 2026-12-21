@@ -16,10 +16,10 @@
 using System;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Driver;
+using MongoDB.Whippet;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     public class MongoDatabaseSettingsTests
     {

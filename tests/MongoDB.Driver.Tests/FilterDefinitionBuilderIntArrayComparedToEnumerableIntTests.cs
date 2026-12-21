@@ -18,7 +18,7 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     public class FilterDefinitionBuilderIntArrayComparedToEnumerableIntTests
     {

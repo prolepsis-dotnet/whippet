@@ -19,7 +19,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using MongoDB.Bson;
-using MongoDB.Driver;
+using MongoDB.Whippet;
 
 namespace MongoDB.Benchmarks;
 

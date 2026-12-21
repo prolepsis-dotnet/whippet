@@ -14,9 +14,9 @@
 */
 
 using Microsoft.Extensions.Logging;
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Configuration;
 
-namespace MongoDB.Driver.Core.Logging
+namespace MongoDB.Whippet.Core.Logging
 {
     internal static class LoggingSettingsExtensions
     {

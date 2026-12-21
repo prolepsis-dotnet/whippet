@@ -18,7 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Whippet.Core.Bindings
 {
     /// <summary>
     /// The interface for a session in Core.
@@ -198,7 +198,7 @@ namespace MongoDB.Driver.Core.Bindings
     /// <summary>
     /// A handle to a reference counted core session.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSession" />
+    /// <seealso cref="MongoDB.Whippet.Core.Bindings.ICoreSession" />
     public interface ICoreSessionHandle : ICoreSession
     {
         /// <summary>

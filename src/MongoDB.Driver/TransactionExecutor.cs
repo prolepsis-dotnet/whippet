@@ -16,11 +16,11 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Core.Operations;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.Core.Operations;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     internal static class TransactionExecutor
     {

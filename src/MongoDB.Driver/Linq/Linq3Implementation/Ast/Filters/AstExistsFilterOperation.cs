@@ -14,9 +14,9 @@
 */
 
 using MongoDB.Bson;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Ast.Filters
 {
     internal sealed class AstExistsFilterOperation : AstFilterOperation
     {

@@ -18,16 +18,16 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using FluentAssertions;
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Configuration;
 using Xunit;
 using System.Threading.Tasks;
 using System.Reflection;
 using System.IO;
 using MongoDB.TestHelpers.XunitExtensions;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using MongoDB.Bson.TestHelpers;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Whippet.Core.Connections
 {
     [Trait("Category", "Integration")]
     public class TcpStreamFactoryTests

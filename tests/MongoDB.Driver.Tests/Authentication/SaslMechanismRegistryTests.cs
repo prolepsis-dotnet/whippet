@@ -15,11 +15,11 @@
 
 using System;
 using FluentAssertions;
-using MongoDB.Driver.Authentication;
+using MongoDB.Whippet.Authentication;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication
+namespace MongoDB.Whippet.Tests.Authentication
 {
     public class SaslMechanismRegistryTests
     {

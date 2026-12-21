@@ -17,10 +17,10 @@ using System;
 using System.Linq.Expressions;
 using FluentAssertions;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Linq.Linq3Implementation.SerializerFinders;
+using MongoDB.Whippet.Linq.Linq3Implementation.SerializerFinders;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.SerializerFinders;
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.SerializerFinders;
 
 public class FloatTests
 {

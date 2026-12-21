@@ -14,9 +14,9 @@
  */
 
 using Xunit;
-using MongoDB.Driver.Authentication.Gssapi.Sspi;
+using MongoDB.Whippet.Authentication.Gssapi.Sspi;
 
-namespace MongoDB.Driver.Tests.Authentication.Gssapi.Sspi
+namespace MongoDB.Whippet.Tests.Authentication.Gssapi.Sspi
 {
     public class NativeMethodsTests
     {

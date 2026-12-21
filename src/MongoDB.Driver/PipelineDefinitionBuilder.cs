@@ -19,11 +19,11 @@ using System.Linq;
 using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.GeoJsonObjectModel;
-using MongoDB.Driver.Search;
+using MongoDB.Whippet.Core.Misc;
+using MongoDB.Whippet.GeoJsonObjectModel;
+using MongoDB.Whippet.Search;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Extension methods for adding stages to a pipeline.
@@ -1914,7 +1914,7 @@ namespace MongoDB.Driver
     /// <typeparam name="TInput">The type of the input documents.</typeparam>
     /// <typeparam name="TIntermediate">The type of the intermediate documents.</typeparam>
     /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-    /// <seealso cref="MongoDB.Driver.PipelineDefinition{TInput, TOutput}" />
+    /// <seealso cref="MongoDB.Whippet.PipelineDefinition{TInput, TOutput}" />
     public sealed class ReplaceOutputSerializerPipelineDefinition<TInput, TIntermediate, TOutput> : PipelineDefinition<TInput, TOutput>
     {
         private readonly IBsonSerializer<TOutput> _outputSerializer;

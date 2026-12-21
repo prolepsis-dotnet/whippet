@@ -17,8 +17,8 @@ using System.Collections.Concurrent;
 using System.IO;
 using BenchmarkDotNet.Attributes;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver;
-using MongoDB.Driver.GridFS;
+using MongoDB.Whippet;
+using MongoDB.Whippet.GridFS;
 using static MongoDB.Benchmarks.BenchmarkHelper;
 
 namespace MongoDB.Benchmarks.ParallelBench;

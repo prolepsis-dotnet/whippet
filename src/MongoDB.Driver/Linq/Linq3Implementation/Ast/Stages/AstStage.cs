@@ -15,10 +15,10 @@
 
 using System.Collections.Generic;
 using MongoDB.Bson;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Expressions;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Filters;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Ast.Stages
 {
     internal abstract class AstStage : AstNode
     {

@@ -17,9 +17,9 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.GridFS;
+using MongoDB.Whippet.GridFS;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
     public class UnifiedGridFsDeleteOperation : IUnifiedEntityTestOperation
     {

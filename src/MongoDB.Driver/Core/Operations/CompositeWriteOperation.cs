@@ -15,10 +15,10 @@
 
 using System.Linq;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Bindings;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Bindings;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Whippet.Core.Operations
 {
     internal sealed class CompositeWriteOperation<TResult> : IWriteOperation<TResult>
     {

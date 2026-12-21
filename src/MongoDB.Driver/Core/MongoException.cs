@@ -16,9 +16,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.Serialization;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents a MongoDB exception.

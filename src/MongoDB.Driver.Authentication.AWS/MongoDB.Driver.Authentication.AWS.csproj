@@ -1,13 +1,18 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <AssemblyName>MongoDB.Whippet.Authentication.AWS</AssemblyName>
+    <RootNamespace>MongoDB.Whippet.Authentication.AWS</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <CodeAnalysisRuleSet>..\..\MongoDB.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 
   <PropertyGroup>
-    <AssemblyTitle>MongoDB.Driver.Authentication.AWS</AssemblyTitle>
-    <Product>MongoDB.Driver.Authentication.AWS</Product>
-    <PackageId>MongoDB.Driver.Authentication.AWS</PackageId>
+    <AssemblyTitle>MongoDB.Whippet.Authentication.AWS</AssemblyTitle>
+    <Product>MongoDB.Whippet.Authentication.AWS</Product>
+    <PackageId>Prolepsis.MongoDB.Whippet.Auth.Aws</PackageId>
     <Description>Official MongoDB supported driver for MongoDB. See https://www.mongodb.com/docs/drivers/csharp/ for more details.</Description>
     <PackageDescription>Official .NET driver for MongoDB.</PackageDescription>
     <IsPackable>true</IsPackable>

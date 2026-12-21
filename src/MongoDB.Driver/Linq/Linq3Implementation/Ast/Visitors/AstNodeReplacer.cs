@@ -13,9 +13,9 @@
 * limitations under the License.
 */
 
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Ast.Visitors
 {
     internal sealed class AstNodeReplacer : AstNodeVisitor
     {

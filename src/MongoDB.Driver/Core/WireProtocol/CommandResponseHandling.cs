@@ -13,7 +13,7 @@
 * limitations under the License.
 */
 
-namespace MongoDB.Driver.Core.WireProtocol
+namespace MongoDB.Whippet.Core.WireProtocol
 {
     internal enum CommandResponseHandling
     {

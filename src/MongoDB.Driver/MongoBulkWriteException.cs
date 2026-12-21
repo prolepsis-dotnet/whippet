@@ -18,10 +18,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Serialization;
 using System.Text;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Operations;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Operations;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents a bulk write exception.

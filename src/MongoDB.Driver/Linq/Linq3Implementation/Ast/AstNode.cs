@@ -15,9 +15,9 @@
 
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
-using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
+using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Ast
 {
     internal abstract class AstNode
     {

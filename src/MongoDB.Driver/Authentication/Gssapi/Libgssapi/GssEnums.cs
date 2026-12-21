@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
+namespace MongoDB.Whippet.Authentication.Gssapi.Libgssapi
 {
     internal enum GssCode
     {

@@ -21,12 +21,12 @@ using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.WireProtocol.Messages;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
-using MongoDB.Driver.Core.WireProtocol.Messages.Encoders.JsonEncoders;
+using MongoDB.Whippet.Core.WireProtocol.Messages;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders.JsonEncoders;
 using Moq;
 
-namespace MongoDB.Driver.Core.Helpers
+namespace MongoDB.Whippet.Core.Helpers
 {
     internal sealed class MessageHelper
     {

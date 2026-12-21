@@ -19,10 +19,10 @@ using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Driver.Encryption;
+using MongoDB.Whippet.Encryption;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     [Trait("Category", "CSFLE")]
     public class MongocryptdFactoryTests

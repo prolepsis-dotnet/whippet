@@ -14,11 +14,11 @@
 */
 
 using FluentAssertions;
-using MongoDB.Driver.Core.Compression;
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Compression;
+using MongoDB.Whippet.Core.Configuration;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests.Core.Configuration
+namespace MongoDB.Whippet.Core.Tests.Core.Configuration
 {
     public class CompressorConfigurationTests
     {

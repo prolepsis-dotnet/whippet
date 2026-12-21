@@ -16,10 +16,10 @@
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Authentication.AWS.CredentialsSources;
-using MongoDB.Driver.Encryption;
+using MongoDB.Whippet.Authentication.AWS.CredentialsSources;
+using MongoDB.Whippet.Encryption;
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Whippet.Authentication.AWS
 {
     internal sealed class AWSKmsProvider : IKmsProvider
     {

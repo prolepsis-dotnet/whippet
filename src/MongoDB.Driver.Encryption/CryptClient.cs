@@ -18,7 +18,7 @@ using System;
 using System.Runtime.InteropServices;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Whippet.Encryption
 {
     /// <summary>
     /// CryptClient represents a session with libmongocrypt.

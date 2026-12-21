@@ -15,10 +15,10 @@
 
 using System;
 using FluentAssertions;
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Configuration;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Core.Configuration;
+namespace MongoDB.Whippet.Tests.Core.Configuration;
 
 public class LibraryInfoTests
 {

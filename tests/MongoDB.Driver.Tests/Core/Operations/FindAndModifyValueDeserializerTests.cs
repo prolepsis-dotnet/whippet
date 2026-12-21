@@ -17,10 +17,10 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Driver.Core.Operations;
+using MongoDB.Whippet.Core.Operations;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests.Operations
+namespace MongoDB.Whippet.Core.Tests.Operations
 {
     public class FindAndModifyValueDeserializerTests
     {

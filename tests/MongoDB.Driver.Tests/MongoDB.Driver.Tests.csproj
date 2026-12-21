@@ -1,4 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>MongoDB.Whippet.Tests</AssemblyName>
+    <RootNamespace>MongoDB.Whippet.Tests</RootNamespace>
+  </PropertyGroup>
   <Import Project="..\BuildProps\Tests.Build.props" />
 
   <PropertyGroup>

@@ -14,7 +14,7 @@
 */
 
 #if NET472
-namespace MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters
+namespace MongoDB.Whippet.Core.Events.Diagnostics.PerformanceCounters
 {
     internal class ConnectionPoolPerformanceRecorder
     {

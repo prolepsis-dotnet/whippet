@@ -15,7 +15,7 @@
 
 using System.Threading;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
+namespace MongoDB.Whippet.Core.WireProtocol.Messages
 {
     internal abstract class RequestMessage : MongoDBMessage
     {

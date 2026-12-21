@@ -17,7 +17,7 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Ast
 {
     internal static class AstEnumExtensions
     {

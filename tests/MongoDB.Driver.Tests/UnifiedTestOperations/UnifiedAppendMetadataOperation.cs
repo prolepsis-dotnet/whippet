@@ -17,9 +17,9 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Driver.Core.Configuration;
+using MongoDB.Whippet.Core.Configuration;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+namespace MongoDB.Whippet.Tests.UnifiedTestOperations;
 
 public class UnifiedAppendMetadataOperation : IUnifiedEntityTestOperation
 {

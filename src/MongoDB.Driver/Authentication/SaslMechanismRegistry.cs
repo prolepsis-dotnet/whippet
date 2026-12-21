@@ -15,13 +15,13 @@
 
 using System;
 using System.Collections.Concurrent;
-using MongoDB.Driver.Authentication.Gssapi;
-using MongoDB.Driver.Authentication.Oidc;
-using MongoDB.Driver.Authentication.Plain;
-using MongoDB.Driver.Authentication.ScramSha;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Authentication.Gssapi;
+using MongoDB.Whippet.Authentication.Oidc;
+using MongoDB.Whippet.Authentication.Plain;
+using MongoDB.Whippet.Authentication.ScramSha;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Whippet.Authentication
 {
     internal sealed class SaslMechanismRegistry : ISaslMechanismRegistry
     {

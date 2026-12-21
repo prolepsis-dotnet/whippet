@@ -17,10 +17,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using FluentAssertions;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 {
     public class CSharp4803Tests : LinqIntegrationTest<CSharp4803Tests.ClassFixture>
     {

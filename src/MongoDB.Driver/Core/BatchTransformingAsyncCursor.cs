@@ -19,16 +19,16 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Represents a cursor that wraps another cursor with a transformation function on the documents.
     /// </summary>
     /// <typeparam name="TFromDocument">The type of from document.</typeparam>
     /// <typeparam name="TToDocument">The type of to document.</typeparam>
-    /// <seealso cref="MongoDB.Driver.IAsyncCursor{TToDocument}" />
+    /// <seealso cref="MongoDB.Whippet.IAsyncCursor{TToDocument}" />
     public sealed class BatchTransformingAsyncCursor<TFromDocument, TToDocument> : IAsyncCursor<TToDocument>
     {
         private bool _disposed;

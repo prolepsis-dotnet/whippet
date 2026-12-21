@@ -22,11 +22,11 @@ using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using FluentAssertions;
-using MongoDB.Driver.Core.Configuration;
-using MongoDB.Driver.TestHelpers;
+using MongoDB.Whippet.Core.Configuration;
+using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Whippet.Tests
 {
     public class SslSettingsTests
     {

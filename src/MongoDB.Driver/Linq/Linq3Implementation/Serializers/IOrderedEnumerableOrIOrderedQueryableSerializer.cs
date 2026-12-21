@@ -15,9 +15,9 @@
 
 using System;
 using MongoDB.Bson.Serialization;
-using MongoDB.Driver.Linq.Linq3Implementation.Misc;
+using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Serializers;
 
 internal static class IOrderedEnumerableOrIOrderedQueryableSerializer
 {

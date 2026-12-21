@@ -19,11 +19,11 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
-using MongoDB.Driver.Core.Clusters;
-using MongoDB.Driver.Core.Connections;
-using MongoDB.Driver.Core.Servers;
+using MongoDB.Whippet.Core.Clusters;
+using MongoDB.Whippet.Core.Connections;
+using MongoDB.Whippet.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events.Diagnostics
+namespace MongoDB.Whippet.Core.Events.Diagnostics
 {
     internal static class TraceSourceEventHelper
     {

@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     /// <summary>
     /// Model for inserting a single document.

@@ -16,7 +16,7 @@
 using System;
 using System.Runtime.Serialization;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
+namespace MongoDB.Whippet.Authentication.Gssapi.Libgssapi
 {
     /// <summary>
     /// Represents a Libgssapi exception.

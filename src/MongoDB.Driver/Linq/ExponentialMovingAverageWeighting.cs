@@ -14,7 +14,7 @@
 * 
 */
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Whippet.Linq
 {
     /// <summary>
     /// Represents how values are weighted when computing the exponential moving average.

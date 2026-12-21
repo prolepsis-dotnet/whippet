@@ -15,10 +15,10 @@
 
 using System.Linq;
 using FluentAssertions;
-using MongoDB.Driver.Core.Misc;
+using MongoDB.Whippet.Core.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Jira
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 {
     public class CSharp5231Tests : LinqIntegrationTest<CSharp5231Tests.ClassFixture>
     {

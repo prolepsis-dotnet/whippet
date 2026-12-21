@@ -18,9 +18,9 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+using MongoDB.Whippet.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+namespace MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
 /// <summary>
 /// This visitor rewrites expressions where features of .NET CLR or

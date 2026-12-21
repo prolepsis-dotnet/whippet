@@ -23,7 +23,7 @@ using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Whippet
 {
     [Trait("Category", "WriteConcern")]
     public class WriteConcernTests

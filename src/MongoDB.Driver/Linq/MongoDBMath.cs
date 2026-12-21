@@ -15,7 +15,7 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Whippet.Linq
 {
     /// <summary>
     /// Similar to the standard Math class but contains MongoDB specific methods.
