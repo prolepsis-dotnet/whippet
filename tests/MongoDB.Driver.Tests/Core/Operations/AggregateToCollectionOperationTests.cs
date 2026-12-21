@@ -604,7 +604,7 @@ namespace MongoDB.Whippet.Core.Operations
                     }
                     else
                     {
-                        pipeline.Add(BsonDocument.Parse($"{{ $merge : {{ into : '{outputDatabaseName}' }} }}"));
+                        pipeline.Add(BsonDocument.Parse($"{{ $merge : {{ into : '{outputCollectionName}' }} }}"));
                     }
                     break;
 
