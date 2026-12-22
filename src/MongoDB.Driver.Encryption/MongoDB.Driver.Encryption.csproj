@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <AssemblyName>MongoDB.Whippet.Encryption</AssemblyName>
-    <PackageId>Prolepsis.MongoDB.Whippet.Encryption</PackageId>
+    <PackageId>Prolepsis.Whippet.Encryption</PackageId>
     <RootNamespace>MongoDB.Whippet.Encryption</RootNamespace>
   </PropertyGroup>
 
@@ -168,7 +168,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Prolepsis.MongoDB.Whippet.Encryption.targets">
+    <Content Include="Prolepsis.Whippet.Encryption.targets">
       <Pack>true</Pack>
       <PackagePath>build</PackagePath>
     </Content>
