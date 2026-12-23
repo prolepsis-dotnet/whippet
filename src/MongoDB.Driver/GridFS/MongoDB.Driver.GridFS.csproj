@@ -13,8 +13,8 @@
     <AssemblyTitle>MongoDB.Whippet.GridFS</AssemblyTitle>
     <Product>MongoDB.Whippet.GridFS</Product>
     <PackageId>Prolepsis.Whippet.GridFS</PackageId>
-    <Description>Official MongoDB supported driver for MongoDB GridFS implementation. See https://www.mongodb.com/docs/drivers/csharp/ for more details.</Description>
-    <PackageDescription>GridFS Component of the Official MongoDB .NET Driver.</PackageDescription>
+    <Description>GridFS for Whippet, an unofficial community .NET driver for MongoDB. Not affiliated with, endorsed by, or supported by MongoDB. See https://github.com/prolepsis-dotnet/whippet for more details.</Description>
+    <PackageDescription>GridFS for Whippet, an unofficial community .NET driver for MongoDB. Not affiliated with, endorsed by, or supported by MongoDB. See https://github.com/prolepsis-dotnet/whippet for more details.</PackageDescription>
     <PackageTags>$(PackageTags);gridfs</PackageTags>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
