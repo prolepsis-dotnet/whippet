@@ -12,7 +12,7 @@
   <PropertyGroup>
     <AssemblyTitle>MongoDB.Whippet</AssemblyTitle>
     <Product>MongoDB.Whippet</Product>
-    <PackageId>Prolepsis.MongoDB.Whippet</PackageId>
+    <PackageId>Prolepsis.Whippet</PackageId>
     <Description>Official MongoDB supported driver for MongoDB. See https://www.mongodb.com/docs/drivers/csharp/ for more details.</Description>
     <PackageDescription>Official .NET driver for MongoDB.</PackageDescription>
     <IsPackable>true</IsPackable>
