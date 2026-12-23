@@ -10,6 +10,20 @@
     <CodeAnalysisRuleSet>..\..\MongoDB.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <Configurations>Debug;Release;Release_CSharp_14;Debug EF10;Release EF10;Debug EF11;Release EF11</Configurations>
+  </PropertyGroup>
+
+  <!-- The EF Core provider builds Whippet from a git submodule under its own configuration names ("Debug EF10", "Release EF11"), often
+       several at the same time. Everything a build writes must therefore be in a folder of its own configuration: bin and obj already
+       are, and this adds the restore output, which is shared by default. The SDK sets the compiler options only for "Debug" and "Release". -->
+  <PropertyGroup Condition="$(Configuration.Contains(' EF'))">
+    <MSBuildProjectExtensionsPath>obj\$(Configuration)\</MSBuildProjectExtensionsPath>
+    <LibMongoCryptRoot>$(MSBuildProjectDirectory)/obj/$(Configuration)/libmongocrypt</LibMongoCryptRoot>
+    <Optimize Condition="$(Configuration.StartsWith('Release '))">true</Optimize>
+    <DebugSymbols Condition="$(Configuration.StartsWith('Debug '))">true</DebugSymbols>
+  </PropertyGroup>
+
   <PropertyGroup Condition=" '$(Configuration)' == 'Release_CSharp_14' ">
     <!--Do not update LangVersion to 14 in Driver-->
     <Optimize Condition=" '$(Optimize)' == '' ">true</Optimize>
@@ -41,6 +55,8 @@
 
   <PropertyGroup>
     <DefineConstants>TRACE</DefineConstants>
+    <DefineConstants Condition="$(Configuration.StartsWith('Debug '))">$(DefineConstants);DEBUG</DefineConstants>
+    <DefineConstants Condition="$(Configuration.StartsWith('Release '))">$(DefineConstants);RELEASE</DefineConstants>
   </PropertyGroup>
 
   <PropertyGroup>
