@@ -18,12 +18,12 @@
   <PropertyGroup>
     <Company>MongoDB Inc.</Company>
     <Copyright>Copyright © 2010-present MongoDB Inc.</Copyright>
-    <Authors>MongoDB Inc.</Authors>
+    <Authors>Prolepsis (unofficial community fork of the MongoDB .NET/C# driver)</Authors>
     <PackageIcon>packageIcon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>https://github.com/mongodb/mongo-csharp-driver/releases/tag/v$(Version)</PackageReleaseNotes>
+    <PackageReleaseNotes>https://github.com/prolepsis-dotnet/whippet/releases</PackageReleaseNotes>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-    <PackageProjectUrl>https://www.mongodb.com/docs/drivers/csharp/</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/prolepsis-dotnet/whippet</PackageProjectUrl>
     <PackageTags>mongodb;mongo;nosql</PackageTags>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageLanguage>en-US</PackageLanguage>
@@ -62,6 +62,7 @@
 
   <ItemGroup>
     <None Include="..\..\packageIcon.png" Pack="true" PackagePath="" />
-    <None Include="..\..\README.md" Pack="true" PackagePath=""/>
+    <!-- Not the README.md in the root, which is upstream's and says that this is the official driver. -->
+    <None Include="$(MSBuildThisFileDirectory)PackageReadme.md" Pack="true" PackagePath="README.md" Visible="false" />
   </ItemGroup>
 </Project>

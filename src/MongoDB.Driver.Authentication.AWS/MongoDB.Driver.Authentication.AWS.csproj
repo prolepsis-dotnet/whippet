@@ -13,8 +13,8 @@
     <AssemblyTitle>MongoDB.Whippet.Authentication.AWS</AssemblyTitle>
     <Product>MongoDB.Whippet.Authentication.AWS</Product>
     <PackageId>Prolepsis.Whippet.Auth.Aws</PackageId>
-    <Description>Official MongoDB supported driver for MongoDB. See https://www.mongodb.com/docs/drivers/csharp/ for more details.</Description>
-    <PackageDescription>Official .NET driver for MongoDB.</PackageDescription>
+    <Description>AWS authentication for Whippet, an unofficial community .NET driver for MongoDB. Not affiliated with, endorsed by, or supported by MongoDB. See https://github.com/prolepsis-dotnet/whippet for more details.</Description>
+    <PackageDescription>AWS authentication for Whippet, an unofficial community .NET driver for MongoDB. Not affiliated with, endorsed by, or supported by MongoDB. See https://github.com/prolepsis-dotnet/whippet for more details.</PackageDescription>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
 

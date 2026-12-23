@@ -13,8 +13,8 @@
 
   <PropertyGroup>
     <AssemblyTitle>MongoDB.Whippet.Encryption</AssemblyTitle>
-    <Description>Libmongocrypt wrapper for the .NET driver.</Description>
-    <PackageDescription>Libmongocrypt wrapper for the .NET driver.</PackageDescription>
+    <Description>Libmongocrypt wrapper for Whippet, an unofficial community .NET driver for MongoDB. Not affiliated with, endorsed by, or supported by MongoDB. See https://github.com/prolepsis-dotnet/whippet for more details.</Description>
+    <PackageDescription>Libmongocrypt wrapper for Whippet, an unofficial community .NET driver for MongoDB. Not affiliated with, endorsed by, or supported by MongoDB. See https://github.com/prolepsis-dotnet/whippet for more details.</PackageDescription>
     <BuildInParallel>false</BuildInParallel>
     <NoWarn>CA1060;CA2101;CA1307;SYSLIB0022;SYSLIB0004</NoWarn>
   </PropertyGroup>

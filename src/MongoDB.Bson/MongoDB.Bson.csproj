@@ -8,8 +8,8 @@
     <AssemblyTitle>MongoDB.Bson</AssemblyTitle>
     <Product>MongoDB.Bson</Product>
     <PackageId>Prolepsis.Bson</PackageId>
-    <Description>Official MongoDB supported BSON library. See https://www.mongodb.com/docs/drivers/csharp/ for more details.</Description>
-    <PackageDescription>MongoDB's Official Bson Library.</PackageDescription>
+    <Description>Unofficial community build of the MongoDB BSON library for .NET. Not affiliated with, endorsed by, or supported by MongoDB. A drop-in replacement for MongoDB.Bson: reference this package or the MongoDB one, not both. See https://github.com/prolepsis-dotnet/whippet for more details.</Description>
+    <PackageDescription>Unofficial community build of the MongoDB BSON library for .NET. Not affiliated with, endorsed by, or supported by MongoDB. A drop-in replacement for MongoDB.Bson: reference this package or the MongoDB one, not both. See https://github.com/prolepsis-dotnet/whippet for more details.</PackageDescription>
     <PackageTags>$(PackageTags);bson</PackageTags>
     <IsPackable>true</IsPackable>
   </PropertyGroup>

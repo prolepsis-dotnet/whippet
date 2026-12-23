@@ -13,8 +13,8 @@
     <AssemblyTitle>MongoDB.Whippet</AssemblyTitle>
     <Product>MongoDB.Whippet</Product>
     <PackageId>Prolepsis.Whippet</PackageId>
-    <Description>Official MongoDB supported driver for MongoDB. See https://www.mongodb.com/docs/drivers/csharp/ for more details.</Description>
-    <PackageDescription>Official .NET driver for MongoDB.</PackageDescription>
+    <Description>Whippet, an unofficial community .NET driver for MongoDB, forked from the MongoDB .NET/C# driver. Not affiliated with, endorsed by, or supported by MongoDB. See https://github.com/prolepsis-dotnet/whippet for more details.</Description>
+    <PackageDescription>Whippet, an unofficial community .NET driver for MongoDB, forked from the MongoDB .NET/C# driver. Not affiliated with, endorsed by, or supported by MongoDB. See https://github.com/prolepsis-dotnet/whippet for more details.</PackageDescription>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
 
