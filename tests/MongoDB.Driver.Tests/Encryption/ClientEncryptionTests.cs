@@ -28,6 +28,7 @@ using MongoDB.Whippet.Core.Connections;
 using MongoDB.Whippet.Core.Misc;
 using MongoDB.Whippet.Core.Servers;
 using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
+using MongoDB.Whippet.TestHelpers;
 using MongoDB.Whippet.Tests.Specifications.client_side_encryption;
 using MongoDB.Whippet.Encryption;
 using MongoDB.TestHelpers.XunitExtensions;
@@ -374,6 +375,7 @@ namespace MongoDB.Whippet.Tests.Encryption
                 client ?? DriverTestConfiguration.Client,
                 __keyVaultCollectionNamespace,
                 kmsProviders: EncryptionTestHelper.GetKmsProviders("local"));
+            TestServerCertificateValidator.ConfigureKmsTls(clientEncryptionOptions);
 
             return new ClientEncryption(clientEncryptionOptions);
         }

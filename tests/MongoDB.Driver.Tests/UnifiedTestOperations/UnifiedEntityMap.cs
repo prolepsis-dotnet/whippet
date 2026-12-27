@@ -33,6 +33,7 @@ using MongoDB.Whippet.Core.TestHelpers;
 using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using MongoDB.Whippet.Encryption;
 using MongoDB.Whippet.GridFS;
+using MongoDB.Whippet.TestHelpers;
 using MongoDB.Whippet.TestHelpers.Core;
 using MongoDB.Whippet.Tests.Specifications.client_side_encryption;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
@@ -887,6 +888,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                 }
             }
 
+            TestServerCertificateValidator.ConfigureKmsTls(options);
             return new ClientEncryption(options);
         }
 
