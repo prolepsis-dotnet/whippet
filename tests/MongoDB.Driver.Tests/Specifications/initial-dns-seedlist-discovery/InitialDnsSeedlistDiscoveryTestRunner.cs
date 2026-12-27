@@ -30,6 +30,8 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 using Xunit.Abstractions;
+using SrvRecord = MongoDB.Whippet.Core.Misc.SrvRecord;
+using TxtRecord = MongoDB.Whippet.Core.Misc.TxtRecord;
 
 namespace MongoDB.Whippet.Tests.Specifications.initial_dns_seedlist_discovery;
 

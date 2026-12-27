@@ -25,6 +25,7 @@ using MongoDB.Whippet.Core.Misc;
 using MongoDB.Whippet.Core.Servers;
 using Moq;
 using Xunit;
+using SrvRecord = MongoDB.Whippet.Core.Misc.SrvRecord;
 
 namespace MongoDB.Whippet.Core.Clusters
 {

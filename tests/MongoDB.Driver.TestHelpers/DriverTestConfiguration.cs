@@ -26,6 +26,7 @@ using MongoDB.Whippet.Core.Configuration;
 using MongoDB.Whippet.Core.Connections;
 using MongoDB.Whippet.Core.Servers;
 using MongoDB.Whippet.Encryption;
+using MongoDB.Whippet.TestHelpers;
 
 namespace MongoDB.Whippet.Tests
 {
@@ -110,6 +111,7 @@ namespace MongoDB.Whippet.Tests
             {
                 var singleServerSettings = settings.Clone();
                 singleServerSettings.Server = server;
+                ConfigureServerCertificateValidation(singleServerSettings);
                 yield return new MongoClient(singleServerSettings);
             }
         }
@@ -153,6 +155,8 @@ namespace MongoDB.Whippet.Tests
                 OidcCallbackAdapterCachingFactory.Instance.Reset();
             }
 
+            ConfigureServerCertificateValidation(clientSettings);
+
             var client = new MongoClient(clientSettings);
             if (waitForAllServersToBeConnected)
             {
@@ -173,6 +177,7 @@ namespace MongoDB.Whippet.Tests
         {
             EnsureUniqueCluster(settings);
             settings.ClusterSource = DisposingClusterSource.Instance;
+            ConfigureServerCertificateValidation(settings);
 
             return new MongoClient(settings);
         }
@@ -199,6 +204,7 @@ namespace MongoDB.Whippet.Tests
             clientSettings.ServerApi = CoreTestConfiguration.ServerApi;
             clientSettings.TranslationOptions = GetTranslationOptions();
             clientSettings.ClusterSource = DisposingClusterSource.Instance;
+            ConfigureServerCertificateValidation(clientSettings);
 
             return clientSettings;
         }
@@ -305,6 +311,25 @@ namespace MongoDB.Whippet.Tests
             {
                 throw new InvalidOperationException($"Unable to connect to all members of the cluster: {cluster.Description}.");
             }
+        }
+
+        // Trusts the evergreen test CA without installing it into the OS trust store.
+        // A callback that a test has already set explicitly is preserved, and AllowInsecureTls keeps its own behavior.
+        private static void ConfigureServerCertificateValidation(MongoClientSettings settings)
+        {
+            if (!TestServerCertificateValidator.IsConfigured)
+            {
+                return;
+            }
+
+            if (settings.UseTls && !settings.AllowInsecureTls)
+            {
+                settings.SslSettings ??= new SslSettings();
+                settings.SslSettings.ServerCertificateValidationCallback ??= TestServerCertificateValidator.Validate;
+            }
+
+            // KMS connections of auto encryption are independent of the cluster TLS settings.
+            TestServerCertificateValidator.ConfigureKmsTls(settings.AutoEncryptionOptions);
         }
 
         private static void EnsureUniqueCluster(MongoClientSettings settings)
