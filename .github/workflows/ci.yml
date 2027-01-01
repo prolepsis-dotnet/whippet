@@ -1,7 +1,7 @@
 # Builds every target framework and runs the BSON and driver tests on each pull request into prolepsis.
 #
 # What a green run does NOT cover:
-# - The test categories in EXCLUDED below, which need infrastructure that this workflow does not have.
+# - The test categories and names in EXCLUDED below, which need infrastructure that this workflow does not have.
 # - Tests that skip themselves, because they need a sharded cluster, TLS, authentication, several replica set members or
 #   environment variables that are not set here. They are counted as skipped in each job's log.
 # - MongoDB.Driver.Encryption.Tests, the smoke tests, the examples and the Atlas and Lambda tests: built, not run.
@@ -87,11 +87,12 @@ jobs:
               & FullyQualifiedName!~MongoDB.Whippet.Tests.Specifications.
     env:
       # Each needs special infrastructure: encryption libraries and key services, Atlas, identity providers, certificates, a
-      # proxy or a load balancer.
+      # proxy or a load balancer. The two names at the end have no category, but start mongocryptd, which the mongo image lacks.
       EXCLUDED: >-
         Category!=CSFLE & Category!=CsfleAZUREKMS & Category!=CsfleGCPKMS & Category!=AtlasSearch & Category!=Authentication
         & Category!=AwsMechanism & Category!=GssapiMechanism & Category!=MongoDbOidc & Category!=OCSP & Category!=PlainMechanism
         & Category!=Socks5Proxy & Category!=SupportLoadBalancing & Category!=X509
+        & FullyQualifiedName!~connection_does_not_support_sessions & DisplayName!~poc-queryable-encryption
       SHARD: ${{ matrix.filter }}
       MONGODB_URI: mongodb://localhost:27017/?replicaSet=rs0
       # mongo:8.0.40
