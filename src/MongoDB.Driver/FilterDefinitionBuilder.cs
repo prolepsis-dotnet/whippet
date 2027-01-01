@@ -24,10 +24,6 @@ using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Misc;
 using MongoDB.Whippet.GeoJsonObjectModel;
-using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Expressions;
-using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Filters;
-using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Optimizers;
-using MongoDB.Whippet.Linq.Linq3Implementation.Translators;
 
 namespace MongoDB.Whippet
 {
@@ -542,7 +538,7 @@ namespace MongoDB.Whippet
         /// <returns>A filter.</returns>
         public FilterDefinition<TDocument> EncStrContains(FieldDefinition<TDocument, string> field, string value)
         {
-            return new EncStrFilterDefinition<TDocument>(AstEncStrOperator.Contains, field, value);
+            return new EncStrFilterDefinition<TDocument>("$encStrContains", "substring", field, value);
         }
 
         /// <summary>
@@ -564,7 +560,7 @@ namespace MongoDB.Whippet
         /// <returns>A filter.</returns>
         public FilterDefinition<TDocument> EncStrEndsWith(FieldDefinition<TDocument, string> field, string value)
         {
-            return new EncStrFilterDefinition<TDocument>(AstEncStrOperator.EndsWith, field, value);
+            return new EncStrFilterDefinition<TDocument>("$encStrEndsWith", "suffix", field, value);
         }
 
         /// <summary>
@@ -586,7 +582,7 @@ namespace MongoDB.Whippet
         /// <returns>A filter.</returns>
         public FilterDefinition<TDocument> EncStrNormalizedEq(FieldDefinition<TDocument, string> field, string value)
         {
-            return new EncStrFilterDefinition<TDocument>(AstEncStrOperator.NormalizedEq, field, value);
+            return new EncStrFilterDefinition<TDocument>("$encStrNormalizedEq", "string", field, value);
         }
 
         /// <summary>
@@ -608,7 +604,7 @@ namespace MongoDB.Whippet
         /// <returns>A filter.</returns>
         public FilterDefinition<TDocument> EncStrStartsWith(FieldDefinition<TDocument, string> field, string value)
         {
-            return new EncStrFilterDefinition<TDocument>(AstEncStrOperator.StartsWith, field, value);
+            return new EncStrFilterDefinition<TDocument>("$encStrStartsWith", "prefix", field, value);
         }
 
         /// <summary>
@@ -2235,10 +2231,10 @@ namespace MongoDB.Whippet
             var nominalType = typeof(TDocument);
             var actualType = typeof(TDerived);
 
-            AstFilter ofTypeFilter;
+            BsonDocument ofTypeFilter;
             if (nominalType == actualType)
             {
-                ofTypeFilter = AstFilter.MatchesEverything();
+                ofTypeFilter = new BsonDocument();
             }
             else
             {
@@ -2249,26 +2245,19 @@ namespace MongoDB.Whippet
                     throw new NotSupportedException(message);
                 }
 
-                var discriminatorField = new AstFilterField(discriminatorConvention.ElementName);
-                ofTypeFilter= discriminatorConvention switch
-                {
-                    IHierarchicalDiscriminatorConvention hierarchicalDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, hierarchicalDiscriminatorConvention, nominalType, actualType),
-                    IScalarDiscriminatorConvention scalarDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, scalarDiscriminatorConvention, nominalType, actualType),
-                    _ => throw new NotSupportedException("OfType is not supported with the configured discriminator convention.")
-                };
+                var discriminatorFieldName = discriminatorConvention.ElementName;
+                ofTypeFilter = DiscriminatorFilter.TypeIs(discriminatorFieldName, discriminatorConvention, nominalType, actualType);
             }
-            ofTypeFilter = AstSimplifier.SimplifyAndConvert(ofTypeFilter);
 
-            var renderedOfTypeFilter = (BsonDocument)ofTypeFilter.Render();
             if (_derivedDocumentFilter == null)
             {
-                return renderedOfTypeFilter;
+                return ofTypeFilter;
             }
 
             var derivedDocumentRenderArgs = args.WithNewDocumentType(args.SerializerRegistry.GetSerializer<TDerived>());
             var renderedDerivedDocumentFilter = _derivedDocumentFilter.Render(derivedDocumentRenderArgs);
             var combinedFilter = Builders<TDerived>.Filter.And(
-                new BsonDocumentFilterDefinition<TDerived>(renderedOfTypeFilter),
+                new BsonDocumentFilterDefinition<TDerived>(ofTypeFilter),
                 new BsonDocumentFilterDefinition<TDerived>(renderedDerivedDocumentFilter));
             return combinedFilter.Render(derivedDocumentRenderArgs);
         }
@@ -2292,10 +2281,10 @@ namespace MongoDB.Whippet
             var actualType = typeof(TDerived);
             var renderedField = _field.Render(args);
 
-            AstFilter ofTypeFilter;
+            BsonDocument ofTypeFilter;
             if (nominalType == actualType)
             {
-                ofTypeFilter = AstFilter.MatchesEverything();
+                ofTypeFilter = new BsonDocument();
             }
             else
             {
@@ -2306,22 +2295,13 @@ namespace MongoDB.Whippet
                     throw new NotSupportedException(message);
                 }
 
-                var discriminatorElementName = renderedField.FieldName + "." + discriminatorConvention.ElementName;
-                var discriminatorField = new AstFilterField(discriminatorElementName);
-
-                ofTypeFilter = discriminatorConvention switch
-                {
-                    IHierarchicalDiscriminatorConvention hierarchicalDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, hierarchicalDiscriminatorConvention, nominalType, actualType),
-                    IScalarDiscriminatorConvention scalarDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, scalarDiscriminatorConvention, nominalType, actualType),
-                    _ => throw new NotSupportedException("OfType is not supported with the configured discriminator convention.")
-                };
+                var discriminatorFieldName = renderedField.FieldName + "." + discriminatorConvention.ElementName;
+                ofTypeFilter = DiscriminatorFilter.TypeIs(discriminatorFieldName, discriminatorConvention, nominalType, actualType);
             }
-            ofTypeFilter = AstSimplifier.SimplifyAndConvert(ofTypeFilter);
 
-            var renderedOfTypeFilter = (BsonDocument)ofTypeFilter.Render();
             if (_derivedFieldFilter == null)
             {
-                return renderedOfTypeFilter;
+                return ofTypeFilter;
             }
 
             var derivedDocumentRenderArgs = args.WithNewDocumentType(args.SerializerRegistry.GetSerializer<TDerived>());
@@ -2329,7 +2309,7 @@ namespace MongoDB.Whippet
             var renderedDerivedFilter = new BsonDocument(
                 unprefixedRenderedDerivedFilter.Select(e => new BsonElement(renderedField.FieldName + "." + e.Name, e.Value)));
             var combinedFilter = Builders<TDerived>.Filter.And(
-                new BsonDocumentFilterDefinition<TDerived>(renderedOfTypeFilter),
+                new BsonDocumentFilterDefinition<TDerived>(ofTypeFilter),
                 new BsonDocumentFilterDefinition<TDerived>(renderedDerivedFilter));
             return combinedFilter.Render(derivedDocumentRenderArgs);
         }
@@ -2952,13 +2932,15 @@ namespace MongoDB.Whippet
 
     internal sealed class EncStrFilterDefinition<TDocument> : FilterDefinition<TDocument>
     {
-        private readonly AstEncStrOperator _operator;
+        private readonly string _operatorName;
+        private readonly string _valueArgumentName;
         private readonly FieldDefinition<TDocument> _field;
         private readonly string _value;
 
-        public EncStrFilterDefinition(AstEncStrOperator @operator, FieldDefinition<TDocument> field, string value)
+        public EncStrFilterDefinition(string operatorName, string valueArgumentName, FieldDefinition<TDocument> field, string value)
         {
-            _operator = @operator;
+            _operatorName = operatorName;
+            _valueArgumentName = valueArgumentName;
             _field = Ensure.IsNotNull(field, nameof(field));
             _value = Ensure.IsNotNull(value, nameof(value));
         }
@@ -2966,11 +2948,14 @@ namespace MongoDB.Whippet
         public override BsonDocument Render(RenderArgs<TDocument> args)
         {
             var renderedField = _field.Render(args);
-            var encStrExpression = AstExpression.EncStrExpression(
-                _operator,
-                AstExpression.FieldPath("$" + renderedField.FieldName),
-                AstExpression.Constant(_value));
-            return new BsonDocument("$expr", encStrExpression.Render());
+            // the server would read a string that starts with "$" as a field path or a variable
+            BsonValue value = _value.StartsWith("$", StringComparison.Ordinal) ? new BsonDocument("$literal", _value) : _value;
+            var arguments = new BsonDocument
+            {
+                { "input", "$" + renderedField.FieldName },
+                { _valueArgumentName, value }
+            };
+            return new BsonDocument("$expr", new BsonDocument(_operatorName, arguments));
         }
     }
 }

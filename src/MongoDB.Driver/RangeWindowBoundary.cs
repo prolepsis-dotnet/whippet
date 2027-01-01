@@ -20,7 +20,6 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Misc;
-using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
 namespace MongoDB.Whippet
 {
@@ -98,7 +97,7 @@ namespace MongoDB.Whippet
             {
                 throw new ArgumentNullException("A value serializer is required to serialize range values.", nameof(valueSerializer));
             }
-            return SerializationHelper.SerializeValue(valueSerializer, _value);
+            return DriverSerializationHelper.SerializeValue(valueSerializer, _value);
         }
     }
 

@@ -18,7 +18,6 @@ using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core;
-using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
 namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
@@ -36,11 +35,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                 { "documentKey", changeStreamDocument.DocumentKey, changeStreamDocument.DocumentKey != null },
                 { "nsType", () => changeStreamDocument.NamespaceType.ToString().ToLower(), changeStreamDocument.NamespaceType != ChangeStreamNamespaceType.Unknown },
                 { "operationDescription", changeStreamDocument.OperationDescription, changeStreamDocument.OperationDescription != null },
-                { "to", () => SerializationHelper.SerializeValue(ChangeStreamDocumentCollectionNamespaceSerializer.Instance, changeStreamDocument.RenameTo), changeStreamDocument.RenameTo != null },
-                { "splitEvent", () => SerializationHelper.SerializeValue(ChangeStreamSplitEventSerializer.Instance, changeStreamDocument.SplitEvent), changeStreamDocument.SplitEvent != null },
-                { "collectionUUID", () => SerializationHelper.SerializeValue(GuidSerializer.StandardInstance, changeStreamDocument.CollectionUuid), changeStreamDocument.CollectionUuid != null },
-                { "updateDescription", () => SerializationHelper.SerializeValue(ChangeStreamUpdateDescriptionSerializer.Instance, changeStreamDocument.UpdateDescription), changeStreamDocument.UpdateDescription != null },
-                { "wallTime", () => SerializationHelper.SerializeValue(DateTimeSerializer.UtcInstance, changeStreamDocument.WallTime), changeStreamDocument.WallTime != null }
+                { "to", () => DriverSerializationHelper.SerializeValue(ChangeStreamDocumentCollectionNamespaceSerializer.Instance, changeStreamDocument.RenameTo), changeStreamDocument.RenameTo != null },
+                { "splitEvent", () => DriverSerializationHelper.SerializeValue(ChangeStreamSplitEventSerializer.Instance, changeStreamDocument.SplitEvent), changeStreamDocument.SplitEvent != null },
+                { "collectionUUID", () => DriverSerializationHelper.SerializeValue(GuidSerializer.StandardInstance, changeStreamDocument.CollectionUuid), changeStreamDocument.CollectionUuid != null },
+                { "updateDescription", () => DriverSerializationHelper.SerializeValue(ChangeStreamUpdateDescriptionSerializer.Instance, changeStreamDocument.UpdateDescription), changeStreamDocument.UpdateDescription != null },
+                { "wallTime", () => DriverSerializationHelper.SerializeValue(DateTimeSerializer.UtcInstance, changeStreamDocument.WallTime), changeStreamDocument.WallTime != null }
             };
             AppendDocumentFieldValue(result, changeStreamDocument, "fullDocument");
             AppendDocumentFieldValue(result, changeStreamDocument, "fullDocumentBeforeChange");
@@ -74,11 +73,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             BsonDocument nsFieldValue;
             if (changeStreamDocument.CollectionNamespace != null)
             {
-                nsFieldValue = (BsonDocument)SerializationHelper.SerializeValue(ChangeStreamDocumentCollectionNamespaceSerializer.Instance, changeStreamDocument.CollectionNamespace);
+                nsFieldValue = (BsonDocument)DriverSerializationHelper.SerializeValue(ChangeStreamDocumentCollectionNamespaceSerializer.Instance, changeStreamDocument.CollectionNamespace);
             }
             else if (changeStreamDocument.DatabaseNamespace != null)
             {
-                nsFieldValue = (BsonDocument)SerializationHelper.SerializeValue(ChangeStreamDocumentDatabaseNamespaceSerializer.Instance, changeStreamDocument.DatabaseNamespace);
+                nsFieldValue = (BsonDocument)DriverSerializationHelper.SerializeValue(ChangeStreamDocumentDatabaseNamespaceSerializer.Instance, changeStreamDocument.DatabaseNamespace);
             }
             else if (changeStreamDocument.BackingDocument.Contains("ns"))
             {
@@ -99,7 +98,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             BsonValue value = null;
             if (Enum.IsDefined(typeof(ChangeStreamOperationType), changeStreamDocument.OperationType))
             {
-                value = SerializationHelper.SerializeValue(ChangeStreamOperationTypeSerializer.Instance, changeStreamDocument.OperationType);
+                value = DriverSerializationHelper.SerializeValue(ChangeStreamOperationTypeSerializer.Instance, changeStreamDocument.OperationType);
             }
             else if (changeStreamDocument.BackingDocument.Contains("operationType"))
             {

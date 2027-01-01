@@ -17,7 +17,7 @@ using System;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.Misc;
 
-namespace MongoDB.Whippet.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Whippet
 {
     internal interface ISetWindowFieldsPartitionSerializer
     {

@@ -15,7 +15,6 @@
 
 using MongoDB.Bson;
 using MongoDB.Whippet.Core.Misc;
-using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
 namespace MongoDB.Whippet
 {
@@ -61,7 +60,7 @@ namespace MongoDB.Whippet
         public override BsonElement Render(RenderArgs<TDocument> args)
         {
             var renderedField = _field.Render(args);
-            var serializedValue = SerializationHelper.SerializeValue(renderedField.ValueSerializer, _value);
+            var serializedValue = DriverSerializationHelper.SerializeValue(renderedField.ValueSerializer, _value);
 
             return new BsonElement(renderedField.FieldName, serializedValue);
         }
