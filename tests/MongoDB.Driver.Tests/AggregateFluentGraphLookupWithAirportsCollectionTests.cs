@@ -158,40 +158,6 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Fact]
-        public void GraphLookup_typed_should_add_expected_stage()
-        {
-            var subject = __travelersCollection.Aggregate();
-            var options = new AggregateGraphLookupOptions<Airport, Destination, TravelerDestinations>
-            {
-                MaxDepth = 2
-            };
-
-            var result = subject.GraphLookup(
-                from: __airportsCollection,
-                connectFromField: x => x.Connects,
-                connectToField: x => x.Name,
-                startWith: x => x.NearestAirport,
-                @as: (TravelerDestinations x) => x.Destinations,
-                depthField: (Destination x) => x.NumConnections,
-                options: options);
-
-            var stage = result.Stages.Single();
-            var renderedStage = stage.Render(__travelersCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
-            renderedStage.Document.Should().Be(
-                @"{
-                    $graphLookup : {
-                        from : 'airports',
-                        connectFromField : 'connects',
-                        connectToField : 'airport',
-                        startWith : '$nearestAirport',
-                        as : 'destinations',
-                        depthField : 'numConnections',
-                        maxDepth : 2
-                    }
-                }");
-        }
-
-        [Fact]
         public void GraphLookup_typed_should_return_expected_result()
         {
             RequireServer.Check();
@@ -246,12 +212,12 @@ namespace MongoDB.Whippet.Tests
                 MaxDepth = 2
             };
 
-            var result = subject.GraphLookup(
+            var result = subject.GraphLookup<Airport, Airport, string[], string, string[], Airport[], AirportDestinationsIncludingStops>(
                 from: __airportsCollection,
-                connectFromField: x => x.Connects,
-                connectToField: x => x.Name,
-                startWith: x => x.Connects,
-                @as: (AirportDestinationsIncludingStops x) => x.Destinations,
+                connectFromField: "Connects",
+                connectToField: "Name",
+                startWith: "$connects",
+                @as: "Destinations",
                 options: options);
 
             var stage = result.Stages.Single();
@@ -281,12 +247,12 @@ namespace MongoDB.Whippet.Tests
             };
 
             var result = subject
-                .GraphLookup(
+                .GraphLookup<Airport, Airport, string[], string, string[], Airport[], AirportDestinationsIncludingStops>(
                     from: __airportsCollection,
-                    connectFromField: x => x.Connects,
-                    connectToField: x => x.Name,
-                    startWith: x => x.Connects,
-                    @as: (AirportDestinationsIncludingStops x) => x.Destinations,
+                    connectFromField: "Connects",
+                    connectToField: "Name",
+                    startWith: "$connects",
+                    @as: "Destinations",
                     options: options)
                 .ToList();
 

@@ -164,9 +164,7 @@ namespace MongoDB.Whippet.Examples
 
                 // Start Changestream Example 4
                 var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>()
-                    .Match(change =>
-                        change.FullDocument["username"] == "alice" ||
-                        change.OperationType == ChangeStreamOperationType.Delete)
+                    .Match("{ $or : [{ 'fullDocument.username' : 'alice' }, { operationType : 'delete' }] }")
                     .AppendStage<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>, BsonDocument>(
                         "{ $addFields : { newField : 'this is an added field!' } }");
 

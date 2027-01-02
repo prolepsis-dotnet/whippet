@@ -61,7 +61,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         [Fact]
         public void PipelineStageDefinitionBuilder_Group_with_expressions_should_work()
         {
-            var stageDefinition = PipelineStageDefinitionBuilder.Group((BsonDocument x) => 1, x => new { Count = x.Count() });
+            var stageDefinition = LinqPipelineStages.Group((BsonDocument x) => 1, x => new { Count = x.Count() });
 
             var stages = Linq3TestHelpers.Render(stageDefinition, BsonDocumentSerializer.Instance, translationOptions: null);
             var expectedStages =

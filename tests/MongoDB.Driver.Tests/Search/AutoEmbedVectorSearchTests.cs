@@ -58,7 +58,7 @@ public class AutoEmbedVectorSearchTests : LoggableTestClass
 
         var query = _collection
             .Aggregate()
-            .VectorSearch(m => m.Plot, vectorText, 5, options)
+            .VectorSearch("Plot", vectorText, 5, options)
             .Project<Movie>(Builders<Movie>.Projection
                 .Include("Title")
                 .MetaVectorSearchScore("Score"));
@@ -95,7 +95,7 @@ public class AutoEmbedVectorSearchTests : LoggableTestClass
 
         var query = _collection
             .Aggregate()
-            .VectorSearch(m => m.Plot, vectorText, 5, options)
+            .VectorSearch("Plot", vectorText, 5, options)
             .Project<Movie>(Builders<Movie>.Projection
                 .Include("Title")
                 .MetaVectorSearchScore("Score"));
@@ -121,7 +121,7 @@ public class AutoEmbedVectorSearchTests : LoggableTestClass
 
         var query = _collection
             .Aggregate()
-            .VectorSearch(m => m.Plot, vectorText, 5, options)
+            .VectorSearch("Plot", vectorText, 5, options)
             .Project<Movie>(Builders<Movie>.Projection
                 .Include("Title")
                 .MetaVectorSearchScore("Score"));

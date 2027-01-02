@@ -13,8 +13,6 @@
 * limitations under the License.
 */
 
-using System;
-using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
@@ -41,101 +39,6 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(projection, nameof(projection));
 
             return find.Project<BsonDocument>(projection);
-        }
-
-        /// <summary>
-        /// Projects the result.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-        /// <typeparam name="TNewProjection">The type of the new projection.</typeparam>
-        /// <param name="find">The fluent find.</param>
-        /// <param name="projection">The projection.</param>
-        /// <returns>The fluent find interface.</returns>
-        public static IFindFluent<TDocument, TNewProjection> Project<TDocument, TProjection, TNewProjection>(this IFindFluent<TDocument, TProjection> find, Expression<Func<TDocument, TNewProjection>> projection)
-        {
-            Ensure.IsNotNull(find, nameof(find));
-            Ensure.IsNotNull(projection, nameof(projection));
-
-            return find.Project<TNewProjection>(new FindExpressionProjectionDefinition<TDocument, TNewProjection>(projection));
-        }
-
-        /// <summary>
-        /// Sorts the results by an ascending field.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-        /// <param name="find">The fluent find.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>The fluent find interface.</returns>
-        public static IOrderedFindFluent<TDocument, TProjection> SortBy<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, Expression<Func<TDocument, object>> field)
-        {
-            Ensure.IsNotNull(find, nameof(find));
-            Ensure.IsNotNull(field, nameof(field));
-
-            // We require an implementation of IFindFluent<TDocument, TProjection>
-            // to also implement IOrderedFindFluent<TDocument, TProjection>
-            return (IOrderedFindFluent<TDocument, TProjection>)find.Sort(
-                new DirectionalSortDefinition<TDocument>(new ExpressionFieldDefinition<TDocument>(field), SortDirection.Ascending));
-        }
-
-        /// <summary>
-        /// Sorts the results by a descending field.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-        /// <param name="find">The fluent find.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>The fluent find interface.</returns>
-        public static IOrderedFindFluent<TDocument, TProjection> SortByDescending<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, Expression<Func<TDocument, object>> field)
-        {
-            Ensure.IsNotNull(find, nameof(find));
-            Ensure.IsNotNull(field, nameof(field));
-
-            // We require an implementation of IFindFluent<TDocument, TProjection>
-            // to also implement IOrderedFindFluent<TDocument, TProjection>
-            return (IOrderedFindFluent<TDocument, TProjection>)find.Sort(
-                new DirectionalSortDefinition<TDocument>(new ExpressionFieldDefinition<TDocument>(field), SortDirection.Descending));
-        }
-
-        /// <summary>
-        /// Adds an ascending field to the existing sort.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-        /// <param name="find">The fluent find.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>The fluent find interface.</returns>
-        public static IOrderedFindFluent<TDocument, TProjection> ThenBy<TDocument, TProjection>(this IOrderedFindFluent<TDocument, TProjection> find, Expression<Func<TDocument, object>> field)
-        {
-            Ensure.IsNotNull(find, nameof(find));
-            Ensure.IsNotNull(field, nameof(field));
-
-            find.Options.Sort = new SortDefinitionBuilder<TDocument>().Combine(
-                find.Options.Sort,
-                new DirectionalSortDefinition<TDocument>(new ExpressionFieldDefinition<TDocument>(field), SortDirection.Ascending));
-
-            return find;
-        }
-
-        /// <summary>
-        /// Adds a descending field to the existing sort.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-        /// <param name="find">The fluent find.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>The fluent find interface.</returns>
-        public static IOrderedFindFluent<TDocument, TProjection> ThenByDescending<TDocument, TProjection>(this IOrderedFindFluent<TDocument, TProjection> find, Expression<Func<TDocument, object>> field)
-        {
-            Ensure.IsNotNull(find, nameof(find));
-            Ensure.IsNotNull(field, nameof(field));
-
-            find.Options.Sort = new SortDefinitionBuilder<TDocument>().Combine(
-                find.Options.Sort,
-                new DirectionalSortDefinition<TDocument>(new ExpressionFieldDefinition<TDocument>(field), SortDirection.Descending));
-
-            return find;
         }
 
         /// <summary>

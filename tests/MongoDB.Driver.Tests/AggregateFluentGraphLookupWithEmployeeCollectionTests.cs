@@ -180,58 +180,6 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Fact]
-        public void GraphLookup_with_expressions_should_add_expected_stage()
-        {
-            var subject = __employeesCollection.Aggregate();
-
-            var result = subject.GraphLookup(
-                __employeesCollection,
-                connectFromField: x => x.ReportsTo,
-                connectToField: x => x.Name,
-                startWith: x => x.ReportsTo,
-                @as: (EmployeeWithReportingHierarchy x) => x.ReportingHierarchy);
-
-            var stage = result.Stages.Single();
-            var renderedStage = stage.Render(__employeesCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
-            renderedStage.Document.Should().Be(
-                @"{
-                    $graphLookup : {
-                        from : 'employees',
-                        connectFromField : 'reportsTo',
-                        connectToField : 'name',
-                        startWith : '$reportsTo',
-                        as : 'reportingHierarchy'
-                    }
-                }");
-        }
-
-        [Fact]
-        public void GraphLookup_with_expressions_should_return_expected_result()
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var subject = __employeesCollection.Aggregate();
-
-            var result = subject
-                .GraphLookup(
-                    __employeesCollection,
-                    connectFromField: x => x.ReportsTo,
-                    connectToField: x => x.Name,
-                    startWith: x => x.ReportsTo,
-                    @as: (EmployeeWithReportingHierarchy x) => x.ReportingHierarchy)
-                .ToList();
-
-            var comparer = new EmployeeWithReportingHierarchyEqualityComparer();
-            result.WithComparer(comparer).Should().Equal(
-                new EmployeeWithReportingHierarchy(__dev, new Employee[0]),
-                new EmployeeWithReportingHierarchy(__eliot, new[] { __dev }),
-                new EmployeeWithReportingHierarchy(__ron, new[] { __dev, __eliot }),
-                new EmployeeWithReportingHierarchy(__andrew, new[] { __dev, __eliot }),
-                new EmployeeWithReportingHierarchy(__asya, new[] { __dev, __eliot, __ron }),
-                new EmployeeWithReportingHierarchy(__dan, new[] { __dev, __eliot, __andrew }));
-        }
-
-        [Fact]
         public void GraphLookup_untyped_based_should_add_expected_stage()
         {
             var subject = __employeesCollection.Aggregate();

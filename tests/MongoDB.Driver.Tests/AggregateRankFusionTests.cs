@@ -39,13 +39,13 @@ namespace MongoDB.Whippet.Tests
                 {
                     "match1",
                     new EmptyPipelineDefinition<SimplePerson>()
-                        .Match(p => p.Name == "John")
+                        .Match(Builders<SimplePerson>.Filter.Eq("Name", "John"))
                         .Sort(Builders<SimplePerson>.Sort.Ascending("Age"))
                 },
                 {
                     "match2",
                     new EmptyPipelineDefinition<SimplePerson>()
-                        .Match(p => p.Name == "Jane")
+                        .Match(Builders<SimplePerson>.Filter.Eq("Name", "Jane"))
                         .Sort(Builders<SimplePerson>.Sort.Ascending("Age"))
                 }
             };
@@ -75,11 +75,11 @@ namespace MongoDB.Whippet.Tests
             var pipelines = new[]
             {
                 new EmptyPipelineDefinition<SimplePerson>()
-                    .Match(p => p.Name == "John")
+                    .Match(Builders<SimplePerson>.Filter.Eq("Name", "John"))
                     .Sort(Builders<SimplePerson>.Sort.Ascending("Age")),
 
                 new EmptyPipelineDefinition<SimplePerson>()
-                    .Match(p => p.Name == "Jane")
+                    .Match(Builders<SimplePerson>.Filter.Eq("Name", "Jane"))
                     .Sort(Builders<SimplePerson>.Sort.Ascending("Age"))
             };
 
@@ -103,11 +103,11 @@ namespace MongoDB.Whippet.Tests
             var pipelines = new (PipelineDefinition<SimplePerson, SimplePerson>, double?)[]
             {
                 (new EmptyPipelineDefinition<SimplePerson>()
-                    .Match(p => p.Name == "John")
+                    .Match(Builders<SimplePerson>.Filter.Eq("Name", "John"))
                     .Sort(Builders<SimplePerson>.Sort.Ascending("Age")), 0.4),
 
                 (new EmptyPipelineDefinition<SimplePerson>()
-                    .Match(p => p.Name == "Jane")
+                    .Match(Builders<SimplePerson>.Filter.Eq("Name", "Jane"))
                     .Sort(Builders<SimplePerson>.Sort.Ascending("Age")), 0.6)
             };
 
@@ -131,11 +131,11 @@ namespace MongoDB.Whippet.Tests
             var pipelines = new[]
             {
                 new EmptyPipelineDefinition<SimplePerson>()
-                    .Match(p => p.Name == "John")
+                    .Match(Builders<SimplePerson>.Filter.Eq("Name", "John"))
                     .Sort(Builders<SimplePerson>.Sort.Ascending("Age")),
 
                 new EmptyPipelineDefinition<SimplePerson>()
-                    .Match(p => p.Name == "Jane")
+                    .Match(Builders<SimplePerson>.Filter.Eq("Name", "Jane"))
                     .Sort(Builders<SimplePerson>.Sort.Ascending("Age"))
             };
 

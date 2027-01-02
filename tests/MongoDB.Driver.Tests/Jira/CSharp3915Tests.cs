@@ -44,7 +44,7 @@ namespace MongoDB.Whippet.Tests.Jira
             if (usingExpressions)
             {
                 aggregate = subject.Densify(
-                    field: x => x.Timestamp,
+                    field: "Timestamp",
                     range: DensifyRange.DateTime(lowerBound, upperBound, step: 1, DensifyDateTimeUnit.Hours));
             }
             else
@@ -125,9 +125,9 @@ namespace MongoDB.Whippet.Tests.Jira
             if (usingExpressions)
             {
                 aggregate = subject.Densify(
-                    field: x => x.Altitude,
+                    field: "Altitude",
                     range: DensifyRange.Numeric(DensifyBounds.Full, step: 200),
-                    partitionByFields: x => x.Variety);
+                    partitionByFields: "Variety");
             }
             else
             {
@@ -216,9 +216,9 @@ namespace MongoDB.Whippet.Tests.Jira
             if (usingExpressions)
             {
                 aggregate = subject.Densify(
-                    field: x => x.Altitude,
+                    field: "Altitude",
                     range: DensifyRange.Numeric(DensifyBounds.Partition, step: 200),
-                    partitionByFields: x => x.Variety);
+                    partitionByFields: "Variety");
             }
             else
             {

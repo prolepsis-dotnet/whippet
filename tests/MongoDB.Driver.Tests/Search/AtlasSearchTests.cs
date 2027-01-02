@@ -823,7 +823,7 @@ namespace MongoDB.Whippet.Tests.Search
             {
                 IndexName = "vector_search_embedded_movies"
             };
-            var vectorPipeline = new EmptyPipelineDefinition<EmbeddedMovie>().VectorSearch(m => m.Embedding, vector, limit, vectorOptions);
+            var vectorPipeline = new EmptyPipelineDefinition<EmbeddedMovie>().VectorSearch("Embedding", vector, limit, vectorOptions);
 
             var searchDefinition = Builders<EmbeddedMovie>.Search.Text(new[] { "fullplot", "title" }, "ape");
             var searchPipeline = new EmptyPipelineDefinition<EmbeddedMovie>().Search(searchDefinition, indexName: "sample_mflix__embedded_movies").Limit(limit);
@@ -843,18 +843,14 @@ namespace MongoDB.Whippet.Tests.Search
                 "Battle for the Planet of the Apes", "King Kong Lives", "Mighty Joe Young");
         }
 
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void ReturnScope(bool useExpression)
+        [Fact]
+        public void ReturnScope()
         {
             var searchDefinition = Builders<Director>.Search.Range("movies.releaseYear", SearchRangeBuilder.Gt(2000));
             var aggregate = GetReturnScopeCollection<Director>().Aggregate();
             var searchOptions = new SearchOptions<Director> { IndexName = "returnScopeIndex2", ReturnStoredSource = true };
 
-            var query = useExpression
-                ? aggregate.Search(searchDefinition, e => e.Movies, searchOptions)
-                : aggregate.Search<Director, DirectedMovie>(searchDefinition, "movies", searchOptions);
+            var query = aggregate.Search<Director, DirectedMovie>(searchDefinition, "movies", searchOptions);
 
             var results = query.ToList();
             results.Count.Should().Be(1);
@@ -881,10 +877,8 @@ namespace MongoDB.Whippet.Tests.Search
                 "{ $search: { range: { gte: 8.0, path: 'movies.reviews.rating' }, returnScope: { path: 'movies.reviews' }, index: 'returnScopeIndex2', returnStoredSource: true } }");
         }
 
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void ReturnScope_HasRoot(bool useExpression)
+        [Fact]
+        public void ReturnScope_HasRoot()
         {
             var searchDefinition = Builders<Director>.Search.Compound()
                 .Must(Builders<Director>.Search.HasRoot(
@@ -894,9 +888,7 @@ namespace MongoDB.Whippet.Tests.Search
             var aggregate = GetReturnScopeCollection<Director>().Aggregate();
 
             var searchOptions = new SearchOptions<Director>() { IndexName = "returnScopeIndex1", ReturnStoredSource = true };
-            var query = useExpression
-                ? aggregate.Search(searchDefinition, e => e.Movies, searchOptions)
-                : aggregate.Search<Director, DirectedMovie>(searchDefinition, "movies", searchOptions);
+            var query = aggregate.Search<Director, DirectedMovie>(searchDefinition, "movies", searchOptions);
 
             var results = query.ToList();
             results.Count.Should().Be(2);
@@ -1083,17 +1075,13 @@ namespace MongoDB.Whippet.Tests.Search
             bucket.Count.Should().Be(1);
         }
 
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void SearchMeta_with_ReturnScope(bool useExpression)
+        [Fact]
+        public void SearchMeta_with_ReturnScope()
         {
             var searchDefinition = Builders<Director>.Search.Range("movies.releaseYear", SearchRangeBuilder.Gt(2000));
             var aggregate = GetReturnScopeCollection<Director>().Aggregate();
 
-            var query = useExpression
-                ? aggregate.SearchMeta(searchDefinition, e => e.Movies, "returnScopeIndex1")
-                : aggregate.SearchMeta(searchDefinition, "movies", "returnScopeIndex1");
+            var query = aggregate.SearchMeta(searchDefinition, "movies", "returnScopeIndex1");
 
             var results = query.ToList();
             results.Count.Should().Be(1);

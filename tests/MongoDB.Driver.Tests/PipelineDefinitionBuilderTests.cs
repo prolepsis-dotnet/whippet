@@ -366,27 +366,6 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Fact]
-        public void Rerank_with_expression_path_should_render_expected_stage()
-        {
-            var pipeline = new EmptyPipelineDefinition<MovieWithPlot>();
-
-            var result = pipeline.Rerank(RerankQuery.Text("tutorials"), x => x.Title, 50, "rerank-2");
-
-            var stages = RenderStages(result, BsonSerializer.SerializerRegistry.GetSerializer<MovieWithPlot>());
-            stages.Count.Should().Be(1);
-            stages[0].Should().Be("""
-                                  {
-                                      $rerank: {
-                                          "query": { "text": "tutorials" },
-                                          "path": "Title",
-                                          "numDocsToRerank": 50,
-                                          "model": "rerank-2"
-                                      }
-                                  }
-                                  """);
-        }
-
-        [Fact]
         public void Rerank_should_throw_when_pipeline_is_null()
         {
             PipelineDefinition<BsonDocument, BsonDocument> pipeline = null;
@@ -885,7 +864,7 @@ namespace MongoDB.Whippet.Tests
                                        & Builders<MovieWithPlot>.Filter.Eq("Plot.Synced", true);
             }
 
-            var result = pipeline.VectorSearch(m => m.Plot.PlotEmbedding, new[] { 1.0, 2.0, 3.0 }, 1, options);
+            var result = pipeline.VectorSearch("Plot.PlotEmbedding", new[] { 1.0, 2.0, 3.0 }, 1, options);
 
             var stages = RenderStages(result, BsonSerializer.SerializerRegistry.GetSerializer<MovieWithPlot>());
             stages[0].Should().BeEquivalentTo("{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0], path: 'Plot.PlotEmbedding', limit: 1, numCandidates: 10, index: 'index_name', filter: { '$and' : [{ Rating: { '$lt' : 6 } }, { Synced: { '$eq' : true } }] }, parentFilter: { 'Year' : { '$gt' : 1900 } } } }");
@@ -894,7 +873,7 @@ namespace MongoDB.Whippet.Tests
         [Fact]
         public void VectorSearch_should_add_expected_stage_with_filter_but_no_nested_filters()
         {
-            var result = new EmptyPipelineDefinition<MovieWithPlot>().VectorSearch(m => m.Plot.PlotEmbedding,
+            var result = new EmptyPipelineDefinition<MovieWithPlot>().VectorSearch("Plot.PlotEmbedding",
                 new[] { 1.0, 2.0, 3.0 }, 1, new VectorSearchOptions<MovieWithPlot>()
                 {
                     IndexName = "index_name",
@@ -937,7 +916,7 @@ namespace MongoDB.Whippet.Tests
                 ? Builders<MovieWithPlot>.Filter.Lt("Year", 1900)
                 : Builders<MovieWithPlot>.Filter.Lt("Year", 1900);
 
-            var result = pipeline.VectorSearch(m => m.Plot.PlotEmbedding, new[] { 1.0, 2.0, 3.0 }, 1, options);
+            var result = pipeline.VectorSearch("Plot.PlotEmbedding", new[] { 1.0, 2.0, 3.0 }, 1, options);
 
             var exception = Record.Exception(() => RenderStages(result, BsonSerializer.SerializerRegistry.GetSerializer<MovieWithPlot>()));
 
@@ -959,7 +938,7 @@ namespace MongoDB.Whippet.Tests
                 ? Builders<MovieWithPlot>.Filter.Lt("Plot.Rating", 1900)
                 : Builders<MovieWithPlot>.Filter.Lt("Plot.Rating", 1900);
 
-            var result = pipeline.VectorSearch(m => m.NonNestedEmbedding, new[] { 1.0, 2.0, 3.0 }, 1, options);
+            var result = pipeline.VectorSearch("NonNestedEmbedding", new[] { 1.0, 2.0, 3.0 }, 1, options);
 
             var exception = Record.Exception(() => RenderStages(result, BsonSerializer.SerializerRegistry.GetSerializer<MovieWithPlot>()));
 
@@ -977,7 +956,7 @@ namespace MongoDB.Whippet.Tests
                 EmbeddedScoreMode = SearchScoreFunction.Average,
             };
 
-            var result = pipeline.VectorSearch(m => m.NonNestedEmbedding, new[] { 1.0, 2.0, 3.0 }, 1, options);
+            var result = pipeline.VectorSearch("NonNestedEmbedding", new[] { 1.0, 2.0, 3.0 }, 1, options);
 
             var exception = Record.Exception(() => RenderStages(result, BsonSerializer.SerializerRegistry.GetSerializer<MovieWithPlot>()));
 

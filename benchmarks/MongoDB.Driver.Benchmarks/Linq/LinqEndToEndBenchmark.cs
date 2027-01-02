@@ -112,15 +112,6 @@ public class LinqEndToEndBenchmark
     }
 
     [Benchmark]
-    public List<BsonDocument> GroupByLinq()
-    {
-        return _collection.Aggregate()
-            .Group(x => x.Status, g => new { Status = g.Key, Count = g.Count(), TotalRevenue = g.Sum(x => x.Total) })
-            .As<BsonDocument>()
-            .ToList();
-    }
-
-    [Benchmark]
     public List<BsonDocument> GroupByRaw()
     {
         var pipeline = PipelineDefinition<OrderDocument, BsonDocument>.Create(_groupByPipeline);
@@ -131,7 +122,7 @@ public class LinqEndToEndBenchmark
     public List<OrderSummary> ProjectionLinq()
     {
         return _collection.Find(x => x.Status == _statusFilter)
-            .Project(x => new OrderSummary { CustomerName = x.CustomerName, Total = x.Total })
+            .Project(new FindExpressionProjectionDefinition<OrderDocument, OrderSummary>(x => new OrderSummary { CustomerName = x.CustomerName, Total = x.Total }))
             .ToList();
     }
 
