@@ -1,9 +1,10 @@
 # Builds every target framework and runs the BSON and driver tests on each pull request into prolepsis.
 #
 # What a green run does NOT cover:
-# - The test categories and names in EXCLUDED below, which need infrastructure that this workflow does not have.
-# - Tests that skip themselves, because they need a sharded cluster, TLS, authentication, several replica set members or
-#   environment variables that are not set here. They are counted as skipped in each job's log.
+# - The tests in EXCLUDED below. They need mongocryptd and would fail without it: most of client-side encryption.
+# - Tests that skip themselves, because they need something that is not here: another topology (standalone, sharded, load
+#   balanced, several replica set members), TLS, authentication, Atlas, identity providers, a proxy, or environment variables.
+#   They are counted as skipped in each job's log. All of ServerSelection in UnifiedTestSpecRunner is among them.
 # - MongoDB.Driver.Encryption.Tests, the smoke tests, the examples and the Atlas and Lambda tests: built, not run.
 # - Driver tests on anything but net10.0 on Linux. The BSON tests also run on net472.
 name: CI
@@ -77,8 +78,21 @@ jobs:
             filter: FullyQualifiedName~MongoDB.Whippet.Core.Operations.
           - shard: core
             filter: FullyQualifiedName~MongoDB.Whippet.Core. & FullyQualifiedName!~MongoDB.Whippet.Core.Operations.
-          - shard: specifications
-            filter: FullyQualifiedName~MongoDB.Whippet.Tests.Specifications.
+          - shard: specifications-crud
+            filter: >-
+              FullyQualifiedName~UnifiedTestSpecRunner.Crud | FullyQualifiedName~UnifiedTestSpecRunner.ChangeStreams
+              | FullyQualifiedName~UnifiedTestSpecRunner.ReadWriteConcern | FullyQualifiedName~UnifiedTestSpecRunner.VersionedApi
+          - shard: specifications-retryable
+            filter: FullyQualifiedName~UnifiedTestSpecRunner.Retryable
+          - shard: specifications-transactions
+            filter: FullyQualifiedName~UnifiedTestSpecRunner.Transactions
+          # Every specification that the three shards above do not name. When you change one of them, change this one too.
+          - shard: specifications-other
+            filter: >-
+              FullyQualifiedName~MongoDB.Whippet.Tests.Specifications.
+              & FullyQualifiedName!~UnifiedTestSpecRunner.Crud & FullyQualifiedName!~UnifiedTestSpecRunner.ChangeStreams
+              & FullyQualifiedName!~UnifiedTestSpecRunner.ReadWriteConcern & FullyQualifiedName!~UnifiedTestSpecRunner.VersionedApi
+              & FullyQualifiedName!~UnifiedTestSpecRunner.Retryable & FullyQualifiedName!~UnifiedTestSpecRunner.Transactions
           # Everything that the shards above do not name. When you change one of them, change this one too.
           - shard: rest
             filter: >-
@@ -86,12 +100,17 @@ jobs:
               & FullyQualifiedName!~MongoDB.Whippet.Core.
               & FullyQualifiedName!~MongoDB.Whippet.Tests.Specifications.
     env:
-      # Each needs special infrastructure: encryption libraries and key services, Atlas, identity providers, certificates, a
-      # proxy or a load balancer. The two names at the end have no category, but start mongocryptd, which the mongo image lacks.
+      # Only tests that fail here, because they start mongocryptd, which the mongo image lacks. Do not add a test that skips
+      # itself, and do not trust a category's name: SupportLoadBalancing means "can also run behind a load balancer", and
+      # Authentication includes tests that only parse connection strings. The names after CSFLE are its tests that do run here.
       EXCLUDED: >-
-        Category!=CSFLE & Category!=CsfleAZUREKMS & Category!=CsfleGCPKMS & Category!=AtlasSearch & Category!=Authentication
-        & Category!=AwsMechanism & Category!=GssapiMechanism & Category!=MongoDbOidc & Category!=OCSP & Category!=PlainMechanism
-        & Category!=Socks5Proxy & Category!=SupportLoadBalancing & Category!=X509
+        (Category!=CSFLE
+        | FullyQualifiedName~.ClientEncryptionTests. | FullyQualifiedName~.MongocryptdFactoryTests.
+        | (FullyQualifiedName~UnifiedTestSpecRunner.ClientSideEncryption & DisplayName!~fle2v2-)
+        | FullyQualifiedName~ClientEncryptionProseTests.AutomaticDataEncryptionKeysTest
+        | FullyQualifiedName~ClientEncryptionProseTests.OnDemandCredentialsTestWithNamed
+        | FullyQualifiedName~ClientEncryptionProseTests.Rewrap
+        | FullyQualifiedName~ClientEncryptionProseTests.UniqueIndexOnKeyAltNames)
         & FullyQualifiedName!~connection_does_not_support_sessions & DisplayName!~poc-queryable-encryption
       SHARD: ${{ matrix.filter }}
       MONGODB_URI: mongodb://localhost:27017/?replicaSet=rs0
