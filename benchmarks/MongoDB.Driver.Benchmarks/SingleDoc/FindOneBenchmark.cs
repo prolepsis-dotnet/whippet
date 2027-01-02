@@ -63,7 +63,7 @@ public class FindOneBenchmark
     {
         for (int i = 0; i < Iterations; i++)
         {
-            _ = _collectionPoco.Find(t => t.Id == i).First();
+            _ = _collectionPoco.Find(Builders<Tweet>.Filter.Eq("Id", i)).First();
         }
     }
 

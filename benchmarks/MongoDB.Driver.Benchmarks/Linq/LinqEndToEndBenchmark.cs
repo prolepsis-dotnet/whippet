@@ -84,12 +84,12 @@ public class LinqEndToEndBenchmark
     [Benchmark]
     public List<OrderDocument> MultiFieldSearchLinq()
     {
-        return _collection.Find(x =>
+        return _collection.Find(new ExpressionFilterDefinition<OrderDocument>(x =>
             x.Status == _statusFilter &&
             x.CustomerName.StartsWith(_prefix) &&
             x.ShippingAddress.City == _city &&
             x.CreatedAt > _cutoff &&
-            !x.IsPaid).ToList();
+            !x.IsPaid)).ToList();
     }
 
     [Benchmark]
@@ -101,8 +101,8 @@ public class LinqEndToEndBenchmark
     [Benchmark]
     public List<OrderDocument> OrFilterLinq()
     {
-        return _collection.Find(x =>
-            x.Status == "Active" || x.Status == "Pending" || x.Status == "Processing" || x.Status == "Shipped").ToList();
+        return _collection.Find(new ExpressionFilterDefinition<OrderDocument>(x =>
+            x.Status == "Active" || x.Status == "Pending" || x.Status == "Processing" || x.Status == "Shipped")).ToList();
     }
 
     [Benchmark]
@@ -121,7 +121,7 @@ public class LinqEndToEndBenchmark
     [Benchmark]
     public List<OrderSummary> ProjectionLinq()
     {
-        return _collection.Find(x => x.Status == _statusFilter)
+        return _collection.Find(new ExpressionFilterDefinition<OrderDocument>(x => x.Status == _statusFilter))
             .Project(new FindExpressionProjectionDefinition<OrderDocument, OrderSummary>(x => new OrderSummary { CustomerName = x.CustomerName, Total = x.Total }))
             .ToList();
     }
@@ -137,7 +137,7 @@ public class LinqEndToEndBenchmark
     [Benchmark]
     public List<OrderDocument> InFilterLinq()
     {
-        return _collection.Find(x => _lookupIds.Contains(x.Id)).ToList();
+        return _collection.Find(new ExpressionFilterDefinition<OrderDocument>(x => _lookupIds.Contains(x.Id))).ToList();
     }
 
     [Benchmark]

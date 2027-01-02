@@ -72,7 +72,7 @@ namespace MongoDB.Whippet.LambdaTest
             var collection = _mongoClient.GetDatabase("lambdaTest").GetCollection<BsonDocument>("test");
             var testDocument = new BsonDocument("n", 1);
             await collection.InsertOneAsync(testDocument);
-            await collection.DeleteOneAsync(doc => doc["_id"] == testDocument["_id"]);
+            await collection.DeleteOneAsync(new BsonDocument("_id", testDocument["_id"]));
 
             Dictionary<string, string> responseBody;
             if (_serverHeartbeatWasAwaited)

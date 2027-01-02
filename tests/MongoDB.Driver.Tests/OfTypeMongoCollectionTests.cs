@@ -539,7 +539,7 @@ namespace MongoDB.Whippet.Tests
 
             if (async)
             {
-                await subject.DistinctAsync(x => x.PropA, _providedFilter, options, CancellationToken.None);
+                await subject.DistinctAsync<int>("PropA", _providedFilter, options, CancellationToken.None);
 
                 _mockDerivedCollection.Verify(
                     c => c.DistinctAsync(
@@ -551,7 +551,7 @@ namespace MongoDB.Whippet.Tests
             }
             else
             {
-                subject.Distinct(x => x.PropA, _providedFilter, options, CancellationToken.None);
+                subject.Distinct<int>("PropA", _providedFilter, options, CancellationToken.None);
 
                 _mockDerivedCollection.Verify(
                     c => c.Distinct(
@@ -941,11 +941,11 @@ namespace MongoDB.Whippet.Tests
             long result;
             if (async)
             {
-                result = subject.CountDocumentsAsync(x => x.PropB > 2).GetAwaiter().GetResult();
+                result = subject.CountDocumentsAsync(Builders<B>.Filter.Gt("PropB", 2)).GetAwaiter().GetResult();
             }
             else
             {
-                result = subject.CountDocuments(x => x.PropB > 2);
+                result = subject.CountDocuments(Builders<B>.Filter.Gt("PropB", 2));
             }
 
             result.Should().Be(4);
