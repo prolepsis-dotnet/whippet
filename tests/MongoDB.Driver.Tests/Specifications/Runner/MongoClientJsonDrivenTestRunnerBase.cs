@@ -521,7 +521,7 @@ namespace MongoDB.Whippet.Tests.Specifications.Runner
         {
             var database = DriverTestConfiguration.Client.GetDatabase(databaseName).WithReadConcern(ReadConcern.Default);
             var collection = database.GetCollection<BsonDocument>(collectionName);
-            var actualDocuments = collection.Find("{}").ToList();
+            var actualDocuments = collection.Find(new BsonDocument()).ToList();
             if (prepareExpectedResult != null)
             {
                 var n = Math.Min(actualDocuments.Count, expectedDocuments.Count());

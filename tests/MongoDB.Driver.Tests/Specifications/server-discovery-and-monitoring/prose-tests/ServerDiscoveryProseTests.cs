@@ -137,10 +137,10 @@ namespace MongoDB.Whippet.Tests.Specifications.server_discovery_and_monitoring.p
                 });
 
                 var collection = client.GetDatabase("test").GetCollection<BsonDocument>("test");
-                collection.DeleteMany(FilterDefinition<BsonDocument>.Empty);
+                collection.DeleteMany(new BsonDocument());
                 collection.InsertOne(new BsonDocument());
 
-                var filter = "{ $where : \"function() { sleep(2000); return true; }\" }";
+                var filter = new BsonDocument("$where", "function() { sleep(2000); return true; }");
                 _ = await ThreadingUtilities.ExecuteTasksOnNewThreadsCollectExceptions(
                     100,
                     _ => async ? collection.FindAsync(filter) : Task.FromResult(collection.FindSync(filter)), Timeout.Infinite);

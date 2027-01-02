@@ -19,7 +19,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Bson.Serialization.Serializers;
 
 namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
@@ -59,12 +58,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 
         public override OperationResult Execute(CancellationToken cancellationToken)
         {
-            var pipelineDefinition = new BsonDocumentStagePipelineDefinition<NoPipelineInput, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
             try
             {
                 using var cursor = _session == null
-                    ? _database.Aggregate(pipelineDefinition, _options, cancellationToken)
-                    : _database.Aggregate(_session, pipelineDefinition, _options, cancellationToken);
+                    ? _database.Aggregate<BsonDocument>(_pipeline, _options, cancellationToken)
+                    : _database.Aggregate<BsonDocument>(_session, _pipeline, _options, cancellationToken);
 
                 var result = cursor.ToList(cancellationToken);
 
@@ -78,12 +76,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 
         public override async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
         {
-            var pipelineDefinition = new BsonDocumentStagePipelineDefinition<NoPipelineInput, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
             try
             {
                 using var cursor = _session == null
-                    ? await _database.AggregateAsync(pipelineDefinition, _options, cancellationToken)
-                    : await _database.AggregateAsync(_session, pipelineDefinition, _options, cancellationToken);
+                    ? await _database.AggregateAsync<BsonDocument>(_pipeline, _options, cancellationToken)
+                    : await _database.AggregateAsync<BsonDocument>(_session, _pipeline, _options, cancellationToken);
 
                 var result = await cursor.ToListAsync(cancellationToken);
 
@@ -112,12 +109,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 
         public override OperationResult Execute(CancellationToken cancellationToken)
         {
-            var pipelineDefinition = new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
             try
             {
                 using var cursor = _session == null
-                    ? _collection.Aggregate(pipelineDefinition, _options, cancellationToken)
-                    : _collection.Aggregate(_session, pipelineDefinition, _options, cancellationToken);
+                    ? _collection.Aggregate<BsonDocument>(_pipeline, _options, cancellationToken)
+                    : _collection.Aggregate<BsonDocument>(_session, _pipeline, _options, cancellationToken);
 
                 var result = cursor.ToList(cancellationToken);
 
@@ -131,12 +127,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 
         public override async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
         {
-            var pipelineDefinition = new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
             try
             {
                 using var cursor = _session == null
-                    ? await _collection.AggregateAsync(pipelineDefinition, _options, cancellationToken)
-                    : await _collection.AggregateAsync(_session, pipelineDefinition, _options, cancellationToken);
+                    ? await _collection.AggregateAsync<BsonDocument>(_pipeline, _options, cancellationToken)
+                    : await _collection.AggregateAsync<BsonDocument>(_session, _pipeline, _options, cancellationToken);
 
                 var result = await cursor.ToListAsync(cancellationToken);
 

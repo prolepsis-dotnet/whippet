@@ -300,14 +300,14 @@ namespace MongoDB.Whippet.Tests.Specifications.crud.prose_tests
             {
                 new BulkWriteUpdateOneModel<BsonDocument>(
                     "db.coll",
-                    Builders<BsonDocument>.Filter.Eq("_id", new string('a', maxDocumentSize / 2)),
-                    Builders<BsonDocument>.Update.Set("x", 1),
+                    new BsonDocument("_id", new string('a', maxDocumentSize / 2)),
+                    new BsonDocument("$set", new BsonDocument("x", 1)),
                     isUpsert: true
                 ),
                 new BulkWriteUpdateOneModel<BsonDocument>(
                     "db.coll",
-                    Builders<BsonDocument>.Filter.Eq("_id", new string('b', maxDocumentSize / 2)),
-                    Builders<BsonDocument>.Update.Set("x", 1),
+                    new BsonDocument("_id", new string('b', maxDocumentSize / 2)),
+                    new BsonDocument("$set", new BsonDocument("x", 1)),
                     isUpsert: true
                 )
             };
@@ -366,14 +366,14 @@ namespace MongoDB.Whippet.Tests.Specifications.crud.prose_tests
             {
                 new BulkWriteUpdateOneModel<BsonDocument>(
                     "db.coll",
-                    Builders<BsonDocument>.Filter.Eq("_id", new string('a', maxDocumentSize / 2)),
-                    Builders<BsonDocument>.Update.Set("x", 1),
+                    new BsonDocument("_id", new string('a', maxDocumentSize / 2)),
+                    new BsonDocument("$set", new BsonDocument("x", 1)),
                     isUpsert: true
                 ),
                 new BulkWriteUpdateOneModel<BsonDocument>(
                     "db.coll",
-                    Builders<BsonDocument>.Filter.Eq("_id", new string('b', maxDocumentSize / 2)),
-                    Builders<BsonDocument>.Update.Set("x", 1),
+                    new BsonDocument("_id", new string('b', maxDocumentSize / 2)),
+                    new BsonDocument("$set", new BsonDocument("x", 1)),
                     isUpsert: true
                 )
             };
@@ -609,7 +609,7 @@ namespace MongoDB.Whippet.Tests.Specifications.crud.prose_tests
                 .Subject.Should().Match(c => ((CommandStartedEvent)c).Command["ops"].AsBsonArray.Count == 1)
                 .And.Subject.Should().Match(c => ((CommandStartedEvent)c).Command["writeConcern"]["w"] == 0);
 
-            var documentCount = db.GetCollection<BsonDocument>("coll").CountDocuments(Builders<BsonDocument>.Filter.Empty);
+            var documentCount = db.GetCollection<BsonDocument>("coll").CountDocuments(new BsonDocument());
             documentCount.Should().Be(numModels);
         }
 

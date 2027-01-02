@@ -25,7 +25,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
     public sealed class JsonDrivenEstimatedCountTest : JsonDrivenCollectionTest
     {
         // private fields
-        private FilterDefinition<BsonDocument> _filter = new BsonDocument();
+        private BsonDocument _filter = new BsonDocument();
         private EstimatedDocumentCountOptions _options = new EstimatedDocumentCountOptions();
         private long _result;
 

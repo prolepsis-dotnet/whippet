@@ -130,11 +130,10 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption
             if (jsonSchema != null || encrypted_fields != null)
             {
                 var database = client.GetDatabase(databaseName).WithWriteConcern(WriteConcern.WMajority);
-                BsonDocumentFilterDefinition<BsonDocument> validator = null;
+                BsonDocument validator = null;
                 if (jsonSchema != null)
                 {
-                    var validatorSchema = new BsonDocument("$jsonSchema", jsonSchema.ToBsonDocument());
-                    validator = new BsonDocumentFilterDefinition<BsonDocument>(validatorSchema);
+                    validator = new BsonDocument("$jsonSchema", jsonSchema.ToBsonDocument());
                 }
                 database.CreateCollection(
                     collectionName,

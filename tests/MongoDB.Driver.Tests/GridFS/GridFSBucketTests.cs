@@ -666,7 +666,7 @@ namespace MongoDB.Whippet.Tests.GridFS
                 subject.UploadFromBytes(id, filename, bytes);
             }
 
-            var filter = Builders<GridFSFileInfo<ObjectId>>.Filter.Eq(x => x.Id, id);
+            var filter = new BsonDocument("_id", id);
             List<GridFSFileInfo<ObjectId>> results;
             if (async)
             {

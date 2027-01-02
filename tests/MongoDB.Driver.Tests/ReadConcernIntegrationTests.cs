@@ -58,13 +58,13 @@ namespace MongoDB.Whippet.Tests
                 .WithReadConcern(ReadConcern.Local);
 
             var defaultCollection = collection.WithReadConcern(ReadConcern.Default).WithWriteConcern(WriteConcern.WMajority);
-            defaultCollection.DeleteMany(FilterDefinition<BsonDocument>.Empty);
+            defaultCollection.DeleteMany(new BsonDocument());
             defaultCollection.InsertOne(new BsonDocument("x", 1));
 
             var sessionOptions = new ClientSessionOptions { Snapshot = true };
             using var session = client.StartSession(sessionOptions);
 
-            var result = collection.Find(session, FilterDefinition<BsonDocument>.Empty).ToList();
+            var result = collection.Find(session, new BsonDocument()).ToList();
 
             result.Should().HaveCount(1);
 

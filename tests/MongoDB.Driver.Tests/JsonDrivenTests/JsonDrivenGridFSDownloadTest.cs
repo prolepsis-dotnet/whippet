@@ -26,7 +26,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
     {
         // private fields
         private GridFSDownloadOptions _downloadOptions = new GridFSDownloadOptions();
-        private FilterDefinition<BsonDocument> _filter = new BsonDocument();
+        private BsonDocument _filter = new BsonDocument();
         private ObjectId _id;
         private IClientSessionHandle _session;
 

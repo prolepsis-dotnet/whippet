@@ -49,11 +49,11 @@ namespace MongoDB.Whippet.Tests
 
                 if (async)
                 {
-                    var _ = collection.FindAsync("{ x : 2 }").GetAwaiter().GetResult();
+                    var _ = collection.FindAsync(new BsonDocument("x", 2)).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    var _ = collection.FindSync("{ x : 2 }");
+                    var _ = collection.FindSync(new BsonDocument("x", 2));
                 }
 
                 CommandStartedEvent sentCommand = ((CommandStartedEvent)eventCapturer.Events[0]);

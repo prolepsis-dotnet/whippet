@@ -23,13 +23,13 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     public class UnifiedCountOperation : IUnifiedEntityTestOperation
     {
         private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly FilterDefinition<BsonDocument> _filter;
+        private readonly BsonDocument _filter;
         private readonly CountOptions _options;
         private readonly IClientSessionHandle _session;
 
         public UnifiedCountOperation(
             IMongoCollection<BsonDocument> collection,
-            FilterDefinition<BsonDocument> filter,
+            BsonDocument filter,
             CountOptions options,
             IClientSessionHandle session)
         {
@@ -89,7 +89,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         {
             var collection = _entityMap.Collections[targetCollectionId];
 
-            FilterDefinition<BsonDocument> filter = null;
+            BsonDocument filter = null;
             CountOptions options = null;
             IClientSessionHandle session = null;
 
@@ -106,7 +106,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         options.Comment = argument.Value;
                         break;
                     case "filter":
-                        filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                        filter = argument.Value.AsBsonDocument;
                         break;
                     case "limit":
                         options ??= new CountOptions();

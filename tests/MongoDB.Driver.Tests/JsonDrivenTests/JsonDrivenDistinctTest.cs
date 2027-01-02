@@ -25,8 +25,8 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
     public sealed class JsonDrivenDistinctTest : JsonDrivenCollectionTest
     {
         // private fields
-        private FieldDefinition<BsonDocument, BsonValue> _field;
-        private FilterDefinition<BsonDocument> _filter = new BsonDocument();
+        private string _field;
+        private BsonDocument _filter = new BsonDocument();
         private DistinctOptions _options = new DistinctOptions();
         private List<BsonValue> _result;
         private IClientSessionHandle _session;
@@ -55,11 +55,11 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             IAsyncCursor<BsonValue> cursor;
             if (_session == null)
             {
-                cursor = _collection.Distinct(_field, _filter, _options, cancellationToken);
+                cursor = _collection.Distinct<BsonValue>(_field, _filter, _options, cancellationToken);
             }
             else
             {
-                cursor = _collection.Distinct(_session, _field, _filter, _options, cancellationToken);
+                cursor = _collection.Distinct<BsonValue>(_session, _field, _filter, _options, cancellationToken);
             }
             _result = cursor.ToList(cancellationToken);
         }
@@ -69,11 +69,11 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             IAsyncCursor<BsonValue> cursor;
             if (_session == null)
             {
-                cursor = await _collection.DistinctAsync(_field, _filter, _options, cancellationToken).ConfigureAwait(false);
+                cursor = await _collection.DistinctAsync<BsonValue>(_field, _filter, _options, cancellationToken).ConfigureAwait(false);
             }
             else
             {
-                cursor = await _collection.DistinctAsync(_session, _field, _filter, _options, cancellationToken).ConfigureAwait(false);
+                cursor = await _collection.DistinctAsync<BsonValue>(_session, _field, _filter, _options, cancellationToken).ConfigureAwait(false);
             }
             _result = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
         }
@@ -83,11 +83,11 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             switch (name)
             {
                 case "fieldName":
-                    _field = new StringFieldDefinition<BsonDocument, BsonValue>(value.AsString);
+                    _field = value.AsString;
                     return;
 
                 case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                    _filter = value.AsBsonDocument;
                     return;
 
                 case "session":

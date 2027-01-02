@@ -516,7 +516,7 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
             var patient = new Patient() { Name = "Name", Ssn = "14159265359" };
             collection.InsertOne(patient);
 
-            var deserializedPatient = collection.Find(FilterDefinition<Patient>.Empty).ToList().Single();
+            var deserializedPatient = collection.Find(new BsonDocument()).ToList().Single();
             deserializedPatient.Ssn.Should().Be(patient.Ssn);
         }
 
@@ -1362,10 +1362,10 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
 
             BsonDocument Aggregate(IMongoCollection<BsonDocument> collection, bool async)
             {
-                var matchAggregatePipeline = new EmptyPipelineDefinition<BsonDocument>().Match(FilterDefinition<BsonDocument>.Empty);
+                var matchAggregatePipeline = new[] { new BsonDocument("$match", new BsonDocument()) };
                 return async
-                    ? collection.AggregateAsync(matchAggregatePipeline).GetAwaiter().GetResult().Single()
-                    : collection.Aggregate(matchAggregatePipeline).Single();
+                    ? collection.AggregateAsync<BsonDocument>(matchAggregatePipeline).GetAwaiter().GetResult().Single()
+                    : collection.Aggregate<BsonDocument>(matchAggregatePipeline).Single();
             }
         }
 
@@ -2782,12 +2782,12 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
                 using var mongoClient = ConfigureClientEncrypted(kmsProviderFilter: "local",
                     keyVaultCollectionNamespace: keyVaultCollectionNamespace);
                 var collection = GetCollection(mongoClient, collectionNamespace);
-                var result = collection.Aggregate(CreatePipeline(pipeline)).Single();
+                var result = collection.Aggregate<BsonDocument>(CreatePipeline(pipeline)).Single();
                 var expectedBsonResult = BsonDocument.Parse(expectedResult);
                 result.Should().Be(expectedBsonResult);
             }
 
-            PipelineDefinition<BsonDocument, BsonDocument> CreatePipeline(string pipelineJson)
+            List<BsonDocument> CreatePipeline(string pipelineJson)
             {
                 return Bson.Serialization.BsonSerializer.Deserialize<List<BsonDocument>>(pipelineJson);
             }
@@ -2829,10 +2829,10 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
                 using var mongoClient = ConfigureClientEncrypted(kmsProviderFilter: "local",
                     keyVaultCollectionNamespace: keyVaultCollectionNamespace);
                 var collection = GetCollection(mongoClient, collectionNamespace);
-                collection.Aggregate(CreatePipeline(pipeline)).Single();
+                collection.Aggregate<BsonDocument>(CreatePipeline(pipeline)).Single();
             }
 
-            PipelineDefinition<BsonDocument, BsonDocument> CreatePipeline(string pipelineJson)
+            List<BsonDocument> CreatePipeline(string pipelineJson)
             {
                 return Bson.Serialization.BsonSerializer.Deserialize<List<BsonDocument>>(pipelineJson);
             }
@@ -2869,10 +2869,10 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
             using var mongoClient = ConfigureClientEncrypted(kmsProviderFilter: "local",
                 keyVaultCollectionNamespace: keyVaultCollectionNamespace);
             var collection = GetCollection(mongoClient, qeNamespace);
-            var result = collection.Aggregate(CreatePipeline(pipeline10)).Single();
+            var result = collection.Aggregate<BsonDocument>(CreatePipeline(pipeline10)).Single();
             result.Should().Be(BsonDocument.Parse(expectedResult10));
 
-            PipelineDefinition<BsonDocument, BsonDocument> CreatePipeline(string pipelineJson)
+            List<BsonDocument> CreatePipeline(string pipelineJson)
             {
                 return Bson.Serialization.BsonSerializer.Deserialize<List<BsonDocument>>(pipelineJson);
             }
@@ -3261,10 +3261,10 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
                 DropCollection(viewName);
                 client
                     .GetDatabase(viewName.DatabaseNamespace.DatabaseName)
-                    .CreateView(
+                    .CreateView<BsonDocument, BsonDocument>(
                         viewName.CollectionName,
                         __collCollectionNamespace.CollectionName,
-                        new EmptyPipelineDefinition<BsonDocument>());
+                        new List<BsonDocument>());
 
                 var view = GetCollection(clientEncrypted, viewName);
                 var exception = Record.Exception(
@@ -3578,7 +3578,7 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
                     new CreateCollectionOptions<BsonDocument>()
                     {
                         EncryptedFields = encryptedFields,
-                        Validator = validatorSchema != null ? new BsonDocumentFilterDefinition<BsonDocument>(validatorSchema) : null
+                        Validator = validatorSchema
                     });
         }
 
@@ -3840,14 +3840,14 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
             if (async)
             {
                 return collection
-                    .FindAsync(new BsonDocumentFilterDefinition<BsonDocument>(filter))
+                    .FindAsync(filter)
                     .GetAwaiter()
                     .GetResult();
             }
             else
             {
                 return collection
-                    .FindSync(new BsonDocumentFilterDefinition<BsonDocument>(filter));
+                    .FindSync(filter);
             }
         }
 
@@ -3920,17 +3920,17 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
             ClientEncryption clientEncryption,
             RewrapManyDataKeyOptions rewrapManyDataKeyOptions,
             bool async,
-            string filter = "{}") =>
+            BsonDocument filter = null) =>
             async
                 ? clientEncryption
                     .RewrapManyDataKeyAsync(
-                        filter,
+                        filter ?? new BsonDocument(),
                         rewrapManyDataKeyOptions,
                         CancellationToken.None)
                     .GetAwaiter()
                     .GetResult()
                 : clientEncryption.RewrapManyDataKey(
-                    filter,
+                    filter ?? new BsonDocument(),
                     rewrapManyDataKeyOptions,
                     CancellationToken.None);
 
