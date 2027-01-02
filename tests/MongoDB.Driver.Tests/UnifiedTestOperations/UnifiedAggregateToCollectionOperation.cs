@@ -61,11 +61,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             {
                 if (_session == null)
                 {
-                    _database.AggregateToCollection<BsonDocument>(_pipeline, _options, cancellationToken);
+                    _database.AggregateToCollection(_pipeline, _options, cancellationToken);
                 }
                 else
                 {
-                    _database.AggregateToCollection<BsonDocument>(_session, _pipeline, _options, cancellationToken);
+                    _database.AggregateToCollection(_session, _pipeline, _options, cancellationToken);
                 }
 
                 return OperationResult.FromResult(null);
@@ -82,11 +82,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             {
                 if (_session == null)
                 {
-                    await _database.AggregateToCollectionAsync<BsonDocument>(_pipeline, _options, cancellationToken);
+                    await _database.AggregateToCollectionAsync(_pipeline, _options, cancellationToken);
                 }
                 else
                 {
-                    await _database.AggregateToCollectionAsync<BsonDocument>(_session, _pipeline, _options, cancellationToken);
+                    await _database.AggregateToCollectionAsync(_session, _pipeline, _options, cancellationToken);
                 }
 
                 return OperationResult.FromResult(null);
@@ -118,11 +118,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             {
                 if (_session == null)
                 {
-                    _collection.AggregateToCollection<BsonDocument>(_pipeline, _options, cancellationToken);
+                    _collection.AggregateToCollection(_pipeline, _options, cancellationToken);
                 }
                 else
                 {
-                    _collection.AggregateToCollection<BsonDocument>(_session, _pipeline, _options, cancellationToken);
+                    _collection.AggregateToCollection(_session, _pipeline, _options, cancellationToken);
                 }
 
                 return OperationResult.FromResult(null);
@@ -139,11 +139,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             {
                 if (_session == null)
                 {
-                    await _collection.AggregateToCollectionAsync<BsonDocument>(_pipeline, _options, cancellationToken);
+                    await _collection.AggregateToCollectionAsync(_pipeline, _options, cancellationToken);
                 }
                 else
                 {
-                    await _collection.AggregateToCollectionAsync<BsonDocument>(_session, _pipeline, _options, cancellationToken);
+                    await _collection.AggregateToCollectionAsync(_session, _pipeline, _options, cancellationToken);
                 }
 
                 return OperationResult.FromResult(null);

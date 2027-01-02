@@ -30,7 +30,7 @@ namespace MongoDB.Whippet.Tests
         public void CreateChangeStreamOperation_for_client_returns_expected_result()
         {
             var stages = new[] { new BsonDocument("$limit", 1) };
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline = stages;
+            var resultSerializer = new ChangeStreamDocumentSerializer<BsonDocument>(BsonDocumentSerializer.Instance);
             var options = new ChangeStreamOptions
             {
                 BatchSize = 123,
@@ -45,7 +45,7 @@ namespace MongoDB.Whippet.Tests
             var readConcern = new ReadConcern();
             var messageEncoderSettings = new MessageEncoderSettings();
 
-            var result = ChangeStreamHelper.CreateChangeStreamOperation(pipeline, options, readConcern, messageEncoderSettings, retryRequested: true, maxAdaptiveRetries: 2, enableOverloadRetargeting: false);
+            var result = ChangeStreamHelper.CreateChangeStreamOperation(stages, resultSerializer, options, readConcern, messageEncoderSettings, retryRequested: true, maxAdaptiveRetries: 2, enableOverloadRetargeting: false);
 
             result.BatchSize.Should().Be(options.BatchSize);
             result.Collation.Should().BeSameAs(options.Collation);
@@ -57,7 +57,7 @@ namespace MongoDB.Whippet.Tests
             result.MessageEncoderSettings.Should().BeSameAs(messageEncoderSettings);
             result.Pipeline.Should().Equal(stages);
             result.ReadConcern.Should().BeSameAs(readConcern);
-            result.ResultSerializer.Should().BeOfType<ChangeStreamDocumentSerializer<BsonDocument>>();
+            result.ResultSerializer.Should().BeSameAs(resultSerializer);
             result.ResumeAfter.Should().BeSameAs(options.ResumeAfter);
             result.RetryRequested.Should().Be(true);
             result.StartAfter.Should().BeSameAs(options.StartAfter);
@@ -71,7 +71,7 @@ namespace MongoDB.Whippet.Tests
             var mockDatabase = new Mock<IMongoDatabase>();
             mockDatabase.SetupGet(m => m.DatabaseNamespace).Returns(databaseNamespace);
             var stages = new[] { new BsonDocument("$limit", 1) };
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline = stages;
+            var resultSerializer = new ChangeStreamDocumentSerializer<BsonDocument>(BsonDocumentSerializer.Instance);
             var options = new ChangeStreamOptions
             {
                 BatchSize = 123,
@@ -86,7 +86,7 @@ namespace MongoDB.Whippet.Tests
             var readConcern = new ReadConcern();
             var messageEncoderSettings = new MessageEncoderSettings();
 
-            var result = ChangeStreamHelper.CreateChangeStreamOperation(mockDatabase.Object, pipeline, options, readConcern, messageEncoderSettings, retryRequested: true, maxAdaptiveRetries: 2, enableOverloadRetargeting: false);
+            var result = ChangeStreamHelper.CreateChangeStreamOperation(mockDatabase.Object, stages, resultSerializer, options, readConcern, messageEncoderSettings, retryRequested: true, maxAdaptiveRetries: 2, enableOverloadRetargeting: false);
 
             result.BatchSize.Should().Be(options.BatchSize);
             result.Collation.Should().BeSameAs(options.Collation);
@@ -98,7 +98,7 @@ namespace MongoDB.Whippet.Tests
             result.MessageEncoderSettings.Should().BeSameAs(messageEncoderSettings);
             result.Pipeline.Should().Equal(stages);
             result.ReadConcern.Should().BeSameAs(readConcern);
-            result.ResultSerializer.Should().BeOfType<ChangeStreamDocumentSerializer<BsonDocument>>();
+            result.ResultSerializer.Should().BeSameAs(resultSerializer);
             result.ResumeAfter.Should().BeSameAs(options.ResumeAfter);
             result.RetryRequested.Should().Be(true);
             result.StartAfter.Should().BeSameAs(options.StartAfter);
@@ -113,8 +113,7 @@ namespace MongoDB.Whippet.Tests
             var mockCollection = new Mock<IMongoCollection<BsonDocument>>();
             mockCollection.SetupGet(m => m.CollectionNamespace).Returns(collectionNamespace);
             var stages = new[] { new BsonDocument("$limit", 1) };
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline = stages;
-            var documentSerializer = BsonDocumentSerializer.Instance;
+            var resultSerializer = new ChangeStreamDocumentSerializer<BsonDocument>(BsonDocumentSerializer.Instance);
             var options = new ChangeStreamOptions
             {
                 BatchSize = 123,
@@ -129,7 +128,7 @@ namespace MongoDB.Whippet.Tests
             var readConcern = new ReadConcern();
             var messageEncoderSettings = new MessageEncoderSettings();
 
-            var result = ChangeStreamHelper.CreateChangeStreamOperation(mockCollection.Object, pipeline, documentSerializer, options, readConcern, messageEncoderSettings, retryRequested: true, maxAdaptiveRetries: 2, enableOverloadRetargeting: false);
+            var result = ChangeStreamHelper.CreateChangeStreamOperation(mockCollection.Object, stages, resultSerializer, options, readConcern, messageEncoderSettings, retryRequested: true, maxAdaptiveRetries: 2, enableOverloadRetargeting: false);
 
             result.BatchSize.Should().Be(options.BatchSize);
             result.Collation.Should().BeSameAs(options.Collation);
@@ -141,7 +140,7 @@ namespace MongoDB.Whippet.Tests
             result.MessageEncoderSettings.Should().BeSameAs(messageEncoderSettings);
             result.Pipeline.Should().Equal(stages);
             result.ReadConcern.Should().BeSameAs(readConcern);
-            result.ResultSerializer.Should().BeOfType<ChangeStreamDocumentSerializer<BsonDocument>>();
+            result.ResultSerializer.Should().BeSameAs(resultSerializer);
             result.ResumeAfter.Should().BeSameAs(options.ResumeAfter);
             result.RetryRequested.Should().Be(true);
             result.StartAfter.Should().BeSameAs(options.StartAfter);

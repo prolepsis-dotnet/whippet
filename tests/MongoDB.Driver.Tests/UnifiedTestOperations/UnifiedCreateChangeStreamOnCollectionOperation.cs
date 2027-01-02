@@ -42,7 +42,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         {
             try
             {
-                var cursor = _collection.Watch<ChangeStreamDocument<BsonDocument>>(_pipeline, _options, cancellationToken);
+                var cursor = _collection.Watch(_pipeline, _options, cancellationToken);
                 var changeStream = cursor.ToEnumerable().GetEnumerator();
 
                 return OperationResult.FromChangeStream(changeStream);
@@ -57,7 +57,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         {
             try
             {
-                var cursor = await _collection.WatchAsync<ChangeStreamDocument<BsonDocument>>(_pipeline, _options, cancellationToken);
+                var cursor = await _collection.WatchAsync(_pipeline, _options, cancellationToken);
                 var changeStream = cursor.ToEnumerable().GetEnumerator();
 
                 return OperationResult.FromChangeStream(changeStream);

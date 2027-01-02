@@ -18,6 +18,7 @@ using System.Linq;
 using System.Threading;
 using FluentAssertions;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using MongoDB.Whippet.Tests;
 using Xunit;
@@ -163,12 +164,14 @@ namespace MongoDB.Whippet.Examples
                 thread.Start();
 
                 // Start Changestream Example 4
-                var pipeline = PipelineDefinition<ChangeStreamDocument<BsonDocument>, BsonDocument>.Create(
-                    "{ $match : { $or : [{ 'fullDocument.username' : 'alice' }, { operationType : 'delete' }] } }",
-                    "{ $addFields : { newField : 'this is an added field!' } }");
+                var pipeline = new[]
+                {
+                    BsonDocument.Parse("{ $match : { $or : [{ 'fullDocument.username' : 'alice' }, { operationType : 'delete' }] } }"),
+                    BsonDocument.Parse("{ $addFields : { newField : 'this is an added field!' } }")
+                };
 
                 var collection = database.GetCollection<BsonDocument>("inventory");
-                using (var cursor = collection.Watch(pipeline))
+                using (var cursor = collection.Watch(pipeline, BsonDocumentSerializer.Instance))
                 {
                     while (cursor.MoveNext() && cursor.Current.Count() == 0) { } // keep calling MoveNext until we've read the first batch
                     var next = cursor.Current.First();

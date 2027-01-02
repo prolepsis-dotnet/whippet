@@ -61,7 +61,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 new BsonDocument("$out", outStage)
             };
 
-            var results = collection.WithReadPreference(ReadPreference.SecondaryPreferred).Aggregate<BsonDocument>(pipeline).ToList();
+            var results = collection.WithReadPreference(ReadPreference.SecondaryPreferred).Aggregate(pipeline).ToList();
             results.Count.Should().Be(1);
 
             var listCollectionsCommand = new BsonDocument

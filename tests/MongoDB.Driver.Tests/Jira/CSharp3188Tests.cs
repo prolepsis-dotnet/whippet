@@ -65,7 +65,7 @@ namespace MongoDB.Whippet.Tests.Jira
                     new BsonDocument("$project", projection)
                 };
 
-                var exception = Record.Exception(() => collection.AggregateAsync<BsonDocument>(pipeline).GetAwaiter().GetResult());
+                var exception = Record.Exception(() => collection.AggregateAsync(pipeline).GetAwaiter().GetResult());
 
                 var mongoConnectionException = exception.Should().BeOfType<MongoConnectionException>().Subject;
                 mongoConnectionException.ContainsTimeoutException.Should().BeTrue();

@@ -32,7 +32,7 @@ namespace MongoDB.Whippet.Examples
             {
                 new BsonDocument("$group", new BsonDocument { { "_id", "$borough" }, { "count", new BsonDocument("$sum", 1) } })
             };
-            var results = await collection.Aggregate<BsonDocument>(pipeline).ToListAsync();
+            var results = await collection.Aggregate(pipeline).ToListAsync();
             // @code: end
 
             // @results: start
@@ -62,7 +62,7 @@ namespace MongoDB.Whippet.Examples
                 new BsonDocument("$match", new BsonDocument { { "borough", "Queens" }, { "cuisine", "Brazilian" } }),
                 new BsonDocument("$group", new BsonDocument { { "_id", "$address.zipcode" }, { "count", new BsonDocument("$sum", 1) } })
             };
-            var results = await collection.Aggregate<BsonDocument>(pipeline).ToListAsync();
+            var results = await collection.Aggregate(pipeline).ToListAsync();
             // @code: end
 
             // @results: start

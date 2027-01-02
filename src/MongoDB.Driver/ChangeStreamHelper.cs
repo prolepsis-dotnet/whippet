@@ -13,9 +13,9 @@
 * limitations under the License.
 */
 
+using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Operations;
 using MongoDB.Whippet.Core.WireProtocol.Messages.Encoders;
 
@@ -25,7 +25,8 @@ namespace MongoDB.Whippet
     {
         // public static methods
         public static ChangeStreamOperation<TResult> CreateChangeStreamOperation<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options,
             ReadConcern readConcern,
             MessageEncoderSettings messageEncoderSettings,
@@ -33,11 +34,9 @@ namespace MongoDB.Whippet
             int maxAdaptiveRetries,
             bool enableOverloadRetargeting)
         {
-            var renderedPipeline = RenderPipeline(pipeline, BsonDocumentSerializer.Instance);
-
             var operation = new ChangeStreamOperation<TResult>(
-                renderedPipeline.Documents,
-                renderedPipeline.OutputSerializer,
+                pipeline,
+                resultSerializer,
                 messageEncoderSettings)
             {
                 EnableOverloadRetargeting = enableOverloadRetargeting,
@@ -51,7 +50,8 @@ namespace MongoDB.Whippet
 
         public static ChangeStreamOperation<TResult> CreateChangeStreamOperation<TResult>(
             IMongoDatabase database,
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options,
             ReadConcern readConcern,
             MessageEncoderSettings messageEncoderSettings,
@@ -59,12 +59,10 @@ namespace MongoDB.Whippet
             int maxAdaptiveRetries,
             bool enableOverloadRetargeting)
         {
-            var renderedPipeline = RenderPipeline(pipeline, BsonDocumentSerializer.Instance);
-
             var operation = new ChangeStreamOperation<TResult>(
                 database.DatabaseNamespace,
-                renderedPipeline.Documents,
-                renderedPipeline.OutputSerializer,
+                pipeline,
+                resultSerializer,
                 messageEncoderSettings)
             {
                 EnableOverloadRetargeting = enableOverloadRetargeting,
@@ -78,8 +76,8 @@ namespace MongoDB.Whippet
 
         public static ChangeStreamOperation<TResult> CreateChangeStreamOperation<TResult, TDocument>(
             IMongoCollection<TDocument> collection,
-            PipelineDefinition<ChangeStreamDocument<TDocument>, TResult> pipeline,
-            IBsonSerializer<TDocument> documentSerializer,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options,
             ReadConcern readConcern,
             MessageEncoderSettings messageEncoderSettings,
@@ -87,12 +85,10 @@ namespace MongoDB.Whippet
             int maxAdaptiveRetries,
             bool enableOverloadRetargeting)
         {
-            var renderedPipeline = RenderPipeline(pipeline, documentSerializer);
-
             var operation = new ChangeStreamOperation<TResult>(
                 collection.CollectionNamespace,
-                renderedPipeline.Documents,
-                renderedPipeline.OutputSerializer,
+                pipeline,
+                resultSerializer,
                 messageEncoderSettings)
             {
                 EnableOverloadRetargeting = enableOverloadRetargeting,
@@ -105,15 +101,6 @@ namespace MongoDB.Whippet
         }
 
         // private static methods
-        private static RenderedPipelineDefinition<TResult> RenderPipeline<TResult, TDocument>(
-            PipelineDefinition<ChangeStreamDocument<TDocument>, TResult> pipeline,
-            IBsonSerializer<TDocument> documentSerializer)
-        {
-            var changeStreamDocumentSerializer = new ChangeStreamDocumentSerializer<TDocument>(documentSerializer);
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            return pipeline.Render(new(changeStreamDocumentSerializer, serializerRegistry));
-        }
-
         private static void SetOperationOptions<TResult>(
             ChangeStreamOperation<TResult> operation,
             ChangeStreamOptions options,

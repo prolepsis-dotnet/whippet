@@ -411,51 +411,57 @@ namespace MongoDB.Whippet
 
         /// <inheritdoc/>
         public IChangeStreamCursor<TResult> Watch<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default)
         {
             ThrowIfDisposed();
             using var session = _operationExecutor.StartImplicitSession();
-            return Watch(session, pipeline, options, cancellationToken);
+            return Watch(session, pipeline, resultSerializer, options, cancellationToken);
         }
 
         /// <inheritdoc/>
         public IChangeStreamCursor<TResult> Watch<TResult>(
             IClientSessionHandle session,
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(pipeline, nameof(pipeline));
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
             ThrowIfDisposed();
-            var operation = CreateChangeStreamOperation(pipeline, options);
+            var operation = CreateChangeStreamOperation(pipeline, resultSerializer, options);
             return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
         }
 
         /// <inheritdoc/>
         public async Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default)
         {
             ThrowIfDisposed();
             using var session = _operationExecutor.StartImplicitSession();
-            return await WatchAsync(session, pipeline, options, cancellationToken).ConfigureAwait(false);
+            return await WatchAsync(session, pipeline, resultSerializer, options, cancellationToken).ConfigureAwait(false);
         }
 
         /// <inheritdoc/>
         public Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
             IClientSessionHandle session,
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(pipeline, nameof(pipeline));
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
             ThrowIfDisposed();
-            var operation = CreateChangeStreamOperation(pipeline, options);
+            var operation = CreateChangeStreamOperation(pipeline, resultSerializer, options);
             return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
 
@@ -572,10 +578,12 @@ namespace MongoDB.Whippet
         }
 
         private ChangeStreamOperation<TResult> CreateChangeStreamOperation<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options)
             => ChangeStreamHelper.CreateChangeStreamOperation(
                 pipeline,
+                resultSerializer,
                 options,
                 _settings.ReadConcern,
                 GetMessageEncoderSettings(),

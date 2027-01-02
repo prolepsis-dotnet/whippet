@@ -69,7 +69,7 @@ namespace MongoDB.Whippet.Tests.Jira
             renderedProjection.Should().Be("{ A : { $slice : ['$A', 3] } }");
 
             var stages = new[] { new BsonDocument("$project", renderedProjection) };
-            var result = collection.Aggregate<BsonDocument>(stages).Single();
+            var result = collection.Aggregate(stages).Single();
             result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
         }
 
@@ -83,7 +83,7 @@ namespace MongoDB.Whippet.Tests.Jira
             renderedProjection.Should().Be("{ A : { $slice : ['$A', 1, 3] } }");
 
             var stages = new[] { new BsonDocument("$project", renderedProjection) };
-            var result = collection.Aggregate<BsonDocument>(stages).Single();
+            var result = collection.Aggregate(stages).Single();
             result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(2, 3, 4);
         }
 

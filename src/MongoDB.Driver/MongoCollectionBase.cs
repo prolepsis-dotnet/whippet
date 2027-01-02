@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.Misc;
 using MongoDB.Whippet.Search;
@@ -38,39 +39,39 @@ namespace MongoDB.Whippet
 
         public abstract MongoCollectionSettings Settings { get; }
 
-        public virtual IAsyncCursor<TResult> Aggregate<TResult>(PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual IAsyncCursor<TResult> Aggregate<TResult>(IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public virtual IAsyncCursor<TResult> Aggregate<TResult>(IClientSessionHandle session, PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual IAsyncCursor<TResult> Aggregate<TResult>(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public abstract Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        public abstract Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
-        public virtual Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(IClientSessionHandle session, PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public virtual void AggregateToCollection<TResult>(PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual void AggregateToCollection(IReadOnlyList<BsonDocument> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public virtual void AggregateToCollection<TResult>(IClientSessionHandle session, PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual void AggregateToCollection(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public virtual Task AggregateToCollectionAsync<TResult>(PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual Task AggregateToCollectionAsync(IReadOnlyList<BsonDocument> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public virtual Task AggregateToCollectionAsync<TResult>(IClientSessionHandle session, PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual Task AggregateToCollectionAsync(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
@@ -811,7 +812,8 @@ namespace MongoDB.Whippet
         }
 
         public virtual IChangeStreamCursor<TResult> Watch<TResult>(
-            PipelineDefinition<ChangeStreamDocument<TDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default(CancellationToken))
         {
@@ -820,7 +822,8 @@ namespace MongoDB.Whippet
 
         public virtual IChangeStreamCursor<TResult> Watch<TResult>(
             IClientSessionHandle session,
-            PipelineDefinition<ChangeStreamDocument<TDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default(CancellationToken))
         {
@@ -828,7 +831,8 @@ namespace MongoDB.Whippet
         }
 
         public virtual Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
-            PipelineDefinition<ChangeStreamDocument<TDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default(CancellationToken))
         {
@@ -837,7 +841,8 @@ namespace MongoDB.Whippet
 
         public virtual Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
             IClientSessionHandle session,
-            PipelineDefinition<ChangeStreamDocument<TDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default(CancellationToken))
         {

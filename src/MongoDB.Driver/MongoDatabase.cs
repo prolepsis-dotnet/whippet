@@ -56,103 +56,97 @@ namespace MongoDB.Whippet
         public MongoDatabaseSettings Settings => _settings;
 
         // public methods
-        public IAsyncCursor<TResult> Aggregate<TResult>(PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
+        public IAsyncCursor<TResult> Aggregate<TResult>(IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
-            return Aggregate(session, pipeline, options, cancellationToken: cancellationToken);
+            return Aggregate(session, pipeline, resultSerializer, options, cancellationToken: cancellationToken);
         }
 
-        public IAsyncCursor<TResult> Aggregate<TResult>(IClientSessionHandle session, PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
+        public IAsyncCursor<TResult> Aggregate<TResult>(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(pipeline, nameof(pipeline));
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
             options ??= new AggregateOptions();
 
-            var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance);
-            var renderedPipeline = AggregateHelper.RenderAggregatePipeline(pipeline, renderArgs, out var isAggregateToCollection);
-            if (isAggregateToCollection)
+            if (AggregateHelper.IsAggregateToCollection(pipeline))
             {
-                var aggregateOperation = CreateAggregateToCollectionOperation(renderedPipeline, options);
+                var aggregateOperation = CreateAggregateToCollectionOperation(pipeline, options);
                 ExecuteWriteOperation(session, aggregateOperation, options.Timeout, null, cancellationToken);
-                return CreateAggregateToCollectionResultCursor(session, renderedPipeline, options);
+                return CreateAggregateToCollectionResultCursor(session, pipeline, resultSerializer, options);
             }
             else
             {
-                var aggregateOperation = CreateAggregateOperation(renderedPipeline, options);
+                var aggregateOperation = CreateAggregateOperation(pipeline, resultSerializer, options);
                 return ExecuteReadOperation(session, aggregateOperation, options.Timeout, cancellationToken);
             }
         }
 
-        public async Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
+        public async Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
-            return await AggregateAsync(session, pipeline, options, cancellationToken).ConfigureAwait(false);
+            return await AggregateAsync(session, pipeline, resultSerializer, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(IClientSessionHandle session, PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
+        public async Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(pipeline, nameof(pipeline));
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
             options ??= new AggregateOptions();
 
-            var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance);
-            var renderedPipeline = AggregateHelper.RenderAggregatePipeline(pipeline, renderArgs, out var isAggregateToCollection);
-            if (isAggregateToCollection)
+            if (AggregateHelper.IsAggregateToCollection(pipeline))
             {
-                var aggregateOperation = CreateAggregateToCollectionOperation(renderedPipeline, options);
+                var aggregateOperation = CreateAggregateToCollectionOperation(pipeline, options);
                 await ExecuteWriteOperationAsync(session, aggregateOperation, options.Timeout, null, cancellationToken).ConfigureAwait(false);
-                return CreateAggregateToCollectionResultCursor(session, renderedPipeline, options);
+                return CreateAggregateToCollectionResultCursor(session, pipeline, resultSerializer, options);
             }
             else
             {
-                var aggregateOperation = CreateAggregateOperation(renderedPipeline, options);
+                var aggregateOperation = CreateAggregateOperation(pipeline, resultSerializer, options);
                 return await ExecuteReadOperationAsync(session, aggregateOperation, options.Timeout, cancellationToken).ConfigureAwait(false);
             }
         }
 
-        public void AggregateToCollection<TResult>(PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
+        public void AggregateToCollection(IReadOnlyList<BsonDocument> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             AggregateToCollection(session, pipeline, options, cancellationToken);
         }
 
-        public void AggregateToCollection<TResult>(IClientSessionHandle session, PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
+        public void AggregateToCollection(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             options ??= new AggregateOptions();
 
-            var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance);
-            var renderedPipeline = AggregateHelper.RenderAggregatePipeline(pipeline, renderArgs, out var isAggregateToCollection);
-            if (!isAggregateToCollection)
+            if (!AggregateHelper.IsAggregateToCollection(pipeline))
             {
                 throw new InvalidOperationException("AggregateToCollection requires that the last stage be $out or $merge.");
             }
 
-            var aggregateOperation = CreateAggregateToCollectionOperation(renderedPipeline, options);
+            var aggregateOperation = CreateAggregateToCollectionOperation(pipeline, options);
             ExecuteWriteOperation(session, aggregateOperation, options.Timeout, null, cancellationToken);
         }
 
-        public async Task AggregateToCollectionAsync<TResult>(PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
+        public async Task AggregateToCollectionAsync(IReadOnlyList<BsonDocument> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             await AggregateToCollectionAsync(session, pipeline, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public Task AggregateToCollectionAsync<TResult>(IClientSessionHandle session, PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
+        public Task AggregateToCollectionAsync(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             options ??= new AggregateOptions();
 
-            var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance);
-            var renderedPipeline = AggregateHelper.RenderAggregatePipeline(pipeline, renderArgs, out var isAggregateToCollection);
-            if (!isAggregateToCollection)
+            if (!AggregateHelper.IsAggregateToCollection(pipeline))
             {
                 throw new InvalidOperationException("AggregateToCollectionAsync requires that the last stage be $out or $merge.");
             }
 
-            var aggregateOperation = CreateAggregateToCollectionOperation(renderedPipeline, options);
+            var aggregateOperation = CreateAggregateToCollectionOperation(pipeline, options);
             return ExecuteWriteOperationAsync(session, aggregateOperation, options.Timeout, null, cancellationToken);
         }
 
@@ -230,13 +224,13 @@ namespace MongoDB.Whippet
             }
         }
 
-        public void CreateView<TDocument, TResult>(string viewName, string viewOn, PipelineDefinition<TDocument, TResult> pipeline, CreateViewOptions<TDocument> options = null, CancellationToken cancellationToken = default)
+        public void CreateView(string viewName, string viewOn, IReadOnlyList<BsonDocument> pipeline, CreateViewOptions options = null, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             CreateView(session, viewName, viewOn, pipeline, options, cancellationToken);
         }
 
-        public void CreateView<TDocument, TResult>(IClientSessionHandle session, string viewName, string viewOn, PipelineDefinition<TDocument, TResult> pipeline, CreateViewOptions<TDocument> options = null, CancellationToken cancellationToken = default)
+        public void CreateView(IClientSessionHandle session, string viewName, string viewOn, IReadOnlyList<BsonDocument> pipeline, CreateViewOptions options = null, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(viewName, nameof(viewName));
@@ -247,13 +241,13 @@ namespace MongoDB.Whippet
             ExecuteWriteOperation(session, operation, options?.Timeout, viewName, cancellationToken);
         }
 
-        public async Task CreateViewAsync<TDocument, TResult>(string viewName, string viewOn, PipelineDefinition<TDocument, TResult> pipeline, CreateViewOptions<TDocument> options = null, CancellationToken cancellationToken = default)
+        public async Task CreateViewAsync(string viewName, string viewOn, IReadOnlyList<BsonDocument> pipeline, CreateViewOptions options = null, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             await CreateViewAsync(session, viewName, viewOn, pipeline, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public Task CreateViewAsync<TDocument, TResult>(IClientSessionHandle session, string viewName, string viewOn, PipelineDefinition<TDocument, TResult> pipeline, CreateViewOptions<TDocument> options = null, CancellationToken cancellationToken = default)
+        public Task CreateViewAsync(IClientSessionHandle session, string viewName, string viewOn, IReadOnlyList<BsonDocument> pipeline, CreateViewOptions options = null, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(viewName, nameof(viewName));
@@ -462,46 +456,52 @@ namespace MongoDB.Whippet
         }
 
         public IChangeStreamCursor<TResult> Watch<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
-            return Watch(session, pipeline, options, cancellationToken);
+            return Watch(session, pipeline, resultSerializer, options, cancellationToken);
         }
 
         public IChangeStreamCursor<TResult> Watch<TResult>(
             IClientSessionHandle session,
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(pipeline, nameof(pipeline));
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
 
-            var operation = CreateChangeStreamOperation(pipeline, options);
+            var operation = CreateChangeStreamOperation(pipeline, resultSerializer, options);
             return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
         }
 
         public async Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
-            return await WatchAsync(session, pipeline, options, cancellationToken).ConfigureAwait(false);
+            return await WatchAsync(session, pipeline, resultSerializer, options, cancellationToken).ConfigureAwait(false);
         }
 
         public Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
             IClientSessionHandle session,
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(pipeline, nameof(pipeline));
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
 
-            var operation = CreateChangeStreamOperation(pipeline, options);
+            var operation = CreateChangeStreamOperation(pipeline, resultSerializer, options);
             return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
 
@@ -531,13 +531,13 @@ namespace MongoDB.Whippet
 
         // private methods
 
-        private AggregateOperation<TResult> CreateAggregateOperation<TResult>(RenderedPipelineDefinition<TResult> renderedPipeline, AggregateOptions options)
+        private AggregateOperation<TResult> CreateAggregateOperation<TResult>(IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options)
         {
             var messageEncoderSettings = GetMessageEncoderSettings();
             return new AggregateOperation<TResult>(
                 _databaseNamespace,
-                renderedPipeline.Documents,
-                renderedPipeline.OutputSerializer,
+                pipeline,
+                resultSerializer,
                 messageEncoderSettings)
             {
                 AllowDiskUse = options.AllowDiskUse,
@@ -558,16 +558,16 @@ namespace MongoDB.Whippet
             };
         }
 
-        private IAsyncCursor<TResult> CreateAggregateToCollectionResultCursor<TResult>(IClientSessionHandle session, RenderedPipelineDefinition<TResult> pipeline, AggregateOptions options)
+        private IAsyncCursor<TResult> CreateAggregateToCollectionResultCursor<TResult>(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options)
         {
-            var outputCollectionNamespace = AggregateHelper.GetOutCollection(pipeline.Documents.Last(), _databaseNamespace);
+            var outputCollectionNamespace = AggregateHelper.GetOutCollection(pipeline[pipeline.Count - 1], _databaseNamespace);
 
             // because auto encryption is not supported for non-collection commands.
             // So, an error will be thrown in the previous CreateAggregateToCollectionOperation step.
             // However, since we've added encryption configuration for CreateAggregateToCollectionOperation operation,
             // it's not superfluous to also add it here
             var messageEncoderSettings = GetMessageEncoderSettings();
-            var findOperation = new FindOperation<TResult>(outputCollectionNamespace, pipeline.OutputSerializer, messageEncoderSettings)
+            var findOperation = new FindOperation<TResult>(outputCollectionNamespace, resultSerializer, messageEncoderSettings)
             {
                 BatchSize = options.BatchSize,
                 Collation = options.Collation,
@@ -588,12 +588,12 @@ namespace MongoDB.Whippet
             return deferredCursor;
         }
 
-        private AggregateToCollectionOperation CreateAggregateToCollectionOperation<TResult>(RenderedPipelineDefinition<TResult> renderedPipeline, AggregateOptions options)
+        private AggregateToCollectionOperation CreateAggregateToCollectionOperation(IReadOnlyList<BsonDocument> pipeline, AggregateOptions options)
         {
             var messageEncoderSettings = GetMessageEncoderSettings();
             return new AggregateToCollectionOperation(
                 _databaseNamespace,
-                renderedPipeline.Documents,
+                pipeline,
                 messageEncoderSettings)
             {
                 AllowDiskUse = options.AllowDiskUse,
@@ -661,18 +661,15 @@ namespace MongoDB.Whippet
                 });
         }
 
-        private CreateViewOperation CreateCreateViewOperation<TDocument, TResult>(
+        private CreateViewOperation CreateCreateViewOperation(
             string viewName,
             string viewOn,
-            PipelineDefinition<TDocument, TResult> pipeline,
-            CreateViewOptions<TDocument> options)
+            IReadOnlyList<BsonDocument> pipeline,
+            CreateViewOptions options)
         {
-            options ??= new CreateViewOptions<TDocument>();
+            options ??= new CreateViewOptions();
 
-            var serializerRegistry = options.SerializerRegistry ?? BsonSerializer.SerializerRegistry;
-            var documentSerializer = options.DocumentSerializer ?? serializerRegistry.GetSerializer<TDocument>();
-            var pipelineDocuments = pipeline.Render(new (documentSerializer, serializerRegistry)).Documents;
-            return new CreateViewOperation(_databaseNamespace, viewName, viewOn, pipelineDocuments, GetMessageEncoderSettings())
+            return new CreateViewOperation(_databaseNamespace, viewName, viewOn, pipeline, GetMessageEncoderSettings())
             {
                 Collation = options.Collation,
                 EnableOverloadRetargeting = _client.Settings.EnableOverloadRetargeting,
@@ -759,12 +756,14 @@ namespace MongoDB.Whippet
         }
 
         private ChangeStreamOperation<TResult> CreateChangeStreamOperation<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options)
         {
             return ChangeStreamHelper.CreateChangeStreamOperation(
                 this,
                 pipeline,
+                resultSerializer,
                 options,
                 _settings.ReadConcern,
                 GetMessageEncoderSettings(),

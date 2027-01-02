@@ -14,22 +14,17 @@
  */
 
 using System;
-using System.Linq;
+using System.Collections.Generic;
 using MongoDB.Bson;
 
 namespace MongoDB.Whippet
 {
     internal static class AggregateHelper
     {
-        public static RenderedPipelineDefinition<TResult> RenderAggregatePipeline<TDocument, TResult>(PipelineDefinition<TDocument, TResult> pipeline, RenderArgs<TDocument> renderArgs, out bool isAggregateToCollection)
+        public static bool IsAggregateToCollection(IReadOnlyList<BsonDocument> pipeline)
         {
-            var renderedPipeline = pipeline.Render(renderArgs);
-
-            var lastStage = renderedPipeline.Documents.LastOrDefault();
-            var lastStageName = lastStage?.GetElement(0).Name;
-            isAggregateToCollection = lastStageName == "$out" || lastStageName == "$merge";
-
-            return renderedPipeline;
+            var lastStageName = pipeline.Count == 0 ? null : pipeline[pipeline.Count - 1]?.GetElement(0).Name;
+            return lastStageName == "$out" || lastStageName == "$merge";
         }
 
         public static CollectionNamespace GetOutCollection(BsonDocument outStage, DatabaseNamespace defaultDatabaseNamespace)

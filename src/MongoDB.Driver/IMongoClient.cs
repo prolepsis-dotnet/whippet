@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.Clusters;
 
 namespace MongoDB.Whippet
@@ -310,13 +311,15 @@ namespace MongoDB.Whippet
         /// </summary>
         /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="pipeline">The pipeline.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// A change stream.
         /// </returns>
         IChangeStreamCursor<TResult> Watch<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default(CancellationToken));
 
@@ -326,6 +329,7 @@ namespace MongoDB.Whippet
         /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="pipeline">The pipeline.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
@@ -333,7 +337,8 @@ namespace MongoDB.Whippet
         /// </returns>
         IChangeStreamCursor<TResult> Watch<TResult>(
             IClientSessionHandle session,
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default(CancellationToken));
 
@@ -342,13 +347,15 @@ namespace MongoDB.Whippet
         /// </summary>
         /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="pipeline">The pipeline.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// A change stream.
         /// </returns>
         Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default(CancellationToken));
 
@@ -358,6 +365,7 @@ namespace MongoDB.Whippet
         /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="pipeline">The pipeline.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
@@ -365,7 +373,8 @@ namespace MongoDB.Whippet
         /// </returns>
         Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
             IClientSessionHandle session,
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default(CancellationToken));
 
