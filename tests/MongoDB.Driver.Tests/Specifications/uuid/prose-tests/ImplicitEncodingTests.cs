@@ -148,7 +148,7 @@ namespace MongoDB.Whippet.Tests.Specifications.uuid.prose_tests
 
         private TDocument FindSingleDocument<TDocument>(IMongoCollection<TDocument> collection)
         {
-            return collection.FindSync("{}").ToList().Single();
+            return collection.FindSync(new BsonDocument()).ToList().Single();
         }
 
         private IMongoCollection<TDocument> GetCollection<TDocument>()
@@ -163,7 +163,7 @@ namespace MongoDB.Whippet.Tests.Specifications.uuid.prose_tests
         {
             var database = collection.Database;
             var bsonDocumentCollection = database.GetCollection<BsonDocument>(collection.CollectionNamespace.CollectionName);
-            return bsonDocumentCollection.FindSync("{}").ToList().Single();
+            return bsonDocumentCollection.FindSync(new BsonDocument()).ToList().Single();
         }
 
         // nested types

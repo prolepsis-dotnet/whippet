@@ -26,7 +26,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
     public sealed class JsonDrivenFindTest : JsonDrivenCollectionTest
     {
         // private fields
-        private FilterDefinition<BsonDocument> _filter = new BsonDocument();
+        private BsonDocument _filter = new BsonDocument();
         private FindOptions<BsonDocument> _options = new FindOptions<BsonDocument>();
         private List<BsonDocument> _result;
         private IClientSessionHandle _session;
@@ -94,7 +94,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
                     return;
 
                 case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                    _filter = value.AsBsonDocument;
                     return;
 
                 case "limit":
@@ -102,7 +102,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
                     return;
 
                 case "projection":
-                    _options.Projection = (ProjectionDefinition<BsonDocument, BsonDocument>)value;
+                    _options.Projection = value.AsBsonDocument;
                     return;
 
                 case "result":
@@ -114,7 +114,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
                     return;
 
                 case "sort":
-                    _options.Sort = (SortDefinition<BsonDocument>)value;
+                    _options.Sort = value.AsBsonDocument;
                     return;
             }
 

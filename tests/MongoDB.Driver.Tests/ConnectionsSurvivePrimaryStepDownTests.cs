@@ -98,7 +98,7 @@ namespace MongoDB.Whippet.Tests
                     });
                 eventCapturer.Clear();
 
-                var cursor = collection.FindSync(FilterDefinition<BsonDocument>.Empty, new FindOptions<BsonDocument> { BatchSize = 2 });
+                var cursor = collection.FindSync(new BsonDocument(), new FindOptions<BsonDocument> { BatchSize = 2 });
                 cursor.MoveNext();
 
                 foreach (var secondary in client.Cluster.Description.Servers.Where(c => c.Type == ServerType.ReplicaSetSecondary))

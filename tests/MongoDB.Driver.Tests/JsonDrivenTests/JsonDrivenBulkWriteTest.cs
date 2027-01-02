@@ -145,7 +145,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             var arguments = model["arguments"].AsBsonDocument;
 
             JsonDrivenHelper.EnsureAllFieldsAreValid(arguments, "filter");
-            var filter = new BsonDocumentFilterDefinition<BsonDocument>(arguments["filter"].AsBsonDocument);
+            var filter = arguments["filter"].AsBsonDocument;
 
             return new DeleteManyModel<BsonDocument>(filter);
         }
@@ -156,7 +156,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             var arguments = model["arguments"].AsBsonDocument;
 
             JsonDrivenHelper.EnsureAllFieldsAreValid(arguments, "filter");
-            var filter = new BsonDocumentFilterDefinition<BsonDocument>(arguments["filter"].AsBsonDocument);
+            var filter = arguments["filter"].AsBsonDocument;
 
             return new DeleteOneModel<BsonDocument>(filter);
         }
@@ -178,7 +178,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             var arguments = model["arguments"].AsBsonDocument;
 
             JsonDrivenHelper.EnsureAllFieldsAreValid(arguments, "filter", "replacement");
-            var filter = new BsonDocumentFilterDefinition<BsonDocument>(arguments["filter"].AsBsonDocument);
+            var filter = arguments["filter"].AsBsonDocument;
             var replacement = arguments["replacement"].AsBsonDocument;
 
             return new ReplaceOneModel<BsonDocument>(filter, replacement);
@@ -190,8 +190,8 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             var arguments = model["arguments"].AsBsonDocument;
 
             JsonDrivenHelper.EnsureAllFieldsAreValid(arguments, "filter", "update", "upsert");
-            var filter = new BsonDocumentFilterDefinition<BsonDocument>(arguments["filter"].AsBsonDocument);
-            var update = new BsonDocumentUpdateDefinition<BsonDocument>(arguments["update"].AsBsonDocument);
+            var filter = arguments["filter"].AsBsonDocument;
+            var update = arguments["update"].AsBsonDocument;
             var isUpsert = arguments.GetValue("upsert", false).ToBoolean();
 
             return new UpdateManyModel<BsonDocument>(filter, update)
@@ -206,8 +206,8 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             var arguments = model["arguments"].AsBsonDocument;
 
             JsonDrivenHelper.EnsureAllFieldsAreValid(arguments, "filter", "update", "upsert");
-            var filter = new BsonDocumentFilterDefinition<BsonDocument>(arguments["filter"].AsBsonDocument);
-            var update = new BsonDocumentUpdateDefinition<BsonDocument>(arguments["update"].AsBsonDocument);
+            var filter = arguments["filter"].AsBsonDocument;
+            var update = arguments["update"].AsBsonDocument;
             var isUpsert = arguments.GetValue("upsert", false).ToBoolean();
 
             return new UpdateOneModel<BsonDocument>(filter, update)

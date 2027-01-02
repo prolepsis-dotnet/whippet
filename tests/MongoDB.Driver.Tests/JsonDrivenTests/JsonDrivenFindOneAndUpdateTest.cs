@@ -27,10 +27,10 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
     public sealed class JsonDrivenFindOneAndUpdateTest : JsonDrivenCollectionTest
     {
         // private fields
-        private FilterDefinition<BsonDocument> _filter;
+        private BsonDocument _filter;
         private FindOneAndUpdateOptions<BsonDocument> _options = new FindOneAndUpdateOptions<BsonDocument>();
         private BsonDocument _result;
-        private UpdateDefinition<BsonDocument> _udpate;
+        private BsonDocument _udpate;
         private IClientSessionHandle _session;
 
         // public constructors
@@ -88,7 +88,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             switch (name)
             {
                 case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                    _filter = value.AsBsonDocument;
                     return;
 
                 case "returnDocument":
@@ -96,7 +96,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
                     return;
 
                 case "update":
-                    _udpate = new BsonDocumentUpdateDefinition<BsonDocument>(value.AsBsonDocument);
+                    _udpate = value.AsBsonDocument;
                     return;
 
                 case "session":

@@ -24,14 +24,14 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     {
         private readonly IMongoCollection<BsonDocument> _collection;
         private readonly string _fieldName;
-        private readonly FilterDefinition<BsonDocument> _filter;
+        private readonly BsonDocument _filter;
         private readonly DistinctOptions _options;
         private readonly IClientSessionHandle _session;
 
         public UnifiedDistinctOperation(
             IMongoCollection<BsonDocument> collection,
             string fieldName,
-            FilterDefinition<BsonDocument> filter,
+            BsonDocument filter,
             DistinctOptions options,
             IClientSessionHandle session)
         {
@@ -93,7 +93,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             var collection = _entityMap.Collections[targetCollectionId];
 
             string fieldName = null;
-            FilterDefinition<BsonDocument> filter = null;
+            BsonDocument filter = null;
             DistinctOptions options = null;
             IClientSessionHandle session = null;
 

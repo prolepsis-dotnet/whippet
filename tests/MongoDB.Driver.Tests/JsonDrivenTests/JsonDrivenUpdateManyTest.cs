@@ -26,10 +26,10 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
     public sealed class JsonDrivenUpdateManyTest : JsonDrivenCollectionTest
     {
         // private fields
-        private FilterDefinition<BsonDocument> _filter;
+        private BsonDocument _filter;
         private UpdateOptions _options = new UpdateOptions();
         private UpdateResult _result;
-        private UpdateDefinition<BsonDocument> _update;
+        private BsonDocument _update;
         private IClientSessionHandle _session;
 
         // public constructors
@@ -83,7 +83,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             switch (name)
             {
                 case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                    _filter = value.AsBsonDocument;
                     return;
 
                 case "session":
@@ -91,7 +91,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
                     return;
 
                 case "update":
-                    _update = new BsonDocumentUpdateDefinition<BsonDocument>(value.AsBsonDocument);
+                    _update = value.AsBsonDocument;
                     return;
 
                 case "upsert":

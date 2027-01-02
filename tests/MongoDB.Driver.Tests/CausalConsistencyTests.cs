@@ -55,7 +55,7 @@ namespace MongoDB.Whippet.Tests
 #pragma warning disable 618
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .Count(session, FilterDefinition<BsonDocument>.Empty);
+                    .Count(session, new BsonDocument());
 #pragma warning restore
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();
@@ -77,7 +77,7 @@ namespace MongoDB.Whippet.Tests
 #pragma warning disable 618
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .Count(session, FilterDefinition<BsonDocument>.Empty);
+                    .Count(session, new BsonDocument());
 #pragma warning restore
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();
@@ -101,7 +101,7 @@ namespace MongoDB.Whippet.Tests
             {
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .FindSync(session, FilterDefinition<BsonDocument>.Empty, new FindOptions<BsonDocument, BsonDocument> { Limit = 1 });
+                    .FindSync(session, new BsonDocument(), new FindOptions<BsonDocument, BsonDocument> { Limit = 1 });
 
                 var commandSucceededEvent = (CommandSucceededEvent)events.Next();
                 session.OperationTime.Should().Be(commandSucceededEvent.Reply.GetValue("operationTime"));
@@ -110,7 +110,7 @@ namespace MongoDB.Whippet.Tests
 #pragma warning disable 618
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .Count(session, FilterDefinition<BsonDocument>.Empty);
+                    .Count(session, new BsonDocument());
 #pragma warning restore
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();
@@ -140,7 +140,7 @@ namespace MongoDB.Whippet.Tests
 #pragma warning disable 618
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .Count(session, FilterDefinition<BsonDocument>.Empty);
+                    .Count(session, new BsonDocument());
 #pragma warning restore
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();
@@ -161,7 +161,7 @@ namespace MongoDB.Whippet.Tests
 #pragma warning disable 618
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .Count(session, FilterDefinition<BsonDocument>.Empty);
+                    .Count(session, new BsonDocument());
 #pragma warning restore
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();
@@ -187,7 +187,7 @@ namespace MongoDB.Whippet.Tests
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
                     .WithReadConcern(ReadConcern.Default)
-                    .Count(session, FilterDefinition<BsonDocument>.Empty);
+                    .Count(session, new BsonDocument());
 #pragma warning restore
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();
@@ -213,7 +213,7 @@ namespace MongoDB.Whippet.Tests
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
                     .WithReadConcern(ReadConcern.Majority)
-                    .Count(session, FilterDefinition<BsonDocument>.Empty);
+                    .Count(session, new BsonDocument());
 #pragma warning restore
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();

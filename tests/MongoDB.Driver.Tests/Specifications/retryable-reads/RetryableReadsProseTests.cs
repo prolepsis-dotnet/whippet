@@ -89,7 +89,7 @@ namespace MongoDB.Whippet.Tests.Specifications.retryable_reads
             {
                 await ThreadingUtilities.ExecuteTasksOnNewThreads(2, async __ =>
                 {
-                    var cursor = await collection.FindAsync(FilterDefinition<BsonDocument>.Empty);
+                    var cursor = await collection.FindAsync(new BsonDocument());
                     _ = await cursor.ToListAsync();
                 });
             }
@@ -97,7 +97,7 @@ namespace MongoDB.Whippet.Tests.Specifications.retryable_reads
             {
                 ThreadingUtilities.ExecuteOnNewThreads(2, __ =>
                 {
-                    _ = collection.Find(FilterDefinition<BsonDocument>.Empty).ToList();
+                    _ = collection.Find(new BsonDocument()).ToList();
                 });
             }
 
@@ -153,8 +153,8 @@ namespace MongoDB.Whippet.Tests.Specifications.retryable_reads
             var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
 
             var exception = async ?
-                await Record.ExceptionAsync(() => collection.FindAsync(Builders<BsonDocument>.Filter.Empty)) :
-                Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+                await Record.ExceptionAsync(() => collection.FindAsync(new BsonDocument())) :
+                Record.Exception(() => collection.FindSync(new BsonDocument()));
 
             exception.Should().BeOfType<MongoCommandException>();
             var failedEvents = eventCapturer.Events.OfType<CommandFailedEvent>().ToArray();
@@ -201,8 +201,8 @@ namespace MongoDB.Whippet.Tests.Specifications.retryable_reads
             var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
 
             _ = async ?
-                await collection.FindAsync(Builders<BsonDocument>.Filter.Empty) :
-                collection.FindSync(Builders<BsonDocument>.Filter.Empty);
+                await collection.FindAsync(new BsonDocument()) :
+                collection.FindSync(new BsonDocument());
 
             var failedEvents = eventCapturer.Events.OfType<CommandFailedEvent>().ToArray();
             var succeededEvents = eventCapturer.Events.OfType<CommandSucceededEvent>().ToArray();
@@ -255,8 +255,8 @@ namespace MongoDB.Whippet.Tests.Specifications.retryable_reads
             var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
 
             _ = async ?
-                await collection.FindAsync(Builders<BsonDocument>.Filter.Empty) :
-                collection.FindSync(Builders<BsonDocument>.Filter.Empty);
+                await collection.FindAsync(new BsonDocument()) :
+                collection.FindSync(new BsonDocument());
 
             eventCapturer.Next().Should().BeOfType<CommandStartedEvent>().Subject.ConnectionId.ServerId.EndPoint.Should().Be(failPoint.Server.ServerId.EndPoint);
             eventCapturer.Next().Should().BeOfType<CommandFailedEvent>();
@@ -303,8 +303,8 @@ namespace MongoDB.Whippet.Tests.Specifications.retryable_reads
             var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
 
             _ = async ?
-                await collection.FindAsync(Builders<BsonDocument>.Filter.Empty) :
-                collection.FindSync(Builders<BsonDocument>.Filter.Empty);
+                await collection.FindAsync(new BsonDocument()) :
+                collection.FindSync(new BsonDocument());
 
             eventCapturer.Next().Should().BeOfType<CommandStartedEvent>().Subject.ConnectionId.ServerId.EndPoint.Should().Be(failPoint.Server.ServerId.EndPoint);
             eventCapturer.Next().Should().BeOfType<CommandFailedEvent>();
@@ -372,7 +372,7 @@ namespace MongoDB.Whippet.Tests.Specifications.retryable_reads
                 var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
                 var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
 
-                var exception = Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+                var exception = Record.Exception(() => collection.FindSync(new BsonDocument()));
                 exception.Should().BeAssignableTo<MongoException>();
 
                 var expectedAttempts = RetryabilityHelper.OperationRetryBackpressureConstants.DefaultMaxRetries + 1;
@@ -444,7 +444,7 @@ namespace MongoDB.Whippet.Tests.Specifications.retryable_reads
                 var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
                 var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
 
-                var exception = Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+                var exception = Record.Exception(() => collection.FindSync(new BsonDocument()));
                 exception.Should().BeAssignableTo<MongoException>();
 
                 // Backoff is only applied for overload errors (attempt 1). Non-overload retries (attempts 2+) have no backoff.

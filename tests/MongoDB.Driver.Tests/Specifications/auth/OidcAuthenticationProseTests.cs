@@ -72,8 +72,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             var collection = client.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName);
 
             _ = async
-                ? await collection.FindAsync(Builders<BsonDocument>.Filter.Empty)
-                : collection.FindSync(Builders<BsonDocument>.Filter.Empty);
+                ? await collection.FindAsync(new BsonDocument())
+                : collection.FindSync(new BsonDocument());
 
             VerifyCallbackUsage(callbackMock, async, Times.Once());
             eventCapturer.Count.Should().Be(2);
@@ -99,8 +99,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
                 for (var i = 0; i < 100; i++)
                 {
                     _ = async
-                        ? await collection.FindAsync(Builders<BsonDocument>.Filter.Empty)
-                        : collection.FindSync(Builders<BsonDocument>.Filter.Empty);
+                        ? await collection.FindAsync(new BsonDocument())
+                        : collection.FindSync(new BsonDocument());
                 }
             }, (int)TimeSpan.FromSeconds(20).TotalMilliseconds);
 
@@ -121,8 +121,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             var collection = client.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName);
 
             _ = async
-                ? await collection.FindAsync(Builders<BsonDocument>.Filter.Empty)
-                : collection.FindSync(Builders<BsonDocument>.Filter.Empty);
+                ? await collection.FindAsync(new BsonDocument())
+                : collection.FindSync(new BsonDocument());
 
             VerifyCallbackUsage(callbackMock, async, Times.Once());
             eventCapturer.Count.Should().Be(2);
@@ -143,8 +143,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             var collection = client.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName);
 
             var exception = async
-                ? await Record.ExceptionAsync(() => collection.FindAsync(Builders<BsonDocument>.Filter.Empty))
-                : Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+                ? await Record.ExceptionAsync(() => collection.FindAsync(new BsonDocument()))
+                : Record.Exception(() => collection.FindSync(new BsonDocument()));
 
             exception.Should().BeOfType<MongoConnectionException>();
             VerifyCallbackUsage(callbackMock, async, Times.Once());
@@ -165,8 +165,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             var collection = client.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName);
 
             var exception = async
-                ? await Record.ExceptionAsync(() => collection.FindAsync(Builders<BsonDocument>.Filter.Empty))
-                : Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+                ? await Record.ExceptionAsync(() => collection.FindAsync(new BsonDocument()))
+                : Record.Exception(() => collection.FindSync(new BsonDocument()));
 
             exception.Should().BeOfType<MongoAuthenticationException>();
             VerifyCallbackUsage(callbackMock, async, Times.Once());
@@ -190,8 +190,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             var collection = client.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName);
 
             var exception = async
-                ? await Record.ExceptionAsync(() => collection.FindAsync(Builders<BsonDocument>.Filter.Empty))
-                : Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+                ? await Record.ExceptionAsync(() => collection.FindAsync(new BsonDocument()))
+                : Record.Exception(() => collection.FindSync(new BsonDocument()));
 
             exception.Should().BeOfType<MongoConnectionException>();
             VerifyCallbackUsage(callbackMock, async, Times.Never());
@@ -212,8 +212,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             var collection = client.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName);
 
             var exception = async
-                ? await Record.ExceptionAsync(() => collection.FindAsync(Builders<BsonDocument>.Filter.Empty))
-                : Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+                ? await Record.ExceptionAsync(() => collection.FindAsync(new BsonDocument()))
+                : Record.Exception(() => collection.FindSync(new BsonDocument()));
 
             exception.Should().BeOfType<MongoConnectionException>();
             eventCapturer.Events.Should().BeEmpty();
@@ -247,8 +247,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             ConfigureOidcCallback(callbackMock);
 
             _ = async
-                ? await collection.FindAsync(Builders<BsonDocument>.Filter.Empty)
-                : collection.FindSync(Builders<BsonDocument>.Filter.Empty);
+                ? await collection.FindAsync(new BsonDocument())
+                : collection.FindSync(new BsonDocument());
 
             VerifyCallbackUsage(callbackMock, async, Times.Once());
             eventCapturer.Count.Should().Be(4);
@@ -272,8 +272,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             var collection = client.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName);
 
             var exception = async
-                ? await Record.ExceptionAsync(() => collection.FindAsync(Builders<BsonDocument>.Filter.Empty))
-                : Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+                ? await Record.ExceptionAsync(() => collection.FindAsync(new BsonDocument()))
+                : Record.Exception(() => collection.FindSync(new BsonDocument()));
 
             exception.Should().BeOfType<MongoAuthenticationException>();
             VerifyCallbackUsage(callbackMock, async, Times.Once());
@@ -299,12 +299,12 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             using (ConfigureFailPoint(settings, 1, (int)ServerErrorCode.IllegalOperation, "saslStart"))
             {
                 exception = async
-                    ? await Record.ExceptionAsync(() => collection.FindAsync(Builders<BsonDocument>.Filter.Empty))
-                    : Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+                    ? await Record.ExceptionAsync(() => collection.FindAsync(new BsonDocument()))
+                    : Record.Exception(() => collection.FindSync(new BsonDocument()));
 
                 _ = async
-                    ? await collection.FindAsync(Builders<BsonDocument>.Filter.Empty)
-                    : collection.FindSync(Builders<BsonDocument>.Filter.Empty);
+                    ? await collection.FindAsync(new BsonDocument())
+                    : collection.FindSync(new BsonDocument());
             }
 
             exception.Should().BeOfType<MongoAuthenticationException>();
@@ -327,8 +327,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             using (ConfigureFailPoint(settings, 1, (int)ServerErrorCode.ReauthenticationRequired, "find"))
             {
                 _ = async
-                    ? await collection.FindAsync(Builders<BsonDocument>.Filter.Empty)
-                    : collection.FindSync(Builders<BsonDocument>.Filter.Empty);
+                    ? await collection.FindAsync(new BsonDocument())
+                    : collection.FindSync(new BsonDocument());
             }
 
             VerifyCallbackUsage(callbackMock, async, Times.Exactly(2));
@@ -353,8 +353,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             var collection = client.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName);
 
             _ = async
-                ? await collection.FindAsync(Builders<BsonDocument>.Filter.Empty)
-                : collection.FindSync(Builders<BsonDocument>.Filter.Empty);
+                ? await collection.FindAsync(new BsonDocument())
+                : collection.FindSync(new BsonDocument());
 
             // reconfigure mock to return invalid access token
             ConfigureOidcCallback(callbackMock, "wrong token");
@@ -362,8 +362,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             using (ConfigureFailPoint(settings, 1, (int)ServerErrorCode.ReauthenticationRequired, "find"))
             {
                 exception = async
-                    ? await Record.ExceptionAsync(() => collection.FindAsync(Builders<BsonDocument>.Filter.Empty))
-                    : Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+                    ? await Record.ExceptionAsync(() => collection.FindAsync(new BsonDocument()))
+                    : Record.Exception(() => collection.FindSync(new BsonDocument()));
             }
 
             exception.Should().BeOfType<MongoAuthenticationException>();
@@ -495,8 +495,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             {
                 var session = client.StartSession();
                 _ = async
-                    ? await collection.FindAsync(session, Builders<BsonDocument>.Filter.Empty)
-                    : collection.FindSync(session, Builders<BsonDocument>.Filter.Empty);
+                    ? await collection.FindAsync(session, new BsonDocument())
+                    : collection.FindSync(session, new BsonDocument());
             }
 
             VerifyCallbackUsage(callbackMock, async, Times.Exactly(2));
@@ -520,8 +520,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             var collection = client.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName);
 
             _ = async
-                ? await collection.FindAsync(Builders<BsonDocument>.Filter.Empty)
-                : collection.FindSync(Builders<BsonDocument>.Filter.Empty);
+                ? await collection.FindAsync(new BsonDocument())
+                : collection.FindSync(new BsonDocument());
             eventCapturer.Count.Should().Be(2);
             eventCapturer.Next().Should().BeOfType<CommandStartedEvent>();
             eventCapturer.Next().Should().BeOfType<CommandSucceededEvent>();
@@ -540,8 +540,8 @@ namespace MongoDB.Whippet.Tests.Specifications.auth
             var collection = client.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName);
 
             var exception = async
-                ? await Record.ExceptionAsync(() => collection.FindAsync(Builders<BsonDocument>.Filter.Empty))
-                : Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+                ? await Record.ExceptionAsync(() => collection.FindAsync(new BsonDocument()))
+                : Record.Exception(() => collection.FindSync(new BsonDocument()));
 
             exception.Should().BeOfType<MongoConnectionException>();
         }

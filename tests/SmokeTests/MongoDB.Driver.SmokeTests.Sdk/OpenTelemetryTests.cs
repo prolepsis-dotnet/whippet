@@ -40,8 +40,8 @@ namespace MongoDB.Whippet.SmokeTests.Sdk
                 var collection = database.GetCollection<BsonDocument>("smoketest");
 
                 collection.InsertOne(new BsonDocument("name", "test"));
-                collection.Find(Builders<BsonDocument>.Filter.Empty).FirstOrDefault();
-                collection.DeleteOne(Builders<BsonDocument>.Filter.Eq("name", "test"));
+                collection.Find(new BsonDocument()).FirstOrDefault();
+                collection.DeleteOne(new BsonDocument("name", "test"));
             }
             finally
             {
@@ -72,8 +72,8 @@ namespace MongoDB.Whippet.SmokeTests.Sdk
                 var collection = database.GetCollection<BsonDocument>("smoketest");
 
                 collection.InsertOne(new BsonDocument("name", "test"));
-                collection.Find(Builders<BsonDocument>.Filter.Empty).FirstOrDefault();
-                collection.DeleteOne(Builders<BsonDocument>.Filter.Eq("name", "test"));
+                collection.Find(new BsonDocument()).FirstOrDefault();
+                collection.DeleteOne(new BsonDocument("name", "test"));
             }
             finally
             {

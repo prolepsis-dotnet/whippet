@@ -48,7 +48,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 var collection = database.GetCollection<BsonDocument>("coll");
 
                 var serverResponseDelay = socketTimeout + TimeSpan.FromMilliseconds(500);
-                var stringFieldDefinition = $@"
+                var projection = BsonDocument.Parse($@"
                 {{
                     done : {{
                         $function : {{
@@ -57,16 +57,15 @@ namespace MongoDB.Whippet.Tests.Jira
                             lang : 'js'
                         }}
                     }}
-                }}";
-                var projectionDefinition = Builders<BsonDocument>
-                    .Projection
-                    .Combine(BsonDocument.Parse(stringFieldDefinition));
-                var pipeline = new EmptyPipelineDefinition<BsonDocument>()
-                    .AppendStage<BsonDocument, BsonDocument, BsonDocument>("{ $collStats : { } }")
-                    .Limit(1)
-                    .Project(projectionDefinition);
+                }}");
+                var pipeline = new[]
+                {
+                    new BsonDocument("$collStats", new BsonDocument()),
+                    new BsonDocument("$limit", 1),
+                    new BsonDocument("$project", projection)
+                };
 
-                var exception = Record.Exception(() => collection.AggregateAsync(pipeline).GetAwaiter().GetResult());
+                var exception = Record.Exception(() => collection.AggregateAsync<BsonDocument>(pipeline).GetAwaiter().GetResult());
 
                 var mongoConnectionException = exception.Should().BeOfType<MongoConnectionException>().Subject;
                 mongoConnectionException.ContainsTimeoutException.Should().BeTrue();

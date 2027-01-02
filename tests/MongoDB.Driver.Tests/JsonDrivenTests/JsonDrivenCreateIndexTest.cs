@@ -93,9 +93,8 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
         // private methods
         private CreateIndexModel<BsonDocument> CreateCreateIndexModel()
         {
-            var keysDefinition = new BsonDocumentIndexKeysDefinition<BsonDocument>(_keys);
             var options = new CreateIndexOptions { Name = _name };
-            return new CreateIndexModel<BsonDocument>(keysDefinition, options);
+            return new CreateIndexModel<BsonDocument>(_keys, options);
         }
     }
 }

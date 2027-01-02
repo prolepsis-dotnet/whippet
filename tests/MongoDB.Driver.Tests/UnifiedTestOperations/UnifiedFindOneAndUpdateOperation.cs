@@ -24,14 +24,14 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     public class UnifiedFindOneAndUpdateOperation : IUnifiedEntityTestOperation
     {
         private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly FilterDefinition<BsonDocument> _filter;
+        private readonly BsonDocument _filter;
         private readonly FindOneAndUpdateOptions<BsonDocument> _options;
         private readonly UpdateDefinition<BsonDocument> _update;
         private readonly IClientSessionHandle _session;
 
         public UnifiedFindOneAndUpdateOperation(
             IMongoCollection<BsonDocument> collection,
-            FilterDefinition<BsonDocument> filter,
+            BsonDocument filter,
             UpdateDefinition<BsonDocument> update,
             IClientSessionHandle session,
             FindOneAndUpdateOptions<BsonDocument> options)
@@ -89,7 +89,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         {
             var collection = _entityMap.Collections[targetCollectionId];
 
-            FilterDefinition<BsonDocument> filter = null;
+            BsonDocument filter = null;
             FindOneAndUpdateOptions<BsonDocument> options = null;
             UpdateDefinition<BsonDocument> update = null;
             IClientSessionHandle session = null;
@@ -120,7 +120,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         options.Comment = argument.Value;
                         break;
                     case "filter":
-                        filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                        filter = argument.Value.AsBsonDocument;
                         break;
                     case "hint":
                         options ??= new FindOneAndUpdateOptions<BsonDocument>();
@@ -149,7 +149,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         break;
                     case "sort":
                         options ??= new FindOneAndUpdateOptions<BsonDocument>();
-                        options.Sort = new BsonDocumentSortDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                        options.Sort = argument.Value.AsBsonDocument;
                         break;
                     case "timeoutMS":
                         options ??= new FindOneAndUpdateOptions<BsonDocument>();

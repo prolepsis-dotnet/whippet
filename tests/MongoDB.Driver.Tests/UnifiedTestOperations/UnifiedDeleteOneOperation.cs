@@ -23,13 +23,13 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     public class UnifiedDeleteOneOperation : IUnifiedEntityTestOperation
     {
         private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly FilterDefinition<BsonDocument> _filter;
+        private readonly BsonDocument _filter;
         private readonly DeleteOptions _options;
         private readonly IClientSessionHandle _session = null;
 
         public UnifiedDeleteOneOperation(
             IMongoCollection<BsonDocument> collection,
-            FilterDefinition<BsonDocument> filter,
+            BsonDocument filter,
             DeleteOptions options,
             IClientSessionHandle session)
         {
@@ -85,7 +85,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         {
             var collection = _entityMap.Collections[targetCollectionId];
 
-            FilterDefinition<BsonDocument> filter = null;
+            BsonDocument filter = null;
             DeleteOptions options = null;
             IClientSessionHandle session = null;
 
@@ -102,7 +102,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         options.Comment = argument.Value;
                         break;
                     case "filter":
-                        filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                        filter = argument.Value.AsBsonDocument;
                         break;
                     case "hint":
                         options ??= new DeleteOptions();

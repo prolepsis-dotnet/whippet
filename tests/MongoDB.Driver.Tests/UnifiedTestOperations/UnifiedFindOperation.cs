@@ -23,13 +23,13 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     public class UnifiedFindOperation : IUnifiedEntityTestOperation
     {
         private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly FilterDefinition<BsonDocument> _filter;
+        private readonly BsonDocument _filter;
         private readonly FindOptions<BsonDocument> _options;
         private readonly IClientSessionHandle _session;
 
         public UnifiedFindOperation(
             IMongoCollection<BsonDocument> collection,
-            FilterDefinition<BsonDocument> filter,
+            BsonDocument filter,
             IClientSessionHandle session,
             FindOptions<BsonDocument> options)
         {
@@ -89,7 +89,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         {
             var collection = _entityMap.Collections[targetCollectionId];
 
-            FilterDefinition<BsonDocument> filter = null;
+            BsonDocument filter = null;
             FindOptions<BsonDocument> options = null;
             IClientSessionHandle session = null;
 
@@ -114,7 +114,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         options.Comment = argument.Value;
                         break;
                     case "filter":
-                        filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                        filter = argument.Value.AsBsonDocument;
                         break;
                     case "hint":
                         options ??= new FindOptions<BsonDocument>();
@@ -161,7 +161,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         break;
                     case "sort":
                         options ??= new FindOptions<BsonDocument>();
-                        options.Sort = new BsonDocumentSortDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                        options.Sort = argument.Value.AsBsonDocument;
                         break;
                     case "timeoutMS":
                         options ??= new FindOptions<BsonDocument>();

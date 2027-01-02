@@ -29,7 +29,8 @@ namespace MongoDB.Whippet.Tests
         [Fact]
         public void CreateChangeStreamOperation_for_client_returns_expected_result()
         {
-            var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>().Limit(1);
+            var stages = new[] { new BsonDocument("$limit", 1) };
+            PipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline = stages;
             var options = new ChangeStreamOptions
             {
                 BatchSize = 123,
@@ -43,7 +44,6 @@ namespace MongoDB.Whippet.Tests
             };
             var readConcern = new ReadConcern();
             var messageEncoderSettings = new MessageEncoderSettings();
-            var renderedPipeline = RenderPipeline(pipeline);
 
             var result = ChangeStreamHelper.CreateChangeStreamOperation(pipeline, options, readConcern, messageEncoderSettings, retryRequested: true, maxAdaptiveRetries: 2, enableOverloadRetargeting: false, translationOptions: null);
 
@@ -55,7 +55,7 @@ namespace MongoDB.Whippet.Tests
             result.FullDocumentBeforeChange.Should().Be(options.FullDocumentBeforeChange);
             result.MaxAwaitTime.Should().Be(options.MaxAwaitTime);
             result.MessageEncoderSettings.Should().BeSameAs(messageEncoderSettings);
-            result.Pipeline.Should().Equal(renderedPipeline.Documents);
+            result.Pipeline.Should().Equal(stages);
             result.ReadConcern.Should().BeSameAs(readConcern);
             result.ResultSerializer.Should().BeOfType<ChangeStreamDocumentSerializer<BsonDocument>>();
             result.ResumeAfter.Should().BeSameAs(options.ResumeAfter);
@@ -70,7 +70,8 @@ namespace MongoDB.Whippet.Tests
             var databaseNamespace = new DatabaseNamespace("databaseName");
             var mockDatabase = new Mock<IMongoDatabase>();
             mockDatabase.SetupGet(m => m.DatabaseNamespace).Returns(databaseNamespace);
-            var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>().Limit(1);
+            var stages = new[] { new BsonDocument("$limit", 1) };
+            PipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline = stages;
             var options = new ChangeStreamOptions
             {
                 BatchSize = 123,
@@ -84,7 +85,6 @@ namespace MongoDB.Whippet.Tests
             };
             var readConcern = new ReadConcern();
             var messageEncoderSettings = new MessageEncoderSettings();
-            var renderedPipeline = RenderPipeline(pipeline);
 
             var result = ChangeStreamHelper.CreateChangeStreamOperation(mockDatabase.Object, pipeline, options, readConcern, messageEncoderSettings, retryRequested: true, maxAdaptiveRetries: 2, enableOverloadRetargeting: false, translationOptions: null);
 
@@ -96,7 +96,7 @@ namespace MongoDB.Whippet.Tests
             result.FullDocumentBeforeChange.Should().Be(options.FullDocumentBeforeChange);
             result.MaxAwaitTime.Should().Be(options.MaxAwaitTime);
             result.MessageEncoderSettings.Should().BeSameAs(messageEncoderSettings);
-            result.Pipeline.Should().Equal(renderedPipeline.Documents);
+            result.Pipeline.Should().Equal(stages);
             result.ReadConcern.Should().BeSameAs(readConcern);
             result.ResultSerializer.Should().BeOfType<ChangeStreamDocumentSerializer<BsonDocument>>();
             result.ResumeAfter.Should().BeSameAs(options.ResumeAfter);
@@ -112,7 +112,8 @@ namespace MongoDB.Whippet.Tests
             var collectionNamespace = new CollectionNamespace(databaseNamespace, "collectionName");
             var mockCollection = new Mock<IMongoCollection<BsonDocument>>();
             mockCollection.SetupGet(m => m.CollectionNamespace).Returns(collectionNamespace);
-            var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>().Limit(1);
+            var stages = new[] { new BsonDocument("$limit", 1) };
+            PipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline = stages;
             var documentSerializer = BsonDocumentSerializer.Instance;
             var options = new ChangeStreamOptions
             {
@@ -127,7 +128,6 @@ namespace MongoDB.Whippet.Tests
             };
             var readConcern = new ReadConcern();
             var messageEncoderSettings = new MessageEncoderSettings();
-            var renderedPipeline = RenderPipeline(pipeline);
 
             var result = ChangeStreamHelper.CreateChangeStreamOperation(mockCollection.Object, pipeline, documentSerializer, options, readConcern, messageEncoderSettings, retryRequested: true, maxAdaptiveRetries: 2, enableOverloadRetargeting: false, translationOptions: null);
 
@@ -139,21 +139,13 @@ namespace MongoDB.Whippet.Tests
             result.FullDocumentBeforeChange.Should().Be(options.FullDocumentBeforeChange);
             result.MaxAwaitTime.Should().Be(options.MaxAwaitTime);
             result.MessageEncoderSettings.Should().BeSameAs(messageEncoderSettings);
-            result.Pipeline.Should().Equal(renderedPipeline.Documents);
+            result.Pipeline.Should().Equal(stages);
             result.ReadConcern.Should().BeSameAs(readConcern);
             result.ResultSerializer.Should().BeOfType<ChangeStreamDocumentSerializer<BsonDocument>>();
             result.ResumeAfter.Should().BeSameAs(options.ResumeAfter);
             result.RetryRequested.Should().Be(true);
             result.StartAfter.Should().BeSameAs(options.StartAfter);
             result.StartAtOperationTime.Should().BeSameAs(options.StartAtOperationTime);
-        }
-
-        // private methods
-        private RenderedPipelineDefinition<ChangeStreamDocument<BsonDocument>> RenderPipeline(PipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline)
-        {
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            var inputSerializer = new ChangeStreamDocumentSerializer<BsonDocument>(BsonDocumentSerializer.Instance);
-            return pipeline.Render(new(inputSerializer, serializerRegistry, translationOptions: null));
         }
     }
 }
