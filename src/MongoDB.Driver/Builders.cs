@@ -13,8 +13,6 @@
 * limitations under the License.
 */
 
-using MongoDB.Whippet.Search;
-
 namespace MongoDB.Whippet
 {
     /// <summary>
@@ -40,24 +38,5 @@ namespace MongoDB.Whippet
 
         /// <summary>Gets an <see cref="UpdateDefinitionBuilder{TDocument}"/>.</summary>
         public static UpdateDefinitionBuilder<TDocument> Update { get; } = new UpdateDefinitionBuilder<TDocument>();
-
-        // Search builders
-        /// <summary>Gets a <see cref="SearchFacetBuilder{TDocument}"/>.</summary>
-        public static SearchFacetBuilder<TDocument> SearchFacet { get; } = new SearchFacetBuilder<TDocument>();
-
-        /// <summary>Gets a <see cref="SearchPathDefinition{TDocument}"/>.</summary>
-        public static SearchPathDefinitionBuilder<TDocument> SearchPath { get; } = new SearchPathDefinitionBuilder<TDocument>();
-
-        /// <summary>Gets a <see cref="SearchScoreDefinitionBuilder{TDocument}"/>.</summary>
-        public static SearchScoreDefinitionBuilder<TDocument> SearchScore { get; } = new SearchScoreDefinitionBuilder<TDocument>();
-
-        /// <summary>Gets a <see cref="SearchScoreFunctionBuilder{TDocument}"/>.</summary>
-        public static SearchScoreFunctionBuilder<TDocument> SearchScoreFunction { get; } = new SearchScoreFunctionBuilder<TDocument>();
-
-        /// <summary>Gets a <see cref="SearchDefinitionBuilder{TDocument}"/>.</summary>
-        public static SearchDefinitionBuilder<TDocument> Search { get; } = new SearchDefinitionBuilder<TDocument>();
-
-        /// <summary> Gets a <see cref="SearchSpanDefinitionBuilder{TDocument}"/>.</summary>
-        public static SearchSpanDefinitionBuilder<TDocument> SearchSpan { get; } = new SearchSpanDefinitionBuilder<TDocument>();
     }
 }

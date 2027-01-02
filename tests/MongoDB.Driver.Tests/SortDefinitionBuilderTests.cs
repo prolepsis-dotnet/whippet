@@ -131,22 +131,6 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Fact]
-        public void MetaSearchScoreAscending()
-        {
-            var subject = CreateSubject<BsonDocument>();
-
-            Assert(subject.MetaSearchScoreAscending(), "{unused: {$meta: 'searchScore', order: 1}}");
-        }
-
-        [Fact]
-        public void MetaSearchScoreDescending()
-        {
-            var subject = CreateSubject<BsonDocument>();
-
-            Assert(subject.MetaSearchScoreDescending(), "{unused: {$meta: 'searchScore'}}");
-        }
-
-        [Fact]
         public void MetaTextScore()
         {
             var subject = CreateSubject<BsonDocument>();
@@ -174,26 +158,6 @@ namespace MongoDB.Whippet.Tests
                 .Descending("LastName");
 
             Assert(sort, "{fn: 1, ln: -1}");
-        }
-
-        [Fact]
-        public void MetaSearchScoreAscending_using_extension_methods()
-        {
-            var subject = CreateSubject<Person>();
-
-            var sort = subject.Descending("FirstName").MetaSearchScoreAscending();
-
-            Assert(sort, "{fn: -1, unused: {$meta: 'searchScore', order: 1}}");
-        }
-
-        [Fact]
-        public void MetaSearchScoreDescending_using_extension_methods()
-        {
-            var subject = CreateSubject<Person>();
-
-            var sort = subject.Descending("FirstName").MetaSearchScoreDescending();
-
-            Assert(sort, "{fn: -1, unused: {$meta: 'searchScore'}}");
         }
 
         [Fact]

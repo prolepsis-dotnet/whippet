@@ -135,7 +135,7 @@ All reviewers get `Read, Grep, Glob, Bash` (read-only review with the ability to
 
 If you change the layout — add an area, move a file, rename a reviewer — re-run these checks:
 
-1. **Auto-load chain.** Open a file in three representative areas (e.g. `src/MongoDB.Driver/Search/SearchDefinition.cs`, `src/MongoDB.Driver/Core/ConnectionPools/ConnectionPool.cs`, `src/MongoDB.Bson/Serialization/BsonClassMap.cs`). In a fresh agent session, confirm the root `AGENTS.md`, the driver router, and the matching area `AGENTS.md` all surface in context — and that *unrelated* area files (e.g. GridFS) do not.
+1. **Auto-load chain.** Open a file in three representative areas (e.g. `src/MongoDB.Driver/Search/IMongoSearchIndexManager.cs`, `src/MongoDB.Driver/Core/ConnectionPools/ConnectionPool.cs`, `src/MongoDB.Bson/Serialization/BsonClassMap.cs`). In a fresh agent session, confirm the root `AGENTS.md`, the driver router, and the matching area `AGENTS.md` all surface in context — and that *unrelated* area files (e.g. GridFS) do not.
 2. **Convention compliance.** `find . -name CLAUDE.md` — every file is one line and starts with `@AGENTS.md`. `find . -name AGENTS.md` — every per-area file has the YAML frontmatter block (the existing root one stays as-is) and the standard section headers.
 3. **Sub-agent dispatch.** Open a PR or staged diff that touches one area and confirm the matching reviewer is the obvious match by description + globs.
 4. **Test-filter sanity.** From each area's "How to test" section, copy one `dotnet test … --filter` command and run it. It should pass on a clean main checkout.

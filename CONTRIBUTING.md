@@ -110,7 +110,7 @@ Environment variables used across the codebase. `(SET)` marks a variable the cod
 | `MONGODB_URI` | Primary connection string (falls back to `MONGO_URI`, then `mongodb://localhost`) | `CoreTestConfiguration.cs`, `SmokeTests/.../InfrastructureUtilities.cs`, `LambdaFunction.cs`, `BenchmarkHelper.cs`, `UnifiedTestSpecRunner.cs` (SET) |
 | `MONGO_URI` | Fallback for `MONGODB_URI` (default `mongodb://localhost`) | `CoreTestConfiguration.cs`, `SmokeTests/.../InfrastructureUtilities.cs` |
 | `MONGODB_URI_WITH_MULTIPLE_MONGOSES` | Load-balancing / sharded-cluster scenarios (default `mongodb://localhost,localhost:27018`) | `CoreTestConfiguration.cs`, `UnifiedTestSpecRunner.cs` (SET), `LoadBalancingIntegrationTests.cs` (SET) |
-| `ATLAS_SEARCH_URI` | Connection string for Atlas Search integration tests | `AtlasSearchTestsUtils.cs` |
+| `ATLAS_SEARCH_URI` | Connection string for Atlas Search integration tests | `AtlasSearchFixture.cs` |
 
 ## AWS authentication
 

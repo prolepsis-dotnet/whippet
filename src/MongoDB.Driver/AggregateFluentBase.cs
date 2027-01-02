@@ -19,7 +19,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Whippet.Search;
 
 namespace MongoDB.Whippet
 {
@@ -239,29 +238,6 @@ namespace MongoDB.Whippet
 
         /// <inheritdoc />
         public virtual IAggregateFluent<TResult> Sample(long size) => throw new NotImplementedException();
-
-        /// <inheritdoc />
-        public virtual IAggregateFluent<TResult> Search(
-            SearchDefinition<TResult> searchDefinition,
-            SearchHighlightOptions<TResult> highlight = null,
-            string indexName = null,
-            SearchCountOptions count = null,
-            bool returnStoredSource = false,
-            bool scoreDetails = false)
-            => throw new NotImplementedException();
-
-        /// <inheritdoc />
-        public virtual IAggregateFluent<TResult> Search(
-            SearchDefinition<TResult> searchDefinition,
-            SearchOptions<TResult> searchOptions)
-            => throw new NotImplementedException();
-
-        /// <inheritdoc />
-        public virtual IAggregateFluent<SearchMetaResult> SearchMeta(
-            SearchDefinition<TResult> searchDefinition,
-            string indexName = null,
-            SearchCountOptions count = null)
-            => throw new NotImplementedException();
 
         /// <inheritdoc />
         public virtual IAggregateFluent<TResult> Set(SetFieldDefinitions<TResult> fields) => throw new NotImplementedException();

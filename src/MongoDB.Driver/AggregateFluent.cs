@@ -20,7 +20,6 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.Misc;
-using MongoDB.Whippet.Search;
 
 namespace MongoDB.Whippet
 {
@@ -270,41 +269,6 @@ namespace MongoDB.Whippet
         public override IAggregateFluent<TResult> Sample(long size)
         {
             return WithPipeline(_pipeline.Sample(size));
-        }
-
-        public override IAggregateFluent<TResult> Search(
-            SearchDefinition<TResult> searchDefinition,
-            SearchHighlightOptions<TResult> highlight = null,
-            string indexName = null,
-            SearchCountOptions count = null,
-            bool returnStoredSource = false,
-            bool scoreDetails = false)
-        {
-            var searchOptions = new SearchOptions<TResult>()
-            {
-                CountOptions = count,
-                Highlight = highlight,
-                IndexName = indexName,
-                ReturnStoredSource = returnStoredSource,
-                ScoreDetails = scoreDetails
-            };
-
-            return WithPipeline(_pipeline.Search(searchDefinition, searchOptions));
-        }
-
-        public override IAggregateFluent<TResult> Search(
-            SearchDefinition<TResult> searchDefinition,
-            SearchOptions<TResult> searchOptions)
-        {
-            return WithPipeline(_pipeline.Search(searchDefinition, searchOptions));
-        }
-
-        public override IAggregateFluent<SearchMetaResult> SearchMeta(
-            SearchDefinition<TResult> searchDefinition,
-            string indexName = null,
-            SearchCountOptions count = null)
-        {
-            return WithPipeline(_pipeline.SearchMeta(searchDefinition, indexName, count));
         }
 
         public override IAggregateFluent<TResult> Set(SetFieldDefinitions<TResult> fields)
