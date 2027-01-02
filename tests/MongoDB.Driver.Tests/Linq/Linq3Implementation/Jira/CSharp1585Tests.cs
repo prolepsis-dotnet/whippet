@@ -37,7 +37,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Filter_Builder_Where_should_translate_correctly()
         {
             var collection = Fixture.Collection;
-            var filter = Builders<Document>.Filter.Where(
+            var filter = new ExpressionFilterDefinition<Document>(
                 document => document.Details.A.Any(x => x.Any(y => Regex.IsMatch(y.DeviceName, @".Name0."))));
 
             var find = collection.Find(filter);
@@ -50,9 +50,9 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Filter_Builder_ElemMatch_ElemMatch_should_translate_correctly()
         {
             var collection = Fixture.Collection;
-            var deviceFilter = Builders<Device>.Filter.Regex(x => x.DeviceName, new BsonRegularExpression(".Name0."));
+            var deviceFilter = Builders<Device>.Filter.Regex("DeviceName", new BsonRegularExpression(".Name0."));
             var deviceArrayFilter = Builders<Device[]>.Filter.ElemMatch(deviceFilter);
-            var filter = Builders<Document>.Filter.ElemMatch(x => x.Details.A, deviceArrayFilter);
+            var filter = Builders<Document>.Filter.ElemMatch("Details.A", deviceArrayFilter);
 
             var find = collection.Find(filter);
 

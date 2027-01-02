@@ -38,7 +38,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var collection = Fixture.Collection;
             var id = "111111111111111111111111";
 
-            var filter = Builders<RootDocument>.Filter.Where(x => x.Id == id);
+            var filter = new ExpressionFilterDefinition<RootDocument>(x => x.Id == id);
 
             var renderedFilter = filter.Render(new(collection.DocumentSerializer, BsonSerializer.SerializerRegistry));
             renderedFilter.Should().Be("{ _id : ObjectId('111111111111111111111111' ) }");

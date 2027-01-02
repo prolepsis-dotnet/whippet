@@ -34,7 +34,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var collection = Fixture.Collection;
             IList<int> values = new int[] { 1, 2, 3 };
 
-            var filter = Builders<C>.Filter.Where(c => values.All(e => c.A.Contains(e)));
+            var filter = new ExpressionFilterDefinition<C>(c => values.All(e => c.A.Contains(e)));
 
             var translatedFilter = TranslateFilter(collection, filter);
             translatedFilter.Should().Be("{ A : { $all : [1, 2, 3] } }");
@@ -46,7 +46,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var collection = Fixture.Collection;
             IList<int> values = new int[] { 1, 2, 3 };
 
-            var filter = Builders<C>.Filter.Where(c => values.All(e => c.L.Contains(e)));
+            var filter = new ExpressionFilterDefinition<C>(c => values.All(e => c.L.Contains(e)));
 
             var translatedFilter = TranslateFilter(collection, filter);
             translatedFilter.Should().Be("{ L : { $all : [1, 2, 3] } }");

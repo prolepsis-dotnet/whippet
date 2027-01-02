@@ -40,15 +40,15 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var endTargetDeliveryDate = new DateTime(2022, 12, 31, 0, 0, 0, DateTimeKind.Utc);
 
             var filterBuilder = Builders<SubscriptionRepositorySubscriptionModel>.Filter;
-            var statusFilter = filterBuilder.Where(x => x.SubscriptionStatus == SubscriptionStatus.Active);
-            var dateFilter = filterBuilder.Where(
+            var statusFilter = new ExpressionFilterDefinition<SubscriptionRepositorySubscriptionModel>(x => x.SubscriptionStatus == SubscriptionStatus.Active);
+            var dateFilter = new ExpressionFilterDefinition<SubscriptionRepositorySubscriptionModel>(
                 x =>
                     x.UpcomingOrders.First().NextTargetDeliveryDate >= startTargetDeliveryDate &&
                     x.UpcomingOrders.First().NextTargetDeliveryDate <= endTargetDeliveryDate);
             var filter = filterBuilder.And(statusFilter, dateFilter);
             if (!string.IsNullOrEmpty(country))
             {
-                filter = filterBuilder.And(filter, filterBuilder.Where(x => x.ShippingAddress.CountryCode == country));
+                filter = filterBuilder.And(filter, new ExpressionFilterDefinition<SubscriptionRepositorySubscriptionModel>(x => x.ShippingAddress.CountryCode == country));
             }
 
             var renderedFilter = Translate(collection, filter);

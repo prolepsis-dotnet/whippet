@@ -35,7 +35,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var collection = Fixture.Collection;
 
             var find = collection
-                .Find(Builders<GridFSFileInfo>.Filter.Where(x => x.Id == ObjectId.Parse("111111111111111111111111")))
+                .Find(new ExpressionFilterDefinition<GridFSFileInfo>(x => x.Id == ObjectId.Parse("111111111111111111111111")))
                 .Project(x => x.Id);
 
             var filter = TranslateFindFilter(collection, find);
@@ -55,7 +55,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var collection = Fixture.Collection;
 
             var find = collection
-                .Find(Builders<GridFSFileInfo>.Filter.Where(x => x.IdAsBsonValue == new BsonObjectId(ObjectId.Parse("111111111111111111111111"))))
+                .Find(new ExpressionFilterDefinition<GridFSFileInfo>(x => x.IdAsBsonValue == new BsonObjectId(ObjectId.Parse("111111111111111111111111"))))
                 .Project(x => x.IdAsBsonValue);
 
             var filter = TranslateFindFilter(collection, find);

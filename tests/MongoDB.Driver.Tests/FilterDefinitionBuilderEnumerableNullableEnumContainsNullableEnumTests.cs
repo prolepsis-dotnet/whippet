@@ -26,7 +26,6 @@ namespace MongoDB.Whippet.Tests
     public class FilterDefinitionBuilderEnumerableNullableEnumContainsNullableEnumTests
     {
         private static RenderArgs<C> __args = new(BsonSerializer.SerializerRegistry.GetSerializer<C>(), BsonSerializer.SerializerRegistry);
-        private static FilterDefinitionBuilder<C> __subject = Builders<C>.Filter;
 
         public enum E { A, B };
 
@@ -41,7 +40,7 @@ namespace MongoDB.Whippet.Tests
         public void Contains_should_render_correctly()
         {
             var values = (IEnumerable<E?>)new E?[] { null, E.A, E.B };
-            var filter = __subject.Where(x => values.Contains(x.P));
+            var filter = new ExpressionFilterDefinition<C>(x => values.Contains(x.P));
 
             var result = filter.Render(__args);
 

@@ -874,9 +874,9 @@ namespace MongoDB.Whippet.Tests
 
             if (expressions)
             {
-                options.Filter = Builders<MovieWithPlot>.Filter.Gt(m => m.Year, 1900);
-                options.NestedFilter = Builders<MovieWithPlot>.Filter.Lt(m => m.Plot.Rating, 6)
-                                       & Builders<MovieWithPlot>.Filter.Eq(m => m.Plot.Synced, true);
+                options.Filter = Builders<MovieWithPlot>.Filter.Gt("Year", 1900);
+                options.NestedFilter = Builders<MovieWithPlot>.Filter.Lt("Plot.Rating", 6)
+                                       & Builders<MovieWithPlot>.Filter.Eq("Plot.Synced", true);
             }
             else
             {
@@ -934,7 +934,7 @@ namespace MongoDB.Whippet.Tests
             };
 
             options.NestedFilter = expressions
-                ? Builders<MovieWithPlot>.Filter.Lt(m => m.Year, 1900)
+                ? Builders<MovieWithPlot>.Filter.Lt("Year", 1900)
                 : Builders<MovieWithPlot>.Filter.Lt("Year", 1900);
 
             var result = pipeline.VectorSearch(m => m.Plot.PlotEmbedding, new[] { 1.0, 2.0, 3.0 }, 1, options);
@@ -956,7 +956,7 @@ namespace MongoDB.Whippet.Tests
             };
 
             options.NestedFilter = expressions
-                ? Builders<MovieWithPlot>.Filter.Lt(m => m.Plot.Rating, 1900)
+                ? Builders<MovieWithPlot>.Filter.Lt("Plot.Rating", 1900)
                 : Builders<MovieWithPlot>.Filter.Lt("Plot.Rating", 1900);
 
             var result = pipeline.VectorSearch(m => m.NonNestedEmbedding, new[] { 1.0, 2.0, 3.0 }, 1, options);

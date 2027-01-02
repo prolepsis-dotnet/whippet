@@ -37,7 +37,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var coll = Fixture.Collection;
             var doc = new MyDocument();
-            var filter = Builders<MyDocument>.Filter.Eq(x => x.Id, doc.Id);
+            var filter = Builders<MyDocument>.Filter.Eq("Id", doc.Id);
 
             var pipelineError = new EmptyPipelineDefinition<MyDocument>()
                 .Set(x => new MyDocument()
@@ -60,7 +60,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var coll = Fixture.Collection;
             var doc = new MyDocument();
-            var filter = Builders<MyDocument>.Filter.Eq(x => x.Id, doc.Id);
+            var filter = Builders<MyDocument>.Filter.Eq("Id", doc.Id);
 
             var pipelineError = new EmptyPipelineDefinition<MyDocument>()
                 .Set(x => new MyDocument()
@@ -86,7 +86,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var coll = Fixture.Collection;
             var doc = new MyDocument();
-            var filter = Builders<MyDocument>.Filter.Eq(x => x.Id, doc.Id);
+            var filter = Builders<MyDocument>.Filter.Eq("Id", doc.Id);
 
             var pipelineError = new EmptyPipelineDefinition<MyDocument>()
                 .Set(x => new MyDocument()
@@ -107,7 +107,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var coll = Fixture.Collection;
             var doc = new MyDocument();
-            var filter = Builders<MyDocument>.Filter.Eq(x => x.Id, doc.Id);
+            var filter = Builders<MyDocument>.Filter.Eq("Id", doc.Id);
 
             var pipelineError = new EmptyPipelineDefinition<MyDocument>()
                 .Set(x => new MyDocument()
@@ -130,7 +130,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var coll = Fixture.Collection;
             var doc = new MyDocument();
-            var filter = Builders<MyDocument>.Filter.Eq(x => x.Id, doc.Id);
+            var filter = Builders<MyDocument>.Filter.Eq("Id", doc.Id);
 
             var pipelineError = new EmptyPipelineDefinition<MyDocument>()
                 .Set(x => new MyDocument()

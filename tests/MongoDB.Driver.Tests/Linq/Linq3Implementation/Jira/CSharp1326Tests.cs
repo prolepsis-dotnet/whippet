@@ -36,8 +36,8 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var collection = Fixture.Collection;
             var parentIds = new int[] { 1, 2, 3 };
             var childrenFilter =
-                Builders<Child>.Filter.In(c => c.ParentId, parentIds) &
-                Builders<Child>.Filter.Eq(c => c.Gender, Gender.Male);
+                Builders<Child>.Filter.In("ParentId", parentIds) &
+                Builders<Child>.Filter.Eq("Gender", Gender.Male);
 
             var aggregate = collection
                 .Aggregate()

@@ -36,7 +36,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var collection = Fixture.Collection;
             Expression<Func<MeasurementDetails, object>> field = x => x.CreationDate;
             var myValue = "2023-04-13T01:02:03Z";
-            var filter = Builders<MeasurementDetails>.Filter.Lt(field, myValue);
+            var filter = Builders<MeasurementDetails>.Filter.Lt(new ExpressionFieldDefinition<MeasurementDetails, object>(field), myValue);
 
             var find = collection.Find(filter);
 

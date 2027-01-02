@@ -621,7 +621,7 @@ namespace MongoDB.Whippet.Tests
             var mockCollection = CreateMockCollection();
             var subject =
                 CreateCollectionSubject(collection: mockCollection.Object)
-                .Match(Builders<C>.Filter.Eq(c => c.X, 1));
+                .Match(Builders<C>.Filter.Eq("X", 1));
             var outputDatabase = subject.Database;
             var outputCollection = outputDatabase.GetCollection<C>("collection");
             var mergeOptions = new MergeStageOptions<C>();
@@ -719,7 +719,7 @@ namespace MongoDB.Whippet.Tests
             var mockInputCollection = CreateMockCollection(inputDatabase, "inputCollectionName");
             var subject =
                 CreateCollectionSubject(collection: mockInputCollection.Object)
-                .Match(Builders<C>.Filter.Eq(c => c.X, 1));
+                .Match(Builders<C>.Filter.Eq("X", 1));
             var outputDatabase = CreateMockDatabase("outputDatabaseName").Object;
             var outputCollection = outputDatabase.GetCollection<C>("outputCollectionName");
 
@@ -777,7 +777,7 @@ namespace MongoDB.Whippet.Tests
             var mockInputCollection = CreateMockCollection(inputDatabase, "inputCollectionName");
             var subject =
                 CreateCollectionSubject(collection: mockInputCollection.Object)
-                .Match(Builders<C>.Filter.Eq(c => c.X, 1));
+                .Match(Builders<C>.Filter.Eq("X", 1));
             var outputCollectionName = "outputCollectionName";
 
             var timeSeriesOption = usingTimeSeriesCollection ? new TimeSeriesOptions("time") : null;
@@ -967,7 +967,7 @@ namespace MongoDB.Whippet.Tests
             var mockCollection = CreateMockCollection();
             var subject =
                 CreateCollectionSubject(session, collection: mockCollection.Object)
-                .Match(Builders<C>.Filter.Eq(c => c.X, 1));
+                .Match(Builders<C>.Filter.Eq("X", 1));
             switch (lastStageName)
             {
                 case "$out": subject = subject.AppendStage(new BsonDocumentPipelineStageDefinition<C, C>(BsonDocument.Parse("{ $out : \"output\" }"))); break;
@@ -1112,7 +1112,7 @@ namespace MongoDB.Whippet.Tests
             var mockCollection = CreateMockCollection();
             var subject =
                 CreateCollectionSubject(session, collection: mockCollection.Object)
-                .Match(Builders<C>.Filter.Eq(c => c.X, 1));
+                .Match(Builders<C>.Filter.Eq("X", 1));
             var expectedPipeline = ((AggregateFluent<C, C>)subject)._pipeline();
             var expectedOptions = subject.Options;
             using var cancellationTokenSource = new CancellationTokenSource();

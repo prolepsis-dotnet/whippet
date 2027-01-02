@@ -42,31 +42,11 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Theory]
-        [InlineData(E.A, "{ E : 0 }")]
-        [InlineData(null, "{ E : null }")]
-        public void Eq_with_lambda_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Eq(x => x.E, value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
         [InlineData(E.A, "{ E : { $gt : 0 } }")]
         [InlineData(null, "{ E : { $gt : null } }")]
         public void Gt_with_field_name_should_render_correctly(E? value, string expectedFilter)
         {
             var filter = __subject.Gt("E", value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
-        [InlineData(E.A, "{ E : { $gt : 0 } }")]
-        [InlineData(null, "{ E : { $gt : null } }")]
-        public void Gt_with_lambda_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Gt(x => x.E, value);
 
             filter.Render(__args).Should().Be(expectedFilter);
         }
@@ -82,31 +62,11 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Theory]
-        [InlineData(E.A, "{ E : { $gte : 0 } }")]
-        [InlineData(null, "{ E : { $gte : null } }")]
-        public void Gte_with_lambda_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Gte(x => x.E, value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
         [InlineData(E.A, "{ E : { $lt : 0 } }")]
         [InlineData(null, "{ E : { $lt : null } }")]
         public void Lt_with_field_name_should_render_correctly(E? value, string expectedFilter)
         {
             var filter = __subject.Lt("E", value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
-        [InlineData(E.A, "{ E : { $lt : 0 } }")]
-        [InlineData(null, "{ E : { $lt : null } }")]
-        public void Lt_with_lambda_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Lt(x => x.E, value);
 
             filter.Render(__args).Should().Be(expectedFilter);
         }
@@ -122,16 +82,6 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Theory]
-        [InlineData(E.A, "{ E : { $lte : 0 } }")]
-        [InlineData(null, "{ E : { $lte : null } }")]
-        public void Lte_with_lambda_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Lte(x => x.E, value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
         [InlineData(E.A, "{ E : { $ne : 0 } }")]
         [InlineData(null, "{ E : { $ne : null } }")]
         public void Ne_with_field_name_should_render_correctly(E? value, string expectedFilter)
@@ -142,21 +92,11 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Theory]
-        [InlineData(E.A, "{ E : { $ne : 0 } }")]
-        [InlineData(null, "{ E : { $ne : null } }")]
-        public void Ne_with_lambda_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Ne(x => x.E, value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
         [InlineData(E.A, "{ E : 0 }")]
         [InlineData(null, "{ E : null }")]
         public void Where_operator_equals_should_render_correctly(E? value, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.E == value);
+            var filter = new ExpressionFilterDefinition<C>(x => x.E == value);
 
             filter.Render(__args).Should().Be(expectedFilter);
         }
@@ -166,7 +106,7 @@ namespace MongoDB.Whippet.Tests
         [InlineData(null, "{ E : { $gt : null } }")]
         public void Where_operator_greater_than_should_render_correctly(E? value, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.E > value);
+            var filter = new ExpressionFilterDefinition<C>(x => x.E > value);
 
             filter.Render(__args).Should().Be(expectedFilter);
         }
@@ -176,7 +116,7 @@ namespace MongoDB.Whippet.Tests
         [InlineData(null, "{ E : { $gte : null } }")]
         public void Where_operator_greater_than_or_equal_should_render_correctly(E? value, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.E >= value);
+            var filter = new ExpressionFilterDefinition<C>(x => x.E >= value);
 
             filter.Render(__args).Should().Be(expectedFilter);
         }
@@ -186,7 +126,7 @@ namespace MongoDB.Whippet.Tests
         [InlineData(null, "{ E : { $lt : null } }")]
         public void Where_operator_less_than_should_render_correctly(E? value, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.E < value);
+            var filter = new ExpressionFilterDefinition<C>(x => x.E < value);
 
             filter.Render(__args).Should().Be(expectedFilter);
         }
@@ -196,7 +136,7 @@ namespace MongoDB.Whippet.Tests
         [InlineData(null, "{ E : { $lte : null } }")]
         public void Where_operator_less_than_or_equal_should_render_correctly(E? value, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.E <= value);
+            var filter = new ExpressionFilterDefinition<C>(x => x.E <= value);
 
             filter.Render(__args).Should().Be(expectedFilter);
         }
@@ -206,7 +146,7 @@ namespace MongoDB.Whippet.Tests
         [InlineData(null, "{ E : { $ne : null } }")]
         public void Where_operator_not_equal_should_render_correctly(E? value, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.E != value);
+            var filter = new ExpressionFilterDefinition<C>(x => x.E != value);
 
             filter.Render(__args).Should().Be(expectedFilter);
         }

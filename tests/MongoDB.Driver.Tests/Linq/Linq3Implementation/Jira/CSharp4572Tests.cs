@@ -34,7 +34,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Builders_Filter_Eq_with_downcast_should_work()
         {
             var collection = Fixture.Collection;
-            var filter = Builders<IMyInterface>.Filter.Eq(x => ((MyClass)x).TestValue, 42);
+            var filter = Builders<IMyInterface>.Filter.Eq(new ExpressionFieldDefinition<IMyInterface, int>(x => ((MyClass)x).TestValue), 42);
 
             var find = collection.Find(filter);
 
@@ -49,7 +49,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Where_with_downcast_should_work()
         {
             var collection = Fixture.Collection;
-            var filter = Builders<IMyInterface>.Filter.Eq(x => ((MyClass)x).TestValue, 42);
+            var filter = Builders<IMyInterface>.Filter.Eq(new ExpressionFieldDefinition<IMyInterface, int>(x => ((MyClass)x).TestValue), 42);
 
             var queryable = collection.AsQueryable()
                 .Where(x => ((MyClass)x).TestValue == 42);

@@ -56,7 +56,7 @@ public class CSharp4820Tests : LinqIntegrationTest<CSharp4820Tests.ClassFixture>
         var rendered = (BsonDocument)update.Render(new (documentSerializer, serializerRegistry));
         rendered.Should().Be("{ $set : { ReadOnlyCollection : ['[abc]', '[def]'] } }");
 
-        var filter = Builders<C>.Filter.Eq(x => x.Id, 1);
+        var filter = Builders<C>.Filter.Eq("Id", 1);
         collection.UpdateOne(filter, update);
 
         var result = collection.Find(filter).Single();
@@ -75,7 +75,7 @@ public class CSharp4820Tests : LinqIntegrationTest<CSharp4820Tests.ClassFixture>
         var rendered = (BsonDocument)update.Render(new (documentSerializer, serializerRegistry));
         rendered.Should().Be("{ $set : { ReadOnlyCollection : ['[abc]', '[def]'] } }");
 
-        var filter = Builders<C>.Filter.Eq(x => x.Id, 1);
+        var filter = Builders<C>.Filter.Eq("Id", 1);
         collection.UpdateOne(filter, update);
 
         var result = collection.Find(filter).Single();
@@ -94,7 +94,7 @@ public class CSharp4820Tests : LinqIntegrationTest<CSharp4820Tests.ClassFixture>
         var rendered = (BsonDocument)update.Render(new (documentSerializer, serializerRegistry));
         rendered.Should().Be("{ $set : { ReadOnlyCollection : ['[abc]', '[def]'] } }");
 
-        var filter = Builders<C>.Filter.Eq(x => x.Id, 1);
+        var filter = Builders<C>.Filter.Eq("Id", 1);
         collection.UpdateOne(filter, update);
 
         var result = collection.Find(filter).Single();

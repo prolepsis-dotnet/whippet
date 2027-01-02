@@ -35,7 +35,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var builder = Builders<RawBsonDocument>.Filter;
-            var filter = builder.Eq(x => x["life"], 42);
+            var filter = builder.Eq(new ExpressionFieldDefinition<RawBsonDocument, BsonValue>(x => x["life"]), 42);
 
             var serializerRegistry = BsonSerializer.SerializerRegistry;
             var documentSerializer = serializerRegistry.GetSerializer<RawBsonDocument>();
