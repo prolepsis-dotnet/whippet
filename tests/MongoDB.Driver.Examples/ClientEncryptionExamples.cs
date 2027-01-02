@@ -64,7 +64,7 @@ namespace MongoDB.Whippet.Examples
 
             collection.InsertOne(new BsonDocument("encryptedField", "123456789"));
 
-            var result = collection.Find(FilterDefinition<BsonDocument>.Empty).First();
+            var result = collection.Find(new BsonDocument()).First();
             _output.WriteLine(result.ToJson());
         }
 
@@ -130,7 +130,7 @@ namespace MongoDB.Whippet.Examples
 
             collection.InsertOne(new BsonDocument("encryptedField", "123456789"));
 
-            var result = collection.Find(FilterDefinition<BsonDocument>.Empty).First();
+            var result = collection.Find(new BsonDocument()).First();
             _output.WriteLine(result.ToJson());
         }
     }

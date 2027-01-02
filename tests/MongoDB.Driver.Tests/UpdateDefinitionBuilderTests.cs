@@ -454,7 +454,6 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
             Assert(subject.PullFilter<Pet>("Pets", "{ Name: 'Fluffy'}"), "{$pull: {pets: {Name: 'Fluffy'}}}");
-            Assert(subject.PullFilter("Pets", Builders<Pet>.Filter.Eq("Name", "Fluffy")), "{$pull: {pets: {name: 'Fluffy'}}}");
         }
 
         [Fact]

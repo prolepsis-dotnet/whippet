@@ -55,7 +55,7 @@ namespace MongoDB.Whippet.Examples
             collection.InsertOne(document);
             // End Example 1
 
-            var result = collection.Find("{}").ToList();
+            var result = collection.Find(new BsonDocument()).ToList();
             RemoveIds(result);
             result.Should().Equal(ParseMultiple(
                 "{ item: \"canvas\", qty: 100, tags: [\"cotton\"], size: { h: 28, w: 35.5, uom: \"cm\" } }"));
@@ -67,11 +67,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { item: "canvas" } )
 
             // Start Example 2
-            var filter = Builders<BsonDocument>.Filter.Eq("item", "canvas");
+            var filter = new BsonDocument("item", "canvas");
             var result = collection.Find(filter).ToList();
             // End Example 2
 
-            Render(filter).Should().Be("{ item: \"canvas\" }");
+            filter.Should().Be("{ item: \"canvas\" }");
         }
 
         [Fact]
@@ -110,7 +110,7 @@ namespace MongoDB.Whippet.Examples
             collection.InsertMany(documents);
             // End Example 3
 
-            var result = collection.Find("{}").ToList();
+            var result = collection.Find(new BsonDocument()).ToList();
             RemoveIds(result);
             result.Should().Equal(ParseMultiple(
                "{ item: \"journal\", qty: 25, tags: [\"blank\", \"red\"], size: { h: 14, w: 21, uom: \"cm\" } }",
@@ -170,7 +170,7 @@ namespace MongoDB.Whippet.Examples
             collection.InsertMany(documents);
             // End Example 6
 
-            var result = collection.Find("{}").ToList();
+            var result = collection.Find(new BsonDocument()).ToList();
             RemoveIds(result);
             result.Should().Equal(ParseMultiple(
                "{ item: \"journal\", qty: 25, size: { h: 14, w: 21, uom: \"cm\" }, status: \"A\" }",
@@ -186,11 +186,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { } )
 
             // Start Example 7
-            var filter = Builders<BsonDocument>.Filter.Empty;
+            var filter = new BsonDocument();
             var result = collection.Find(filter).ToList();
             // End Example 7
 
-            Render(filter).Should().Be("{}");
+            filter.Should().Be("{}");
         }
 
         [Fact]
@@ -199,11 +199,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { status: "D" } )
 
             // Start Example 9
-            var filter = Builders<BsonDocument>.Filter.Eq("status", "D");
+            var filter = new BsonDocument("status", "D");
             var result = collection.Find(filter).ToList();
             // End Example 9
 
-            Render(filter).Should().Be("{ status : \"D\" }");
+            filter.Should().Be("{ status : \"D\" }");
         }
 
         [Fact]
@@ -212,11 +212,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { status: { $in: [ "A", "D" ] } } )
 
             // Start Example 10
-            var filter = Builders<BsonDocument>.Filter.In("status", new[] { "A", "D" });
+            var filter = new BsonDocument("status", new BsonDocument("$in", new BsonArray { "A", "D" }));
             var result = collection.Find(filter).ToList();
             // End Example 10
 
-            Render(filter).Should().Be("{ status: { $in: [ \"A\", \"D\" ] } }");
+            filter.Should().Be("{ status: { $in: [ \"A\", \"D\" ] } }");
         }
 
         [Fact]
@@ -225,12 +225,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { status: "A", qty: { $lt: 30 } } )
 
             // Start Example 11
-            var builder = Builders<BsonDocument>.Filter;
-            var filter = builder.And(builder.Eq("status", "A"), builder.Lt("qty", 30));
+            var filter = new BsonDocument { { "status", "A" }, { "qty", new BsonDocument("$lt", 30) } };
             var result = collection.Find(filter).ToList();
             // End Example 11
 
-            Render(filter).Should().Be("{ status: \"A\", qty: { $lt: 30 } }");
+            filter.Should().Be("{ status: \"A\", qty: { $lt: 30 } }");
         }
 
         [Fact]
@@ -239,12 +238,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { $or: [ { status: "A" }, { qty: { $lt: 30 } } ] } )
 
             // Start Example 12
-            var builder = Builders<BsonDocument>.Filter;
-            var filter = builder.Or(builder.Eq("status", "A"), builder.Lt("qty", 30));
+            var filter = new BsonDocument("$or", new BsonArray { new BsonDocument("status", "A"), new BsonDocument("qty", new BsonDocument("$lt", 30)) });
             var result = collection.Find(filter).ToList();
             // End Example 12
 
-            Render(filter).Should().Be("{ $or: [ { status: \"A\" }, { qty: { $lt: 30 } } ] }");
+            filter.Should().Be("{ $or: [ { status: \"A\" }, { qty: { $lt: 30 } } ] }");
         }
 
         [Fact]
@@ -253,14 +251,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { status: "A", $or: [ { qty: { $lt: 30 } }, { item: /^p/ } ] } )
 
             // Start Example 13
-            var builder = Builders<BsonDocument>.Filter;
-            var filter = builder.And(
-                builder.Eq("status", "A"),
-                builder.Or(builder.Lt("qty", 30), builder.Regex("item", new BsonRegularExpression("^p"))));
+            var filter = new BsonDocument { { "status", "A" }, { "$or", new BsonArray { new BsonDocument("qty", new BsonDocument("$lt", 30)), new BsonDocument("item", new BsonRegularExpression("^p")) } } };
             var result = collection.Find(filter).ToList();
             // End Example 13
 
-            Render(filter).Should().Be("{ status: \"A\", $or: [ { qty: { $lt: 30 } }, { item: /^p/ } ] }");
+            filter.Should().Be("{ status: \"A\", $or: [ { qty: { $lt: 30 } }, { item: /^p/ } ] }");
         }
 
         [Fact]
@@ -314,7 +309,7 @@ namespace MongoDB.Whippet.Examples
             collection.InsertMany(documents);
             // End Example 14
 
-            var result = collection.Find("{}").ToList();
+            var result = collection.Find(new BsonDocument()).ToList();
             RemoveIds(result);
             result.Should().Equal(ParseMultiple(
                 "{ item: \"journal\", qty: 25, size: { h: 14, w: 21, uom: \"cm\" }, status: \"A\" }",
@@ -330,11 +325,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { size: { h: 14, w: 21, uom: "cm" } } )
 
             // Start Example 15
-            var filter = Builders<BsonDocument>.Filter.Eq("size", new BsonDocument { { "h", 14 }, { "w", 21 }, { "uom", "cm" } });
+            var filter = new BsonDocument("size", new BsonDocument { { "h", 14 }, { "w", 21 }, { "uom", "cm" } });
             var result = collection.Find(filter).ToList();
             // End Example 15
 
-            Render(filter).Should().Be("{ size: { h: 14, w: 21, uom: \"cm\" } }");
+            filter.Should().Be("{ size: { h: 14, w: 21, uom: \"cm\" } }");
         }
 
         [Fact]
@@ -343,11 +338,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { size: { w: 21, h: 14, uom: "cm" } } )
 
             // Start Example 16
-            var filter = Builders<BsonDocument>.Filter.Eq("size", new BsonDocument { { "w", 21 }, { "h", 14 }, { "uom", "cm" } });
+            var filter = new BsonDocument("size", new BsonDocument { { "w", 21 }, { "h", 14 }, { "uom", "cm" } });
             var result = collection.Find(filter).ToList();
             // End Example 16
 
-            Render(filter).Should().Be("{ size: { w: 21, h: 14, uom: \"cm\" } }");
+            filter.Should().Be("{ size: { w: 21, h: 14, uom: \"cm\" } }");
         }
 
         [Fact]
@@ -356,11 +351,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { "size.uom": "in" } )
 
             // Start Example 17
-            var filter = Builders<BsonDocument>.Filter.Eq("size.uom", "in");
+            var filter = new BsonDocument("size.uom", "in");
             var result = collection.Find(filter).ToList();
             // End Example 17
 
-            Render(filter).Should().Be("{ \"size.uom\": \"in\" }");
+            filter.Should().Be("{ \"size.uom\": \"in\" }");
         }
 
         [Fact]
@@ -369,11 +364,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { "size.h": { $lt: 15 } } )
 
             // Start Example 18
-            var filter = Builders<BsonDocument>.Filter.Lt("size.h", 15);
+            var filter = new BsonDocument("size.h", new BsonDocument("$lt", 15));
             var result = collection.Find(filter).ToList();
             // End Example 18
 
-            Render(filter).Should().Be("{ \"size.h\": { $lt: 15 } }");
+            filter.Should().Be("{ \"size.h\": { $lt: 15 } }");
         }
 
         [Fact]
@@ -382,12 +377,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { "size.h": { $lt: 15 }, "size.uom": "in", status: "D" } )
 
             // Start Example 19
-            var builder = Builders<BsonDocument>.Filter;
-            var filter = builder.And(builder.Lt("size.h", 15), builder.Eq("size.uom", "in"), builder.Eq("status", "D"));
+            var filter = new BsonDocument { { "size.h", new BsonDocument("$lt", 15) }, { "size.uom", "in" }, { "status", "D" } };
             var result = collection.Find(filter).ToList();
             // End Example 19
 
-            Render(filter).Should().Be("{ \"size.h\": { $lt: 15 }, \"size.uom\": \"in\", status: \"D\" }");
+            filter.Should().Be("{ \"size.h\": { $lt: 15 }, \"size.uom\": \"in\", status: \"D\" }");
         }
 
         [Fact]
@@ -442,7 +436,7 @@ namespace MongoDB.Whippet.Examples
             collection.InsertMany(documents);
             // End Example 20
 
-            var result = collection.Find("{}").ToList();
+            var result = collection.Find(new BsonDocument()).ToList();
             RemoveIds(result);
             result.Should().Equal(ParseMultiple(
                 "{ item: \"journal\", qty: 25, tags: [\"blank\", \"red\"], dim_cm: [ 14, 21 ] }",
@@ -458,11 +452,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { tags: ["red", "blank"] } )
 
             // Start Example 21
-            var filter = Builders<BsonDocument>.Filter.Eq("tags", new[] { "red", "blank" });
+            var filter = new BsonDocument("tags", new BsonArray { "red", "blank" });
             var result = collection.Find(filter).ToList();
             // End Example 21
 
-            Render(filter).Should().Be("{ tags: [\"red\", \"blank\"] }");
+            filter.Should().Be("{ tags: [\"red\", \"blank\"] }");
         }
 
         [Fact]
@@ -471,11 +465,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { tags: { $all: ["red", "blank"] } } )
 
             // Start Example 22
-            var filter = Builders<BsonDocument>.Filter.All("tags", new[] { "red", "blank" });
+            var filter = new BsonDocument("tags", new BsonDocument("$all", new BsonArray { "red", "blank" }));
             var result = collection.Find(filter).ToList();
             // End Example 22
 
-            Render(filter).Should().Be("{ tags: { $all: [\"red\", \"blank\"] } }");
+            filter.Should().Be("{ tags: { $all: [\"red\", \"blank\"] } }");
         }
 
         [Fact]
@@ -484,11 +478,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { tags: "red" } )
 
             // Start Example 23
-            var filter = Builders<BsonDocument>.Filter.Eq("tags", "red");
+            var filter = new BsonDocument("tags", "red");
             var result = collection.Find(filter).ToList();
             // End Example 23
 
-            Render(filter).Should().Be("{ tags: \"red\" }");
+            filter.Should().Be("{ tags: \"red\" }");
         }
 
         [Fact]
@@ -497,11 +491,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { dim_cm: { $gt: 25 } } )
 
             // Start Example 24
-            var filter = Builders<BsonDocument>.Filter.Gt("dim_cm", 25);
+            var filter = new BsonDocument("dim_cm", new BsonDocument("$gt", 25));
             var result = collection.Find(filter).ToList();
             // End Example 24
 
-            Render(filter).Should().Be("{ dim_cm: { $gt: 25 } }");
+            filter.Should().Be("{ dim_cm: { $gt: 25 } }");
         }
 
         [Fact]
@@ -510,12 +504,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { dim_cm: { $gt: 15, $lt: 20 } } )
 
             // Start Example 25
-            var builder = Builders<BsonDocument>.Filter;
-            var filter = builder.And(builder.Gt("dim_cm", 15), builder.Lt("dim_cm", 20));
+            var filter = new BsonDocument("dim_cm", new BsonDocument { { "$gt", 15 }, { "$lt", 20 } });
             var result = collection.Find(filter).ToList();
             // End Example 25
 
-            Render(filter).Should().Be("{ dim_cm: { $gt: 15, $lt: 20 } }");
+            filter.Should().Be("{ dim_cm: { $gt: 15, $lt: 20 } }");
         }
 
         [Fact]
@@ -524,11 +517,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { dim_cm: { $elemMatch: { $gt: 22, $lt: 30 } } } )
 
             // Start Example 26
-            var filter = Builders<BsonDocument>.Filter.ElemMatch<BsonValue>("dim_cm", new BsonDocument { { "$gt", 22 }, { "$lt", 30 } });
+            var filter = new BsonDocument("dim_cm", new BsonDocument("$elemMatch", new BsonDocument { { "$gt", 22 }, { "$lt", 30 } }));
             var result = collection.Find(filter).ToList();
             // End Example 26
 
-            Render(filter).Should().Be("{ dim_cm: { $elemMatch: { $gt: 22, $lt: 30 } } }");
+            filter.Should().Be("{ dim_cm: { $elemMatch: { $gt: 22, $lt: 30 } } }");
         }
 
         [Fact]
@@ -537,11 +530,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { "dim_cm.1": { $gt: 25 } } )
 
             // Start Example 27
-            var filter = Builders<BsonDocument>.Filter.Gt("dim_cm.1", 25);
+            var filter = new BsonDocument("dim_cm.1", new BsonDocument("$gt", 25));
             var result = collection.Find(filter).ToList();
             // End Example 27
 
-            Render(filter).Should().Be("{ \"dim_cm.1\": { $gt: 25 } }");
+            filter.Should().Be("{ \"dim_cm.1\": { $gt: 25 } }");
         }
 
         [Fact]
@@ -550,11 +543,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { "tags": { $size: 3 } } )
 
             // Start Example 28
-            var filter = Builders<BsonDocument>.Filter.Size("tags", 3);
+            var filter = new BsonDocument("tags", new BsonDocument("$size", 3));
             var result = collection.Find(filter).ToList();
             // End Example 28
 
-            Render(filter).Should().Be("{ tags: { $size: 3 } }");
+            filter.Should().Be("{ tags: { $size: 3 } }");
         }
 
         [Fact]
@@ -618,7 +611,7 @@ namespace MongoDB.Whippet.Examples
             collection.InsertMany(documents);
             // End Example 29
 
-            var result = collection.Find("{}").ToList();
+            var result = collection.Find(new BsonDocument()).ToList();
             RemoveIds(result);
             result.Should().Equal(ParseMultiple(
                 "{ item: \"journal\", instock: [ { warehouse: \"A\", qty: 5 }, { warehouse: \"C\", qty: 15 } ] }",
@@ -634,11 +627,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { "instock": { warehouse: "A", qty: 5 } } )
 
             // Start Example 30
-            var filter = Builders<BsonDocument>.Filter.AnyEq("instock", new BsonDocument { { "warehouse", "A" }, { "qty", 5 } });
+            var filter = new BsonDocument("instock", new BsonDocument { { "warehouse", "A" }, { "qty", 5 } });
             var result = collection.Find(filter).ToList();
             // End Example 30
 
-            Render(filter).Should().Be("{ instock: { warehouse: \"A\", qty: 5 } }");
+            filter.Should().Be("{ instock: { warehouse: \"A\", qty: 5 } }");
         }
 
         [Fact]
@@ -647,11 +640,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { "instock": { qty: 5, warehouse: "A" } } )
 
             // Start Example 31
-            var filter = Builders<BsonDocument>.Filter.AnyEq("instock", new BsonDocument { { "qty", 5 }, { "warehouse", "A" } });
+            var filter = new BsonDocument("instock", new BsonDocument { { "qty", 5 }, { "warehouse", "A" } });
             var result = collection.Find(filter).ToList();
             // End Example 31
 
-            Render(filter).Should().Be("{ instock: { qty: 5, warehouse: \"A\" } }");
+            filter.Should().Be("{ instock: { qty: 5, warehouse: \"A\" } }");
         }
 
         [Fact]
@@ -660,11 +653,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { 'instock.0.qty': { $lte: 20 } } )
 
             // Start Example 32
-            var filter = Builders<BsonDocument>.Filter.Lte("instock.0.qty", 20);
+            var filter = new BsonDocument("instock.0.qty", new BsonDocument("$lte", 20));
             var result = collection.Find(filter).ToList();
             // End Example 32
 
-            Render(filter).Should().Be("{ \"instock.0.qty\": { $lte: 20 } }");
+            filter.Should().Be("{ \"instock.0.qty\": { $lte: 20 } }");
         }
 
         [Fact]
@@ -673,11 +666,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { 'instock.qty': { $lte: 20 } } )
 
             // Start Example 33
-            var filter = Builders<BsonDocument>.Filter.Lte("instock.qty", 20);
+            var filter = new BsonDocument("instock.qty", new BsonDocument("$lte", 20));
             var result = collection.Find(filter).ToList();
             // End Example 33
 
-            Render(filter).Should().Be("{ \"instock.qty\": { $lte: 20 } }");
+            filter.Should().Be("{ \"instock.qty\": { $lte: 20 } }");
         }
 
         [Fact]
@@ -686,11 +679,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { "instock": { $elemMatch: { qty: 5, warehouse: "A" } } } )
 
             // Start Example 34
-            var filter = Builders<BsonDocument>.Filter.ElemMatch<BsonValue>("instock", new BsonDocument { { "qty", 5 }, { "warehouse", "A" } });
+            var filter = new BsonDocument("instock", new BsonDocument("$elemMatch", new BsonDocument { { "qty", 5 }, { "warehouse", "A" } }));
             var result = collection.Find(filter).ToList();
             // End Example 34
 
-            Render(filter).Should().Be("{ instock: { $elemMatch: { qty: 5, warehouse: \"A\" } } }");
+            filter.Should().Be("{ instock: { $elemMatch: { qty: 5, warehouse: \"A\" } } }");
         }
 
         [Fact]
@@ -699,11 +692,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { "instock": { $elemMatch: { qty: { $gt: 10, $lte: 20 } } } } )
 
             // Start Example 35
-            var filter = Builders<BsonDocument>.Filter.ElemMatch<BsonValue>("instock", new BsonDocument { { "qty", new BsonDocument { { "$gt", 10 }, { "$lte", 20 } } } });
+            var filter = new BsonDocument("instock", new BsonDocument("$elemMatch", new BsonDocument { { "qty", new BsonDocument { { "$gt", 10 }, { "$lte", 20 } } } }));
             var result = collection.Find(filter).ToList();
             // End Example 35
 
-            Render(filter).Should().Be("{ instock: { $elemMatch: { qty: { $gt: 10, $lte: 20 } } } }");
+            filter.Should().Be("{ instock: { $elemMatch: { qty: { $gt: 10, $lte: 20 } } } }");
         }
 
         [Fact]
@@ -712,12 +705,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { "instock.qty": { $gt: 10, $lte: 20 } } )
 
             // Start Example 36
-            var builder = Builders<BsonDocument>.Filter;
-            var filter = builder.And(builder.Gt("instock.qty", 10), builder.Lte("instock.qty", 20));
+            var filter = new BsonDocument("instock.qty", new BsonDocument { { "$gt", 10 }, { "$lte", 20 } });
             var result = collection.Find(filter).ToList();
             // End Example 36
 
-            Render(filter).Should().Be("{ \"instock.qty\": { $gt: 10, $lte: 20 } }");
+            filter.Should().Be("{ \"instock.qty\": { $gt: 10, $lte: 20 } }");
         }
 
         [Fact]
@@ -726,12 +718,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { "instock.qty": 5, "instock.warehouse": "A" } )
 
             // Start Example 37
-            var builder = Builders<BsonDocument>.Filter;
-            var filter = builder.And(builder.Eq("instock.qty", 5), builder.Eq("instock.warehouse", "A"));
+            var filter = new BsonDocument { { "instock.qty", 5 }, { "instock.warehouse", "A" } };
             var result = collection.Find(filter).ToList();
             // End Example 37
 
-            Render(filter).Should().Be("{ \"instock.qty\": 5, \"instock.warehouse\": \"A\" }");
+            filter.Should().Be("{ \"instock.qty\": 5, \"instock.warehouse\": \"A\" }");
         }
 
         [Fact]
@@ -748,7 +739,7 @@ namespace MongoDB.Whippet.Examples
             collection.InsertMany(documents);
             // End Example 38
 
-            var result = collection.Find("{}").ToList();
+            var result = collection.Find(new BsonDocument()).ToList();
             result.Should().Equal(ParseMultiple(
                 "{ _id: 1, item: null }",
                 "{ _id: 2 }"));
@@ -760,11 +751,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { item: null } )
 
             // Start Example 39
-            var filter = Builders<BsonDocument>.Filter.Eq("item", BsonNull.Value);
+            var filter = new BsonDocument("item", BsonNull.Value);
             var result = collection.Find(filter).ToList();
             // End Example 39
 
-            Render(filter).Should().Be("{ item: null }");
+            filter.Should().Be("{ item: null }");
         }
 
         [Fact]
@@ -773,11 +764,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { item : { $type: 10 } } )
 
             // Start Example 40
-            var filter = Builders<BsonDocument>.Filter.Type("item", BsonType.Null);
+            var filter = new BsonDocument("item", new BsonDocument("$type", (int)BsonType.Null));
             var result = collection.Find(filter).ToList();
             // End Example 40
 
-            Render(filter).Should().Be("{ item : { $type: 10 } }");
+            filter.Should().Be("{ item : { $type: 10 } }");
         }
 
         [Fact]
@@ -786,11 +777,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { item : { $exists: false } } )
 
             // Start Example 41
-            var filter = Builders<BsonDocument>.Filter.Exists("item", false);
+            var filter = new BsonDocument("item", new BsonDocument("$exists", false));
             var result = collection.Find(filter).ToList();
             // End Example 41
 
-            Render(filter).Should().Be("{ item : { $exists: false } }");
+            filter.Should().Be("{ item : { $exists: false } }");
         }
 
         [Fact]
@@ -861,7 +852,7 @@ namespace MongoDB.Whippet.Examples
             collection.InsertMany(documents);
             // End Example 42
 
-            var result = collection.Find("{}").ToList();
+            var result = collection.Find(new BsonDocument()).ToList();
             RemoveIds(result);
             result.Should().Equal(ParseMultiple(
                 "{ item: \"journal\", status: \"A\", size: { h: 14, w: 21, uom: \"cm\" }, instock: [ { warehouse: \"A\", qty: 5 } ] }",
@@ -878,11 +869,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { status: "A" } )
 
             // Start Example 43
-            var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
+            var filter = new BsonDocument("status", "A");
             var result = collection.Find(filter).ToList();
             // End Example 43
 
-            Render(filter).Should().Be("{ status: \"A\" }");
+            filter.Should().Be("{ status: \"A\" }");
         }
 
         [Fact]
@@ -891,12 +882,12 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { status: "A" }, { item: 1, status: 1 } )
 
             // Start Example 44
-            var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
+            var filter = new BsonDocument("status", "A");
             var projection = new BsonDocument { { "item", 1 }, { "status", 1 } };
             var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 44
 
-            Render(filter).Should().Be("{ status: \"A\" }");
+            filter.Should().Be("{ status: \"A\" }");
             projection.Should().Be("{ item: 1, status: 1 }");
         }
 
@@ -906,12 +897,12 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { status: "A" }, { item: 1, status: 1, _id: 0 } )
 
             // Start Example 45
-            var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
+            var filter = new BsonDocument("status", "A");
             var projection = new BsonDocument { { "item", 1 }, { "status", 1 }, { "_id", 0 } };
             var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 45
 
-            Render(filter).Should().Be("{ status: \"A\" }");
+            filter.Should().Be("{ status: \"A\" }");
             projection.Should().Be("{ item: 1, status: 1, _id: 0 }");
         }
 
@@ -921,12 +912,12 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { status: "A" }, { status: 0, instock: 0 } )
 
             // Start Example 46
-            var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
+            var filter = new BsonDocument("status", "A");
             var projection = new BsonDocument { { "status", 0 }, { "instock", 0 } };
             var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 46
 
-            Render(filter).Should().Be("{ status: \"A\" }");
+            filter.Should().Be("{ status: \"A\" }");
             projection.Should().Be("{ status: 0, instock: 0 }");
         }
 
@@ -936,12 +927,12 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { status: "A" }, { item: 1, status: 1, "size.uom": 1 } )
 
             // Start Example 47
-            var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
+            var filter = new BsonDocument("status", "A");
             var projection = new BsonDocument { { "item", 1 }, { "status", 1 }, { "size.uom", 1 } };
             var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 47
 
-            Render(filter).Should().Be("{ status: \"A\" }");
+            filter.Should().Be("{ status: \"A\" }");
             projection.Should().Be("{ item: 1, status: 1, \"size.uom\": 1 }");
         }
 
@@ -951,12 +942,12 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { status: "A" }, { "size.uom": 0 } )
 
             // Start Example 48
-            var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
+            var filter = new BsonDocument("status", "A");
             var projection = new BsonDocument { { "size.uom", 0 } };
             var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 48
 
-            Render(filter).Should().Be("{ status: \"A\" }");
+            filter.Should().Be("{ status: \"A\" }");
             projection.Should().Be("{ \"size.uom\": 0 }");
         }
 
@@ -966,12 +957,12 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { status: "A" }, { item: 1, status: 1, "instock.qty": 1 } )
 
             // Start Example 49
-            var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
+            var filter = new BsonDocument("status", "A");
             var projection = new BsonDocument { { "item", 1 }, { "status", 1 }, { "instock.qty", 1 } };
             var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 49
 
-            Render(filter).Should().Be("{ status: \"A\" }");
+            filter.Should().Be("{ status: \"A\" }");
             projection.Should().Be("{ item: 1, status: 1, \"instock.qty\": 1 }");
         }
 
@@ -981,12 +972,12 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.find( { status: "A" }, { item: 1, status: 1, instock: { $slice: -1 } } )
 
             // Start Example 50
-            var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
+            var filter = new BsonDocument("status", "A");
             var projection = new BsonDocument { { "item", 1 }, { "status", 1 }, { "instock", new BsonDocument("$slice", -1) } };
             var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 50
 
-            Render(filter).Should().Be("{ status: \"A\" }");
+            filter.Should().Be("{ status: \"A\" }");
             projection.Should().Be("{ item: 1, status: 1, instock: { $slice: -1 } }");
         }
 
@@ -1079,7 +1070,7 @@ namespace MongoDB.Whippet.Examples
             collection.InsertMany(documents);
             // End Example 51
 
-            var result = collection.Find("{}").ToList();
+            var result = collection.Find(new BsonDocument()).ToList();
             RemoveIds(result);
             result.Should().Equal(ParseMultiple(
                 "{ item: \"canvas\", qty: 100, size: { h: 28, w: 35.5, uom: \"cm\" }, status: \"A\" }",
@@ -1100,12 +1091,12 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.updateOne( { item: "paper" }, { $set: { "size.uom": "cm", status: "P" }, $currentDate: { lastModified: true } } )
 
             // Start Example 52
-            var filter = Builders<BsonDocument>.Filter.Eq("item", "paper");
+            var filter = new BsonDocument("item", "paper");
             var update = Builders<BsonDocument>.Update.Set("size.uom", "cm").Set("status", "P").CurrentDate("lastModified");
             var result = collection.UpdateOne(filter, update);
             // End Example 52
 
-            Render(filter).Should().Be("{ item: \"paper\" }");
+            filter.Should().Be("{ item: \"paper\" }");
             Render(update).Should().Be("{ $set: { \"size.uom\": \"cm\", status: \"P\" }, $currentDate: { lastModified: true } }");
         }
 
@@ -1115,12 +1106,12 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.updateMany( { "qty": { $lt: 50 } }, { $set: { "size.uom": "in", status: "P" }, $currentDate: { lastModified: true } } )
 
             // Start Example 53
-            var filter = Builders<BsonDocument>.Filter.Lt("qty", 50);
+            var filter = new BsonDocument("qty", new BsonDocument("$lt", 50));
             var update = Builders<BsonDocument>.Update.Set("size.uom", "in").Set("status", "P").CurrentDate("lastModified");
             var result = collection.UpdateMany(filter, update);
             // End Example 53
 
-            Render(filter).Should().Be("{ qty: { $lt: 50 } }");
+            filter.Should().Be("{ qty: { $lt: 50 } }");
             Render(update).Should().Be("{ $set: { \"size.uom\": \"in\", status: \"P\" }, $currentDate: { lastModified: true } }");
         }
 
@@ -1130,7 +1121,7 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.replaceOne( { item: "paper" }, { item: "paper", instock: [ { warehouse: "A", qty: 60 }, { warehouse: "B", qty: 40 } ] } )
 
             // Start Example 54
-            var filter = Builders<BsonDocument>.Filter.Eq("item", "paper");
+            var filter = new BsonDocument("item", "paper");
             var replacement = new BsonDocument
             {
                 { "item", "paper" },
@@ -1143,7 +1134,7 @@ namespace MongoDB.Whippet.Examples
             var result = collection.ReplaceOne(filter, replacement);
             // End Example 54
 
-            Render(filter).Should().Be("{ item: \"paper\" }");
+            filter.Should().Be("{ item: \"paper\" }");
             replacement.Should().Be("{ item: \"paper\", instock: [ { warehouse: \"A\", qty: 60 }, { warehouse: \"B\", qty: 40 } ] }");
         }
 
@@ -1199,7 +1190,7 @@ namespace MongoDB.Whippet.Examples
             collection.InsertMany(documents);
             // End Example 55
 
-            var result = collection.Find("{}").ToList();
+            var result = collection.Find(new BsonDocument()).ToList();
             RemoveIds(result);
             result.Should().Equal(ParseMultiple(
                 "{ item: \"journal\", qty: 25, size: { h: 14, w: 21, uom: \"cm\" }, status: \"A\" }",
@@ -1215,11 +1206,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.deleteMany({})
 
             // Start Example 56
-            var filter = Builders<BsonDocument>.Filter.Empty;
+            var filter = new BsonDocument();
             var result = collection.DeleteMany(filter);
             // End Example 56
 
-            Render(filter).Should().Be("{}");
+            filter.Should().Be("{}");
         }
 
         [Fact]
@@ -1228,11 +1219,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.deleteMany({ status : "A" })
 
             // Start Example 57
-            var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
+            var filter = new BsonDocument("status", "A");
             var result = collection.DeleteMany(filter);
             // End Example 57
 
-            Render(filter).Should().Be("{ status : \"A\" }");
+            filter.Should().Be("{ status : \"A\" }");
         }
 
         [Fact]
@@ -1241,11 +1232,11 @@ namespace MongoDB.Whippet.Examples
             // db.inventory.deleteOne({ status : "D" })
 
             // Start Example 58
-            var filter = Builders<BsonDocument>.Filter.Eq("status", "D");
+            var filter = new BsonDocument("status", "D");
             var result = collection.DeleteOne(filter);
             // End Example 58
 
-            Render(filter).Should().Be("{ status : \"D\" }");
+            filter.Should().Be("{ status : \"D\" }");
         }
 
         [Fact]
@@ -1565,7 +1556,7 @@ namespace MongoDB.Whippet.Examples
             var keys = Builders<BsonDocument>.IndexKeys.Ascending("cuisine").Ascending("name");
             var indexOptions = new CreateIndexOptions<BsonDocument>
             {
-                PartialFilterExpression = Builders<BsonDocument>.Filter.Gt("rating", 5)
+                PartialFilterExpression = new BsonDocument("rating", new BsonDocument("$gt", 5))
             };
             var indexModel = new CreateIndexModel<BsonDocument>(keys, indexOptions);
             var result = collection.Indexes.CreateOne(indexModel);
@@ -1598,7 +1589,7 @@ namespace MongoDB.Whippet.Examples
                 .GetCollection<BsonDocument>("arrayUpdatesTest");
 
             collection.UpdateOne(
-                Builders<BsonDocument>.Filter.Eq("_id", 1),
+                new BsonDocument("_id", 1),
                 Builders<BsonDocument>.Update.Set("a.$[i].b", 2),
                 new UpdateOptions()
                 {
@@ -1609,7 +1600,7 @@ namespace MongoDB.Whippet.Examples
                 });
             // End Exploiting The Power Of Arrays Example
 
-            var result = arrayUpdatesTestCollection.Find("{}").FirstOrDefault();
+            var result = arrayUpdatesTestCollection.Find(new BsonDocument()).FirstOrDefault();
             result.Should().Be("{ \"_id\" : 1, \"a\" : [{ \"b\" : 2 }, { \"b\" : 1 }] }");
         }
 

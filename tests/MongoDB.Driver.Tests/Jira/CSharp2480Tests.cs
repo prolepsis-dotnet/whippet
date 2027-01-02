@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+using MongoDB.Bson;
 using Moq;
 using Xunit;
 
@@ -26,15 +27,15 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = new Mock<IMongoCollection<Person>>().Object;
 
             var replace = new Person { Name = "newName" };
-            collection.FindOneAndReplace("{ Name : 'Test' }", replace, new FindOneAndReplaceOptions<Person>());
-            collection.FindOneAndReplaceAsync("{ Name : 'Test' }", replace, new FindOneAndReplaceOptions<Person>());
+            collection.FindOneAndReplace(new BsonDocument("Name", "Test"), replace, new FindOneAndReplaceOptions<Person>());
+            collection.FindOneAndReplaceAsync(new BsonDocument("Name", "Test"), replace, new FindOneAndReplaceOptions<Person>());
 
             var updateDefinition = new ObjectUpdateDefinition<Person>(new Person());
-            collection.FindOneAndUpdate("{ Name : 'Test' }", updateDefinition, new FindOneAndUpdateOptions<Person>());
-            collection.FindOneAndUpdateAsync("{ Name : 'Test' }", updateDefinition, new FindOneAndUpdateOptions<Person>());
+            collection.FindOneAndUpdate(new BsonDocument("Name", "Test"), updateDefinition, new FindOneAndUpdateOptions<Person>());
+            collection.FindOneAndUpdateAsync(new BsonDocument("Name", "Test"), updateDefinition, new FindOneAndUpdateOptions<Person>());
 
-            collection.FindOneAndDelete("{ Name : 'Test' }", new FindOneAndDeleteOptions<Person>());
-            collection.FindOneAndDeleteAsync("{ Name : 'Test' }", new FindOneAndDeleteOptions<Person>());
+            collection.FindOneAndDelete(new BsonDocument("Name", "Test"), new FindOneAndDeleteOptions<Person>());
+            collection.FindOneAndDeleteAsync(new BsonDocument("Name", "Test"), new FindOneAndDeleteOptions<Person>());
         }
 
         private class Person

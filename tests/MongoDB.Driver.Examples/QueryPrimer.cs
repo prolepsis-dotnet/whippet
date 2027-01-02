@@ -60,8 +60,7 @@ namespace MongoDB.Whippet.Examples
             // @begin: logical-and
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var builder = Builders<BsonDocument>.Filter;
-            var filter = builder.Eq("cuisine", "Italian") & builder.Eq("address.zipcode", "10075");
+            var filter = new BsonDocument { { "cuisine", "Italian" }, { "address.zipcode", "10075" } };
             var result = await collection.Find(filter).ToListAsync();
             // @code: end
 
@@ -78,8 +77,7 @@ namespace MongoDB.Whippet.Examples
             // @begin: logical-or
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var builder = Builders<BsonDocument>.Filter;
-            var filter = builder.Eq("cuisine", "Italian") | builder.Eq("address.zipcode", "10075");
+            var filter = new BsonDocument("$or", new BsonArray { new BsonDocument("cuisine", "Italian"), new BsonDocument("address.zipcode", "10075") });
             var result = await collection.Find(filter).ToListAsync();
             // @code: end
 
@@ -96,7 +94,7 @@ namespace MongoDB.Whippet.Examples
             // @begin: query-top-level-field
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var filter = Builders<BsonDocument>.Filter.Eq("borough", "Manhattan");
+            var filter = new BsonDocument("borough", "Manhattan");
             var result = await collection.Find(filter).ToListAsync();
             // @code: end
 
@@ -113,7 +111,7 @@ namespace MongoDB.Whippet.Examples
             // @begin: query-embedded-document
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var filter = Builders<BsonDocument>.Filter.Eq("address.zipcode", "10075");
+            var filter = new BsonDocument("address.zipcode", "10075");
             var result = await collection.Find(filter).ToListAsync();
             // @code: end
 
@@ -130,7 +128,7 @@ namespace MongoDB.Whippet.Examples
             // @begin: query-field-in-array
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var filter = Builders<BsonDocument>.Filter.Eq("grades.grade", "B");
+            var filter = new BsonDocument("grades.grade", "B");
             var result = await collection.Find(filter).ToListAsync();
             // @code: end
 
@@ -147,7 +145,7 @@ namespace MongoDB.Whippet.Examples
             // @begin: greater-than
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var filter = Builders<BsonDocument>.Filter.Gt("grades.score", 30);
+            var filter = new BsonDocument("grades.score", new BsonDocument("$gt", 30));
             var result = await collection.Find(filter).ToListAsync();
             // @code: end
 
@@ -164,7 +162,7 @@ namespace MongoDB.Whippet.Examples
             // @begin: less-than
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var filter = Builders<BsonDocument>.Filter.Lt("grades.score", 10);
+            var filter = new BsonDocument("grades.score", new BsonDocument("$lt", 10));
             var result = await collection.Find(filter).ToListAsync();
             // @code: end
 

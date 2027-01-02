@@ -21,6 +21,7 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
+using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Clusters;
 using MongoDB.Whippet.Core.Misc;
 using MongoDB.Whippet.Core.Operations;
@@ -237,13 +238,13 @@ namespace MongoDB.Whippet
             }
         }
 
-        public override long CountDocuments(FilterDefinition<TDocument> filter, CountOptions options, CancellationToken cancellationToken = default)
+        public override long CountDocuments(BsonDocument filter, CountOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             return CountDocuments(session, filter, options, cancellationToken);
         }
 
-        public override long CountDocuments(IClientSessionHandle session, FilterDefinition<TDocument> filter, CountOptions options, CancellationToken cancellationToken = default)
+        public override long CountDocuments(IClientSessionHandle session, BsonDocument filter, CountOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
@@ -252,13 +253,13 @@ namespace MongoDB.Whippet
             return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override async Task<long> CountDocumentsAsync(FilterDefinition<TDocument> filter, CountOptions options, CancellationToken cancellationToken = default)
+        public override async Task<long> CountDocumentsAsync(BsonDocument filter, CountOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             return await CountDocumentsAsync(session, filter, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public override Task<long> CountDocumentsAsync(IClientSessionHandle session, FilterDefinition<TDocument> filter, CountOptions options, CancellationToken cancellationToken = default)
+        public override Task<long> CountDocumentsAsync(IClientSessionHandle session, BsonDocument filter, CountOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
@@ -267,13 +268,13 @@ namespace MongoDB.Whippet
             return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override IAsyncCursor<TField> Distinct<TField>(FieldDefinition<TDocument, TField> field, FilterDefinition<TDocument> filter, DistinctOptions options, CancellationToken cancellationToken = default)
+        public override IAsyncCursor<BsonValue> Distinct(string field, BsonDocument filter, DistinctOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             return Distinct(session, field, filter, options, cancellationToken);
         }
 
-        public override IAsyncCursor<TField> Distinct<TField>(IClientSessionHandle session, FieldDefinition<TDocument, TField> field, FilterDefinition<TDocument> filter, DistinctOptions options, CancellationToken cancellationToken = default)
+        public override IAsyncCursor<BsonValue> Distinct(IClientSessionHandle session, string field, BsonDocument filter, DistinctOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(field, nameof(field));
@@ -283,51 +284,19 @@ namespace MongoDB.Whippet
             return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override async Task<IAsyncCursor<TField>> DistinctAsync<TField>(FieldDefinition<TDocument, TField> field, FilterDefinition<TDocument> filter, DistinctOptions options, CancellationToken cancellationToken = default)
+        public override async Task<IAsyncCursor<BsonValue>> DistinctAsync(string field, BsonDocument filter, DistinctOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             return await DistinctAsync(session, field, filter, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public override Task<IAsyncCursor<TField>> DistinctAsync<TField>(IClientSessionHandle session, FieldDefinition<TDocument, TField> field, FilterDefinition<TDocument> filter, DistinctOptions options, CancellationToken cancellationToken = default)
+        public override Task<IAsyncCursor<BsonValue>> DistinctAsync(IClientSessionHandle session, string field, BsonDocument filter, DistinctOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(field, nameof(field));
             Ensure.IsNotNull(filter, nameof(filter));
 
             var operation = CreateDistinctOperation(field, filter, options);
-            return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
-        }
-
-        public override IAsyncCursor<TItem> DistinctMany<TItem>(FieldDefinition<TDocument, IEnumerable<TItem>> field, FilterDefinition<TDocument> filter, DistinctOptions options, CancellationToken cancellationToken = default)
-        {
-            using var session = _operationExecutor.StartImplicitSession();
-            return DistinctMany(session, field, filter, options, cancellationToken);
-        }
-
-        public override IAsyncCursor<TItem> DistinctMany<TItem>(IClientSessionHandle session, FieldDefinition<TDocument, IEnumerable<TItem>> field, FilterDefinition<TDocument> filter, DistinctOptions options, CancellationToken cancellationToken = default)
-        {
-            Ensure.IsNotNull(session, nameof(session));
-            Ensure.IsNotNull(field, nameof(field));
-            Ensure.IsNotNull(filter, nameof(filter));
-
-            var operation = CreateDistinctManyOperation(field, filter, options);
-            return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
-        }
-
-        public override async Task<IAsyncCursor<TItem>> DistinctManyAsync<TItem>(FieldDefinition<TDocument, IEnumerable<TItem>> field, FilterDefinition<TDocument> filter, DistinctOptions options, CancellationToken cancellationToken = default)
-        {
-            using var session = _operationExecutor.StartImplicitSession();
-            return await DistinctManyAsync(session, field, filter, options, cancellationToken).ConfigureAwait(false);
-        }
-
-        public override Task<IAsyncCursor<TItem>> DistinctManyAsync<TItem>(IClientSessionHandle session, FieldDefinition<TDocument, IEnumerable<TItem>> field, FilterDefinition<TDocument> filter, DistinctOptions options, CancellationToken cancellationToken = default)
-        {
-            Ensure.IsNotNull(session, nameof(session));
-            Ensure.IsNotNull(field, nameof(field));
-            Ensure.IsNotNull(filter, nameof(filter));
-
-            var operation = CreateDistinctManyOperation(field, filter, options);
             return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
 
@@ -345,13 +314,13 @@ namespace MongoDB.Whippet
             return await ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken).ConfigureAwait(false);
         }
 
-        public override IAsyncCursor<TResult> FindSync<TResult>(FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options, CancellationToken cancellationToken = default)
+        public override IAsyncCursor<TResult> FindSync<TResult>(BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             return FindSync(session, filter, resultSerializer, options, cancellationToken);
         }
 
-        public override IAsyncCursor<TResult> FindSync<TResult>(IClientSessionHandle session, FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options, CancellationToken cancellationToken = default)
+        public override IAsyncCursor<TResult> FindSync<TResult>(IClientSessionHandle session, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
@@ -361,13 +330,13 @@ namespace MongoDB.Whippet
             return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override async Task<IAsyncCursor<TResult>> FindAsync<TResult>(FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options, CancellationToken cancellationToken = default)
+        public override async Task<IAsyncCursor<TResult>> FindAsync<TResult>(BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             return await FindAsync(session, filter, resultSerializer, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public override Task<IAsyncCursor<TResult>> FindAsync<TResult>(IClientSessionHandle session, FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options, CancellationToken cancellationToken = default)
+        public override Task<IAsyncCursor<TResult>> FindAsync<TResult>(IClientSessionHandle session, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
@@ -377,13 +346,13 @@ namespace MongoDB.Whippet
             return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override TProjection FindOneAndDelete<TProjection>(FilterDefinition<TDocument> filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override TProjection FindOneAndDelete<TProjection>(BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             return FindOneAndDelete(session, filter, options, cancellationToken);
         }
 
-        public override TProjection FindOneAndDelete<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override TProjection FindOneAndDelete<TProjection>(IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
@@ -392,13 +361,13 @@ namespace MongoDB.Whippet
             return ExecuteWriteOperation(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override async Task<TProjection> FindOneAndDeleteAsync<TProjection>(FilterDefinition<TDocument> filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override async Task<TProjection> FindOneAndDeleteAsync<TProjection>(BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             return await FindOneAndDeleteAsync(session, filter, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public override Task<TProjection> FindOneAndDeleteAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override Task<TProjection> FindOneAndDeleteAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
@@ -407,13 +376,13 @@ namespace MongoDB.Whippet
             return ExecuteWriteOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override TProjection FindOneAndReplace<TProjection>(FilterDefinition<TDocument> filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override TProjection FindOneAndReplace<TProjection>(BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             return FindOneAndReplace(session, filter, replacement, options, cancellationToken);
         }
 
-        public override TProjection FindOneAndReplace<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override TProjection FindOneAndReplace<TProjection>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
@@ -423,13 +392,13 @@ namespace MongoDB.Whippet
             return ExecuteWriteOperation(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override async Task<TProjection> FindOneAndReplaceAsync<TProjection>(FilterDefinition<TDocument> filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override async Task<TProjection> FindOneAndReplaceAsync<TProjection>(BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             return await FindOneAndReplaceAsync(session, filter, replacement, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public override Task<TProjection> FindOneAndReplaceAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override Task<TProjection> FindOneAndReplaceAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
@@ -439,13 +408,13 @@ namespace MongoDB.Whippet
             return ExecuteWriteOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override TProjection FindOneAndUpdate<TProjection>(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override TProjection FindOneAndUpdate<TProjection>(BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             return FindOneAndUpdate(session, filter, update, options, cancellationToken);
         }
 
-        public override TProjection FindOneAndUpdate<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override TProjection FindOneAndUpdate<TProjection>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
@@ -461,13 +430,13 @@ namespace MongoDB.Whippet
             return ExecuteWriteOperation(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override async Task<TProjection> FindOneAndUpdateAsync<TProjection>(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override async Task<TProjection> FindOneAndUpdateAsync<TProjection>(BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
             return await FindOneAndUpdateAsync(session, filter, update, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public override Task<TProjection> FindOneAndUpdateAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override Task<TProjection> FindOneAndUpdateAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
@@ -783,18 +752,17 @@ namespace MongoDB.Whippet
         }
 
         private CountDocumentsOperation CreateCountDocumentsOperation(
-            FilterDefinition<TDocument> filter,
+            BsonDocument filter,
             CountOptions options)
         {
             options ??= new CountOptions();
-            var renderArgs = GetRenderArgs();
 
             return new CountDocumentsOperation(_collectionNamespace, _messageEncoderSettings)
             {
                 Collation = options.Collation,
                 Comment = options.Comment,
                 EnableOverloadRetargeting = _database.Client.Settings.EnableOverloadRetargeting,
-                Filter = filter.Render(renderArgs),
+                Filter = filter,
                 Hint = options.Hint,
                 Limit = options.Limit,
                 MaxAdaptiveRetries = _database.Client.Settings.MaxAdaptiveRetries,
@@ -805,53 +773,23 @@ namespace MongoDB.Whippet
             };
         }
 
-        private DistinctOperation<TField> CreateDistinctOperation<TField>(
-            FieldDefinition<TDocument, TField> field,
-            FilterDefinition<TDocument> filter,
+        private DistinctOperation<BsonValue> CreateDistinctOperation(
+            string field,
+            BsonDocument filter,
             DistinctOptions options)
         {
             options ??= new DistinctOptions();
-            var renderArgs = GetRenderArgs();
-            var renderedField = field.Render(renderArgs);
-            var valueSerializer = GetValueSerializerForDistinct(renderedField, _settings.SerializerRegistry);
 
-            return new DistinctOperation<TField>(
+            return new DistinctOperation<BsonValue>(
                 _collectionNamespace,
-                valueSerializer,
-                renderedField.FieldName,
+                BsonValueSerializer.Instance,
+                field,
                 _messageEncoderSettings)
             {
                 Collation = options.Collation,
                 Comment = options.Comment,
                 EnableOverloadRetargeting = _database.Client.Settings.EnableOverloadRetargeting,
-                Filter = filter.Render(renderArgs),
-                MaxAdaptiveRetries = _database.Client.Settings.MaxAdaptiveRetries,
-                MaxTime = options.MaxTime,
-                ReadConcern = _settings.ReadConcern,
-                RetryRequested = _database.Client.Settings.RetryReads
-            };
-        }
-
-        private DistinctOperation<TItem> CreateDistinctManyOperation<TItem>(
-            FieldDefinition<TDocument, IEnumerable<TItem>> field,
-            FilterDefinition<TDocument> filter,
-            DistinctOptions options)
-        {
-            options ??= new DistinctOptions();
-            var renderArgs = GetRenderArgs();
-            var renderedField = field.Render(renderArgs);
-            var itemSerializer = GetItemSerializerForDistinctMany(renderedField, _settings.SerializerRegistry);
-
-            return new DistinctOperation<TItem>(
-                _collectionNamespace,
-                itemSerializer,
-                renderedField.FieldName,
-                _messageEncoderSettings)
-            {
-                Collation = options.Collation,
-                Comment = options.Comment,
-                EnableOverloadRetargeting = _database.Client.Settings.EnableOverloadRetargeting,
-                Filter = filter.Render(renderArgs),
+                Filter = filter,
                 MaxAdaptiveRetries = _database.Client.Settings.MaxAdaptiveRetries,
                 MaxTime = options.MaxTime,
                 ReadConcern = _settings.ReadConcern,
@@ -872,7 +810,7 @@ namespace MongoDB.Whippet
         }
 
         private FindOneAndDeleteOperation<TProjection> CreateFindOneAndDeleteOperation<TProjection>(
-            FilterDefinition<TDocument> filter,
+            BsonDocument filter,
             FindOneAndDeleteOptions<TDocument, TProjection> options)
         {
             options ??= new FindOneAndDeleteOptions<TDocument, TProjection>();
@@ -882,7 +820,7 @@ namespace MongoDB.Whippet
 
             return new FindOneAndDeleteOperation<TProjection>(
                 _collectionNamespace,
-                filter.Render(renderArgs),
+                filter,
                 new FindAndModifyValueDeserializer<TProjection>(renderedProjection.ProjectionSerializer),
                 _messageEncoderSettings)
             {
@@ -901,7 +839,7 @@ namespace MongoDB.Whippet
         }
 
         private FindOneAndReplaceOperation<TProjection> CreateFindOneAndReplaceOperation<TProjection>(
-            FilterDefinition<TDocument> filter,
+            BsonDocument filter,
             object replacement,
             FindOneAndReplaceOptions<TDocument, TProjection> options)
         {
@@ -914,7 +852,7 @@ namespace MongoDB.Whippet
 
             return new FindOneAndReplaceOperation<TProjection>(
                 _collectionNamespace,
-                filter.Render(renderArgs),
+                filter,
                 new BsonDocumentWrapper(replacement, _documentSerializer),
                 new FindAndModifyValueDeserializer<TProjection>(renderedProjection.ProjectionSerializer),
                 _messageEncoderSettings)
@@ -937,7 +875,7 @@ namespace MongoDB.Whippet
         }
 
         private FindOneAndUpdateOperation<TProjection> CreateFindOneAndUpdateOperation<TProjection>(
-            FilterDefinition<TDocument> filter,
+            BsonDocument filter,
             UpdateDefinition<TDocument> update,
             FindOneAndUpdateOptions<TDocument, TProjection> options)
         {
@@ -947,7 +885,7 @@ namespace MongoDB.Whippet
 
             return new FindOneAndUpdateOperation<TProjection>(
                 _collectionNamespace,
-                filter.Render(renderArgs),
+                filter,
                 update.Render(renderArgs),
                 new FindAndModifyValueDeserializer<TProjection>(renderedProjection.ProjectionSerializer),
                 _messageEncoderSettings)
@@ -971,7 +909,7 @@ namespace MongoDB.Whippet
         }
 
         private FindOperation<TResult> CreateFindOperation<TResult>(
-            FilterDefinition<TDocument> filter,
+            BsonDocument filter,
             IBsonSerializer<TResult> resultSerializer,
             FindOptions options)
         {
@@ -989,7 +927,7 @@ namespace MongoDB.Whippet
                 Comment = options.Comment,
                 CursorType = options.CursorType,
                 EnableOverloadRetargeting = _database.Client.Settings.EnableOverloadRetargeting,
-                Filter = filter.Render(GetRenderArgs()),
+                Filter = filter,
                 Hint = options.Hint,
                 Let = options.Let,
                 Limit = options.Limit,
@@ -1091,52 +1029,6 @@ namespace MongoDB.Whippet
             }
 
             return messageEncoderSettings;
-        }
-
-        private IBsonSerializer<TField> GetValueSerializerForDistinct<TField>(RenderedFieldDefinition<TField> renderedField, IBsonSerializerRegistry serializerRegistry)
-        {
-            if (renderedField.UnderlyingSerializer != null)
-            {
-                if (renderedField.UnderlyingSerializer.ValueType == typeof(TField))
-                {
-                    return (IBsonSerializer<TField>)renderedField.UnderlyingSerializer;
-                }
-
-                var arraySerializer = renderedField.UnderlyingSerializer as IBsonArraySerializer;
-                if (arraySerializer != null)
-                {
-                    BsonSerializationInfo itemSerializationInfo;
-                    if (arraySerializer.TryGetItemSerializationInfo(out itemSerializationInfo))
-                    {
-                        if (itemSerializationInfo.Serializer.ValueType == typeof(TField))
-                        {
-                            return (IBsonSerializer<TField>)itemSerializationInfo.Serializer;
-                        }
-                    }
-                }
-            }
-
-            return serializerRegistry.GetSerializer<TField>();
-        }
-
-        private IBsonSerializer<TItem> GetItemSerializerForDistinctMany<TItem>(RenderedFieldDefinition<IEnumerable<TItem>> renderedField, IBsonSerializerRegistry serializerRegistry)
-        {
-            if (renderedField.UnderlyingSerializer != null)
-            {
-                if (renderedField.UnderlyingSerializer is IBsonArraySerializer arraySerializer)
-                {
-                    BsonSerializationInfo itemSerializationInfo;
-                    if (arraySerializer.TryGetItemSerializationInfo(out itemSerializationInfo))
-                    {
-                        if (itemSerializationInfo.Serializer.ValueType == typeof(TItem))
-                        {
-                            return (IBsonSerializer<TItem>)itemSerializationInfo.Serializer;
-                        }
-                    }
-                }
-            }
-
-            return serializerRegistry.GetSerializer<TItem>();
         }
 
         private RenderArgs<TDocument> GetRenderArgs()

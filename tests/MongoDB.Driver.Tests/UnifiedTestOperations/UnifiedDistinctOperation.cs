@@ -47,8 +47,8 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             try
             {
                 using var cursor = _session == null
-                    ? _collection.Distinct<BsonValue>(_fieldName, _filter, _options, cancellationToken)
-                    : _collection.Distinct<BsonValue>(_session, _fieldName, _filter, _options, cancellationToken);
+                    ? _collection.Distinct(_fieldName, _filter, _options, cancellationToken)
+                    : _collection.Distinct(_session, _fieldName, _filter, _options, cancellationToken);
 
                 var result = cursor.ToList(cancellationToken);
 
@@ -65,8 +65,8 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             try
             {
                 using var cursor = _session == null
-                    ? await _collection.DistinctAsync<BsonValue>(_fieldName, _filter, _options, cancellationToken)
-                    : await _collection.DistinctAsync<BsonValue>(_session, _fieldName, _filter, _options, cancellationToken);
+                    ? await _collection.DistinctAsync(_fieldName, _filter, _options, cancellationToken)
+                    : await _collection.DistinctAsync(_session, _fieldName, _filter, _options, cancellationToken);
 
                 var result = await cursor.ToListAsync(cancellationToken);
 

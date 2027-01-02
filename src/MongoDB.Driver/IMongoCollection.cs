@@ -223,7 +223,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The number of documents in the collection.
         /// </returns>
-        long CountDocuments(FilterDefinition<TDocument> filter, CountOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        long CountDocuments(BsonDocument filter, CountOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Counts the number of documents in the collection.
@@ -251,7 +251,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The number of documents in the collection.
         /// </returns>
-        long CountDocuments(IClientSessionHandle session, FilterDefinition<TDocument> filter, CountOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        long CountDocuments(IClientSessionHandle session, BsonDocument filter, CountOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Counts the number of documents in the collection.
@@ -278,7 +278,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The number of documents in the collection.
         /// </returns>
-        Task<long> CountDocumentsAsync(FilterDefinition<TDocument> filter, CountOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<long> CountDocumentsAsync(BsonDocument filter, CountOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Counts the number of documents in the collection.
@@ -306,7 +306,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The number of documents in the collection.
         /// </returns>
-        Task<long> CountDocumentsAsync(IClientSessionHandle session, FilterDefinition<TDocument> filter, CountOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<long> CountDocumentsAsync(IClientSessionHandle session, BsonDocument filter, CountOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Deletes multiple documents.
@@ -316,40 +316,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the delete operation.
         /// </returns>
-        DeleteResult DeleteMany(FilterDefinition<TDocument> filter, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Deletes multiple documents.
-        /// </summary>
-        /// <param name="filter">The filter.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// The result of the delete operation.
-        /// </returns>
-        DeleteResult DeleteMany(FilterDefinition<TDocument> filter, DeleteOptions options, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Deletes multiple documents.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="filter">The filter.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// The result of the delete operation.
-        /// </returns>
-        DeleteResult DeleteMany(IClientSessionHandle session, FilterDefinition<TDocument> filter, DeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Deletes multiple documents.
-        /// </summary>
-        /// <param name="filter">The filter.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// The result of the delete operation.
-        /// </returns>
-        Task<DeleteResult> DeleteManyAsync(FilterDefinition<TDocument> filter, CancellationToken cancellationToken = default(CancellationToken));
+        DeleteResult DeleteMany(BsonDocument filter, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Deletes multiple documents.
@@ -360,7 +327,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the delete operation.
         /// </returns>
-        Task<DeleteResult> DeleteManyAsync(FilterDefinition<TDocument> filter, DeleteOptions options, CancellationToken cancellationToken = default(CancellationToken));
+        DeleteResult DeleteMany(BsonDocument filter, DeleteOptions options, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Deletes multiple documents.
@@ -372,7 +339,40 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the delete operation.
         /// </returns>
-        Task<DeleteResult> DeleteManyAsync(IClientSessionHandle session, FilterDefinition<TDocument> filter, DeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        DeleteResult DeleteMany(IClientSessionHandle session, BsonDocument filter, DeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        /// Deletes multiple documents.
+        /// </summary>
+        /// <param name="filter">The filter.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// The result of the delete operation.
+        /// </returns>
+        Task<DeleteResult> DeleteManyAsync(BsonDocument filter, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        /// Deletes multiple documents.
+        /// </summary>
+        /// <param name="filter">The filter.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// The result of the delete operation.
+        /// </returns>
+        Task<DeleteResult> DeleteManyAsync(BsonDocument filter, DeleteOptions options, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        /// Deletes multiple documents.
+        /// </summary>
+        /// <param name="session">The session.</param>
+        /// <param name="filter">The filter.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// The result of the delete operation.
+        /// </returns>
+        Task<DeleteResult> DeleteManyAsync(IClientSessionHandle session, BsonDocument filter, DeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Deletes a single document.
@@ -382,7 +382,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the delete operation.
         /// </returns>
-        DeleteResult DeleteOne(FilterDefinition<TDocument> filter, CancellationToken cancellationToken = default(CancellationToken));
+        DeleteResult DeleteOne(BsonDocument filter, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Deletes a single document.
@@ -393,7 +393,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the delete operation.
         /// </returns>
-        DeleteResult DeleteOne(FilterDefinition<TDocument> filter, DeleteOptions options, CancellationToken cancellationToken = default(CancellationToken));
+        DeleteResult DeleteOne(BsonDocument filter, DeleteOptions options, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Deletes a single document.
@@ -405,7 +405,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the delete operation.
         /// </returns>
-        DeleteResult DeleteOne(IClientSessionHandle session, FilterDefinition<TDocument> filter, DeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        DeleteResult DeleteOne(IClientSessionHandle session, BsonDocument filter, DeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Deletes a single document.
@@ -415,7 +415,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the delete operation.
         /// </returns>
-        Task<DeleteResult> DeleteOneAsync(FilterDefinition<TDocument> filter, CancellationToken cancellationToken = default(CancellationToken));
+        Task<DeleteResult> DeleteOneAsync(BsonDocument filter, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Deletes a single document.
@@ -426,7 +426,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the delete operation.
         /// </returns>
-        Task<DeleteResult> DeleteOneAsync(FilterDefinition<TDocument> filter, DeleteOptions options, CancellationToken cancellationToken = default(CancellationToken));
+        Task<DeleteResult> DeleteOneAsync(BsonDocument filter, DeleteOptions options, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Deletes a single document.
@@ -438,103 +438,53 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the delete operation.
         /// </returns>
-        Task<DeleteResult> DeleteOneAsync(IClientSessionHandle session, FilterDefinition<TDocument> filter, DeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<DeleteResult> DeleteOneAsync(IClientSessionHandle session, BsonDocument filter, DeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
-        /// Gets the distinct values for a specified field.
+        /// Gets the distinct values for a specified field. If the field is an array, these are the values of its items.
         /// </summary>
-        /// <typeparam name="TField">The type of the result.</typeparam>
-        /// <param name="field">The field.</param>
+        /// <param name="field">The name of the field, as it is stored.</param>
         /// <param name="filter">The filter.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A cursor.</returns>
-        IAsyncCursor<TField> Distinct<TField>(FieldDefinition<TDocument, TField> field, FilterDefinition<TDocument> filter, DistinctOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        IAsyncCursor<BsonValue> Distinct(string field, BsonDocument filter, DistinctOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
-        /// Gets the distinct values for a specified field.
+        /// Gets the distinct values for a specified field. If the field is an array, these are the values of its items.
         /// </summary>
-        /// <typeparam name="TField">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
-        /// <param name="field">The field.</param>
+        /// <param name="field">The name of the field, as it is stored.</param>
         /// <param name="filter">The filter.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// A cursor.
         /// </returns>
-        IAsyncCursor<TField> Distinct<TField>(IClientSessionHandle session, FieldDefinition<TDocument, TField> field, FilterDefinition<TDocument> filter, DistinctOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        IAsyncCursor<BsonValue> Distinct(IClientSessionHandle session, string field, BsonDocument filter, DistinctOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
-        /// Gets the distinct values for a specified field.
+        /// Gets the distinct values for a specified field. If the field is an array, these are the values of its items.
         /// </summary>
-        /// <typeparam name="TField">The type of the result.</typeparam>
-        /// <param name="field">The field.</param>
+        /// <param name="field">The name of the field, as it is stored.</param>
         /// <param name="filter">The filter.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A Task whose result is a cursor.</returns>
-        Task<IAsyncCursor<TField>> DistinctAsync<TField>(FieldDefinition<TDocument, TField> field, FilterDefinition<TDocument> filter, DistinctOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<IAsyncCursor<BsonValue>> DistinctAsync(string field, BsonDocument filter, DistinctOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
-        /// Gets the distinct values for a specified field.
+        /// Gets the distinct values for a specified field. If the field is an array, these are the values of its items.
         /// </summary>
-        /// <typeparam name="TField">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
-        /// <param name="field">The field.</param>
+        /// <param name="field">The name of the field, as it is stored.</param>
         /// <param name="filter">The filter.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// A Task whose result is a cursor.
         /// </returns>
-        Task<IAsyncCursor<TField>> DistinctAsync<TField>(IClientSessionHandle session, FieldDefinition<TDocument, TField> field, FilterDefinition<TDocument> filter, DistinctOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Gets the distinct values for a specified array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the array items.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="filter">The filter.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A cursor.</returns>
-        IAsyncCursor<TItem> DistinctMany<TItem>(FieldDefinition<TDocument, IEnumerable<TItem>> field, FilterDefinition<TDocument> filter, DistinctOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Gets the distinct values for a specified array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the array items.</typeparam>
-        /// <param name="session">The session.</param>
-        /// <param name="field">The field.</param>
-        /// <param name="filter">The filter.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A cursor.</returns>
-        IAsyncCursor<TItem> DistinctMany<TItem>(IClientSessionHandle session, FieldDefinition<TDocument, IEnumerable<TItem>> field, FilterDefinition<TDocument> filter, DistinctOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Gets the distinct values for a specified array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the array items.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="filter">The filter.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A cursor.</returns>
-        Task<IAsyncCursor<TItem>> DistinctManyAsync<TItem>(FieldDefinition<TDocument, IEnumerable<TItem>> field, FilterDefinition<TDocument> filter, DistinctOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Gets the distinct values for a specified array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the array items.</typeparam>
-        /// <param name="session">The session.</param>
-        /// <param name="field">The field.</param>
-        /// <param name="filter">The filter.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A cursor.</returns>
-        Task<IAsyncCursor<TItem>> DistinctManyAsync<TItem>(IClientSessionHandle session, FieldDefinition<TDocument, IEnumerable<TItem>> field, FilterDefinition<TDocument> filter, DistinctOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<IAsyncCursor<BsonValue>> DistinctAsync(IClientSessionHandle session, string field, BsonDocument filter, DistinctOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Returns an estimate of the number of documents in the collection.
@@ -571,7 +521,7 @@ namespace MongoDB.Whippet
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A cursor.</returns>
-        IAsyncCursor<TResult> FindSync<TResult>(FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        IAsyncCursor<TResult> FindSync<TResult>(BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds the documents matching the filter.
@@ -585,7 +535,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// A cursor.
         /// </returns>
-        IAsyncCursor<TResult> FindSync<TResult>(IClientSessionHandle session, FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        IAsyncCursor<TResult> FindSync<TResult>(IClientSessionHandle session, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds the documents matching the filter.
@@ -596,7 +546,7 @@ namespace MongoDB.Whippet
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A Task whose result is a cursor.</returns>
-        Task<IAsyncCursor<TResult>> FindAsync<TResult>(FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<IAsyncCursor<TResult>> FindAsync<TResult>(BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds the documents matching the filter.
@@ -610,7 +560,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// A Task whose result is a cursor.
         /// </returns>
-        Task<IAsyncCursor<TResult>> FindAsync<TResult>(IClientSessionHandle session, FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<IAsyncCursor<TResult>> FindAsync<TResult>(IClientSessionHandle session, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and deletes it atomically.
@@ -622,32 +572,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        TProjection FindOneAndDelete<TProjection>(FilterDefinition<TDocument> filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Finds a single document and deletes it atomically.
-        /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-        /// <param name="session">The session.</param>
-        /// <param name="filter">The filter.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// The returned document.
-        /// </returns>
-        TProjection FindOneAndDelete<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Finds a single document and deletes it atomically.
-        /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-        /// <param name="filter">The filter.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// The returned document.
-        /// </returns>
-        Task<TProjection> FindOneAndDeleteAsync<TProjection>(FilterDefinition<TDocument> filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        TProjection FindOneAndDelete<TProjection>(BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and deletes it atomically.
@@ -660,34 +585,32 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        Task<TProjection> FindOneAndDeleteAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        TProjection FindOneAndDelete<TProjection>(IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
-        /// Finds a single document and replaces it atomically.
+        /// Finds a single document and deletes it atomically.
         /// </summary>
         /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
         /// <param name="filter">The filter.</param>
-        /// <param name="replacement">The replacement.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        TProjection FindOneAndReplace<TProjection>(FilterDefinition<TDocument> filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<TProjection> FindOneAndDeleteAsync<TProjection>(BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
-        /// Finds a single document and replaces it atomically.
+        /// Finds a single document and deletes it atomically.
         /// </summary>
         /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="filter">The filter.</param>
-        /// <param name="replacement">The replacement.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        TProjection FindOneAndReplace<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<TProjection> FindOneAndDeleteAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and replaces it atomically.
@@ -700,7 +623,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        Task<TProjection> FindOneAndReplaceAsync<TProjection>(FilterDefinition<TDocument> filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        TProjection FindOneAndReplace<TProjection>(BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and replaces it atomically.
@@ -714,7 +637,34 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        Task<TProjection> FindOneAndReplaceAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        TProjection FindOneAndReplace<TProjection>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        /// Finds a single document and replaces it atomically.
+        /// </summary>
+        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <param name="filter">The filter.</param>
+        /// <param name="replacement">The replacement.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// The returned document.
+        /// </returns>
+        Task<TProjection> FindOneAndReplaceAsync<TProjection>(BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        /// Finds a single document and replaces it atomically.
+        /// </summary>
+        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <param name="session">The session.</param>
+        /// <param name="filter">The filter.</param>
+        /// <param name="replacement">The replacement.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// The returned document.
+        /// </returns>
+        Task<TProjection> FindOneAndReplaceAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and updates it atomically.
@@ -727,7 +677,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        TProjection FindOneAndUpdate<TProjection>(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        TProjection FindOneAndUpdate<TProjection>(BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and updates it atomically.
@@ -741,7 +691,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        TProjection FindOneAndUpdate<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        TProjection FindOneAndUpdate<TProjection>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and updates it atomically.
@@ -754,7 +704,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        Task<TProjection> FindOneAndUpdateAsync<TProjection>(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<TProjection> FindOneAndUpdateAsync<TProjection>(BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and updates it atomically.
@@ -768,7 +718,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        Task<TProjection> FindOneAndUpdateAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<TProjection> FindOneAndUpdateAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Inserts a single document.
@@ -871,7 +821,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the replacement.
         /// </returns>
-        ReplaceOneResult ReplaceOne(FilterDefinition<TDocument> filter, TDocument replacement, ReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        ReplaceOneResult ReplaceOne(BsonDocument filter, TDocument replacement, ReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Replaces a single document.
@@ -884,7 +834,7 @@ namespace MongoDB.Whippet
         /// The result of the replacement.
         /// </returns>
         [Obsolete("Use the overload that takes a ReplaceOptions instead of an UpdateOptions.")]
-        ReplaceOneResult ReplaceOne(FilterDefinition<TDocument> filter, TDocument replacement, UpdateOptions options, CancellationToken cancellationToken = default(CancellationToken));
+        ReplaceOneResult ReplaceOne(BsonDocument filter, TDocument replacement, UpdateOptions options, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Replaces a single document.
@@ -897,59 +847,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the replacement.
         /// </returns>
-        ReplaceOneResult ReplaceOne(IClientSessionHandle session, FilterDefinition<TDocument> filter, TDocument replacement, ReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Replaces a single document.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="filter">The filter.</param>
-        /// <param name="replacement">The replacement.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// The result of the replacement.
-        /// </returns>
-        [Obsolete("Use the overload that takes a ReplaceOptions instead of an UpdateOptions.")]
-        ReplaceOneResult ReplaceOne(IClientSessionHandle session, FilterDefinition<TDocument> filter, TDocument replacement, UpdateOptions options, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Replaces a single document.
-        /// </summary>
-        /// <param name="filter">The filter.</param>
-        /// <param name="replacement">The replacement.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// The result of the replacement.
-        /// </returns>
-        Task<ReplaceOneResult> ReplaceOneAsync(FilterDefinition<TDocument> filter, TDocument replacement, ReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Replaces a single document.
-        /// </summary>
-        /// <param name="filter">The filter.</param>
-        /// <param name="replacement">The replacement.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// The result of the replacement.
-        /// </returns>
-        [Obsolete("Use the overload that takes a ReplaceOptions instead of an UpdateOptions.")]
-        Task<ReplaceOneResult> ReplaceOneAsync(FilterDefinition<TDocument> filter, TDocument replacement, UpdateOptions options, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Replaces a single document.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="filter">The filter.</param>
-        /// <param name="replacement">The replacement.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// The result of the replacement.
-        /// </returns>
-        Task<ReplaceOneResult> ReplaceOneAsync(IClientSessionHandle session, FilterDefinition<TDocument> filter, TDocument replacement, ReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        ReplaceOneResult ReplaceOne(IClientSessionHandle session, BsonDocument filter, TDocument replacement, ReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Replaces a single document.
@@ -963,7 +861,59 @@ namespace MongoDB.Whippet
         /// The result of the replacement.
         /// </returns>
         [Obsolete("Use the overload that takes a ReplaceOptions instead of an UpdateOptions.")]
-        Task<ReplaceOneResult> ReplaceOneAsync(IClientSessionHandle session, FilterDefinition<TDocument> filter, TDocument replacement, UpdateOptions options, CancellationToken cancellationToken = default(CancellationToken));
+        ReplaceOneResult ReplaceOne(IClientSessionHandle session, BsonDocument filter, TDocument replacement, UpdateOptions options, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        /// Replaces a single document.
+        /// </summary>
+        /// <param name="filter">The filter.</param>
+        /// <param name="replacement">The replacement.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// The result of the replacement.
+        /// </returns>
+        Task<ReplaceOneResult> ReplaceOneAsync(BsonDocument filter, TDocument replacement, ReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        /// Replaces a single document.
+        /// </summary>
+        /// <param name="filter">The filter.</param>
+        /// <param name="replacement">The replacement.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// The result of the replacement.
+        /// </returns>
+        [Obsolete("Use the overload that takes a ReplaceOptions instead of an UpdateOptions.")]
+        Task<ReplaceOneResult> ReplaceOneAsync(BsonDocument filter, TDocument replacement, UpdateOptions options, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        /// Replaces a single document.
+        /// </summary>
+        /// <param name="session">The session.</param>
+        /// <param name="filter">The filter.</param>
+        /// <param name="replacement">The replacement.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// The result of the replacement.
+        /// </returns>
+        Task<ReplaceOneResult> ReplaceOneAsync(IClientSessionHandle session, BsonDocument filter, TDocument replacement, ReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        /// Replaces a single document.
+        /// </summary>
+        /// <param name="session">The session.</param>
+        /// <param name="filter">The filter.</param>
+        /// <param name="replacement">The replacement.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// The result of the replacement.
+        /// </returns>
+        [Obsolete("Use the overload that takes a ReplaceOptions instead of an UpdateOptions.")]
+        Task<ReplaceOneResult> ReplaceOneAsync(IClientSessionHandle session, BsonDocument filter, TDocument replacement, UpdateOptions options, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Updates many documents.
@@ -975,7 +925,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the update operation.
         /// </returns>
-        UpdateResult UpdateMany(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        UpdateResult UpdateMany(BsonDocument filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Updates many documents.
@@ -988,7 +938,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the update operation.
         /// </returns>
-        UpdateResult UpdateMany(IClientSessionHandle session, FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        UpdateResult UpdateMany(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Updates many documents.
@@ -1000,7 +950,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the update operation.
         /// </returns>
-        Task<UpdateResult> UpdateManyAsync(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<UpdateResult> UpdateManyAsync(BsonDocument filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Updates many documents.
@@ -1013,7 +963,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the update operation.
         /// </returns>
-        Task<UpdateResult> UpdateManyAsync(IClientSessionHandle session, FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<UpdateResult> UpdateManyAsync(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Updates a single document.
@@ -1025,32 +975,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the update operation.
         /// </returns>
-        UpdateResult UpdateOne(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Updates a single document.
-        /// </summary>
-        /// <param name="session">The session.</param>
-        /// <param name="filter">The filter.</param>
-        /// <param name="update">The update.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// The result of the update operation.
-        /// </returns>
-        UpdateResult UpdateOne(IClientSessionHandle session, FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Updates a single document.
-        /// </summary>
-        /// <param name="filter">The filter.</param>
-        /// <param name="update">The update.</param>
-        /// <param name="options">The options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>
-        /// The result of the update operation.
-        /// </returns>
-        Task<UpdateResult> UpdateOneAsync(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        UpdateResult UpdateOne(BsonDocument filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Updates a single document.
@@ -1063,7 +988,32 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The result of the update operation.
         /// </returns>
-        Task<UpdateResult> UpdateOneAsync(IClientSessionHandle session, FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        UpdateResult UpdateOne(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        /// Updates a single document.
+        /// </summary>
+        /// <param name="filter">The filter.</param>
+        /// <param name="update">The update.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// The result of the update operation.
+        /// </returns>
+        Task<UpdateResult> UpdateOneAsync(BsonDocument filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        /// Updates a single document.
+        /// </summary>
+        /// <param name="session">The session.</param>
+        /// <param name="filter">The filter.</param>
+        /// <param name="update">The update.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// The result of the update operation.
+        /// </returns>
+        Task<UpdateResult> UpdateOneAsync(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, UpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Watches changes on the collection.

@@ -36,7 +36,7 @@ namespace MongoDB.Whippet.Tests
             var mockCollection = CreateMockCollection();
             var collection = mockCollection.Object;
             var session = usingSession ? new Mock<IClientSessionHandle>().Object : null;
-            var filterDefinition = Builders<Person>.Filter.Eq("FirstName", "Jack");
+            var filterDefinition = new BsonDocument("FirstName", "Jack");
             var options = new FindOptions
             {
                 AllowDiskUse = true,
@@ -62,14 +62,14 @@ namespace MongoDB.Whippet.Tests
             {
                 mockCollection
                     .Setup(m => m.FindSync(session, filterDefinition, collection.DocumentSerializer, It.IsAny<FindOptions>(), CancellationToken.None))
-                    .Callback((IClientSessionHandle _, FilterDefinition<Person> _, IBsonSerializer<Person> _, FindOptions o, CancellationToken _) => actualOptions = o);
+                    .Callback((IClientSessionHandle _, BsonDocument _, IBsonSerializer<Person> _, FindOptions o, CancellationToken _) => actualOptions = o);
                 collection.Find(session, filterDefinition, options).ToCursor();
             }
             else
             {
                 mockCollection
                     .Setup(m => m.FindSync(filterDefinition, collection.DocumentSerializer, It.IsAny<FindOptions>(), CancellationToken.None))
-                    .Callback((FilterDefinition<Person> _, IBsonSerializer<Person> _, FindOptions o, CancellationToken _) => actualOptions = o);
+                    .Callback((BsonDocument _, IBsonSerializer<Person> _, FindOptions o, CancellationToken _) => actualOptions = o);
                 collection.Find(filterDefinition, options).ToCursor();
             }
 
@@ -101,7 +101,7 @@ namespace MongoDB.Whippet.Tests
             var mockCollection = CreateMockCollection();
             var collection = mockCollection.Object;
             var session = new Mock<IClientSessionHandle>().Object;
-            var filterDefinition = Builders<Person>.Filter.Eq("FirstName", "Jack");
+            var filterDefinition = new BsonDocument("FirstName", "Jack");
             var options = new FindOptions(); // no projection
             using var cancellationTokenSource = new CancellationTokenSource();
             var cancellationToken = cancellationTokenSource.Token;
@@ -143,7 +143,7 @@ namespace MongoDB.Whippet.Tests
             var mockCollection = CreateMockCollection();
             var collection = mockCollection.Object;
             var session = new Mock<IClientSessionHandle>().Object;
-            var filterDefinition = Builders<Person>.Filter.Eq("LastName", "Jack");
+            var filterDefinition = new BsonDocument("LastName", "Jack");
             var options = new FindOneAndDeleteOptions<Person>();
             using var cancellationTokenSource = new CancellationTokenSource();
             var cancellationToken = cancellationTokenSource.Token;
@@ -185,7 +185,7 @@ namespace MongoDB.Whippet.Tests
             var mockCollection = CreateMockCollection();
             var collection = mockCollection.Object;
             var session = new Mock<IClientSessionHandle>().Object;
-            var filterDefinition = Builders<Person>.Filter.Eq("FirstName", "Jack");
+            var filterDefinition = new BsonDocument("FirstName", "Jack");
             var replacement = new Person();
             var options = new FindOneAndReplaceOptions<Person>();
             using var cancellationTokenSource = new CancellationTokenSource();
@@ -228,7 +228,7 @@ namespace MongoDB.Whippet.Tests
             var mockCollection = CreateMockCollection();
             var collection = mockCollection.Object;
             var session = new Mock<IClientSessionHandle>().Object;
-            var filterDefinition = Builders<Person>.Filter.Eq("FirstName", "Jack");
+            var filterDefinition = new BsonDocument("FirstName", "Jack");
             var update = Builders<Person>.Update.Set("FirstName", "John");
             var options = new FindOneAndUpdateOptions<Person>();
             using var cancellationTokenSource = new CancellationTokenSource();

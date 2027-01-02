@@ -90,20 +90,6 @@ namespace MongoDB.Whippet.Tests
             return renderedPipeline.Documents.ToList();
         }
 
-        protected BsonDocument Translate<TDocument>(IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filterDefinition)
-        {
-            var documentSerializer = collection.DocumentSerializer;
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            return filterDefinition.Render(new(documentSerializer, serializerRegistry));
-        }
-
-        protected BsonDocument TranslateFilter<TDocument>(IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter)
-        {
-            var documentSerializer = collection.DocumentSerializer;
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            return filter.Render(new(documentSerializer, serializerRegistry));
-        }
-
         protected BsonDocument TranslateFindProjection<TDocument, TProjection>(
             IMongoCollection<TDocument> collection,
             ProjectionDefinition<TDocument, TProjection> projection) =>

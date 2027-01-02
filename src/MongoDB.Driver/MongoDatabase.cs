@@ -22,7 +22,6 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
-using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Clusters;
 using MongoDB.Whippet.Core.Misc;
 using MongoDB.Whippet.Core.Operations;
@@ -695,13 +694,12 @@ namespace MongoDB.Whippet
         private ListCollectionsOperation CreateListCollectionNamesOperation(ListCollectionNamesOptions options)
         {
             var messageEncoderSettings = GetMessageEncoderSettings();
-            var renderArgs = GetRenderArgs(BsonDocumentSerializer.Instance);
             return new ListCollectionsOperation(_databaseNamespace, messageEncoderSettings)
             {
                 AuthorizedCollections = options?.AuthorizedCollections,
                 Comment = options?.Comment,
                 EnableOverloadRetargeting = _client.Settings.EnableOverloadRetargeting,
-                Filter = options?.Filter?.Render(renderArgs),
+                Filter = options?.Filter,
                 MaxAdaptiveRetries = _client.Settings.MaxAdaptiveRetries,
                 NameOnly = true,
                 RetryRequested = _client.Settings.RetryReads
@@ -710,14 +708,13 @@ namespace MongoDB.Whippet
 
         private ListCollectionsOperation CreateListCollectionsOperation(ListCollectionsOptions options)
         {
-            var renderArgs = GetRenderArgs(BsonDocumentSerializer.Instance);
             var messageEncoderSettings = GetMessageEncoderSettings();
             return new ListCollectionsOperation(_databaseNamespace, messageEncoderSettings)
             {
                 BatchSize = options?.BatchSize,
                 Comment = options?.Comment,
                 EnableOverloadRetargeting = _client.Settings.EnableOverloadRetargeting,
-                Filter = options?.Filter?.Render(renderArgs),
+                Filter = options?.Filter,
                 MaxAdaptiveRetries = _client.Settings.MaxAdaptiveRetries,
                 RetryRequested = _client.Settings.RetryReads
             };
@@ -839,7 +836,7 @@ namespace MongoDB.Whippet
             {
                 if (encryptedFieldsMap != null)
                 {
-                    var listCollectionOptions = new ListCollectionsOptions() { Filter = $"{{ name : '{collectionNamespace.CollectionName}' }}" };
+                    var listCollectionOptions = new ListCollectionsOptions() { Filter = new BsonDocument("name", collectionNamespace.CollectionName) };
                     var currentCollectionInfo = ListCollections(session, listCollectionOptions, cancellationToken: cancellationToken).FirstOrDefault();
                     effectiveEncryptedFields = currentCollectionInfo
                         ?.GetValue("options", defaultValue: null)
@@ -859,7 +856,7 @@ namespace MongoDB.Whippet
             {
                 if (encryptedFieldsMap != null)
                 {
-                    var listCollectionOptions = new ListCollectionsOptions() { Filter = $"{{ name : '{collectionNamespace.CollectionName}' }}" };
+                    var listCollectionOptions = new ListCollectionsOptions() { Filter = new BsonDocument("name", collectionNamespace.CollectionName) };
                     var currentCollectionsInfo = await ListCollectionsAsync(session, listCollectionOptions, cancellationToken: cancellationToken).ConfigureAwait(false);
                     var currentCollectionInfo = await currentCollectionsInfo.FirstOrDefaultAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
                     effectiveEncryptedFields = currentCollectionInfo
@@ -887,11 +884,6 @@ namespace MongoDB.Whippet
             }
 
             return messageEncoderSettings;
-        }
-
-        private RenderArgs<TDocument> GetRenderArgs<TDocument>(IBsonSerializer<TDocument> documentSerializer)
-        {
-            return new RenderArgs<TDocument>(documentSerializer, _settings.SerializerRegistry);
         }
     }
 }

@@ -75,44 +75,6 @@ namespace MongoDB.Whippet
 
             return new JsonFilterDefinition<TDocument>(json);
         }
-
-        /// <summary>
-        /// Implements the operator &amp;.
-        /// </summary>
-        /// <param name="lhs">The LHS.</param>
-        /// <param name="rhs">The RHS.</param>
-        /// <returns>
-        /// The result of the operator.
-        /// </returns>
-        public static FilterDefinition<TDocument> operator &(FilterDefinition<TDocument> lhs, FilterDefinition<TDocument> rhs)
-        {
-            return new AndFilterDefinition<TDocument>(new[] { lhs, rhs });
-        }
-
-        /// <summary>
-        /// Implements the operator |.
-        /// </summary>
-        /// <param name="lhs">The LHS.</param>
-        /// <param name="rhs">The RHS.</param>
-        /// <returns>
-        /// The result of the operator.
-        /// </returns>
-        public static FilterDefinition<TDocument> operator |(FilterDefinition<TDocument> lhs, FilterDefinition<TDocument> rhs)
-        {
-            return new OrFilterDefinition<TDocument>(new[] { lhs, rhs });
-        }
-
-        /// <summary>
-        /// Implements the operator !.
-        /// </summary>
-        /// <param name="op">The op.</param>
-        /// <returns>
-        /// The result of the operator.
-        /// </returns>
-        public static FilterDefinition<TDocument> operator !(FilterDefinition<TDocument> op)
-        {
-            return new NotFilterDefinition<TDocument>(op);
-        }
     }
 
     /// <summary>

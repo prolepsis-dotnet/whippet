@@ -556,7 +556,7 @@ namespace MongoDB.Whippet
                 AuthorizedDatabases = options.AuthorizedDatabases,
                 Comment = options.Comment,
                 EnableOverloadRetargeting = _settings.EnableOverloadRetargeting,
-                Filter = options.Filter?.Render(new(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry)),
+                Filter = options.Filter,
                 MaxAdaptiveRetries = _settings.MaxAdaptiveRetries,
                 NameOnly = options.NameOnly,
                 RetryRequested = _settings.RetryReads

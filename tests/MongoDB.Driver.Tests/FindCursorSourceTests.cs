@@ -33,7 +33,7 @@ namespace MongoDB.Whippet.Tests
 {
     public class FindCursorSourceTests
     {
-        private static readonly FilterDefinition<Person> __filter = new BsonDocument("LastName", "Smith");
+        private static readonly BsonDocument __filter = new BsonDocument("LastName", "Smith");
 
         [Theory]
         [ParameterAttributeData]
@@ -108,7 +108,7 @@ namespace MongoDB.Whippet.Tests
         [Fact]
         public void Find_should_throw_when_filter_is_null()
         {
-            var exception = Record.Exception(() => new RecordingCollection().Object.Find((FilterDefinition<Person>)null));
+            var exception = Record.Exception(() => new RecordingCollection().Object.Find((BsonDocument)null));
 
             exception.Should().BeOfType<ArgumentNullException>().Subject.ParamName.Should().Be("filter");
         }
@@ -240,7 +240,7 @@ namespace MongoDB.Whippet.Tests
         {
             public bool Async { get; set; }
             public IClientSessionHandle Session { get; set; }
-            public FilterDefinition<Person> Filter { get; set; }
+            public BsonDocument Filter { get; set; }
             public IBsonSerializer ResultSerializer { get; set; }
             public FindOptions Options { get; set; }
             public CancellationToken CancellationToken { get; set; }
@@ -263,19 +263,19 @@ namespace MongoDB.Whippet.Tests
             private void SetUp<TResult>(Func<TResult> createResult)
             {
                 _mock
-                    .Setup(c => c.FindSync(It.IsAny<FilterDefinition<Person>>(), It.IsAny<IBsonSerializer<TResult>>(), It.IsAny<FindOptions>(), It.IsAny<CancellationToken>()))
-                    .Returns((FilterDefinition<Person> f, IBsonSerializer<TResult> r, FindOptions o, CancellationToken t) => Run(false, null, f, r, o, t));
+                    .Setup(c => c.FindSync(It.IsAny<BsonDocument>(), It.IsAny<IBsonSerializer<TResult>>(), It.IsAny<FindOptions>(), It.IsAny<CancellationToken>()))
+                    .Returns((BsonDocument f, IBsonSerializer<TResult> r, FindOptions o, CancellationToken t) => Run(false, null, f, r, o, t));
                 _mock
-                    .Setup(c => c.FindSync(It.IsAny<IClientSessionHandle>(), It.IsAny<FilterDefinition<Person>>(), It.IsAny<IBsonSerializer<TResult>>(), It.IsAny<FindOptions>(), It.IsAny<CancellationToken>()))
-                    .Returns((IClientSessionHandle s, FilterDefinition<Person> f, IBsonSerializer<TResult> r, FindOptions o, CancellationToken t) => Run(false, s, f, r, o, t));
+                    .Setup(c => c.FindSync(It.IsAny<IClientSessionHandle>(), It.IsAny<BsonDocument>(), It.IsAny<IBsonSerializer<TResult>>(), It.IsAny<FindOptions>(), It.IsAny<CancellationToken>()))
+                    .Returns((IClientSessionHandle s, BsonDocument f, IBsonSerializer<TResult> r, FindOptions o, CancellationToken t) => Run(false, s, f, r, o, t));
                 _mock
-                    .Setup(c => c.FindAsync(It.IsAny<FilterDefinition<Person>>(), It.IsAny<IBsonSerializer<TResult>>(), It.IsAny<FindOptions>(), It.IsAny<CancellationToken>()))
-                    .Returns((FilterDefinition<Person> f, IBsonSerializer<TResult> r, FindOptions o, CancellationToken t) => Task.FromResult(Run(true, null, f, r, o, t)));
+                    .Setup(c => c.FindAsync(It.IsAny<BsonDocument>(), It.IsAny<IBsonSerializer<TResult>>(), It.IsAny<FindOptions>(), It.IsAny<CancellationToken>()))
+                    .Returns((BsonDocument f, IBsonSerializer<TResult> r, FindOptions o, CancellationToken t) => Task.FromResult(Run(true, null, f, r, o, t)));
                 _mock
-                    .Setup(c => c.FindAsync(It.IsAny<IClientSessionHandle>(), It.IsAny<FilterDefinition<Person>>(), It.IsAny<IBsonSerializer<TResult>>(), It.IsAny<FindOptions>(), It.IsAny<CancellationToken>()))
-                    .Returns((IClientSessionHandle s, FilterDefinition<Person> f, IBsonSerializer<TResult> r, FindOptions o, CancellationToken t) => Task.FromResult(Run(true, s, f, r, o, t)));
+                    .Setup(c => c.FindAsync(It.IsAny<IClientSessionHandle>(), It.IsAny<BsonDocument>(), It.IsAny<IBsonSerializer<TResult>>(), It.IsAny<FindOptions>(), It.IsAny<CancellationToken>()))
+                    .Returns((IClientSessionHandle s, BsonDocument f, IBsonSerializer<TResult> r, FindOptions o, CancellationToken t) => Task.FromResult(Run(true, s, f, r, o, t)));
 
-                IAsyncCursor<TResult> Run(bool async, IClientSessionHandle session, FilterDefinition<Person> filter, IBsonSerializer<TResult> serializer, FindOptions options, CancellationToken cancellationToken)
+                IAsyncCursor<TResult> Run(bool async, IClientSessionHandle session, BsonDocument filter, IBsonSerializer<TResult> serializer, FindOptions options, CancellationToken cancellationToken)
                 {
                     Calls.Add(new Call
                     {

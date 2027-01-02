@@ -85,12 +85,12 @@ namespace MongoDB.Whippet.Examples.TransactionExamplesForDocs
 
             result.Should().Be("Inserted into collections in different databases");
 
-            var collection1Documents = collection1.Find(FilterDefinition<BsonDocument>.Empty).ToList();
+            var collection1Documents = collection1.Find(new BsonDocument()).ToList();
             collection1Documents.Count.Should().Be(2);
             collection1Documents[0]["abc"].Should().Be(0);
             collection1Documents[1]["abc"].Should().Be(1);
 
-            var collection2Documents = collection2.Find(FilterDefinition<BsonDocument>.Empty).ToList();
+            var collection2Documents = collection2.Find(new BsonDocument()).ToList();
             collection2Documents.Count.Should().Be(2);
             collection2Documents[0]["xyz"].Should().Be(0);
             collection2Documents[1]["xyz"].Should().Be(999);
