@@ -23,12 +23,11 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Bson.TestHelpers;
 using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using MongoDB.Whippet.Linq;
-using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using Xunit;
 
 namespace MongoDB.Whippet.Tests
 {
-    public class AggregateFluentBucketTests : Linq3IntegrationTest
+    public class AggregateFluentBucketTests : RenderingIntegrationTest
     {
         #region static
         // private static fields

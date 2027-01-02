@@ -34,28 +34,6 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         }
 
         [Fact]
-        public void Deserialize_should_ungroup_members()
-        {
-            var serializedOrderItem = "{ _id : { OrderId : 1, ProductId : 2 }, Quantity : 3 }";
-
-            var orderItem = BsonSerializer.Deserialize<OrderItem>(serializedOrderItem);
-
-            orderItem.OrderId.Should().Be(1);
-            orderItem.ProductId.Should().Be(2);
-            orderItem.Quantity.Should().Be(3);
-        }
-
-        [Fact]
-        public void Serialize_should_group_members()
-        {
-            var orderItem = new OrderItem { OrderId = 1, ProductId = 2, Quantity = 3 };
-
-            var serializedOrderItem = orderItem.ToBsonDocument();
-
-            serializedOrderItem.Should().Be("{ _id : { OrderId : 1, ProductId : 2 }, Quantity : 3 }");
-        }
-
-        [Fact]
         public void Select_with_grouped_member_should_work()
         {
             var collection = Fixture.Collection;

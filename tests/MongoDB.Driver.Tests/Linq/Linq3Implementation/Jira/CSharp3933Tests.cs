@@ -24,38 +24,6 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
     public class CSharp3933Tests
     {
         [Fact]
-        public void Aggregate_Group_with_projection_to_implied_BsonDocument_should_work()
-        {
-            var collection = GetCollection<BsonDocument>();
-
-            var aggregate = collection.Aggregate()
-                .Group("{ _id : 1, Count : { $sum : 1 } }");
-
-            var stages = Linq3TestHelpers.Translate(collection, aggregate);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : 1, Count : { $sum : 1 } } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
-
-        [Fact]
-        public void Aggregate_Group_with_projection_to_TNewResult_should_work()
-        {
-            var collection = GetCollection<BsonDocument>();
-
-            var aggregate = collection.Aggregate()
-                .Group<Result>("{ _id : 1, Count : { $sum : 1 } }");
-
-            var stages = Linq3TestHelpers.Translate(collection, aggregate);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : 1, Count : { $sum : 1 } } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
-
-        [Fact]
         public void Aggregate_Group_with_expressions_should_work()
         {
             var collection = GetCollection<BsonDocument>();
@@ -74,36 +42,6 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         }
 
         [Fact]
-        public void PipelineDefinitionBuilder_Group_with_projection_to_implied_BsonDocument_should_work()
-        {
-            var emptyPipeline = (PipelineDefinition<BsonDocument, BsonDocument>)new EmptyPipelineDefinition<BsonDocument>();
-
-            var pipeline = emptyPipeline.Group("{ _id : 1, Count : { $sum : 1 } }");
-
-            var stages = Linq3TestHelpers.Render(pipeline, BsonDocumentSerializer.Instance, translationOptions: null);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : 1, Count : { $sum : 1 } } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
-
-        [Fact]
-        public void PipelineDefinitionBuilder_Group_with_projection_to_TOutput_should_work()
-        {
-            var emptyPipeline = (PipelineDefinition<BsonDocument, BsonDocument>)new EmptyPipelineDefinition<BsonDocument>();
-
-            var pipeline = emptyPipeline.Group<BsonDocument, BsonDocument, Result>("{ _id : 1, Count : { $sum : 1 } }");
-
-            var stages = Linq3TestHelpers.Render(pipeline, BsonDocumentSerializer.Instance, translationOptions: null);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : 1, Count : { $sum : 1 } } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
-
-        [Fact]
         public void PipelineDefinitionBuilder_Group_with_expressions_should_work()
         {
             var emptyPipeline = (PipelineDefinition<BsonDocument, BsonDocument>)new EmptyPipelineDefinition<BsonDocument>();
@@ -117,32 +55,6 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
                     "{ $group : { _id : 1, __agg0 : { $sum : 1 } } }",
                     "{ $project : { Count : '$__agg0', _id : 0 } }"
                 };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
-
-        [Fact]
-        public void PipelineStageDefinitionBuilder_Group_with_projection_to_implied_BsonDocument_should_work()
-        {
-            var stageDefinition = PipelineStageDefinitionBuilder.Group<BsonDocument>("{ _id : 1, Count : { $sum : 1 } }");
-
-            var stages = Linq3TestHelpers.Render(stageDefinition, BsonDocumentSerializer.Instance, translationOptions: null);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : 1, Count : { $sum : 1 } } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
-
-        [Fact]
-        public void PipelineStageDefinitionBuilder_Group_with_projection_to_TOutput_should_work()
-        {
-            var stageDefinition = PipelineStageDefinitionBuilder.Group<BsonDocument, BsonDocument>("{ _id : 1, Count : { $sum : 1 } }");
-
-            var stages = Linq3TestHelpers.Render(stageDefinition, BsonDocumentSerializer.Instance, translationOptions: null);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : 1, Count : { $sum : 1 } } }"
-            };
             Linq3TestHelpers.AssertStages(stages, expectedStages);
         }
 

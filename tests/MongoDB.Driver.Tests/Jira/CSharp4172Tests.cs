@@ -20,12 +20,11 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using Xunit;
 
 namespace MongoDB.Whippet.Tests.Jira
 {
-    public class CSharp4172Tests : Linq3IntegrationTest
+    public class CSharp4172Tests : RenderingIntegrationTest
     {
         [Fact]
         public void Find_uses_the_expected_serializer()

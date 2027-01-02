@@ -24,14 +24,13 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using MongoDB.Whippet.Linq;
-using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
 namespace MongoDB.Whippet.Tests
 {
-    public class IAggregateFluentExtensionsTests : Linq3IntegrationTest
+    public class IAggregateFluentExtensionsTests : RenderingIntegrationTest
     {
         // public methods
         [Fact]

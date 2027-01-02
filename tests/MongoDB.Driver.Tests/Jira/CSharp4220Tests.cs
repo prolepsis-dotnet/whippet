@@ -25,10 +25,28 @@ using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
+namespace MongoDB.Whippet.Tests.Jira
 {
-    public class CSharp4220Tests : Linq3IntegrationTest
+    public class CSharp4220Tests : RenderingIntegrationTest
     {
+        [Theory]
+        [ParameterAttributeData]
+        public void Documents_with_documents_of_type_NoPipelineInput_should_throw(
+            [Values(0, 1, 2)] int count)
+        {
+            var documents = new NoPipelineInput[count];
+
+            var exception = Record.Exception(() =>
+                {
+                    new EmptyPipelineDefinition<NoPipelineInput>()
+                    .Documents(documents);
+                });
+
+            var argumentException = exception.Should().BeOfType<ArgumentException>().Subject;
+            argumentException.ParamName.Should().Be("documents");
+            argumentException.Message.Should().Contain("Documents cannot be of type NoPipelineInput.");
+        }
+
         [Fact]
         public void Test_a_pipeline_stage_using_aggregate_with_aggregate_expression_should_work()
         {
@@ -48,7 +66,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var pipeline =
                 new EmptyPipelineDefinition<NoPipelineInput>()
                 .Documents(documents)
-                .BucketAuto(groupBy: d => d.X, buckets: 4);
+                .BucketAuto<NoPipelineInput, C, int>(groupBy: "$X", buckets: 4);
 
             var stages = Translate(pipeline, NoPipelineInputSerializer.Instance, translationOptions: null);
             AssertStages(
@@ -79,7 +97,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var pipeline =
                 new EmptyPipelineDefinition<NoPipelineInput>()
                 .Documents(documents)
-                .BucketAuto(groupBy: d => d.X, buckets: 4);
+                .BucketAuto<NoPipelineInput, C, int>(groupBy: "$X", buckets: 4);
 
             var stages = Translate(pipeline, NoPipelineInputSerializer.Instance, translationOptions: null);
             AssertStages(
@@ -113,7 +131,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 
             var aggregate = database.Aggregate()
                 .Documents(documents)
-                .BucketAuto(groupBy: d => d.X, buckets: 4);
+                .BucketAuto<int>(groupBy: "$X", buckets: 4);
 
             var stages = Translate(database, aggregate);
             AssertStages(
@@ -143,7 +161,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 
             var aggregate = database.Aggregate()
                 .Documents(documents)
-                .BucketAuto(groupBy: d => d.X, buckets: 4);
+                .BucketAuto<int>(groupBy: "$X", buckets: 4);
 
             var stages = Translate(database, aggregate);
             AssertStages(
@@ -157,24 +175,6 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
                 new AggregateBucketAutoResult<int>(2, 5, 1),
                 new AggregateBucketAutoResult<int>(5, 10, 1),
                 new AggregateBucketAutoResult<int>(10, 10, 1));
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Documents_with_documents_of_type_NoPipelineInput_should_throw(
-            [Values(0, 1, 2)] int count)
-        {
-            var documents = new NoPipelineInput[count];
-
-            var exception = Record.Exception(() =>
-                {
-                    new EmptyPipelineDefinition<NoPipelineInput>()
-                    .Documents(documents);
-                });
-
-            var argumentException = exception.Should().BeOfType<ArgumentException>().Subject;
-            argumentException.ParamName.Should().Be("documents");
-            argumentException.Message.Should().Contain("Documents cannot be of type NoPipelineInput.");
         }
 
         private class C
