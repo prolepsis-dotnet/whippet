@@ -375,6 +375,20 @@ namespace MongoDB.Whippet.Tests.Search
         };
 
         [Fact]
+        public void Equals_should_render_null_string()
+        {
+            var subject = CreateSubject<Person>();
+
+            AssertRendered(
+                subject.Equals<string>("Name", null),
+                "{ equals: { path: 'Name', value: null } }");
+
+            AssertRendered(
+                subject.Equals<string>("Name", null).UseConfiguredSerializers(false),
+                "{ equals: { path: 'Name', value: null } }");
+        }
+
+        [Fact]
         public void Equals_should_use_correct_serializers_when_using_attributes_and_string_path()
         {
             var testGuid = Guid.Parse("01020304-0506-0708-090a-0b0c0d0e0f10");
