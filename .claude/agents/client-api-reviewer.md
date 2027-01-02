@@ -1,6 +1,6 @@
 ---
 name: client-api-reviewer
-description: Reviews changes to public client facades — IMongoClient, IMongoDatabase, IMongoCollection, MongoClientSettings, MongoUrl, MongoCredential, ServerApi, AutoEncryptionOptions surface. Use proactively when modifying src/MongoDB.Driver/MongoClient.cs, MongoDatabase.cs, MongoCollectionImpl*.cs, MongoClientSettings.cs, MongoUrl*.cs, IMongoClient.cs, IMongoDatabase.cs, IMongoCollection.cs, MongoCredential.cs, and src/MongoDB.Driver/Core/ServerApi*.cs. Boundary with builders-reviewer / aggregation-reviewer: those own builder DSL and aggregation fluent types at the same root.
+description: Reviews changes to public client facades — IMongoClient, IMongoDatabase, IMongoCollection, MongoClientSettings, MongoUrl, MongoCredential, ServerApi, AutoEncryptionOptions surface. Use proactively when modifying src/MongoDB.Driver/MongoClient.cs, MongoDatabase.cs, MongoCollectionImpl*.cs, MongoClientSettings.cs, MongoUrl*.cs, IMongoClient.cs, IMongoDatabase.cs, IMongoCollection.cs, MongoCredential.cs, and src/MongoDB.Driver/Core/ServerApi*.cs. Boundary with builders-reviewer / aggregation-reviewer: those own builder DSL and aggregation types at the same root.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

@@ -381,7 +381,10 @@ namespace MongoDB.Whippet
 
         private PipelineDefinition<TDocument, TResult> CreateFilteredPipeline<TResult>(PipelineDefinition<TDocument, TResult> pipeline)
         {
-            var filterStage = PipelineStageDefinitionBuilder.Match(_filter);
+            const string operatorName = "$match";
+            var filterStage = new DelegatedPipelineStageDefinition<TDocument, TDocument>(
+                operatorName,
+                args => new RenderedPipelineStageDefinition<TDocument>(operatorName, new BsonDocument(operatorName, _filter.Render(args)), args.DocumentSerializer));
             var filteredPipeline = new PrependedStagePipelineDefinition<TDocument, TDocument, TResult>(filterStage, pipeline);
             return new OptimizingPipelineDefinition<TDocument, TResult>(filteredPipeline);
         }

@@ -73,22 +73,6 @@ namespace MongoDB.Whippet.Tests
             return client.GetDatabase(databaseName ?? DriverTestConfiguration.DatabaseNamespace.DatabaseName);
         }
 
-        protected static List<BsonDocument> Translate<TDocument, TResult>(IMongoCollection<TDocument> collection, IAggregateFluent<TResult> aggregate) =>
-            Translate(collection, aggregate, out _);
-
-        protected static List<BsonDocument> Translate<TDocument, TResult>(IMongoCollection<TDocument> collection, IAggregateFluent<TResult> aggregate, out IBsonSerializer<TResult> outputSerializer)
-        {
-            var pipelineDefinition = ((AggregateFluent<TDocument, TResult>)aggregate).Pipeline;
-            var documentSerializer = collection.DocumentSerializer;
-            return Translate(pipelineDefinition, documentSerializer, out outputSerializer);
-        }
-
-        protected static List<BsonDocument> Translate<TResult>(IMongoDatabase database, IAggregateFluent<TResult> aggregate)
-        {
-            var pipelineDefinition = ((AggregateFluent<NoPipelineInput, TResult>)aggregate).Pipeline;
-            return Translate(pipelineDefinition, NoPipelineInputSerializer.Instance);
-        }
-
         protected static List<BsonDocument> Translate<TDocument, TResult>(
             PipelineDefinition<TDocument, TResult> pipelineDefinition,
             IBsonSerializer<TDocument> documentSerializer) =>

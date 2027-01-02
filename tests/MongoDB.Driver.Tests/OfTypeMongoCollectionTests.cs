@@ -1054,17 +1054,9 @@ namespace MongoDB.Whippet.Tests
 
             var subject = CreateSubject();
 
-            var pipeline = new EmptyPipelineDefinition<B>()
-                .AppendStage<B, B, B>(
-                    new BsonDocument
-                    {
-                        { "$set", new BsonDocument(nameof(B.PropA), "Pipeline") }
-                    })
-                .AppendStage<B, B, B>(
-                    new BsonDocument
-                    {
-                        { "$unset", nameof(B.PropB) }
-                    });
+            var pipeline = PipelineDefinition<B, B>.Create(
+                new BsonDocument("$set", new BsonDocument(nameof(B.PropA), "Pipeline")),
+                new BsonDocument("$unset", nameof(B.PropB)));
 
             var updateOptions = new UpdateOptions { IsUpsert = upsert };
             var result = async

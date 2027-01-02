@@ -27,37 +27,6 @@ namespace MongoDB.Whippet
     /// </summary>
     public static class IMongoCollectionExtensions
     {
-        /// <summary>
-        /// Begins a fluent aggregation interface.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="collection">The collection.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>
-        /// A fluent aggregate interface.
-        /// </returns>
-        public static IAggregateFluent<TDocument> Aggregate<TDocument>(this IMongoCollection<TDocument> collection, AggregateOptions options = null)
-        {
-            var emptyPipeline = new EmptyPipelineDefinition<TDocument>(collection.DocumentSerializer);
-            return new CollectionAggregateFluent<TDocument, TDocument>(null, collection, emptyPipeline, options ?? new AggregateOptions());
-        }
-
-        /// <summary>
-        /// Begins a fluent aggregation interface.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="collection">The collection.</param>
-        /// <param name="session">The session.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>
-        /// A fluent aggregate interface.
-        /// </returns>
-        public static IAggregateFluent<TDocument> Aggregate<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, AggregateOptions options = null)
-        {
-            Ensure.IsNotNull(session, nameof(session));
-            var emptyPipeline = new EmptyPipelineDefinition<TDocument>(collection.DocumentSerializer);
-            return new CollectionAggregateFluent<TDocument, TDocument>(session, collection, emptyPipeline, options ?? new AggregateOptions());
-        }
 
         /// <summary>
         /// Begins a fluent find interface.

@@ -16,6 +16,7 @@
 using System;
 using System.Linq;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core;
 
@@ -35,11 +36,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                 { "documentKey", changeStreamDocument.DocumentKey, changeStreamDocument.DocumentKey != null },
                 { "nsType", () => changeStreamDocument.NamespaceType.ToString().ToLower(), changeStreamDocument.NamespaceType != ChangeStreamNamespaceType.Unknown },
                 { "operationDescription", changeStreamDocument.OperationDescription, changeStreamDocument.OperationDescription != null },
-                { "to", () => DriverSerializationHelper.SerializeValue(ChangeStreamDocumentCollectionNamespaceSerializer.Instance, changeStreamDocument.RenameTo), changeStreamDocument.RenameTo != null },
-                { "splitEvent", () => DriverSerializationHelper.SerializeValue(ChangeStreamSplitEventSerializer.Instance, changeStreamDocument.SplitEvent), changeStreamDocument.SplitEvent != null },
-                { "collectionUUID", () => DriverSerializationHelper.SerializeValue(GuidSerializer.StandardInstance, changeStreamDocument.CollectionUuid), changeStreamDocument.CollectionUuid != null },
-                { "updateDescription", () => DriverSerializationHelper.SerializeValue(ChangeStreamUpdateDescriptionSerializer.Instance, changeStreamDocument.UpdateDescription), changeStreamDocument.UpdateDescription != null },
-                { "wallTime", () => DriverSerializationHelper.SerializeValue(DateTimeSerializer.UtcInstance, changeStreamDocument.WallTime), changeStreamDocument.WallTime != null }
+                { "to", () => ChangeStreamDocumentCollectionNamespaceSerializer.Instance.ToBsonValue(changeStreamDocument.RenameTo), changeStreamDocument.RenameTo != null },
+                { "splitEvent", () => ChangeStreamSplitEventSerializer.Instance.ToBsonValue(changeStreamDocument.SplitEvent), changeStreamDocument.SplitEvent != null },
+                { "collectionUUID", () => GuidSerializer.StandardInstance.ToBsonValue(changeStreamDocument.CollectionUuid), changeStreamDocument.CollectionUuid != null },
+                { "updateDescription", () => ChangeStreamUpdateDescriptionSerializer.Instance.ToBsonValue(changeStreamDocument.UpdateDescription), changeStreamDocument.UpdateDescription != null },
+                { "wallTime", () => DateTimeSerializer.UtcInstance.ToBsonValue(changeStreamDocument.WallTime), changeStreamDocument.WallTime != null }
             };
             AppendDocumentFieldValue(result, changeStreamDocument, "fullDocument");
             AppendDocumentFieldValue(result, changeStreamDocument, "fullDocumentBeforeChange");
@@ -73,11 +74,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             BsonDocument nsFieldValue;
             if (changeStreamDocument.CollectionNamespace != null)
             {
-                nsFieldValue = (BsonDocument)DriverSerializationHelper.SerializeValue(ChangeStreamDocumentCollectionNamespaceSerializer.Instance, changeStreamDocument.CollectionNamespace);
+                nsFieldValue = (BsonDocument)ChangeStreamDocumentCollectionNamespaceSerializer.Instance.ToBsonValue(changeStreamDocument.CollectionNamespace);
             }
             else if (changeStreamDocument.DatabaseNamespace != null)
             {
-                nsFieldValue = (BsonDocument)DriverSerializationHelper.SerializeValue(ChangeStreamDocumentDatabaseNamespaceSerializer.Instance, changeStreamDocument.DatabaseNamespace);
+                nsFieldValue = (BsonDocument)ChangeStreamDocumentDatabaseNamespaceSerializer.Instance.ToBsonValue(changeStreamDocument.DatabaseNamespace);
             }
             else if (changeStreamDocument.BackingDocument.Contains("ns"))
             {
@@ -98,7 +99,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             BsonValue value = null;
             if (Enum.IsDefined(typeof(ChangeStreamOperationType), changeStreamDocument.OperationType))
             {
-                value = DriverSerializationHelper.SerializeValue(ChangeStreamOperationTypeSerializer.Instance, changeStreamDocument.OperationType);
+                value = ChangeStreamOperationTypeSerializer.Instance.ToBsonValue(changeStreamDocument.OperationType);
             }
             else if (changeStreamDocument.BackingDocument.Contains("operationType"))
             {

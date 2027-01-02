@@ -1259,11 +1259,13 @@ namespace MongoDB.Whippet.Examples
             //])
 
             // Start Aggregation Example 1
-            var pipeline = new EmptyPipelineDefinition<BsonDocument>()
-                .Match(Builders<BsonDocument>.Filter.Eq("items.fruit", "banana"))
-                .Sort(Builders<BsonDocument>.Sort.Ascending("date"));
+            var pipeline = new[]
+            {
+                new BsonDocument("$match", new BsonDocument("items.fruit", "banana")),
+                new BsonDocument("$sort", new BsonDocument("date", 1))
+            };
 
-            var cursor = collection.Aggregate(pipeline);
+            var cursor = collection.Aggregate<BsonDocument>(pipeline);
             // End Aggregation Example 1
 
             Render(pipeline).Should().Be("[{ $match : { \"items.fruit\" : \"banana\" } },   { $sort : { \"date\" : 1 } }]");
@@ -1291,23 +1293,25 @@ namespace MongoDB.Whippet.Examples
             //}])
 
             // Start Aggregation Example 2
-            var pipeline = new EmptyPipelineDefinition<BsonDocument>()
-                .Unwind("items")
-                .Match(Builders<BsonDocument>.Filter.Eq("items.fruit", "banana"))
-                .Group(new BsonDocument
+            var pipeline = new[]
+            {
+                new BsonDocument("$unwind", "$items"),
+                new BsonDocument("$match", new BsonDocument("items.fruit", "banana")),
+                new BsonDocument("$group", new BsonDocument
                 {
                     { "_id", new BsonDocument("day", new BsonDocument("$dayOfWeek", "$date")) },
                     { "count", new BsonDocument("$sum", "$items.quantity") },
-                })
-                .Project(new BsonDocument
+                }),
+                new BsonDocument("$project", new BsonDocument
                 {
                     { "dayOfWeek", "$_id.day" },
                     { "numberSold", "$count" },
                     { "_id", 0 }
-                })
-                .Sort(Builders<BsonDocument>.Sort.Ascending("numberSold"));
+                }),
+                new BsonDocument("$sort", new BsonDocument("numberSold", 1))
+            };
 
-            var cursor = collection.Aggregate(pipeline);
+            var cursor = collection.Aggregate<BsonDocument>(pipeline);
             // End Aggregation Example 2
 
             Render(pipeline).Should().Be(@"
@@ -1354,15 +1358,16 @@ namespace MongoDB.Whippet.Examples
             //}])
 
             // Start Aggregation Example 3
-            var pipeline = new EmptyPipelineDefinition<BsonDocument>()
-                .Unwind("items")
-                .Group(new BsonDocument
+            var pipeline = new[]
+            {
+                new BsonDocument("$unwind", "$items"),
+                new BsonDocument("$group", new BsonDocument
                 {
                     { "_id", new BsonDocument("day", new BsonDocument("$dayOfWeek", "$date")) },
                     { "items_sold", new BsonDocument("$sum", "$items.quantity") },
                     { "revenue", new BsonDocument("$sum", new BsonDocument("$multiply", new BsonArray { "$items.quantity", "$items.price" })) }
-                })
-                .Project(new BsonDocument
+                }),
+                new BsonDocument("$project", new BsonDocument
                 {
                     { "day", "$_id.day" },
                     { "revenue", 1 },
@@ -1373,9 +1378,10 @@ namespace MongoDB.Whippet.Examples
                         { "then", 25 },
                         { "else", 0 }
                     })}
-                });
+                })
+            };
 
-            var cursor = collection.Aggregate(pipeline);
+            var cursor = collection.Aggregate<BsonDocument>(pipeline);
             // End Aggregation Example 3
 
             Render(pipeline).Should().Be(@"
@@ -1434,8 +1440,9 @@ namespace MongoDB.Whippet.Examples
             //])
 
             // Start Aggregation Example 4
-            var pipeline = new EmptyPipelineDefinition<BsonDocument>()
-                .AppendStage<BsonDocument, BsonDocument, BsonDocument>(new BsonDocument("$lookup", new BsonDocument
+            var pipeline = new[]
+            {
+                new BsonDocument("$lookup", new BsonDocument
                 {
                     { "from", "air_airlines"},
                     { "let", new BsonDocument("constituents", "$airlines")},
@@ -1449,8 +1456,8 @@ namespace MongoDB.Whippet.Examples
                         }
                     },
                     { "as", "airlines"}
-                }))
-                .Project(new BsonDocument
+                }),
+                new BsonDocument("$project", new BsonDocument
                 {
                     { "_id", 0 },
                     { "name", 1 },
@@ -1464,9 +1471,10 @@ namespace MongoDB.Whippet.Examples
                             }
                         })
                     }
-                });
+                })
+            };
 
-            var cursor = collection.Aggregate(pipeline);
+            var cursor = collection.Aggregate<BsonDocument>(pipeline);
             // End Aggregation Example 4
 
             Render(pipeline).Should().Be(@"

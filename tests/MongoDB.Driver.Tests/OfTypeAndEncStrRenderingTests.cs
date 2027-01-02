@@ -81,7 +81,6 @@ namespace MongoDB.Whippet.Tests
         public void OfType_with_same_type_should_match_everything()
         {
             AssertFilter(Builders<B>.Filter.OfType<B>(), "{ }", new ConventionSerializer<B>(Scalar("B")));
-            PipelineStageDefinitionBuilder.OfType<B, B>().Render(CreateArgs(new ConventionSerializer<B>(Scalar("B")))).Document.Should().Be("{ $match : { } }");
         }
 
         [Fact]
@@ -122,7 +121,6 @@ namespace MongoDB.Whippet.Tests
 
             AssertFilter(Builders<B>.Filter.OfType<D>(), expectedForDocument, serializer);
             AssertFilter(Builders<C>.Filter.OfType<B, D>(new TestField(convention)), expectedForField, BsonSerializer.LookupSerializer<C>());
-            PipelineStageDefinitionBuilder.OfType<B, D>().Render(CreateArgs(serializer)).Document.Should().Be(new BsonDocument("$match", BsonDocument.Parse(expectedForDocument)));
         }
 
         private static void AssertOfTypeThrows(IDiscriminatorConvention convention, string expectedMessage)
@@ -131,8 +129,7 @@ namespace MongoDB.Whippet.Tests
             var exceptions = new[]
             {
                 Record.Exception(() => Builders<B>.Filter.OfType<D>().Render(CreateArgs(serializer))),
-                Record.Exception(() => Builders<C>.Filter.OfType<B, D>(new TestField(convention)).Render(CreateArgs(BsonSerializer.LookupSerializer<C>()))),
-                Record.Exception(() => PipelineStageDefinitionBuilder.OfType<B, D>().Render(CreateArgs(serializer)))
+                Record.Exception(() => Builders<C>.Filter.OfType<B, D>(new TestField(convention)).Render(CreateArgs(BsonSerializer.LookupSerializer<C>())))
             };
 
             foreach (var exception in exceptions)

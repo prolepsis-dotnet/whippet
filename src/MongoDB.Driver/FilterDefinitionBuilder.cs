@@ -1011,15 +1011,6 @@ namespace MongoDB.Whippet
                 }
             }
 
-            if (args.RenderDollarForm)
-            {
-                if (document.ElementCount > 1 ||
-                    document.ElementCount == 1 && document.GetElement(0).Name != "$and")
-                {
-                    PromoteFilterToDollarForm(document, null);
-                }
-            }
-
             return document;
         }
 
@@ -1651,18 +1642,7 @@ namespace MongoDB.Whippet
                 bsonWriter.WriteStartDocument();
                 bsonWriter.WriteName(renderedField.FieldName);
 
-                if (args.RenderDollarForm)
-                {
-                    bsonWriter.WriteStartDocument();
-                    bsonWriter.WriteName("$eq");
-                    renderedField.ValueSerializer.Serialize(context, _value);
-                    bsonWriter.WriteEndDocument();
-                }
-                else
-                {
-                    renderedField.ValueSerializer.Serialize(context, _value);
-                }
-
+                renderedField.ValueSerializer.Serialize(context, _value);
                 bsonWriter.WriteEndDocument();
             }
 

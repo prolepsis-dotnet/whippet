@@ -363,8 +363,7 @@ namespace MongoDB.Whippet.Tests
         public void Pipeline()
         {
             var subject = CreateSubject<BsonDocument>();
-            var pipeline = new EmptyPipelineDefinition<BsonDocument>()
-                .AppendStage<BsonDocument, BsonDocument, BsonDocument>("{ $addFields : { x : 2 } }");
+            var pipeline = PipelineDefinition<BsonDocument, BsonDocument>.Create("{ $addFields : { x : 2 } }");
 
             Assert(subject.Pipeline(pipeline), new[] { "{ \"$addFields\" : { \"x\" : 2 } }" });
         }
