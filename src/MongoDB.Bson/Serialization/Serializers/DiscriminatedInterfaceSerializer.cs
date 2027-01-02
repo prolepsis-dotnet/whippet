@@ -83,7 +83,7 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// Initializes a new instance of the <see cref="DiscriminatedInterfaceSerializer{TInterface}" /> class.
         /// </summary>
         /// <param name="discriminatorConvention">The discriminator convention.</param>
-        /// <param name="interfaceSerializer">The interface serializer (necessary to support LINQ queries).</param>
+        /// <param name="interfaceSerializer">The interface serializer.</param>
         /// <exception cref="System.ArgumentException">interfaceType</exception>
         /// <exception cref="System.ArgumentNullException">interfaceType</exception>
         public DiscriminatedInterfaceSerializer(IDiscriminatorConvention discriminatorConvention, IBsonSerializer<TInterface> interfaceSerializer)
@@ -95,7 +95,7 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// Initializes a new instance of the <see cref="DiscriminatedInterfaceSerializer{TInterface}" /> class.
         /// </summary>
         /// <param name="discriminatorConvention">The discriminator convention.</param>
-        /// <param name="interfaceSerializer">The interface serializer (necessary to support LINQ queries).</param>
+        /// <param name="interfaceSerializer">The interface serializer.</param>
         /// <param name="objectSerializer">The serializer that is used to serialize any objects.</param>
         /// <exception cref="System.ArgumentException">interfaceType</exception>
         /// <exception cref="System.ArgumentNullException">interfaceType</exception>

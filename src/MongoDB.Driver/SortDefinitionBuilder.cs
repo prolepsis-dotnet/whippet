@@ -241,9 +241,6 @@ namespace MongoDB.Whippet
             _direction = direction;
         }
 
-        public SortDirection Direction => _direction;
-        public FieldDefinition<TDocument> Field => _field;
-
         public override BsonDocument Render(RenderArgs<TDocument> args)
         {
             var renderedField = _field.Render(args);

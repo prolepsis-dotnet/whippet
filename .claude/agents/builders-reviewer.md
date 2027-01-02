@@ -15,11 +15,10 @@ Read `src/MongoDB.Driver/AGENTS.md` (router) first; then root `AGENTS.md` for bu
 
 - `Render` correctness — every `*Definition<T>.Render(RenderArgs<T>)` must produce the documented BSON shape. Note that most types render to `BsonDocument`, but `UpdateDefinition<T>.Render` returns `BsonValue` (pipeline updates render as `BsonArray`); `ProjectionDefinition<TSource,TProjection>.Render` returns `RenderedProjectionDefinition<TProjection>` — a wrapper of `BsonDocument` plus the projection-result serializer; and `PipelineDefinition<TInput,TOutput>.Render` returns `RenderedPipelineDefinition<TOutput>` — a wrapper of `IReadOnlyList<BsonDocument>` plus the output serializer. Assert against the wrapped document/list, not the wrapper return value directly. Cast/inspect accordingly when asserting. Tests **must** assert rendered BSON (or the wrapped `BsonDocument` / `IReadOnlyList<BsonDocument>` for wrapper return types), not just round-trip.
 - `RenderArgs<TDocument>` — passes the document serializer; using the wrong serializer silently emits wrong BSON.
-- Lambda overload ambiguity — `Expression<Func<T, …>>` overloads are easy to misroute. Type-parameter explicitness in tests reveals this.
-- Implicit conversions — most definition types accept `BsonDocument` and `string` (parsed as JSON — a frequent overload-ambiguity hazard). `Expression<Func<T,…>>` is implicit-convertible specifically on `FilterDefinition<T>`; other definitions accept LINQ expressions only via builder methods. Several non-obvious conversions also exist (`UpdateDefinition<T>` ← `PipelineDefinition<T,T>`; `ProjectionDefinition<TSource,TProjection>` ← `ProjectionDefinition<TSource>`; `FieldDefinition<TDocument>` ← `FieldDefinition<TDocument,TField>`; `PipelineDefinition<TInput,TOutput>` ← four list/array shapes) — see the implicit-conversion bullet list in `src/MongoDB.Driver/AGENTS.md` for the full table. Adding any new implicit conversion risks ambiguity at call sites.
+- Implicit conversions — most definition types accept `BsonDocument` and `string` (parsed as JSON — a frequent overload-ambiguity hazard). Several non-obvious conversions also exist (`UpdateDefinition<T>` ← `PipelineDefinition<T,T>`; `ProjectionDefinition<TSource,TProjection>` ← `ProjectionDefinition<TSource>`; `FieldDefinition<TDocument>` ← `FieldDefinition<TDocument,TField>`; `PipelineDefinition<TInput,TOutput>` ← four list/array shapes) — see the implicit-conversion bullet list in `src/MongoDB.Driver/AGENTS.md` for the full table. Adding any new implicit conversion risks ambiguity at call sites.
 - Operator coverage — when a new MongoDB operator lands server-side, builder coverage and test coverage both need updates.
 - `FieldDefinition<TDocument>` (untyped) vs `FieldDefinition<TDocument, TField>` (typed, when the projected field's CLR type matters); the polymorphic subtypes are `StringFieldDefinition` and `ExpressionFieldDefinition` in both shapes — pick the right one. See `src/MongoDB.Driver/AGENTS.md` for the full type pair.
-- `PipelineDefinition` and `PipelineStageDefinition` re-use across LINQ and aggregation fluent — coordinate with aggregation-reviewer / linq-reviewer when the shape changes.
+- `PipelineDefinition` and `PipelineStageDefinition` are re-used by the aggregation fluent — coordinate with aggregation-reviewer when the shape changes.
 
 ## Required checks before approving
 
@@ -33,4 +32,4 @@ Read `src/MongoDB.Driver/AGENTS.md` (router) first; then root `AGENTS.md` for bu
 - New implicit conversion on a definition type.
 - Changing the BSON shape produced by an existing builder method (silent behavior change for users).
 - Removing or `[Obsolete]`-marking an existing builder method.
-- Changes affecting how `RenderArgs.SerializerRegistry` is consumed (LINQ-side coupling risk).
+- Changes affecting how `RenderArgs.SerializerRegistry` is consumed.

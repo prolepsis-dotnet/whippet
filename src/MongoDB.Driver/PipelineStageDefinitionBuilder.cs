@@ -22,10 +22,6 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Whippet.Core.Misc;
 using MongoDB.Whippet.GeoJsonObjectModel;
-using MongoDB.Whippet.Linq;
-using MongoDB.Whippet.Linq.Linq3Implementation;
-using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
-using MongoDB.Whippet.Linq.Linq3Implementation.Translators;
 using MongoDB.Whippet.Search;
 
 namespace MongoDB.Whippet
@@ -57,7 +53,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var valueSerializer = args.SerializerRegistry.GetSerializer<TValue>();
                     var renderedGroupBy = groupBy.Render(args);
                     var serializedBoundaries = boundaries.Select(b => valueSerializer.ToBsonValue(b));
@@ -107,7 +102,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var valueSerializer = args.SerializerRegistry.GetSerializer<TValue>();
                     var outputSerializer = args.SerializerRegistry.GetSerializer<TOutput>();
                     var renderedGroupBy = groupBy.Render(args);
@@ -156,7 +150,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var renderedGroupBy = groupBy.Render(args);
                     var document = new BsonDocument
                     {
@@ -203,7 +196,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var outputSerializer = args.SerializerRegistry.GetSerializer<TOutput>();
                     var renderedGroupBy = groupBy.Render(args);
                     var renderedOutput = output.Render(args);
@@ -246,7 +238,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var renderedOptions = new BsonDocument
                     {
                         { "fullDocument", () => MongoUtils.ToCamelCase(options.FullDocument.ToString()), options.FullDocument != ChangeStreamFullDocumentOption.Default },
@@ -316,7 +307,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var renderedPartitionByFields = partitionByFields?.Select(f => f.Render(args).FieldName).ToList();
                     var document = new BsonDocument
                     {
@@ -419,7 +409,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var facetsDocument = new BsonDocument();
                     foreach (var facet in materializedFacets)
                     {
@@ -486,7 +475,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var pointSerializer = args.SerializerRegistry.GetSerializer<TPoint>();
                     var outputSerializer = options?.OutputSerializer ?? args.GetSerializer<TOutput>();
                     var outputRenderArgs = args.WithNewDocumentType(outputSerializer);
@@ -586,7 +574,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var inputSerializer = args.DocumentSerializer;
                     var outputSerializer = options?.OutputSerializer ?? args.SerializerRegistry.GetSerializer<TOutput>();
                     var fromSerializer = options?.FromSerializer ?? args.SerializerRegistry.GetSerializer<TFrom>();
@@ -688,7 +675,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var renderedProjection = group.Render(args);
                     return new RenderedPipelineStageDefinition<TOutput>(operatorName, new BsonDocument(operatorName, renderedProjection.Document), renderedProjection.ProjectionSerializer);
                 });
@@ -751,7 +737,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var foreignSerializer = options.ForeignSerializer ?? args.GetSerializer<TForeignDocument>();
                     var outputSerializer = options.ResultSerializer ?? args.GetSerializer<TOutput>();
                     return new RenderedPipelineStageDefinition<TOutput>(
@@ -800,7 +785,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var foreignSerializer = options.ForeignSerializer ?? args.GetSerializer<TForeignDocument>();
                     var outputSerializer = options.ResultSerializer ?? args.GetSerializer<TOutput>();
                     var lookupPipelineDocuments = new BsonArray(lookupPipeline.Render(args.WithNewDocumentType(foreignSerializer)).Documents);
@@ -835,7 +819,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     return new RenderedPipelineStageDefinition<TInput>(operatorName, new BsonDocument(operatorName, filter.Render(args)), args.DocumentSerializer);
                 });
 
@@ -882,7 +865,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var outputSerializer = mergeOptions.OutputSerializer ?? args.GetSerializer<TOutput>();
 
                     var outputCollectionNamespace = outputCollection.CollectionNamespace;
@@ -961,7 +943,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var nominalType = typeof(TInput);
                     var actualType = typeof(TOutput);
 
@@ -1033,7 +1014,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var renderedProjection = projection.Render(args);
                     IEnumerable<BsonDocument> documents;
                     if (renderedProjection.Document == null)
@@ -1135,7 +1115,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var renderedSearchDefinition = searchDefinition.Render(args);
 
                     IBsonSerializer<TOutput> outputSerializer;
@@ -1209,7 +1188,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var renderedSearchDefinition = searchDefinition.Render(args);
                     renderedSearchDefinition.Add("count", () => count.Render(), count != null);
                     renderedSearchDefinition.Add("index", indexName, indexName != null);
@@ -1250,7 +1228,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var document = new BsonDocument
                     {
                         { "input", new BsonDocument("pipelines", RenderNamedPipelines(args, pipelines)) },
@@ -1323,7 +1300,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var document = new BsonDocument(operatorName, new BsonDocument("newRoot", newRoot.Render(args)));
                     var outputSerializer = args.SerializerRegistry.GetSerializer<TOutput>();
                     return new RenderedPipelineStageDefinition<TOutput>(operatorName, document, outputSerializer);
@@ -1349,7 +1325,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var document = new BsonDocument(operatorName, newRoot.Render(args));
                     var outputSerializer = args.SerializerRegistry.GetSerializer<TOutput>();
                     return new RenderedPipelineStageDefinition<TOutput>(operatorName, document, outputSerializer);
@@ -1403,7 +1378,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
 
                     var renderedPaths = paths.Select(p => p.Render(args).FieldName).ToList();
                     BsonValue pathValue = renderedPaths.Count == 1
@@ -1506,7 +1480,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var renderedFields = fields.Render(args);
                     var stage = new BsonDocument(operatorName, renderedFields);
                     return new RenderedPipelineStageDefinition<TInput>(operatorName, stage, args.DocumentSerializer);
@@ -1532,7 +1505,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var partitionSerializer = new ISetWindowFieldsPartitionSerializer<TInput>(args.DocumentSerializer);
                     var document = new BsonDocument
                     {
@@ -1570,7 +1542,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var partitionSerializer = new ISetWindowFieldsPartitionSerializer<TInput>(args.DocumentSerializer);
                     var document = new BsonDocument
                     {
@@ -1612,7 +1583,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var partitionSerializer = new ISetWindowFieldsPartitionSerializer<TInput>(args.DocumentSerializer);
                     var document = new BsonDocument
                     {
@@ -1687,7 +1657,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var outputSerializer = args.SerializerRegistry.GetSerializer<AggregateSortByCountResult<TValue>>();
                     return new RenderedPipelineStageDefinition<AggregateSortByCountResult<TValue>>(operatorName, new BsonDocument(operatorName, value.Render(args)), outputSerializer);
                 });
@@ -1718,7 +1687,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     BsonArray withPipelineDocuments;
                     if (withPipeline != null)
                     {
@@ -1762,7 +1730,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var outputSerializer = options.ResultSerializer ?? args.GetSerializer<TOutput>();
 
                     var fieldName = "$" + field.Render(args).FieldName;
@@ -1830,7 +1797,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
 
                     var path = field.Render(args).FieldName;
                     var dotPos = path.LastIndexOf('.');
@@ -2022,7 +1988,6 @@ namespace MongoDB.Whippet
                 operatorName,
                 args =>
                 {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(args.DocumentSerializer, operatorName);
                     var combination = BuildScoreFusionCombination(weights, options);
                     var document = new BsonDocument
                     {

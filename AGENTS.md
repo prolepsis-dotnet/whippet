@@ -36,7 +36,7 @@ What counts as a break: public signature / default / visibility changes; an inte
 
 What does **not** count as a break:
 - Changes to anything `internal` — regardless of `InternalsVisibleTo` (which exists only to expose internals to first-party test/benchmark assemblies and Moq's proxy stub). Internal code is never part of the public surface.
-- Changes to the exception type thrown for an **unsupported** feature (a not-yet-implemented LINQ operator, an unsupported mapping, a guard rejecting something the driver doesn't support). Only the exception type of a supported, documented operation is part of the contract.
+- Changes to the exception type thrown for an **unsupported** feature (an unsupported mapping, a guard rejecting something the driver doesn't support). Only the exception type of a supported, documented operation is part of the contract.
 
 ## Async conventions
 
@@ -86,7 +86,6 @@ Each area below has its own `AGENTS.md` (auto-loaded when working in that subtre
 | Public API: client facades & settings | `src/MongoDB.Driver/AGENTS.md` (router) | `client-api-reviewer` |
 | Public API: CRUD builders DSL | `src/MongoDB.Driver/AGENTS.md` (router) | `builders-reviewer` |
 | Aggregation & Change Streams | `src/MongoDB.Driver/AGENTS.md` (router) + `Core/Operations/AGENTS.md` | `aggregation-reviewer` |
-| LINQ Provider | `src/MongoDB.Driver/Linq/AGENTS.md` | `linq-reviewer` |
 | GridFS | `src/MongoDB.Driver/GridFS/AGENTS.md` | `gridfs-reviewer` |
 | Atlas Search & Vector Search | `src/MongoDB.Driver/Search/AGENTS.md` | `search-reviewer` |
 | Client-Side Encryption (CSFLE / QE) | `src/MongoDB.Driver.Encryption/AGENTS.md` (+ `src/MongoDB.Driver/Encryption/AGENTS.md`) | `encryption-reviewer` |

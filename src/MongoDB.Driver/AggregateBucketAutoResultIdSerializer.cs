@@ -22,23 +22,6 @@ using MongoDB.Whippet.Core.Misc;
 namespace MongoDB.Whippet
 {
     /// <summary>
-    /// Static factory class for AggregateBucketAutoResultIdSerializer.
-    /// </summary>
-    public static class AggregateBucketAutoResultIdSerializer
-    {
-        /// <summary>
-        /// Creates an instance of AggregateBucketAutoResultIdSerializer.
-        /// </summary>
-        /// <typeparam name="TValue">The value type.</typeparam>
-        /// <param name="valueSerializer">The value serializer.</param>
-        /// <returns>A AggregateBucketAutoResultIdSerializer.</returns>
-        public static IBsonSerializer<AggregateBucketAutoResultId<TValue>> Create<TValue>(IBsonSerializer<TValue> valueSerializer)
-        {
-            return new AggregateBucketAutoResultIdSerializer<TValue>(valueSerializer);
-        }
-    }
-
-    /// <summary>
     /// A serializer for AggregateBucketAutoResultId.
     /// </summary>
     /// <typeparam name="TValue">The type of the values.</typeparam>

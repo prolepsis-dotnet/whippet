@@ -2,7 +2,7 @@
 area: BSON & Serialization
 scope: ["src/MongoDB.Bson/**/*.cs"]
 reviewer-agent: bson-reviewer
-adjacent-areas: [Driver/Linq, Driver/Encryption, Driver/Core/WireProtocol]
+adjacent-areas: [Driver/Encryption, Driver/Core/WireProtocol]
 ---
 
 # MongoDB.Bson — AGENTS.md

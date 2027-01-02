@@ -39,28 +39,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     }
 
     /// <summary>
-    /// Static factory class for DowncastingSerializer.
-    /// </summary>
-    public static class DowncastingSerializer
-    {
-        /// <summary>
-        /// Creates a new DowncastingSerializer.
-        /// </summary>
-        /// <param name="baseType">The base type.</param>
-        /// <param name="derivedType">The derived type.</param>
-        /// <param name="derivedTypeSerializer">The derived type serializer.</param>
-        /// <returns>A <see cref="DowncastingSerializer"/> instance.</returns>
-        public static IBsonSerializer Create(
-            Type baseType,
-            Type derivedType,
-            IBsonSerializer derivedTypeSerializer)
-        {
-            var downcastingSerializerType = typeof(DowncastingSerializer<,>).MakeGenericType(baseType, derivedType);
-            return (IBsonSerializer)Activator.CreateInstance(downcastingSerializerType, derivedTypeSerializer);
-        }
-    }
-
-    /// <summary>
     /// A serializer for TBase where the actual values are of type TDerived.
     /// </summary>
     /// <typeparam name="TBase">The base type.</typeparam>

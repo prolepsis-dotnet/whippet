@@ -24,12 +24,6 @@ namespace MongoDB.Whippet
 {
     internal static class DriverSerializationHelper
     {
-        public static IBsonSerializer CreateArraySerializer(IBsonSerializer itemSerializer)
-        {
-            var arraySerializerType = typeof(ArraySerializer<>).MakeGenericType(itemSerializer.ValueType);
-            return (IBsonSerializer)Activator.CreateInstance(arraySerializerType, [itemSerializer]);
-        }
-
         public static IBsonSerializer GetItemSerializer(IBsonSerializer serializer)
         {
             if (serializer is IBsonArraySerializer arraySerializer)
@@ -45,7 +39,7 @@ namespace MongoDB.Whippet
             }
             else
             {
-                throw new InvalidOperationException($"{serializer.GetType().FullName} must implement IBsonArraySerializer to be used with LINQ.");
+                throw new InvalidOperationException($"{serializer.GetType().FullName} must implement IBsonArraySerializer.");
             }
         }
 

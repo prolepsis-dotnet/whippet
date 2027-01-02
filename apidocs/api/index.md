@@ -44,9 +44,6 @@
 <a href="xref:MongoDB.Driver.GridFS"></a>
 :   [!INCLUDE[summary](../namespaces/MongoDB.Driver/MongoDB.Driver.GridFS.md)]
 
-<a href="xref:MongoDB.Driver.Linq"></a>
-:   [!INCLUDE[summary](../namespaces/MongoDB.Driver/MongoDB.Driver.Linq.md)]
-
 <a href="xref:MongoDB.Driver.Search"></a>
 :   [!INCLUDE[summary](../namespaces/MongoDB.Driver/MongoDB.Driver.Search.md)]
 
