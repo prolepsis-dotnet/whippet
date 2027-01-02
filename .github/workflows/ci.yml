@@ -87,13 +87,10 @@ jobs:
               FullyQualifiedName!~MongoDB.Whippet.Tests.Linq.
               & FullyQualifiedName!~MongoDB.Whippet.Core.
               & FullyQualifiedName!~MongoDB.Whippet.Tests.Specifications.
-          # The encryption tests, and only these, run with the crypt_shared library.
-          - shard: encryption specifications
+          # The encryption tests from every namespace (KIND selects them). Only this shard has the crypt_shared library.
+          - shard: encryption
             encryption: true
-            filter: FullyQualifiedName~ClientSideEncryptionTestRunner
-          - shard: encryption rest
-            encryption: true
-            filter: FullyQualifiedName!~ClientSideEncryptionTestRunner
+            filter: FullyQualifiedName~.
     env:
       # Keeps the encryption tests out of the other shards. The two halves must stay each other's opposite.
       KIND: >-
@@ -151,6 +148,14 @@ jobs:
         run: >-
           dotnet test tests/MongoDB.Driver.Tests/MongoDB.Driver.Tests.csproj -c Release -f net10.0 --no-build
           --filter "($SHARD) & $KIND & $EXCLUDED" --logger trx --results-directory test-results -- "$RUN_SETTINGS"
+      - name: Encryption tests that run only without the library
+        # They check that the driver does not start mongocryptd, and skip when CRYPT_SHARED_LIB_PATH is set.
+        if: matrix.encryption
+        run: >-
+          env -u CRYPT_SHARED_LIB_PATH
+          dotnet test tests/MongoDB.Driver.Tests/MongoDB.Driver.Tests.csproj -c Release -f net10.0 --no-build
+          --filter "FullyQualifiedName~ClientEncryptionProseTests.BypassSpawningMongocryptd"
+          --logger trx --results-directory test-results -- "$RUN_SETTINGS"
       - name: Keep the results of a failed run
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
