@@ -19,7 +19,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Whippet.Core.Misc;
-using MongoDB.Whippet.Linq;
 
 namespace MongoDB.Whippet
 {
@@ -58,36 +57,6 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(session, nameof(session));
             var emptyPipeline = new EmptyPipelineDefinition<TDocument>(collection.DocumentSerializer);
             return new CollectionAggregateFluent<TDocument, TDocument>(session, collection, emptyPipeline, options ?? new AggregateOptions());
-        }
-
-        /// <summary>
-        /// Creates a queryable source of documents.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="collection">The collection.</param>
-        /// <param name="aggregateOptions">The aggregate options</param>
-        /// <returns>A queryable source of documents.</returns>
-        public static IQueryable<TDocument> AsQueryable<TDocument>(this IMongoCollection<TDocument> collection, AggregateOptions aggregateOptions = null)
-        {
-            Ensure.IsNotNull(collection, nameof(collection));
-
-            return AsQueryableHelper(collection, session: null, aggregateOptions);
-        }
-
-        /// <summary>
-        /// Creates a queryable source of documents.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="collection">The collection.</param>
-        /// <param name="session">The session.</param>
-        /// <param name="aggregateOptions">The aggregate options</param>
-        /// <returns>A queryable source of documents.</returns>
-        public static IQueryable<TDocument> AsQueryable<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, AggregateOptions aggregateOptions = null)
-        {
-            Ensure.IsNotNull(collection, nameof(collection));
-            Ensure.IsNotNull(session, nameof(session));
-
-            return AsQueryableHelper(collection, session, aggregateOptions);
         }
 
         /// <summary>
@@ -589,13 +558,6 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(session, nameof(session));
             var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<TDocument>>();
             return collection.WatchAsync(session, emptyPipeline, options, cancellationToken);
-        }
-
-        // private static methods
-        private static IQueryable<TDocument> AsQueryableHelper<TDocument>(IMongoCollection<TDocument> collection, IClientSessionHandle session, AggregateOptions aggregateOptions)
-        {
-            aggregateOptions = aggregateOptions ?? new AggregateOptions();
-            return LinqProviderAdapter.AsQueryable(collection, session, aggregateOptions);
         }
     }
 }

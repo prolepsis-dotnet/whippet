@@ -187,7 +187,7 @@ namespace MongoDB.Whippet.Tests
         [Fact]
         public void Should_resolve_an_enum_with_field_type()
         {
-            var subject = new ExpressionFieldDefinition<Person, Gender>(x => x.Gender);
+            var subject = new StringFieldDefinition<Person, Gender>("Gender");
 
             var renderedField = subject.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry));
 
@@ -200,8 +200,7 @@ namespace MongoDB.Whippet.Tests
         [Fact]
         public void Should_resolve_an_enum_without_field_type()
         {
-            Expression<Func<Person, object>> exp = x => x.Gender;
-            var subject = new ExpressionFieldDefinition<Person>(exp);
+            var subject = new StringFieldDefinition<Person>("Gender");
 
             var renderedField = subject.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry));
 
@@ -212,40 +211,13 @@ namespace MongoDB.Whippet.Tests
         [Fact]
         public void Should_assign_a_non_typed_field_definition_from_a_typed_field_definition()
         {
-            FieldDefinition<Person, Gender> subject = new ExpressionFieldDefinition<Person, Gender>(x => x.Gender);
+            FieldDefinition<Person, Gender> subject = new StringFieldDefinition<Person, Gender>("Gender");
             FieldDefinition<Person> subject2 = subject;
 
             var renderedField = subject2.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry));
 
             renderedField.FieldName.Should().Be("g");
             renderedField.FieldSerializer.Should().BeOfType<EnumSerializer<Gender>>();
-        }
-
-        [Fact]
-        public void Should_resolve_an_array_field_with_field_lambda()
-        {
-            FieldDefinition<Person, IEnumerable<Gender>> subject = new ExpressionFieldDefinition<Person, IEnumerable<Gender>>(x => x.Genders);
-
-            var renderedField = subject.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry));
-
-            renderedField.FieldName.Should().Be("gs");
-            renderedField.UnderlyingSerializer.Should().BeOfType<IEnumerableDeserializingAsCollectionSerializer<IEnumerable<Gender>, Gender, List<Gender>>>();
-            renderedField.FieldSerializer.Should().BeSameAs(renderedField.UnderlyingSerializer);
-            renderedField.ValueSerializer.Should().BeSameAs(renderedField.FieldSerializer);
-
-        }
-
-        [Fact]
-        public void Should_resolve_an_array_fields_field_with_lambda()
-        {
-            var subject = new ExpressionFieldDefinition<Person, IEnumerable<Name>>(x => x.Pets.Select(p => p.Name));
-
-            var renderedField = subject.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry));
-
-            renderedField.FieldName.Should().Be("pets.name");
-            renderedField.UnderlyingSerializer.Should().BeAssignableTo<SerializerBase<IEnumerable<Name>>>();
-            renderedField.FieldSerializer.Should().BeSameAs(renderedField.UnderlyingSerializer);
-            renderedField.ValueSerializer.Should().BeSameAs(renderedField.FieldSerializer);
         }
 
         [Fact]

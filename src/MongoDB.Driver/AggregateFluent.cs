@@ -348,19 +348,6 @@ namespace MongoDB.Whippet
             return WithPipeline(_pipeline.SortByCount(id));
         }
 
-        public override IOrderedAggregateFluent<TResult> ThenBy(SortDefinition<TResult> newSort)
-        {
-            Ensure.IsNotNull(newSort, nameof(newSort));
-            var stages = _pipeline.Stages.ToList();
-            var oldSortStage = (SortPipelineStageDefinition<TResult>)stages[stages.Count - 1];
-            var oldSort = oldSortStage.Sort;
-            var combinedSort = Builders<TResult>.Sort.Combine(oldSort, newSort);
-            var combinedSortStage = PipelineStageDefinitionBuilder.Sort(combinedSort);
-            stages[stages.Count - 1] = combinedSortStage;
-            var newPipeline = new PipelineStagePipelineDefinition<TInput, TResult>(stages);
-            return (IOrderedAggregateFluent<TResult>)WithPipeline(newPipeline);
-        }
-
         public override IAggregateFluent<TResult> UnionWith<TWith>(
             IMongoCollection<TWith> withCollection,
             PipelineDefinition<TWith, TResult> withPipeline = null)

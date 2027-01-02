@@ -22,7 +22,6 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Options;
 using MongoDB.Bson.TestHelpers;
-using MongoDB.Whippet.Linq;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
@@ -79,27 +78,11 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Fact]
-        public void AddToSet_with_expression_path_through_dictionary_to_list_value()
-        {
-            var subject = CreateSubject<DocumentWithDictionaryOfLists>();
-
-            Assert(subject.AddToSet(new ExpressionFieldDefinition<DocumentWithDictionaryOfLists>((DocumentWithDictionaryOfLists x) => x.Buckets["myKey"]), "newValue"), "{$addToSet: {'buckets.myKey': 'newValue'}}");
-        }
-
-        [Fact]
         public void AddToSetEach_with_string_path_through_dictionary_to_list_value()
         {
             var subject = CreateSubject<DocumentWithDictionaryOfLists>();
 
             Assert(subject.AddToSetEach("Buckets.myKey", new[] { "a", "b" }), "{$addToSet: {'buckets.myKey': {$each: ['a', 'b']}}}");
-        }
-
-        [Fact]
-        public void AddToSetEach_with_expression_path_through_dictionary_to_list_value()
-        {
-            var subject = CreateSubject<DocumentWithDictionaryOfLists>();
-
-            Assert(subject.AddToSetEach(new ExpressionFieldDefinition<DocumentWithDictionaryOfLists>((DocumentWithDictionaryOfLists x) => x.Buckets["myKey"]), new[] { "a", "b" }), "{$addToSet: {'buckets.myKey': {$each: ['a', 'b']}}}");
         }
 
         [Fact]
@@ -111,27 +94,11 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Fact]
-        public void AddToSet_with_expression_path_through_dictionary_to_nested_list()
-        {
-            var subject = CreateSubject<DocumentWithDictionaryOfObjects>();
-
-            Assert(subject.AddToSet(new ExpressionFieldDefinition<DocumentWithDictionaryOfObjects>((DocumentWithDictionaryOfObjects x) => x.Buckets["myKey"].Items), "newValue"), "{$addToSet: {'buckets.myKey.items': 'newValue'}}");
-        }
-
-        [Fact]
         public void AddToSet_with_string_path_through_dictionary_to_hashset_value()
         {
             var subject = CreateSubject<DocumentWithDictionaryOfHashSets>();
 
             Assert(subject.AddToSet("Buckets.myKey", "newValue"), "{$addToSet: {'buckets.myKey': 'newValue'}}");
-        }
-
-        [Fact]
-        public void AddToSet_with_expression_path_through_dictionary_to_hashset_value()
-        {
-            var subject = CreateSubject<DocumentWithDictionaryOfHashSets>();
-
-            Assert(subject.AddToSet(new ExpressionFieldDefinition<DocumentWithDictionaryOfHashSets>((DocumentWithDictionaryOfHashSets x) => x.Buckets["myKey"]), "newValue"), "{$addToSet: {'buckets.myKey': 'newValue'}}");
         }
 
         [Fact]
@@ -342,44 +309,6 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Fact]
-        public void Incorrect_index_should_throw_expected_exception_with_set()
-        {
-            var subject = CreateSubject<Person>();
-            string expectedErrorMessage = "because negative indexes are not valid";
-
-#pragma warning disable 251
-            AssertThrow<Person, ExpressionNotSupportedException>(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.FavoriteColors[-2]), "yellow"), expectedErrorMessage);
-#pragma warning restore
-            AssertThrow<Person, ExpressionNotSupportedException>(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets[-2].Name), "Fluffencutters"), expectedErrorMessage);
-            AssertThrow<Person, ExpressionNotSupportedException>(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets.ElementAt(-2).Name), "Fluffencutters"), expectedErrorMessage);
-        }
-
-        [Fact]
-        public void Indexed_Positional_Typed()
-        {
-            var subject = CreateSubject<Person>();
-
-            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.FavoriteColors.FirstMatchingElement()), "yellow"), "{$set: {'colors.$': 'yellow'}}");
-            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets.FirstMatchingElement().Name), "Fluffencutters"), "{$set: {'pets.$.name': 'Fluffencutters'}}");
-            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets.FirstMatchingElement().Name), "Fluffencutters"), "{$set: {'pets.$.name': 'Fluffencutters'}}");
-        }
-
-        [Fact]
-        public void Indexed_Typed()
-        {
-            var subject = CreateSubject<Person>();
-
-            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.FavoriteColors[2]), "yellow"), "{$set: {'colors.2': 'yellow'}}");
-            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets[2].Name), "Fluffencutters"), "{$set: {'pets.2.name': 'Fluffencutters'}}");
-            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets.ElementAt(2).Name), "Fluffencutters"), "{$set: {'pets.2.name': 'Fluffencutters'}}");
-
-            var index = 2;
-            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.FavoriteColors[index]), "yellow"), "{$set: {'colors.2': 'yellow'}}");
-            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets[index].Name), "Fluffencutters"), "{$set: {'pets.2.name': 'Fluffencutters'}}");
-            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets.ElementAt(index).Name), "Fluffencutters"), "{$set: {'pets.2.name': 'Fluffencutters'}}");
-        }
-
-        [Fact]
         public void Max()
         {
             var subject = CreateSubject<BsonDocument>();
@@ -525,8 +454,6 @@ namespace MongoDB.Whippet.Tests
         public void PullFilter_Typed()
         {
             var subject = CreateSubject<Person>();
-
-            Assert(subject.PullFilter<Pet>("Pets", new ExpressionFilterDefinition<Pet>(x => x.Name == "Fluffy")), "{$pull: {pets: {name: 'Fluffy'}}}");
             Assert(subject.PullFilter<Pet>("Pets", "{ Name: 'Fluffy'}"), "{$pull: {pets: {Name: 'Fluffy'}}}");
         }
 
@@ -703,30 +630,6 @@ namespace MongoDB.Whippet.Tests
 
             Assert(subject.Set("Age", 1), "{$set: {age: 1}}");
             Assert(subject.Set("Age", 1), "{$set: {age: 1}}");
-        }
-
-        [Fact]
-        public void Set_Typed_with_cast()
-        {
-            var subject = CreateSubject<Message>();
-
-            Assert(subject.Set(new ExpressionFieldDefinition<Message, string>(x => ((SmsMessage)x).PhoneNumber), "1234567890"), "{$set: {pn: '1234567890'}}");
-
-            var subject2 = CreateSubject<Person>();
-
-            Assert(subject2.Set(new ExpressionFieldDefinition<Person, string>(x => ((SmsMessage)x.Message).PhoneNumber), "1234567890"), "{$set: {'m.pn': '1234567890'}}");
-        }
-
-        [Fact]
-        public void Set_Typed_with_type_as()
-        {
-            var subject = CreateSubject<Message>();
-
-            Assert(subject.Set(new ExpressionFieldDefinition<Message, string>(x => (x as SmsMessage).PhoneNumber), "1234567890"), "{$set: {pn: '1234567890'}}");
-
-            var subject2 = CreateSubject<Person>();
-
-            Assert(subject2.Set(new ExpressionFieldDefinition<Person, string>(x => (x.Message as SmsMessage).PhoneNumber), "1234567890"), "{$set: {'m.pn': '1234567890'}}");
         }
 
         [Fact]

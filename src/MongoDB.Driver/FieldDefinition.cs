@@ -15,11 +15,9 @@
 
 using System;
 using System.Linq;
-using System.Linq.Expressions;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Misc;
-using MongoDB.Whippet.Linq;
 
 namespace MongoDB.Whippet
 {
@@ -217,84 +215,6 @@ namespace MongoDB.Whippet
         public static implicit operator FieldDefinition<TDocument>(FieldDefinition<TDocument, TField> field)
         {
             return new UntypedFieldDefinitionAdapter<TDocument, TField>(field);
-        }
-    }
-
-    /// <summary>
-    /// An <see cref="Expression" /> based field.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class ExpressionFieldDefinition<TDocument> : FieldDefinition<TDocument>
-    {
-        private readonly LambdaExpression _expression;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ExpressionFieldDefinition{TDocument}" /> class.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        public ExpressionFieldDefinition(LambdaExpression expression)
-        {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
-
-            if (expression.Parameters.Count != 1)
-            {
-                throw new ArgumentException("Only a single parameter lambda expression is allowed.", "expression");
-            }
-            if (expression.Parameters[0].Type != typeof(TDocument))
-            {
-                var message = string.Format("The lambda expression parameter must be of type {0}.", typeof(TDocument));
-                throw new ArgumentException(message, "expression");
-            }
-        }
-
-        /// <summary>
-        /// Gets the expression.
-        /// </summary>
-        public LambdaExpression Expression
-        {
-            get { return _expression; }
-        }
-
-        /// <inheritdoc />
-        public override RenderedFieldDefinition Render(RenderArgs<TDocument> args)
-        {
-            return LinqProviderAdapter.TranslateExpressionToField(_expression, args.DocumentSerializer,
-                args.SerializerRegistry, args.TranslationOptions, args.SubPathRoot);
-        }
-    }
-
-    /// <summary>
-    /// An <see cref="Expression" /> based field.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    /// <typeparam name="TField">The type of the field.</typeparam>
-    public sealed class ExpressionFieldDefinition<TDocument, TField> : FieldDefinition<TDocument, TField>
-    {
-        private readonly Expression<Func<TDocument, TField>> _expression;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ExpressionFieldDefinition{TDocument, TField}" /> class.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        public ExpressionFieldDefinition(Expression<Func<TDocument, TField>> expression)
-        {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
-        }
-
-        /// <summary>
-        /// Gets the expression.
-        /// </summary>
-        public Expression<Func<TDocument, TField>> Expression
-        {
-            get { return _expression; }
-        }
-
-        /// <inheritdoc />
-        public override RenderedFieldDefinition<TField> Render(RenderArgs<TDocument> args)
-        {
-            return LinqProviderAdapter.TranslateExpressionToField(_expression, args.DocumentSerializer,
-                args.SerializerRegistry, args.TranslationOptions, args.PathRenderArgs.AllowScalarValueForArray,
-                args.SubPathRoot);
         }
     }
 

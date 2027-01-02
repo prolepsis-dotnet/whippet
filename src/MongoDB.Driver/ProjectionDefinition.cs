@@ -14,11 +14,9 @@
 */
 
 using System;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.Misc;
-using MongoDB.Whippet.Linq;
 
 namespace MongoDB.Whippet
 {
@@ -243,46 +241,6 @@ namespace MongoDB.Whippet
             return new RenderedProjectionDefinition<TProjection>(
                 _document,
                 _projectionSerializer ?? args.GetSerializer<TProjection>());
-        }
-    }
-
-    /// <summary>
-    /// A find <see cref="Expression" /> based projection.
-    /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection.</typeparam>
-    public sealed class FindExpressionProjectionDefinition<TSource, TProjection> : ProjectionDefinition<TSource, TProjection>
-    {
-        private readonly Expression<Func<TSource, TProjection>> _expression;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="FindExpressionProjectionDefinition{TSource, TProjection}" /> class.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        public FindExpressionProjectionDefinition(Expression<Func<TSource, TProjection>> expression)
-        {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
-        }
-
-        /// <summary>
-        /// Gets the expression.
-        /// </summary>
-        public Expression<Func<TSource, TProjection>> Expression
-        {
-            get { return _expression; }
-        }
-
-        /// <inheritdoc />
-        public override RenderedProjectionDefinition<TProjection> Render(RenderArgs<TSource> args)
-        {
-            if (args.RenderForFind)
-            {
-                return LinqProviderAdapter.TranslateExpressionToFindProjection(_expression, args.DocumentSerializer, args.SerializerRegistry, args.TranslationOptions);
-            }
-            else
-            {
-                return LinqProviderAdapter.TranslateExpressionToProjection(_expression, args.DocumentSerializer, args.SerializerRegistry, args.TranslationOptions);
-            }
         }
     }
 

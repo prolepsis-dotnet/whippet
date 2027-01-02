@@ -74,8 +74,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - shard: linq
-            filter: FullyQualifiedName~MongoDB.Whippet.Tests.Linq.
           - shard: operations
             filter: FullyQualifiedName~MongoDB.Whippet.Core.Operations.
           - shard: core
@@ -85,8 +83,7 @@ jobs:
           # Everything that the shards above do not name. When you change one of them, change this one too.
           - shard: rest
             filter: >-
-              FullyQualifiedName!~MongoDB.Whippet.Tests.Linq.
-              & FullyQualifiedName!~MongoDB.Whippet.Core.
+              FullyQualifiedName!~MongoDB.Whippet.Core.
               & FullyQualifiedName!~MongoDB.Whippet.Tests.Specifications.
           # The encryption tests from every namespace (KIND selects them). Only this shard has the crypt_shared library.
           - shard: encryption

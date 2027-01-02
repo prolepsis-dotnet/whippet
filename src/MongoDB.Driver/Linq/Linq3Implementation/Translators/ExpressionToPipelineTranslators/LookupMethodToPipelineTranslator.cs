@@ -278,7 +278,7 @@ namespace MongoDB.Whippet.Linq.Linq3Implementation.Translators.ExpressionToPipel
             IBsonSerializer<TLocal> localSerializer,
             IMongoCollection<TForeign> foreignCollection)
         {
-            var queryable = foreignCollection.AsQueryable();
+            var queryable = LinqProviderAdapter.AsQueryable(foreignCollection, session: null, options: null);
             return TranslateLookupPipelineAgainstQueryable(context, pipelineLambda, localSerializer, queryable);
         }
 

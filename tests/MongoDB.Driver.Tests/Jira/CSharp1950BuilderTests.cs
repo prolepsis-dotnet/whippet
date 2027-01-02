@@ -19,7 +19,6 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
-using MongoDB.Whippet.Linq;
 using Xunit;
 
 namespace MongoDB.Whippet.Tests.Jira

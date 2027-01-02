@@ -87,59 +87,5 @@ namespace MongoDB.Whippet.Tests
 
             filter.Render(__args).Should().Be(expectedFilter);
         }
-
-        [Theory]
-        [InlineData(E.A, "{ E : \"A\" }")]
-        public void Where_operator_equals_should_render_correctly(E value, string expectedFilter)
-        {
-            var filter = new ExpressionFilterDefinition<C>(x => x.E == value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
-        [InlineData(E.A, "{ E : { $gt : \"A\" } }")]
-        public void Where_operator_greater_than_should_render_correctly(E value, string expectedFilter)
-        {
-            var filter = new ExpressionFilterDefinition<C>(x => x.E > value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
-        [InlineData(E.A, "{ E : { $gte : \"A\" } }")]
-        public void Where_operator_greater_than_or_equal_should_render_correctly(E value, string expectedFilter)
-        {
-            var filter = new ExpressionFilterDefinition<C>(x => x.E >= value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
-        [InlineData(E.A, "{ E : { $lt : \"A\" } }")]
-        public void Where_operator_less_than_should_render_correctly(E value, string expectedFilter)
-        {
-            var filter = new ExpressionFilterDefinition<C>(x => x.E < value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
-        [InlineData(E.A, "{ E : { $lte : \"A\" } }")]
-        public void Where_operator_less_than_or_equal_should_render_correctly(E value, string expectedFilter)
-        {
-            var filter = new ExpressionFilterDefinition<C>(x => x.E <= value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
-        [InlineData(E.A, "{ E : { $ne : \"A\" } }")]
-        public void Where_operator_not_equal_should_render_correctly(E value, string expectedFilter)
-        {
-            var filter = new ExpressionFilterDefinition<C>(x => x.E != value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
     }
 }

@@ -132,13 +132,4 @@ namespace MongoDB.Whippet
         /// <returns>The string representation.</returns>
         string ToString(ExpressionTranslationOptions translationOptions);
     }
-
-    /// <summary>
-    /// Fluent interface for find.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-    public interface IOrderedFindFluent<TDocument, TProjection> : IFindFluent<TDocument, TProjection>
-    {
-    }
 }

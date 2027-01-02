@@ -19,7 +19,6 @@ using System.Linq;
 using System.Threading;
 using FluentAssertions;
 using MongoDB.Bson;
-using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
@@ -52,32 +51,6 @@ namespace MongoDB.Whippet.Tests
             fluent._options().Should().BeSameAs(options);
             fluent._pipeline().Should().BeOfType<EmptyPipelineDefinition<Person>>();
             fluent._session().Should().BeSameAs(session);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void AsQueryable_should_return_expected_result(
-            [Values(false, true)] bool withSession)
-        {
-            var collection = CreateMockCollection().Object;
-            var session = withSession ? Mock.Of<IClientSessionHandle>() : null;
-            var options = new AggregateOptions();
-
-            IQueryable<Person> result;
-            if (withSession)
-            {
-                result = collection.AsQueryable(session, options);
-            }
-            else
-            {
-                result = collection.AsQueryable(options);
-            }
-
-            var queryable = result.Should().BeOfType<MongoDB.Whippet.Linq.Linq3Implementation.MongoQuery<Person, Person>>().Subject;
-            var provider = queryable.Provider.Should().BeOfType<MongoDB.Whippet.Linq.Linq3Implementation.MongoQueryProvider<Person>>().Subject;
-            provider._collection().Should().BeSameAs(collection);
-            provider._options().Should().BeSameAs(options);
-            provider._session().Should().BeSameAs(session);
         }
 
         [Theory]

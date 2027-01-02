@@ -866,6 +866,35 @@ namespace MongoDB.Whippet
 
         [Theory]
         [ParameterAttributeData]
+        public async Task DeleteMany_without_options_should_execute_a_BulkMixedOperation(
+            [Values(false, true)] bool async)
+        {
+            var subject = CreateSubject<BsonDocument>();
+            var filter = new BsonDocument("a", 1);
+            using var cancellationTokenSource = new CancellationTokenSource();
+            var cancellationToken = cancellationTokenSource.Token;
+
+            var processedRequest = new DeleteRequest(filter) { CorrelationId = 0, Limit = 0 };
+            var operationResult = new BulkWriteOperationResult.Unacknowledged(9, new[] { processedRequest });
+            _operationExecutor.EnqueueResult<BulkWriteOperationResult>(operationResult);
+
+            if (async)
+            {
+                await subject.DeleteManyAsync(filter, cancellationToken);
+            }
+            else
+            {
+                subject.DeleteMany(filter, cancellationToken);
+            }
+
+            var call = _operationExecutor.GetWriteCall<BulkWriteOperationResult>();
+            VerifySessionAndCancellationToken(call, null, cancellationToken);
+
+            VerifySingleWrite(call, bypassDocumentValidation: null, isOrdered: true, let: null, processedRequest);
+        }
+
+        [Theory]
+        [ParameterAttributeData]
         public void DeleteMany_should_throw_a_WriteException_when_an_error_occurs(
             [Values(false, true)] bool usingSession,
             [Values(false, true)] bool async)
@@ -1383,92 +1412,6 @@ namespace MongoDB.Whippet
             operation.Comment.Should().Be((BsonValue)"funny");
             operation.CursorType.Should().Be(CursorType.TailableAwait);
             operation.Filter.Should().Be(filterDocument);
-            operation.Let.Should().Be(options.Let);
-            operation.Limit.Should().Be(options.Limit);
-            operation.MaxAwaitTime.Should().Be(options.MaxAwaitTime);
-            operation.MaxTime.Should().Be(options.MaxTime);
-            operation.NoCursorTimeout.Should().Be(options.NoCursorTimeout);
-#pragma warning disable 618
-            operation.OplogReplay.Should().Be(options.OplogReplay);
-#pragma warning restore 618
-            operation.Projection.Should().Be(projectionDocument);
-            operation.ReadConcern.Should().Be(_readConcern);
-            operation.ResultSerializer.ValueType.Should().Be(typeof(BsonDocument));
-            operation.RetryRequested.Should().BeTrue();
-            operation.Skip.Should().Be(options.Skip);
-            operation.Sort.Should().Be(sortDocument);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Find_with_an_expression_execute_a_FindOperation(
-            [Values(false, true)] bool usingSession,
-            [Values(false, true)] bool async)
-        {
-            var subject = CreateSubject<BsonDocument>();
-            var session = CreateSession(usingSession);
-            var filterExpression = (Expression<Func<BsonDocument, bool>>)(doc => doc["x"] == 1);
-            var projectionDocument = BsonDocument.Parse("{ y : 1 }");
-            var sortDocument = BsonDocument.Parse("{ a : 1 }");
-            var letDocument = BsonDocument.Parse("{ name : 'name' }");
-            var options = new FindOptions<BsonDocument, BsonDocument>
-            {
-                AllowDiskUse = true,
-                AllowPartialResults = true,
-                BatchSize = 20,
-                Collation = new Collation("en_US"),
-                Comment = "funny",
-                CursorType = CursorType.TailableAwait,
-                Let = letDocument,
-                Limit = 30,
-                MaxAwaitTime = TimeSpan.FromSeconds(4),
-                MaxTime = TimeSpan.FromSeconds(3),
-                NoCursorTimeout = true,
-#pragma warning disable 618
-                OplogReplay = true,
-#pragma warning restore 618
-                Projection = projectionDocument,
-                Skip = 40,
-                Sort = sortDocument
-            };
-            using var cancellationTokenSource = new CancellationTokenSource();
-            var cancellationToken = cancellationTokenSource.Token;
-
-            if (usingSession)
-            {
-                if (async)
-                {
-                    subject.FindAsync(session, filterExpression, options, cancellationToken).GetAwaiter().GetResult();
-                }
-                else
-                {
-                    subject.FindSync(session, filterExpression, options, cancellationToken);
-                }
-            }
-            else
-            {
-                if (async)
-                {
-                    subject.FindAsync(filterExpression, options, cancellationToken).GetAwaiter().GetResult();
-                }
-                else
-                {
-                    subject.FindSync(filterExpression, options, cancellationToken);
-                }
-            }
-
-            var call = _operationExecutor.GetReadCall<IAsyncCursor<BsonDocument>>();
-            VerifySessionAndCancellationToken(call, session, cancellationToken);
-
-            var operation = call.Operation.Should().BeOfType<FindOperation<BsonDocument>>().Subject;
-            operation.AllowDiskUse.Should().Be(options.AllowDiskUse);
-            operation.AllowPartialResults.Should().Be(options.AllowPartialResults);
-            operation.BatchSize.Should().Be(options.BatchSize);
-            operation.Collation.Should().BeSameAs(options.Collation);
-            operation.CollectionNamespace.Should().Be(subject.CollectionNamespace);
-            operation.Comment.Should().Be((BsonValue)"funny");
-            operation.CursorType.Should().Be(CursorType.TailableAwait);
-            operation.Filter.Should().Be(new BsonDocument("x", 1));
             operation.Let.Should().Be(options.Let);
             operation.Limit.Should().Be(options.Limit);
             operation.MaxAwaitTime.Should().Be(options.MaxAwaitTime);

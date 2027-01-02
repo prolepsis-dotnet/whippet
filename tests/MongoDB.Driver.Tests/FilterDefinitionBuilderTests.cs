@@ -109,8 +109,10 @@ namespace MongoDB.Whippet.Tests
             var args = clauses.Select(c => new JsonFilterDefinition<BsonDocument>(c));
 
             var filter = subject.And(args);
+            var filterFromArray = subject.And(args.ToArray<FilterDefinition<BsonDocument>>());
 
             Assert(filter, expected);
+            Assert(filterFromArray, expected);
         }
 
         [Fact]
@@ -201,16 +203,16 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateSubject<Person>();
 
             Assert(subject.ElemMatch<Animal>("Pets", "{Name: 'Fluffy'}"), "{pets: {$elemMatch: {Name: 'Fluffy'}}}");
-            Assert(subject.ElemMatch<Animal>("Pets", new ExpressionFilterDefinition<Animal>(x => x.Name == "Fluffy")), "{pets: {$elemMatch: {name: 'Fluffy'}}}");
         }
 
         [Fact]
         public void ElemMatch_over_dictionary_represented_as_array_of_documents()
         {
             var subject = CreateSubject<Feature>();
+            var itemSubject = CreateSubject<KeyValuePair<ProductType, bool>>();
             var filter = subject.ElemMatch<KeyValuePair<ProductType, bool>>(
                 "Enabled",
-                new ExpressionFilterDefinition<KeyValuePair<ProductType, bool>>(x => x.Key == ProductType.Auto && x.Value));
+                itemSubject.Eq("Key", ProductType.Auto) & itemSubject.Eq("Value", true));
 
             Assert(filter, "{Enabled: {$elemMatch: { k: 0, v: true}}}");
         }
@@ -366,12 +368,6 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateSubject<Person>();
             Assert(subject.Exists("FirstName"), "{fn: {$exists: true}}");
             Assert(subject.Exists("FirstName", false), "{fn: {$exists: false}}");
-        }
-
-        [Fact]
-        public void Expression()
-        {
-            Assert(new ExpressionFilterDefinition<Person>(x => x.FirstName == "Jack" && x.Age > 10), "{fn: 'Jack', age: {$gt: 10}}");
         }
 
         [Fact]

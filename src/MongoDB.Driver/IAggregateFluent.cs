@@ -559,18 +559,4 @@ namespace MongoDB.Whippet
             int limit,
             VectorSearchOptions<TResult> options = null);
     }
-
-    /// <summary>
-    /// Fluent interface for aggregate.
-    /// </summary>
-    /// <typeparam name="TResult">The type of the result.</typeparam>
-    public interface IOrderedAggregateFluent<TResult> : IAggregateFluent<TResult>
-    {
-        /// <summary>
-        /// Combines the current sort definition with an additional sort definition.
-        /// </summary>
-        /// <param name="newSort">The new sort.</param>
-        /// <returns>The fluent aggregate interface.</returns>
-        IOrderedAggregateFluent<TResult> ThenBy(SortDefinition<TResult> newSort);
-    }
 }

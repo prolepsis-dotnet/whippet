@@ -37,10 +37,10 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Fact]
-        public void Contains_should_render_correctly()
+        public void In_should_render_correctly()
         {
             var values = (IEnumerable<E?>)new E?[] { null, E.A, E.B };
-            var filter = new ExpressionFilterDefinition<C>(x => values.Contains(x.P));
+            var filter = Builders<C>.Filter.In("P", values);
 
             var result = filter.Render(__args);
 

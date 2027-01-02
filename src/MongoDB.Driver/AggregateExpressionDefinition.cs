@@ -15,12 +15,9 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.Misc;
-using MongoDB.Whippet.Linq;
-using MongoDB.Whippet.Linq.Linq3Implementation.Translators;
 
 namespace MongoDB.Whippet
 {
@@ -105,45 +102,6 @@ namespace MongoDB.Whippet
     }
 
     /// <summary>
-    /// A <see cref="BsonValue"/> based aggregate expression.
-    /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    /// <typeparam name="TResult">The type of the result.</typeparam>
-    /// <seealso cref="MongoDB.Whippet.AggregateExpressionDefinition{TSource, TResult}" />
-    public sealed class ExpressionAggregateExpressionDefinition<TSource, TResult> : AggregateExpressionDefinition<TSource, TResult>
-    {
-        // private fields
-        private readonly TranslationContextData _contextData;
-        private readonly Expression<Func<TSource, TResult>> _expression;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ExpressionAggregateExpressionDefinition{TSource, TResult}" /> class.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        public ExpressionAggregateExpressionDefinition(Expression<Func<TSource, TResult>> expression)
-            : this(expression, null)
-        {
-        }
-
-        internal ExpressionAggregateExpressionDefinition(
-            Expression<Func<TSource, TResult>> expression,
-            TranslationContextData contextData)
-        {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
-            _contextData = contextData; // can be null
-        }
-
-        // public methods
-        /// <inheritdoc/>
-        public override BsonValue Render(RenderArgs<TSource> args)
-        {
-            var contextData = _contextData?.With("SerializerRegistry", args.SerializerRegistry);
-            return LinqProviderAdapter.TranslateExpressionToAggregateExpression(_expression, args.DocumentSerializer, args.SerializerRegistry, args.TranslationOptions, contextData);
-        }
-    }
-
-    /// <summary>
     /// An aggregate expression for the $documents stage.
     /// </summary>
     /// <typeparam name="TDocument">The type of the documents.</typeparam>
@@ -156,7 +114,7 @@ namespace MongoDB.Whippet
 
         // constructors
         /// <summary>
-        /// Initializes a new instance of the <see cref="ExpressionAggregateExpressionDefinition{TSource, TResult}" /> class.
+        /// Initializes a new instance of the <see cref="DocumentsAggregateExpressionDefinition{TDocument}" /> class.
         /// </summary>
         /// <param name="documents">The documents.</param>
         /// <param name="documentSerializer">The document serializer.</param>
