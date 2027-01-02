@@ -18,7 +18,6 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using MongoDB.Bson.Serialization.Serializers;
 
 namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 {
@@ -58,16 +57,15 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 
         public override OperationResult Execute(CancellationToken cancellationToken)
         {
-            var pipelineDefinition = new BsonDocumentStagePipelineDefinition<NoPipelineInput, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
             try
             {
                 if (_session == null)
                 {
-                    _database.AggregateToCollection(pipelineDefinition, _options, cancellationToken);
+                    _database.AggregateToCollection<BsonDocument>(_pipeline, _options, cancellationToken);
                 }
                 else
                 {
-                    _database.AggregateToCollection(_session, pipelineDefinition, _options, cancellationToken);
+                    _database.AggregateToCollection<BsonDocument>(_session, _pipeline, _options, cancellationToken);
                 }
 
                 return OperationResult.FromResult(null);
@@ -80,16 +78,15 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 
         public override async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
         {
-            var pipelineDefinition = new BsonDocumentStagePipelineDefinition<NoPipelineInput, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
             try
             {
                 if (_session == null)
                 {
-                    await _database.AggregateToCollectionAsync(pipelineDefinition, _options, cancellationToken);
+                    await _database.AggregateToCollectionAsync<BsonDocument>(_pipeline, _options, cancellationToken);
                 }
                 else
                 {
-                    await _database.AggregateToCollectionAsync(_session, pipelineDefinition, _options, cancellationToken);
+                    await _database.AggregateToCollectionAsync<BsonDocument>(_session, _pipeline, _options, cancellationToken);
                 }
 
                 return OperationResult.FromResult(null);
@@ -117,16 +114,15 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 
         public override OperationResult Execute(CancellationToken cancellationToken)
         {
-            var pipelineDefinition = new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
             try
             {
                 if (_session == null)
                 {
-                    _collection.AggregateToCollection(pipelineDefinition, _options, cancellationToken);
+                    _collection.AggregateToCollection<BsonDocument>(_pipeline, _options, cancellationToken);
                 }
                 else
                 {
-                    _collection.AggregateToCollection(_session, pipelineDefinition, _options, cancellationToken);
+                    _collection.AggregateToCollection<BsonDocument>(_session, _pipeline, _options, cancellationToken);
                 }
 
                 return OperationResult.FromResult(null);
@@ -139,16 +135,15 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 
         public override async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
         {
-            var pipelineDefinition = new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(_pipeline, BsonDocumentSerializer.Instance);
             try
             {
                 if (_session == null)
                 {
-                    await _collection.AggregateToCollectionAsync(pipelineDefinition, _options, cancellationToken);
+                    await _collection.AggregateToCollectionAsync<BsonDocument>(_pipeline, _options, cancellationToken);
                 }
                 else
                 {
-                    await _collection.AggregateToCollectionAsync(_session, pipelineDefinition, _options, cancellationToken);
+                    await _collection.AggregateToCollectionAsync<BsonDocument>(_session, _pipeline, _options, cancellationToken);
                 }
 
                 return OperationResult.FromResult(null);

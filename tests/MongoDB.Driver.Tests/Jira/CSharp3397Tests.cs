@@ -34,7 +34,6 @@ namespace MongoDB.Whippet.Tests.Jira
             var client = DriverTestConfiguration.Client;
             var database = client.GetDatabase("test");
             var collection = database.GetCollection<BsonDocument>("testCol");
-            var outCollection = database.GetCollection<BsonDocument>("timeCol");
 
             var writeConcern = WriteConcern.WMajority;
             if (DriverTestConfiguration.IsReplicaSet(client.GetClusterInternal()))
@@ -49,13 +48,20 @@ namespace MongoDB.Whippet.Tests.Jira
                 .WithWriteConcern(writeConcern)
                 .InsertOne(new BsonDocument("_id", 1));
 
-            var fields = Builders<BsonDocument>.SetFields.Set("time", DateTime.Now);
-            var pipeline = new EmptyPipelineDefinition<BsonDocument>()
-                .Match(FilterDefinition<BsonDocument>.Empty)
-                .Set(fields)
-                .Out(outCollection, new TimeSeriesOptions("time"));
+            var outStage = new BsonDocument
+            {
+                { "db", database.DatabaseNamespace.DatabaseName },
+                { "coll", "timeCol" },
+                { "timeseries", new BsonDocument("timeField", "time") }
+            };
+            var pipeline = new[]
+            {
+                new BsonDocument("$match", new BsonDocument()),
+                new BsonDocument("$set", new BsonDocument("time", DateTime.Now)),
+                new BsonDocument("$out", outStage)
+            };
 
-            var results = collection.WithReadPreference(ReadPreference.SecondaryPreferred).Aggregate(pipeline).ToList();
+            var results = collection.WithReadPreference(ReadPreference.SecondaryPreferred).Aggregate<BsonDocument>(pipeline).ToList();
             results.Count.Should().Be(1);
 
             var listCollectionsCommand = new BsonDocument

@@ -328,7 +328,7 @@ public class ClientBackpressureProseTestsIntegration
         var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
         var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
 
-        var exception = Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+        var exception = Record.Exception(() => collection.FindSync(new BsonDocument()));
 
         var mongoException = exception.Should().BeAssignableTo<MongoException>().Subject;
         mongoException.HasErrorLabel("RetryableError").Should().BeTrue();
@@ -372,7 +372,7 @@ public class ClientBackpressureProseTestsIntegration
         var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
         var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
 
-        var exception = Record.Exception(() => collection.FindSync(Builders<BsonDocument>.Filter.Empty));
+        var exception = Record.Exception(() => collection.FindSync(new BsonDocument()));
 
         var mongoException = exception.Should().BeAssignableTo<MongoException>().Subject;
         mongoException.HasErrorLabel("RetryableError").Should().BeTrue();

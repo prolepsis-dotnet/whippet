@@ -25,7 +25,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
     public sealed class JsonDrivenFindOneAndDeleteTest : JsonDrivenCollectionTest
     {
         // private fields
-        private FilterDefinition<BsonDocument> _filter;
+        private BsonDocument _filter;
         private FindOneAndDeleteOptions<BsonDocument> _options = new FindOneAndDeleteOptions<BsonDocument>();
         private BsonDocument _result;
         private IClientSessionHandle _session;
@@ -85,7 +85,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             switch (name)
             {
                 case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                    _filter = value.AsBsonDocument;
                     return;
 
                 case "session":

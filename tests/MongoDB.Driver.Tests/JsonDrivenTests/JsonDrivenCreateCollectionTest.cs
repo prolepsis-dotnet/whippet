@@ -81,7 +81,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
                     _createCollectionOptions.EncryptedFields = value.AsBsonDocument;
                     return;
                 case "validator":
-                    _createCollectionOptions.Validator = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                    _createCollectionOptions.Validator = value.AsBsonDocument;
                     return;
             }
 

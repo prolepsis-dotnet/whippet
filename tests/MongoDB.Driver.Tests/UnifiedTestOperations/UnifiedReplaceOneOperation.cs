@@ -23,14 +23,14 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     public class UnifiedReplaceOneOperation : IUnifiedEntityTestOperation
     {
         private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly FilterDefinition<BsonDocument> _filter;
+        private readonly BsonDocument _filter;
         private readonly ReplaceOptions<BsonDocument> _options;
         private readonly BsonDocument _replacement;
         private readonly IClientSessionHandle _session;
 
         public UnifiedReplaceOneOperation(
             IMongoCollection<BsonDocument> collection,
-            FilterDefinition<BsonDocument> filter,
+            BsonDocument filter,
             BsonDocument replacement,
             ReplaceOptions<BsonDocument> options,
             IClientSessionHandle session)
@@ -88,7 +88,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         {
             var collection = _entityMap.Collections[targetCollectionId];
 
-            FilterDefinition<BsonDocument> filter = null;
+            BsonDocument filter = null;
             ReplaceOptions<BsonDocument> options = null;
             BsonDocument replacement = null;
             IClientSessionHandle session = null;
@@ -110,7 +110,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         options.Comment = argument.Value;
                         break;
                     case "filter":
-                        filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                        filter = argument.Value.AsBsonDocument;
                         break;
                     case "hint":
                         options ??= new ReplaceOptions<BsonDocument>();

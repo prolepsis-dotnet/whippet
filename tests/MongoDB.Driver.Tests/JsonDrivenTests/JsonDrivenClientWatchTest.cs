@@ -24,7 +24,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
     internal sealed class JsonDrivenClientWatchTest : JsonDrivenClientTest
     {
         // private fields
-        private FilterDefinition<BsonDocument> _filter = new BsonDocument();
+        private BsonDocument _filter = new BsonDocument();
         private ChangeStreamOptions _options = new ChangeStreamOptions();
         private IClientSessionHandle _session;
 

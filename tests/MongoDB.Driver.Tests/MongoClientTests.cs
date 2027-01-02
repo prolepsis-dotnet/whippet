@@ -323,11 +323,10 @@ namespace MongoDB.Whippet.Tests
             using var cancellationTokenSource = new CancellationTokenSource();
             var cancellationToken = cancellationTokenSource.Token;
             var filterDocument = BsonDocument.Parse("{ name : \"awesome\" }");
-            var filterDefinition = (FilterDefinition<BsonDocument>)filterDocument;
             var nameOnly = true;
             var options = new ListDatabasesOptions
             {
-                Filter = filterDefinition,
+                Filter = filterDocument,
                 NameOnly = nameOnly
             };
 
@@ -380,7 +379,7 @@ namespace MongoDB.Whippet.Tests
             var clientSettings = DriverTestConfiguration.GetClientSettings();
             var subject = new MongoClient(clientSettings, _ => operationExecutor);
             var session = usingSession ? CreateClientSession() : null;
-            var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>().Limit(1);
+            var pipeline = new[] { new BsonDocument("$limit", 1) };
             var options = new ChangeStreamOptions
             {
                 BatchSize = 123,
@@ -399,22 +398,22 @@ namespace MongoDB.Whippet.Tests
             {
                 if (async)
                 {
-                    subject.WatchAsync(session, pipeline, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.WatchAsync<ChangeStreamDocument<BsonDocument>>(session, pipeline, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.Watch(session, pipeline, options, cancellationToken);
+                    subject.Watch<ChangeStreamDocument<BsonDocument>>(session, pipeline, options, cancellationToken);
                 }
             }
             else
             {
                 if (async)
                 {
-                    subject.WatchAsync(pipeline, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.WatchAsync<ChangeStreamDocument<BsonDocument>>(pipeline, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.Watch(pipeline, options, cancellationToken);
+                    subject.Watch<ChangeStreamDocument<BsonDocument>>(pipeline, options, cancellationToken);
                 }
             }
 

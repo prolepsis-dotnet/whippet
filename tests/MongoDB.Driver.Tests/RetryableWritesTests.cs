@@ -92,7 +92,7 @@ namespace MongoDB.Whippet.Tests
             {
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .FindOneAndDelete("{x: 'asdfafsdf'}");
+                    .FindOneAndDelete(new BsonDocument("x", "asdfafsdf"));
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();
 
@@ -111,7 +111,7 @@ namespace MongoDB.Whippet.Tests
             {
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .FindOneAndReplace("{x: 'asdfafsdf'}", new BsonDocument("x", 1));
+                    .FindOneAndReplace(new BsonDocument("x", "asdfafsdf"), new BsonDocument("x", 1));
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();
 
@@ -130,7 +130,7 @@ namespace MongoDB.Whippet.Tests
             {
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .FindOneAndUpdate("{x: 'asdfafsdf'}", new BsonDocument("$set", new BsonDocument("x", 1)));
+                    .FindOneAndUpdate(new BsonDocument("x", "asdfafsdf"), new BsonDocument("$set", new BsonDocument("x", 1)));
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();
 
@@ -149,7 +149,7 @@ namespace MongoDB.Whippet.Tests
             {
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .DeleteOne("{x: 'asdfafsdf'}");
+                    .DeleteOne(new BsonDocument("x", "asdfafsdf"));
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();
 
@@ -187,7 +187,7 @@ namespace MongoDB.Whippet.Tests
             {
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .ReplaceOne("{x: 'asdfafsdf'}", new BsonDocument("x", 1));
+                    .ReplaceOne(new BsonDocument("x", "asdfafsdf"), new BsonDocument("x", 1));
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();
 
@@ -206,7 +206,7 @@ namespace MongoDB.Whippet.Tests
             {
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .UpdateOne("{x: 'asdfafsdf'}", new BsonDocument("$set", new BsonDocument("x", 1)));
+                    .UpdateOne(new BsonDocument("x", "asdfafsdf"), new BsonDocument("$set", new BsonDocument("x", 1)));
 
                 var commandStartedEvent = (CommandStartedEvent)events.Next();
 

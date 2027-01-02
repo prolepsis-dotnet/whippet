@@ -14,6 +14,7 @@
 */
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -25,11 +26,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     {
         private readonly IMongoCollection<BsonDocument> _collection;
         private readonly ChangeStreamOptions _options;
-        private readonly BsonDocumentStagePipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> _pipeline;
+        private readonly List<BsonDocument> _pipeline;
 
         public UnifiedCreateChangeStreamOnCollectionOperation(
             IMongoCollection<BsonDocument> collection,
-            BsonDocumentStagePipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline,
+            List<BsonDocument> pipeline,
             ChangeStreamOptions options)
         {
             _collection = collection;
@@ -41,7 +42,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         {
             try
             {
-                var cursor = _collection.Watch(_pipeline, _options, cancellationToken);
+                var cursor = _collection.Watch<ChangeStreamDocument<BsonDocument>>(_pipeline, _options, cancellationToken);
                 var changeStream = cursor.ToEnumerable().GetEnumerator();
 
                 return OperationResult.FromChangeStream(changeStream);
@@ -56,7 +57,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         {
             try
             {
-                var cursor = await _collection.WatchAsync(_pipeline, _options, cancellationToken);
+                var cursor = await _collection.WatchAsync<ChangeStreamDocument<BsonDocument>>(_pipeline, _options, cancellationToken);
                 var changeStream = cursor.ToEnumerable().GetEnumerator();
 
                 return OperationResult.FromChangeStream(changeStream);
@@ -82,7 +83,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             var collection = _entityMap.Collections[targetCollectionId];
 
             ChangeStreamOptions options = null;
-            BsonDocumentStagePipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline = null;
+            List<BsonDocument> pipeline = null;
 
             foreach (var argument in arguments)
             {
@@ -105,8 +106,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         options.FullDocumentBeforeChange = (ChangeStreamFullDocumentBeforeChangeOption)Enum.Parse(typeof(ChangeStreamFullDocumentBeforeChangeOption), argument.Value.AsString, true);
                         break;
                     case "pipeline":
-                        var stages = argument.Value.AsBsonArray.Cast<BsonDocument>();
-                        pipeline = new BsonDocumentStagePipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>>(stages);
+                        pipeline = argument.Value.AsBsonArray.Cast<BsonDocument>().ToList();
                         break;
                     case "showExpandedEvents":
                         options ??= new ChangeStreamOptions();

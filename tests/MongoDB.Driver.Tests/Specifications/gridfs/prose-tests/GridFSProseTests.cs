@@ -72,7 +72,7 @@ public class GridFSProseTests
         }
 
         chunksCollection.CountDocuments(injectedIdChunks).Should().Be(0);
-        chunksCollection.CountDocuments("{}").Should().Be(1);
+        chunksCollection.CountDocuments(new BsonDocument()).Should().Be(1);
 
         var downloadedFile1Bytes = async
             ? await bucket.DownloadAsBytesByNameAsync("file1")

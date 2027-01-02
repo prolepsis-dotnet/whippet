@@ -96,7 +96,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                     {
                         case "filter":
                             options ??= new ListDatabaseNamesOptions();
-                            options.Filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                            options.Filter = argument.Value.AsBsonDocument;
                             break;
                         case "session":
                             session = _entityMap.Sessions[argument.Value.AsString];

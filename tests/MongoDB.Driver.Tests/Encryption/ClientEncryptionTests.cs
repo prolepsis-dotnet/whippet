@@ -363,8 +363,8 @@ namespace MongoDB.Whippet.Tests.Encryption
                 ShouldBeArgumentNullException(Record.Exception(() => subject.RewrapManyDataKey(filter: null, options: new RewrapManyDataKeyOptions("local"))), expectedParamName: "filter");
                 ShouldBeArgumentNullException(await Record.ExceptionAsync(() => subject.RewrapManyDataKeyAsync(filter: null, options: new RewrapManyDataKeyOptions("local"))), expectedParamName: "filter");
 
-                _ = subject.RewrapManyDataKey(filter: FilterDefinition<BsonDocument>.Empty, options: null);
-                _ = await subject.RewrapManyDataKeyAsync(filter: FilterDefinition<BsonDocument>.Empty, options: null);
+                _ = subject.RewrapManyDataKey(filter: new BsonDocument(), options: null);
+                _ = await subject.RewrapManyDataKeyAsync(filter: new BsonDocument(), options: null);
             }
         }
 

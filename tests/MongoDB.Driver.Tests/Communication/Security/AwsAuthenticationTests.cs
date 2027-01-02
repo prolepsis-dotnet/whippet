@@ -53,7 +53,7 @@ namespace MongoDB.Whippet.Tests.Communication.Security
                 // test that a command that does require auth completes normally
                 var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
                 var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
-                var count = collection.CountDocuments(FilterDefinition<BsonDocument>.Empty);
+                var count = collection.CountDocuments(new BsonDocument());
             }
         }
 

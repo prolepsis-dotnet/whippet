@@ -48,7 +48,7 @@ namespace MongoDB.Whippet.Tests
             collection.InsertOne(new BsonDocument("key", "value1"));
             collection.InsertOne(new BsonDocument("key", "value2"));
 
-            var cursor = collection.Find(FilterDefinition<BsonDocument>.Empty, new FindOptions { BatchSize = 1 }).ToCursor().As<AsyncCursor<BsonDocument>>();
+            var cursor = collection.Find(new BsonDocument(), new FindOptions { BatchSize = 1 }).ToCursor().As<AsyncCursor<BsonDocument>>();
             if (async)
             {
                 cursor.CloseAsync().Wait();
@@ -78,7 +78,7 @@ namespace MongoDB.Whippet.Tests
                 }
 
                 collection.InsertMany(documents);
-                cursor = collection.FindSync("{}");
+                cursor = collection.FindSync(new BsonDocument());
                 cursor.MoveNext();
 
                 var cursorId = ((AsyncCursor<BsonDocument>)cursor)._cursorId();
@@ -120,7 +120,7 @@ namespace MongoDB.Whippet.Tests
                     BatchSize = 1,
                     CursorType = CursorType.TailableAwait
                 };
-                var cursor = collection.FindSync(FilterDefinition<BsonDocument>.Empty, findOptions);
+                var cursor = collection.FindSync(new BsonDocument(), findOptions);
                 var enumerator = cursor.ToEnumerable(cancellationTokenSource.Token).GetEnumerator();
 
                 var semaphore = new SemaphoreSlim(0);
