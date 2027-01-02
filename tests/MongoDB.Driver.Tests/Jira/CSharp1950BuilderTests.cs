@@ -20,12 +20,11 @@ using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Linq;
-using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using Xunit;
 
 namespace MongoDB.Whippet.Tests.Jira
 {
-    public class CSharp1950BuilderTests : Linq3IntegrationTest
+    public class CSharp1950BuilderTests : RenderingIntegrationTest
     {
         [Fact]
         public void StringIn_with_field_name_and_no_arguments_should_work()
