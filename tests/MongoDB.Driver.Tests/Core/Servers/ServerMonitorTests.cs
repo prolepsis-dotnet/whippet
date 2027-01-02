@@ -374,6 +374,9 @@ namespace MongoDB.Whippet.Core.Servers
             SetupHeartbeatConnection(mockConnection);
             subject.Initialize();
             SpinWait.SpinUntil(() => subject.Description.State == ServerState.Connected, TimeSpan.FromSeconds(5)).Should().BeTrue();
+            // The monitor reports that it is connected before it creates the delay that RequestHeartbeat cuts short.
+            // A request made before that does nothing.
+            SpinWait.SpinUntil(() => subject._heartbeatDelay() != null, TimeSpan.FromSeconds(5)).Should().BeTrue();
             capturedEvents.Clear();
 
             subject.RequestHeartbeat();
@@ -624,6 +627,11 @@ namespace MongoDB.Whippet.Core.Servers
         public static IConnection _connection(this ServerMonitor serverMonitor)
         {
             return (IConnection)Reflector.GetFieldValue(serverMonitor, nameof(_connection));
+        }
+
+        public static HeartbeatDelay _heartbeatDelay(this ServerMonitor serverMonitor)
+        {
+            return (HeartbeatDelay)Reflector.GetFieldValue(serverMonitor, nameof(_heartbeatDelay));
         }
 
         public static CommandWireProtocol<BsonDocument> InitializeHelloProtocol(this ServerMonitor serverMonitor, IConnection connection, bool helloOk)
