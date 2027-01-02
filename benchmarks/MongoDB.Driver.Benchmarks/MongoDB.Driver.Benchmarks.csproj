@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <CodeAnalysisRuleSet>..\..\MongoDB.ruleset</CodeAnalysisRuleSet>
+    <!-- The name that the driver gives access to its internals (AssemblyInfo.cs). -->
+    <AssemblyName>MongoDB.Whippet.Benchmarks</AssemblyName>
     <RootNamespace>MongoDB.Benchmarks</RootNamespace>
   </PropertyGroup>
 
