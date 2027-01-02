@@ -308,7 +308,7 @@ namespace MongoDB.Whippet.Tests.Search
         [Fact]
         public void Autocomplete()
         {
-            var result = SearchSingle(Builders.Search.Autocomplete(x => x.Title, "Declaration of Ind"));
+            var result = SearchSingle(Builders.Search.Autocomplete("Title", "Declaration of Ind"));
 
             result.Title.Should().Be("Declaration of Independence");
         }
@@ -318,9 +318,9 @@ namespace MongoDB.Whippet.Tests.Search
         {
             const int score = 42;
             var searchDefinition = Builders.Search.Compound(Builders.SearchScore.Constant(score))
-                .Must(Builders.Search.Text(x => x.Body, "life"), Builders.Search.Text(x => x.Body, "liberty"))
-                .MustNot(Builders.Search.Text(x => x.Body, "property"))
-                .Must(Builders.Search.Text(x => x.Body, "pursuit of happiness"));
+                .Must(Builders.Search.Text("Body", "life"), Builders.Search.Text("Body", "liberty"))
+                .MustNot(Builders.Search.Text("Body", "property"))
+                .Must(Builders.Search.Text("Body", "pursuit of happiness"));
 
             var projectionDefinition = Builders.Projection
                 .Include(x => x.Body)
@@ -340,10 +340,10 @@ namespace MongoDB.Whippet.Tests.Search
                 .SearchMeta(Builders<Movie>.Search.Facet(
                     Builders<Movie>.Search.Compound()
                         .Must(
-                            Builders<Movie>.Search.Text(m => m.Title, "life"),
-                            Builders<Movie>.Search.Text(m => m.Title, "liberty"))
+                            Builders<Movie>.Search.Text("Title", "life"),
+                            Builders<Movie>.Search.Text("Title", "liberty"))
                         .DoesNotAffect("year"),
-                    Builders<Movie>.SearchFacet.Number("year", x => x.Year, 1900, 1950, 2000, 2100)))
+                    Builders<Movie>.SearchFacet.Number("year", "Year", 1900, 1950, 2000, 2100)))
                 .Single();
 
             results.Facet["year"].Buckets.Should().NotContain(x => x.Count <= 1);
@@ -354,7 +354,7 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var results = GetTestCollection().Aggregate()
                 .Search(
-                    Builders.Search.Phrase(x => x.Body, "life, liberty, and the pursuit of happiness"),
+                    Builders.Search.Phrase("Body", "life, liberty, and the pursuit of happiness"),
                     count: new SearchCountOptions()
                     {
                         Type = SearchCountType.Total
@@ -374,8 +374,8 @@ namespace MongoDB.Whippet.Tests.Search
             var result = GetTestCollection<HistoricalDocumentWithCommentsOnly>()
                 .Aggregate()
                 .Search(builderHistoricalDocument.EmbeddedDocument(
-                    p => p.Comments,
-                    builderComments.Text(p => p.Author, "Corliss Zuk")))
+                    "Comments",
+                    builderComments.Text("Author", "Corliss Zuk")))
                 .Limit(10)
                 .ToList();
 
@@ -391,8 +391,8 @@ namespace MongoDB.Whippet.Tests.Search
             var query = GetReturnScopeCollection<Director>().Aggregate().Search(
                 Builders<Director>.Search.EmbeddedDocument(
                     "movies.reviews",
-                    Builders<Director>.Search.HasAncestor(
-                        b => b.Movies,
+                    Builders<Director>.Search.HasAncestor<DirectedMovie>(
+                        "Movies",
                         Builders<Director>.Search.Text("movies.title", "Ant-Man"))),
                 new() { IndexName = "returnScopeIndex3" });
 
@@ -425,7 +425,7 @@ namespace MongoDB.Whippet.Tests.Search
             var testGuid = Guid.Parse("b52af144-bc97-454f-a578-418a64fa95bf");
 
             var result = GetExtraTestsCollection().Aggregate()
-                .Search(Builders<TestClass>.Search.Equals(c => c.TestGuid,  testGuid))
+                .Search(Builders<TestClass>.Search.Equals("TestGuid",  testGuid))
                 .Single();
 
             result.Name.Should().Be("test6");
@@ -435,7 +435,7 @@ namespace MongoDB.Whippet.Tests.Search
         public void EqualsNull()
         {
             var result = GetExtraTestsCollection().Aggregate()
-                .Search(Builders<TestClass>.Search.Equals(c => c.TestString,  null))
+                .Search(Builders<TestClass>.Search.Equals<string>("TestString", null))
                 .Single();
 
             result.Name.Should().Be("testNull");
@@ -445,7 +445,7 @@ namespace MongoDB.Whippet.Tests.Search
         public void EqualsArrayField()
         {
             var results = GetMoviesCollection<Movie>().Aggregate()
-                .Search(Builders<Movie>.Search.Equals(p => p.Genres, "family"))
+                .Search(Builders<Movie>.Search.Equals("Genres", "family"))
                 .Limit(3)
                 .ToList();
 
@@ -463,7 +463,7 @@ namespace MongoDB.Whippet.Tests.Search
         public void EqualsStringField()
         {
             var results = GetMoviesCollection<Movie>().Aggregate()
-                .Search(Builders<Movie>.Search.Equals(p => p.Title, "a corner in wheat"))
+                .Search(Builders<Movie>.Search.Equals("Title", "a corner in wheat"))
                 .ToList();
 
             results.Should().ContainSingle().Which.Title.Should().Be("A Corner in Wheat");
@@ -475,8 +475,8 @@ namespace MongoDB.Whippet.Tests.Search
             var results = GetMoviesCollection<Movie>()
                 .Aggregate()
                 .SearchMeta(Builders<Movie>.Search.Facet(
-                    Builders<Movie>.Search.Equals(x => x.Runtime, 232, new EqualsSearchOperatorOptions<Movie> { DoesNotAffect = ["year"] }),
-                    Builders<Movie>.SearchFacet.Number("year", x => x.Year, 1900, 1950, 2000, 2100)))
+                    Builders<Movie>.Search.Equals("Runtime", 232, new EqualsSearchOperatorOptions<Movie> { DoesNotAffect = ["year"] }),
+                    Builders<Movie>.SearchFacet.Number("year", "Year", 1900, 1950, 2000, 2100)))
                 .Single();
 
             results.Facet["year"].Buckets.Should().NotContain(x => x.Count <= 1);
@@ -487,8 +487,8 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var result = SearchSingle(
                 Builders.Search.Compound().Must(
-                    Builders.Search.Text(x => x.Body, "life, liberty, and the pursuit of happiness"),
-                    Builders.Search.Exists(x => x.Title)));
+                    Builders.Search.Text("Body", "life, liberty, and the pursuit of happiness"),
+                    Builders.Search.Exists("Title")));
 
             result.Title.Should().Be("Declaration of Independence");
         }
@@ -498,8 +498,8 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var result = SearchSingle(
                 Builders.Search.Compound().Filter(
-                    Builders.Search.Phrase(x => x.Body, "life, liberty"),
-                    Builders.Search.Wildcard(x => x.Body, "happ*", true)));
+                    Builders.Search.Phrase("Body", "life, liberty"),
+                    Builders.Search.Wildcard("Body", "happ*", true)));
 
             result.Title.Should().Be("Declaration of Independence");
         }
@@ -519,17 +519,17 @@ namespace MongoDB.Whippet.Tests.Search
             {
                 "add" => Builders.SearchScoreFunction.Add(Constant(1), Constant(2)),
                 "constant" => Constant(1),
-                "gauss" => Builders.SearchScoreFunction.Gauss(x => x.Score, 100, 1, 0.1, 1),
+                "gauss" => Builders.SearchScoreFunction.Gauss("Score", 100, 1, 0.1, 1),
                 "log" => Builders.SearchScoreFunction.Log(Constant(1)),
                 "log1p" => Builders.SearchScoreFunction.Log1p(Constant(1)),
                 "multiply" => Builders.SearchScoreFunction.Multiply(Constant(1), Constant(2)),
-                "path" => Builders.SearchScoreFunction.Path(x => x.Score, 1),
+                "path" => Builders.SearchScoreFunction.Path("Score", 1),
                 "relevance" => Builders.SearchScoreFunction.Relevance(),
                 _ => throw new ArgumentOutOfRangeException(nameof(functionScoreType), functionScoreType, "Invalid score function")
             };
 
             var result = SearchSingle(Builders.Search.Phrase(
-                x => x.Body,
+                "Body",
                 "life, liberty, and the pursuit of happiness",
                 score: Builders.SearchScore.Function(scoreFunction)));
 
@@ -544,7 +544,7 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var results = GeoSearch(
                 GeoBuilders.Search.GeoShape(
-                    x => x.Address.Location,
+                    "Address.Location",
                     GeoShapeRelation.Intersects,
                     __testPolygon));
 
@@ -566,7 +566,7 @@ namespace MongoDB.Whippet.Tests.Search
                 _ => throw new ArgumentOutOfRangeException(nameof(geometryType), geometryType, "Invalid geometry type")
             };
 
-            var results = GeoSearch(GeoBuilders.Search.GeoWithin(x => x.Address.Location, geoArea));
+            var results = GeoSearch(GeoBuilders.Search.GeoWithin("Address.Location", geoArea));
 
             results.Should().NotBeEmpty();
             results.Should().Contain(r => r.Name == "Ribeira Charming Duplex");
@@ -578,7 +578,7 @@ namespace MongoDB.Whippet.Tests.Search
             var results = GetMoviesCollection<Movie>()
                 .Aggregate()
                 .Search(
-                    Builders<Movie>.Search.In(x => x.Runtime, new[] { 31, 231 }),
+                    Builders<Movie>.Search.In("Runtime", new[] { 31, 231 }),
                     new() { Sort = Builders<Movie>.Sort.Descending(x => x.Runtime)})
                 .Limit(10)
                 .ToList();
@@ -594,8 +594,8 @@ namespace MongoDB.Whippet.Tests.Search
             var results = GetMoviesCollection<Movie>()
                 .Aggregate()
                 .SearchMeta(Builders<Movie>.Search.Facet(
-                    Builders<Movie>.Search.In(x => x.Runtime, [231], new InSearchOperatorOptions<Movie> { DoesNotAffect = ["year"] }),
-                    Builders<Movie>.SearchFacet.Number("year", x => x.Year, 1900, 1950, 2000, 2100)))
+                    Builders<Movie>.Search.In("Runtime", [231], new InSearchOperatorOptions<Movie> { DoesNotAffect = ["year"] }),
+                    Builders<Movie>.SearchFacet.Number("year", "Year", 1900, 1950, 2000, 2100)))
                 .Single();
 
             results.Facet["year"].Buckets.Should().NotContain(x => x.Count <= 1);
@@ -610,7 +610,7 @@ namespace MongoDB.Whippet.Tests.Search
             };
 
             var result = GetExtraTestsCollection().Aggregate()
-                .Search(Builders<TestClass>.Search.In(c => c.TestGuid,  testGuids))
+                .Search(Builders<TestClass>.Search.In("TestGuid",  testGuids))
                 .Limit(10)
                 .ToList();
 
@@ -636,8 +636,8 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var result = SearchSingle(
                 Builders.Search.Compound().Must(
-                    Builders.Search.Phrase(x => x.Body, "life, liberty"),
-                    Builders.Search.Wildcard(x => x.Body, "happ*", true)));
+                    Builders.Search.Phrase("Body", "life, liberty"),
+                    Builders.Search.Wildcard("Body", "happ*", true)));
 
             result.Title.Should().Be("Declaration of Independence");
         }
@@ -647,7 +647,7 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var result = SearchSingle(
                 Builders.Search.Compound().MustNot(
-                    Builders.Search.Phrase(x => x.Body, "life, liberty")),
+                    Builders.Search.Phrase("Body", "life, liberty")),
                 sort: Builders.Sort.Descending(x => x.Title));
             result.Title.Should().Be("US Constitution");
         }
@@ -656,7 +656,7 @@ namespace MongoDB.Whippet.Tests.Search
         public void Near()
         {
             var results = GetGeoTestCollection().Aggregate()
-                .Search(GeoBuilders.Search.Near(x => x.Address.Location, __testCircle.Center, 1000))
+                .Search(GeoBuilders.Search.Near("Address.Location", __testCircle.Center, 1000))
                 .Limit(1)
                 .ToList();
 
@@ -669,8 +669,8 @@ namespace MongoDB.Whippet.Tests.Search
             // This test case exercises the indexName and returnStoredSource arguments. The
             // remaining test cases omit them.
             var results = GetTestCollection().Aggregate()
-                .Search(Builders.Search.Phrase(x => x.Body, "life, liberty, and the pursuit of happiness"),
-                    new SearchHighlightOptions<HistoricalDocument>(x => x.Body),
+                .Search(Builders.Search.Phrase("Body", "life, liberty, and the pursuit of happiness"),
+                    new SearchHighlightOptions<HistoricalDocument>("Body"),
                     indexName: "default",
                     returnStoredSource: true,
                     scoreDetails: true)
@@ -713,7 +713,7 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var result = SearchSingle(
                 Builders.Search.Phrase(
-                    Builders.SearchPath.Multi(x => x.Title, x => x.Body),
+                    Builders.SearchPath.Multi("Title", "Body"),
                     "life, liberty, and the pursuit of happiness"));
 
             result.Title.Should().Be("Declaration of Independence");
@@ -724,7 +724,7 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var result = SearchSingle(
                 Builders.Search.Phrase(
-                    Builders.SearchPath.Analyzer(x => x.Body, "english"),
+                    Builders.SearchPath.Analyzer("Body", "english"),
                     "life, liberty, and the pursuit of happiness"));
 
             result.Title.Should().Be("Declaration of Independence");
@@ -770,7 +770,7 @@ namespace MongoDB.Whippet.Tests.Search
         [Fact]
         public void QueryString()
         {
-            var result = SearchSingle(Builders.Search.QueryString(x => x.Body, "life, liberty, and the pursuit of happiness"));
+            var result = SearchSingle(Builders.Search.QueryString("Body", "life, liberty, and the pursuit of happiness"));
 
             result.Title.Should().Be("Declaration of Independence");
         }
@@ -780,8 +780,8 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var results = GeoSearch(
                 GeoBuilders.Search.Compound().Must(
-                    GeoBuilders.Search.Range(x => x.Bedrooms, SearchRangeV2Builder.Gt(2).Lt(4)),
-                    GeoBuilders.Search.Range(x => x.Beds, SearchRangeV2Builder.Gte(14).Lte(14))));
+                    GeoBuilders.Search.Range("Bedrooms", SearchRangeV2Builder.Gt(2).Lt(4)),
+                    GeoBuilders.Search.Range("Beds", SearchRangeV2Builder.Gte(14).Lte(14))));
 
             results.Should().ContainSingle().Which.Name.Should().Be("House close to station & direct to opera house....");
         }
@@ -792,8 +792,8 @@ namespace MongoDB.Whippet.Tests.Search
             var results = GetMoviesCollection<Movie>()
                 .Aggregate()
                 .SearchMeta(Builders<Movie>.Search.Facet(
-                    Builders<Movie>.Search.Range(x => x.Runtime, new SearchRange<int>(230, 233, false, false), new RangeSearchOperatorOptions<Movie> { DoesNotAffect = ["year"] }),
-                    Builders<Movie>.SearchFacet.Number("year", x => x.Year, 1900, 1950, 2000, 2100)))
+                    Builders<Movie>.Search.Range("Runtime", new SearchRange<int>(230, 233, false, false), new RangeSearchOperatorOptions<Movie> { DoesNotAffect = ["year"] }),
+                    Builders<Movie>.SearchFacet.Number("year", "Year", 1900, 1950, 2000, 2100)))
                 .Single();
 
             results.Facet["year"].Buckets.Should().NotContain(x => x.Count <= 1);
@@ -803,7 +803,7 @@ namespace MongoDB.Whippet.Tests.Search
         public void RangeString()
         {
             var results = GetMoviesCollection<Movie>().Aggregate()
-                .Search(Builders<Movie>.Search.Range(p => p.Title, SearchRangeV2Builder.Gt("city").Lt("country")))
+                .Search(Builders<Movie>.Search.Range("Title", SearchRangeV2Builder.Gt("city").Lt("country")))
                 .Limit(5)
                 .Project<Movie>(Builders<Movie>.Projection.Include(p => p.Title))
                 .ToList();
@@ -888,7 +888,7 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var searchDefinition = Builders<Director>.Search.Compound()
                 .Must(Builders<Director>.Search.HasRoot(
-                        Builders<Director>.Search.Text(e => e.Name, "M. Night Shyamalan")),
+                        Builders<Director>.Search.Text("Name", "M. Night Shyamalan")),
                     Builders<Director>.Search.Text("movies.reviews.text", "Amazing"));
 
             var aggregate = GetReturnScopeCollection<Director>().Aggregate();
@@ -907,18 +907,12 @@ namespace MongoDB.Whippet.Tests.Search
                 "{ $search: { compound: { must: [ { hasRoot: { operator: { text: { query: 'M. Night Shyamalan', path: 'director' } } } }, { text: { query: 'Amazing', path: 'movies.reviews.text' } } ] }, returnScope: { path: 'movies' }, index: 'returnScopeIndex1', returnStoredSource: true } }");
         }
 
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void ReturnScope_HasAncestor(bool useExpression)
+        [Fact]
+        public void ReturnScope_HasAncestor()
         {
-            var hasAncestor = useExpression
-                ? Builders<Director>.Search.HasAncestor(
-                    b => b.Movies,
-                    Builders<Director>.Search.Text("movies.title", "Split"))
-                : Builders<Director>.Search.HasAncestor<DirectedMovie>(
-                    "movies",
-                    Builders<Director>.Search.Text("movies.title", "Split"));
+            var hasAncestor = Builders<Director>.Search.HasAncestor<DirectedMovie>(
+                "movies",
+                Builders<Director>.Search.Text("movies.title", "Split"));
 
             var searchDefinition = Builders<Director>.Search.Compound()
                 .Must(hasAncestor, Builders<Director>.Search.Text("movies.reviews.text", "Amazing"));
@@ -970,7 +964,7 @@ namespace MongoDB.Whippet.Tests.Search
                 "The Flower of My Secret",
             };
 
-            var searchDefinition = Builders<Movie>.Search.Text(t => t.Title, "flower");
+            var searchDefinition = Builders<Movie>.Search.Text("Title", "flower");
             var searchOptions = new SearchOptions<Movie>
             {
                 IndexName = "default",
@@ -1036,7 +1030,7 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var results = GetTestCollection().Aggregate()
                 .Search(
-                    Builders.Search.Phrase(x => x.Body, "life, liberty, and the pursuit of happiness"),
+                    Builders.Search.Phrase("Body", "life, liberty, and the pursuit of happiness"),
                     count: new SearchCountOptions()
                     {
                         Type = SearchCountType.LowerBound,
@@ -1053,7 +1047,7 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var result = GetTestCollection().Aggregate()
                 .SearchMeta(
-                    Builders.Search.Phrase(x => x.Body, "life, liberty, and the pursuit of happiness"),
+                    Builders.Search.Phrase("Body", "life, liberty, and the pursuit of happiness"),
                     "default",
                     new SearchCountOptions() { Type = SearchCountType.Total })
                 .Single();
@@ -1068,10 +1062,10 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var result = GetTestCollection().Aggregate()
                 .SearchMeta(Builders.Search.Facet(
-                    Builders.Search.Phrase(x => x.Body, "life, liberty, and the pursuit of happiness"),
-                    Builders.SearchFacet.String("string", x => x.Author, 100),
-                    Builders.SearchFacet.Number("number", x => x.Index, 0, 100),
-                    Builders.SearchFacet.Date("date", x => x.Date, DateTime.MinValue, DateTime.MaxValue)))
+                    Builders.Search.Phrase("Body", "life, liberty, and the pursuit of happiness"),
+                    Builders.SearchFacet.String("string", "Author", 100),
+                    Builders.SearchFacet.Number("number", "Index", 0, 100),
+                    Builders.SearchFacet.Date("date", "Date", DateTime.MinValue, DateTime.MaxValue)))
                 .Single();
 
             result.Should().NotBeNull();
@@ -1127,9 +1121,9 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var result = GetTestCollection().Aggregate()
                 .SearchMeta(Builders.Search.Facet(
-                    Builders.SearchFacet.String("string", x => x.Author, 100),
-                    Builders.SearchFacet.Number("number", x => x.Index, 0, 100),
-                    Builders.SearchFacet.Date("date", x => x.Date, DateTime.MinValue, DateTime.MaxValue)))
+                    Builders.SearchFacet.String("string", "Author", 100),
+                    Builders.SearchFacet.Number("number", "Index", 0, 100),
+                    Builders.SearchFacet.Date("date", "Date", DateTime.MinValue, DateTime.MaxValue)))
                 .Single();
 
             result.Should().NotBeNull();
@@ -1152,8 +1146,8 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var result = SearchSingle(
                 Builders.Search.Compound().Should(
-                    Builders.Search.Phrase(x => x.Body, "life, liberty"),
-                    Builders.Search.Wildcard(x => x.Body, "happ*", true))
+                    Builders.Search.Phrase("Body", "life, liberty"),
+                    Builders.Search.Wildcard("Body", "happ*", true))
                 .MinimumShouldMatch(2));
             result.Title.Should().Be("Declaration of Independence");
         }
@@ -1162,7 +1156,7 @@ namespace MongoDB.Whippet.Tests.Search
         public void Sort()
         {
             var result = SearchSingle(
-                Builders.Search.Text(x => x.Body, "liberty"),
+                Builders.Search.Text("Body", "liberty"),
                 Builders.Projection.Include(x => x.Title),
                 Builders.Sort.Descending(x => x.Title));
 
@@ -1174,7 +1168,7 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var results = GetMoviesCollection<Movie>().Aggregate()
                 .Search(
-                    Builders<Movie>.Search.QueryString(x => x.Title, "dance"),
+                    Builders<Movie>.Search.QueryString("Title", "dance"),
                     new() { Sort = Builders<Movie>.Sort.MetaSearchScoreAscending() })
                 .Project<Movie>(Builders<Movie>.Projection
                     .Include(x => x.Title)
@@ -1204,13 +1198,13 @@ namespace MongoDB.Whippet.Tests.Search
             var result = SearchSingle(Builders.Search.Span(spanDefinition));
             result.Title.Should().Be("Declaration of Independence");
 
-            SearchSpanDefinition<HistoricalDocument> Term(string term) => Builders.SearchSpan.Term(x => x.Body, term);
+            SearchSpanDefinition<HistoricalDocument> Term(string term) => Builders.SearchSpan.Term("Body", term);
         }
 
         [Fact]
         public void Text()
         {
-            var result = SearchSingle(Builders.Search.Text(x => x.Body, "life, liberty, and the pursuit of happiness"));
+            var result = SearchSingle(Builders.Search.Text("Body", "life, liberty, and the pursuit of happiness"));
 
             result.Title.Should().Be("Declaration of Independence");
         }
@@ -1243,7 +1237,7 @@ namespace MongoDB.Whippet.Tests.Search
             var sortDefinition = Builders<Movie>.Sort.Ascending(x => x.Title);
             var result =
                 GetMoviesCollection<Movie>().Aggregate()
-                    .Search(Builders<Movie>.Search.Text(x => x.Title, query, synonym), indexName: "synonyms-tests")
+                    .Search(Builders<Movie>.Search.Text("Title", query, synonym), indexName: "synonyms-tests")
                     .Sort(sortDefinition)
                     .Project<Movie>(Builders<Movie>.Projection.Include("Title").Exclude("_id"))
                     .Limit(1)
@@ -1256,20 +1250,20 @@ namespace MongoDB.Whippet.Tests.Search
         public void SynonymsMappings()
         {
             var automobileAndAttireSearchResults = SearchMultipleSynonymMapping(
-                Builders<Movie>.Search.Text(x => x.Title, "automobile", "transportSynonyms"),
-                Builders<Movie>.Search.Text(x => x.Title, "attire", "attireSynonyms"));
+                Builders<Movie>.Search.Text("Title", "automobile", "transportSynonyms"),
+                Builders<Movie>.Search.Text("Title", "attire", "attireSynonyms"));
 
             var vehicleAndDressSearchResults = SearchMultipleSynonymMapping(
-                Builders<Movie>.Search.Text(x => x.Title, "vehicle", "transportSynonyms"),
-                Builders<Movie>.Search.Text(x => x.Title, "dress", "attireSynonyms"));
+                Builders<Movie>.Search.Text("Title", "vehicle", "transportSynonyms"),
+                Builders<Movie>.Search.Text("Title", "dress", "attireSynonyms"));
 
             var boatAndHatSearchResults = SearchMultipleSynonymMapping(
-                Builders<Movie>.Search.Text(x => x.Title, "boat", "transportSynonyms"),
-                Builders<Movie>.Search.Text(x => x.Title, "hat", "attireSynonyms"));
+                Builders<Movie>.Search.Text("Title", "boat", "transportSynonyms"),
+                Builders<Movie>.Search.Text("Title", "hat", "attireSynonyms"));
 
             var vesselAndFedoraSearchResults = SearchMultipleSynonymMapping(
-                Builders<Movie>.Search.Text(x => x.Title, "vessel", "transportSynonyms"),
-                Builders<Movie>.Search.Text(x => x.Title, "fedora", "attireSynonyms"));
+                Builders<Movie>.Search.Text("Title", "vessel", "transportSynonyms"),
+                Builders<Movie>.Search.Text("Title", "fedora", "attireSynonyms"));
 
             automobileAndAttireSearchResults.Should().NotBeNull();
             vehicleAndDressSearchResults.Should().NotBeNull();
@@ -1296,7 +1290,7 @@ namespace MongoDB.Whippet.Tests.Search
                 "Oz the Great and Powerful"
             };
 
-            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, __embedding, limit: 5);
+            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch("Embedding", __embedding, limit: 5);
 
             var results = GetEmbeddedMoviesCollection<EmbeddedMovie>()
                 .Aggregate()
@@ -1316,7 +1310,7 @@ namespace MongoDB.Whippet.Tests.Search
                 "Harry Potter and the Sorcerer's Stone"
             };
 
-            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, __embedding, limit: 5);
+            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch("Embedding", __embedding, limit: 5);
 
             var results = GetEmbeddedMoviesCollection<EmbeddedMovie>()
                 .Aggregate()
@@ -1345,7 +1339,7 @@ namespace MongoDB.Whippet.Tests.Search
                 NumberOfCandidates = 128
             };
 
-            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, __embedding, limit: 5, options);
+            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch("Embedding", __embedding, limit: 5, options);
 
             var results = GetEmbeddedMoviesCollection<EmbeddedMovie>()
                 .Aggregate()
@@ -1373,7 +1367,7 @@ namespace MongoDB.Whippet.Tests.Search
                 Exact = true
             };
 
-            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, __embedding, limit: 5, options);
+            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch("Embedding", __embedding, limit: 5, options);
 
             var results = GetEmbeddedMoviesCollection<EmbeddedMovie>()
                 .Aggregate()
@@ -1400,7 +1394,7 @@ namespace MongoDB.Whippet.Tests.Search
                 Filter = Builders<EmbeddedMovie>.Search.Text(new[] { "fullplot", "title" }, "time"),
             };
 
-            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, __embedding, limit: 5, options);
+            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch("Embedding", __embedding, limit: 5, options);
 
             var results = GetEmbeddedMoviesCollection<EmbeddedMovie>()
                 .Aggregate()
@@ -1432,7 +1426,7 @@ namespace MongoDB.Whippet.Tests.Search
                 Filter = Builders<EmbeddedMovie>.Search.Text(new[] { "fullplot", "title" }, "time"),
             };
 
-            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, __embedding, limit: 5, options);
+            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch("Embedding", __embedding, limit: 5, options);
 
             var results = GetEmbeddedMoviesCollection<EmbeddedMovie>()
                 .Aggregate()
@@ -1449,7 +1443,7 @@ namespace MongoDB.Whippet.Tests.Search
         [Fact]
         public void Wildcard()
         {
-            var result = SearchSingle(Builders.Search.Wildcard(x => x.Body, "tranquil*", true));
+            var result = SearchSingle(Builders.Search.Wildcard("Body", "tranquil*", true));
 
             result.Title.Should().Be("US Constitution");
         }

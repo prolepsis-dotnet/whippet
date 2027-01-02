@@ -31,7 +31,7 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject();
 
             var query = subject
-                .Search(Builders<Person>.Search.Text(x => x.FirstName, "Alex"));
+                .Search(Builders<Person>.Search.Text("FirstName", "Alex"));
 
             query.ToString().Should().EndWith("Aggregate([{ \"$search\" : { \"text\" : { \"query\" : \"Alex\", \"path\" : \"fn\" } } }])");
         }
@@ -42,7 +42,7 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject();
 
             var query = subject
-                .SearchMeta(Builders<Person>.Search.Text(x => x.FirstName, "Alex"));
+                .SearchMeta(Builders<Person>.Search.Text("FirstName", "Alex"));
 
             query.ToString().Should().EndWith("Aggregate([{ \"$searchMeta\" : { \"text\" : { \"query\" : \"Alex\", \"path\" : \"fn\" } } }])");
         }

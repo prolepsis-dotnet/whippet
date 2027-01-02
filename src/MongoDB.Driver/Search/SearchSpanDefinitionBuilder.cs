@@ -13,10 +13,8 @@
 * limitations under the License.
 */
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Whippet;
 using MongoDB.Whippet.Core.Misc;
@@ -86,18 +84,6 @@ namespace MongoDB.Whippet.Search
         /// <returns>A term span clause.</returns>
         public SearchSpanDefinition<TDocument> Term(SearchPathDefinition<TDocument> path, SearchQueryDefinition query) =>
             new TermSearchSpanDefinition<TDocument>(path, query);
-
-        /// <summary>
-        /// Creates a span clause that matches a single term.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="path">The indexed field or fields to search.</param>
-        /// <param name="query">The string or string to search for.</param>
-        /// <returns>A term span clause.</returns>
-        public SearchSpanDefinition<TDocument> Term<TField>(
-            Expression<Func<TDocument, TField>> path,
-            SearchQueryDefinition query) =>
-                Term(new ExpressionFieldDefinition<TDocument>(path), query);
     }
 
     internal sealed class FirstSearchSpanDefinition<TDocument> : SearchSpanDefinition<TDocument>

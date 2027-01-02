@@ -36,24 +36,23 @@ namespace MongoDB.Whippet.Tests.Encryption
             {
                 schemaBuilder.Encrypt<Patient>(_collectionNamespace, builder =>
                 {
-#pragma warning disable CS0618 // Type or member is obsolete
                     builder
                         .EncryptMetadata(keyId: _keyId)
-                        .Property(p => p.MedicalRecords, BsonType.Array,
+                        .Property("MedicalRecords", BsonType.Array,
                             EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random)
                         .Property("bloodType", BsonType.String,
                             algorithm: EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random)
-                        .Property(p => p.Ssn, BsonType.Int32,
+                        .Property("Ssn", BsonType.Int32,
                             EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
-                        .Property(p => p.Insurance, innerBuilder =>
+                        .Property<Insurance>("Insurance", innerBuilder =>
                         {
                             innerBuilder
-                                .Property(i => i.PolicyNumber, BsonType.Int32,
+                                .Property("PolicyNumber", BsonType.Int32,
                                     EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic);
                         })
                         .PatternProperty("_PIIString$", BsonType.String, EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
                         .PatternProperty("_PIIArray$", BsonType.Array, EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random)
-                        .PatternProperty(p => p.Insurance, innerBuilder =>
+                        .PatternProperty<Insurance>("Insurance", innerBuilder =>
                         {
                             innerBuilder
                                 .PatternProperty("_PIIString$", BsonType.String,
@@ -61,7 +60,6 @@ namespace MongoDB.Whippet.Tests.Encryption
                                 .PatternProperty("_PIINumber$", BsonType.Int32,
                                     algorithm: EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic);
                         });
-#pragma warning restore CS0618 // Type or member is obsolete
 
                 } );
             });
@@ -154,13 +152,13 @@ namespace MongoDB.Whippet.Tests.Encryption
                 {
                     builder
                         .EncryptMetadata(keyId: _keyId)
-                        .Property(p => p.MedicalRecords, BsonType.Array,
+                        .Property("MedicalRecords", BsonType.Array,
                             EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random);
                 });
 
                 schemaBuilder.Encrypt<TestClass>(testCollectionNamespace, builder =>
                 {
-                    builder.Property(t => t.TestString, BsonType.String);
+                    builder.Property("TestString", BsonType.String);
                 });
             });
 
@@ -318,57 +316,6 @@ namespace MongoDB.Whippet.Tests.Encryption
         }
 
         [Fact]
-        public void EncryptedCollection_PatternProperty_nested_works_as_expected()
-        {
-            Guid? keyId = Guid.Parse(_keyIdString);
-            var builder = new EncryptedCollectionBuilder<Patient>();
-
-#pragma warning disable CS0618 // Type or member is obsolete
-            builder.PatternProperty(p => p.Insurance, innerBuilder =>
-            {
-                innerBuilder
-                    .EncryptMetadata(keyId)
-                    .Property("policyNumber", BsonType.Int32,
-                        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
-                    .PatternProperty("randomRegex*", BsonType.String,
-                        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random);
-            });
-#pragma warning restore CS0618 // Type or member is obsolete
-
-            var expected = """
-                           {
-                               "bsonType": "object",
-                               "patternProperties": {
-                                   "insurance": {
-                                       "bsonType": "object",
-                                       "encryptMetadata": {
-                                         "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }]
-                                       },
-                                       "properties": {
-                                           "policyNumber": {
-                                               "encrypt": {
-                                                   "bsonType": "int",
-                                                   "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
-                                               }
-                                           }
-                                       },
-                                       "patternProperties": {
-                                           "randomRegex*": {
-                                               "encrypt": {
-                                                   "bsonType": "string",
-                                                   "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
-                                               }
-                                           }
-                                       }
-                                   }
-                               }
-                           }
-                           """;
-
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
-
-        [Fact]
         public void EncryptedCollection_PatternProperty_nested_with_string_works_as_expected()
         {
             Guid? keyId = Guid.Parse(_keyIdString);
@@ -406,42 +353,6 @@ namespace MongoDB.Whippet.Tests.Encryption
                                                "encrypt": {
                                                    "bsonType": "string",
                                                    "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
-                                               }
-                                           }
-                                       }
-                                   }
-                               }
-                           }
-                           """;
-
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
-
-        [Fact]
-        public void EncryptedCollection_PatternProperty_nested_with_expression_matches_element_name_as_pattern_and_literally()
-        {
-            var builder = new EncryptedCollectionBuilder<Patient>();
-
-#pragma warning disable CS0618 // Type or member is obsolete
-            builder.PatternProperty(p => p.SecondaryInsurance, innerBuilder =>
-            {
-                innerBuilder
-                    .Property(i => i.PolicyNumber, BsonType.Int32,
-                        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic);
-            });
-#pragma warning restore CS0618 // Type or member is obsolete
-
-            var expected = """
-                           {
-                               "bsonType": "object",
-                               "patternProperties": {
-                                   "secondaryInsurance\\$|secondaryInsurance$": {
-                                       "bsonType": "object",
-                                       "properties": {
-                                           "policyNumber": {
-                                               "encrypt": {
-                                                   "bsonType": "int",
-                                                   "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
                                                }
                                            }
                                        }
@@ -493,42 +404,6 @@ namespace MongoDB.Whippet.Tests.Encryption
         }
 
         [Theory]
-        [InlineData(BsonType.Array,
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            null,
-            """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
-        [InlineData(BsonType.Array,
-            null,
-            _keyIdString,
-            """ "bsonType": "array", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        [InlineData(BsonType.Array,
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            _keyIdString,
-            """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        public void EncryptedCollection_Property_with_expression_works_as_expected(BsonType bsonType, EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
-        {
-            Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
-            var builder = new EncryptedCollectionBuilder<Patient>();
-
-            builder.Property(p => p.MedicalRecords, bsonType, algorithm, keyId);
-
-            var expected = $$"""
-                              {
-                                "bsonType": "object",
-                                "properties": {
-                                  "medicalRecords": {
-                                    "encrypt": {
-                                        {{expectedContent}}
-                                    }
-                                  }
-                                }
-                              }
-                              """;
-
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
-
-        [Theory]
         [InlineData(null,
             null,
             null,
@@ -550,7 +425,7 @@ namespace MongoDB.Whippet.Tests.Encryption
             Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
             var builder = new EncryptedCollectionBuilder<Patient>();
 
-            builder.Property(p => p.MedicalRecords, bsonTypes, algorithm, keyId);
+            builder.Property("MedicalRecords", bsonTypes, algorithm, keyId);
 
             var expected = $$"""
                              {
@@ -600,55 +475,6 @@ namespace MongoDB.Whippet.Tests.Encryption
                                }
                              }
                              """;
-
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
-
-        [Fact]
-        public void EncryptedCollection_Property_nested_works_as_expected()
-        {
-            Guid? keyId = Guid.Parse(_keyIdString);
-            var builder = new EncryptedCollectionBuilder<Patient>();
-
-            builder.Property(p => p.Insurance, innerBuilder =>
-            {
-                innerBuilder
-                    .EncryptMetadata(keyId)
-                    .Property("policyNumber", BsonType.Int32,
-                        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
-                    .PatternProperty("randomRegex*", BsonType.String,
-                        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random);
-            });
-
-            var expected = """
-                           {
-                               "bsonType": "object",
-                               "properties": {
-                                   "insurance": {
-                                       "bsonType": "object",
-                                       "encryptMetadata": {
-                                         "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }]
-                                       },
-                                       "properties": {
-                                           "policyNumber": {
-                                               "encrypt": {
-                                                   "bsonType": "int",
-                                                   "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
-                                               }
-                                           }
-                                       },
-                                       "patternProperties": {
-                                           "randomRegex*": {
-                                               "encrypt": {
-                                                   "bsonType": "string",
-                                                   "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
-                                               }
-                                           }
-                                       }
-                                   }
-                               }
-                           }
-                           """;
 
             AssertOutcomeCollectionBuilder(builder, expected);
         }

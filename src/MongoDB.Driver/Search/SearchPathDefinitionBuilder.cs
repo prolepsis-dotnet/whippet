@@ -13,10 +13,8 @@
 * limitations under the License.
 */
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.Misc;
@@ -39,16 +37,6 @@ namespace MongoDB.Whippet.Search
             new AnalyzerSearchPathDefinition<TDocument>(field, analyzerName);
 
         /// <summary>
-        /// Creates a search path that searches using the specified analyzer.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field definition</param>
-        /// <param name="analyzerName">The name of the analyzer.</param>
-        /// <returns>An analyzer search path.</returns>
-        public SearchPathDefinition<TDocument> Analyzer<TField>(Expression<Func<TDocument, TField>> field, string analyzerName) =>
-            Analyzer(new ExpressionFieldDefinition<TDocument>(field), analyzerName);
-
-        /// <summary>
         /// Creates a search path for multiple fields.
         /// </summary>
         /// <param name="fields">The collection of field definitions.</param>
@@ -65,30 +53,12 @@ namespace MongoDB.Whippet.Search
             Multi((IEnumerable<FieldDefinition<TDocument>>)fields);
 
         /// <summary>
-        /// Creates a search path for multiple fields.
-        /// </summary>
-        /// <typeparam name="TField">The type of the fields.</typeparam>
-        /// <param name="fields">The array of field definitions.</param>
-        /// <returns>A multi-field search path.</returns>
-        public SearchPathDefinition<TDocument> Multi<TField>(params Expression<Func<TDocument, TField>>[] fields) =>
-            Multi(fields.Select(x => new ExpressionFieldDefinition<TDocument>(x)));
-
-        /// <summary>
         /// Creates a search path for a single field.
         /// </summary>
         /// <param name="field">The field definition.</param>
         /// <returns>A single-field search path.</returns>
         public SearchPathDefinition<TDocument> Single(FieldDefinition<TDocument> field) =>
             new SingleSearchPathDefinition<TDocument>(field);
-
-        /// <summary>
-        /// Creates a search path for a single field.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field definition.</param>
-        /// <returns>A single-field search path.</returns>
-        public SearchPathDefinition<TDocument> Single<TField>(Expression<Func<TDocument, TField>> field) =>
-            Single(new ExpressionFieldDefinition<TDocument>(field));
 
         /// <summary>
         /// Creates a search path that uses special characters in the field name

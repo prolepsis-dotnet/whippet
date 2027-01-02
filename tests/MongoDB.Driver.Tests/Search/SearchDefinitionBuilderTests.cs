@@ -15,7 +15,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq.Expressions;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -102,44 +101,20 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var subject = CreateSubject<Person>();
             AssertRendered(
-                subject.Autocomplete(x => x.FirstName, "foo"),
-                "{ autocomplete: { query: 'foo', path: 'fn' } }");
-            AssertRendered(
                 subject.Autocomplete("FirstName", "foo"),
                 "{ autocomplete: { query: 'foo', path: 'fn' } }");
             AssertRendered(
-                subject.Autocomplete(x => x.Hobbies, "foo"),
+                subject.Autocomplete("Hobbies", "foo"),
                 "{ autocomplete: { query: 'foo', path: 'hobbies' } }");
 
-            AssertRendered(
-                subject.Autocomplete(
-                    new FieldDefinition<Person>[]
-                    {
-                        new ExpressionFieldDefinition<Person, string>(x => x.FirstName),
-                        new ExpressionFieldDefinition<Person, string>(x => x.LastName)
-                    },
-                    "foo"),
-                "{ autocomplete: { query: 'foo', path: ['fn', 'ln'] } }");
             AssertRendered(
                 subject.Autocomplete(new[] { "FirstName", "LastName" }, "foo"),
                 "{ autocomplete: { query: 'foo', path: ['fn', 'ln'] } }");
 
             AssertRendered(
-                subject.Autocomplete(x => x.FirstName, new[] { "foo", "bar" }),
-                "{ autocomplete: { query: ['foo', 'bar'], path: 'fn' } }");
-            AssertRendered(
                 subject.Autocomplete("FirstName", new[] { "foo", "bar" }),
                 "{ autocomplete: { query: ['foo', 'bar'], path: 'fn' } }");
 
-            AssertRendered(
-                subject.Autocomplete(
-                    new FieldDefinition<Person>[]
-                    {
-                        new ExpressionFieldDefinition<Person, string>(x => x.FirstName),
-                        new ExpressionFieldDefinition<Person, string>(x => x.LastName)
-                    },
-                    new[] { "foo", "bar" }),
-                "{ autocomplete: { query: ['foo', 'bar'], path: ['fn', 'ln'] } }");
             AssertRendered(
                 subject.Autocomplete(new[] { "FirstName", "LastName" }, new[] { "foo", "bar" }),
                 "{ autocomplete: { query: ['foo', 'bar'], path: ['fn', 'ln'] } }");
@@ -191,18 +166,18 @@ namespace MongoDB.Whippet.Tests.Search
             AssertRendered<Person>(
                 subject.Compound()
                     .Must(
-                        subject.Exists(p => p.Age),
-                        subject.Exists(p => p.FirstName))
+                        subject.Exists("Age"),
+                        subject.Exists("FirstName"))
                     .MustNot(
-                        subject.Exists(p => p.Retired),
-                        subject.Exists(p => p.Birthday))
+                        subject.Exists("Retired"),
+                        subject.Exists("Birthday"))
                     .Must(
-                        subject.Exists(p => p.LastName)),
+                        subject.Exists("LastName")),
                 "{ compound: { must: [{ exists: { path: 'age' } }, { exists: { path: 'fn' } }, { exists: { path: 'ln' } }], mustNot: [{ exists: { path: 'ret' } }, { exists: { path: 'dob' } }] } }");
 
             var scoreBuilder = new SearchScoreDefinitionBuilder<Person>();
             AssertRendered<Person>(
-                    subject.Compound(scoreBuilder.Constant(123)).Must(subject.Exists(p => p.Age)),
+                    subject.Compound(scoreBuilder.Constant(123)).Must(subject.Exists("Age")),
                     "{ compound: { must: [{ exists: { path: 'age' } } ], score: { constant: { value: 123 } }  } }");
         }
 
@@ -251,34 +226,34 @@ namespace MongoDB.Whippet.Tests.Search
             // Compound
             var compound = subjectPerson
                 .Compound()
-                .Must(subjectPerson.Text(p => p.FirstName, "John"))
-                .Should(subjectPerson.Text(p => p.LastName, "Smith"));
+                .Must(subjectPerson.Text("FirstName", "John"))
+                .Should(subjectPerson.Text("LastName", "Smith"));
 
             AssertRendered(
-                subjectFamily.EmbeddedDocument(p => p.Children, compound),
+                subjectFamily.EmbeddedDocument<SimplePerson>("Children", compound),
                 "{ embeddedDocument: { path : 'Children', operator : { compound : { must : [{ text : { query : 'John', path : 'Children.fn' } }], should : [{ text : { query : 'Smith', path : 'Children.ln' } }] } } } }");
 
             var scoreBuilder = new SearchScoreDefinitionBuilder<Family>();
             AssertRendered(
-                subjectFamily.EmbeddedDocument(p => p.Children, compound, scoreBuilder.Constant(123)),
+                subjectFamily.EmbeddedDocument<SimplePerson>("Children", compound, scoreBuilder.Constant(123)),
                 "{ embeddedDocument: { path : 'Children', operator : { compound : { must : [{ text : { query : 'John', path : 'Children.fn' } }], should : [{ text : { query : 'Smith', path : 'Children.ln' } }] } }, score: { constant: { value: 123 } } } }");
 
             // Nested
             AssertRendered(
-                subjectFamily.EmbeddedDocument(p => p.Relatives,
-                    subjectFamily.EmbeddedDocument(p => p.Children, subjectPerson.Text(p => p.FirstName, "Alice"))),
+                subjectFamily.EmbeddedDocument("Relatives",
+                    subjectFamily.EmbeddedDocument("Children", subjectPerson.Text("FirstName", "Alice"))),
                 "{ embeddedDocument: { path : 'Relatives', operator : { embeddedDocument: { path : 'Relatives.Children', operator : {  'text' : { path: 'Relatives.Children.fn', query : 'Alice' } } } } } }");
 
             // Multipath
             var pathBuilder = new SearchPathDefinitionBuilder<SimplePerson>();
-            var multiPath = pathBuilder.Multi(p => p.FirstName, p => p.LastName);
+            var multiPath = pathBuilder.Multi("FirstName", "LastName");
             AssertRendered(
-                subjectFamily.EmbeddedDocument(p => p.Children, subjectPerson.Text(multiPath, "berg")),
+                subjectFamily.EmbeddedDocument("Children", subjectPerson.Text(multiPath, "berg")),
                 "{ embeddedDocument: { path : 'Children', operator : { text : { query : 'berg', path : ['Children.fn', 'Children.ln'] } } } }");
 
             // Query
             AssertRendered(
-                subjectFamily.EmbeddedDocument(p => p.Children, subjectPerson.QueryString(p => p.LastName, "berg")),
+                subjectFamily.EmbeddedDocument("Children", subjectPerson.QueryString("LastName", "berg")),
                 "{ embeddedDocument: { path : 'Children', operator : { 'queryString' : { defaultPath : 'Children.ln', query : 'berg' } } } }");
         }
 
@@ -288,7 +263,7 @@ namespace MongoDB.Whippet.Tests.Search
             var subjectTyped = CreateSubject<Person>();
 
             AssertRendered(
-                subjectTyped.Equals(p => p.Hobbies, "soccer"),
+                subjectTyped.Equals("Hobbies", "soccer"),
                 "{ equals: { path: 'hobbies', value: 'soccer' } }");
         }
 
@@ -307,7 +282,7 @@ namespace MongoDB.Whippet.Tests.Search
         public void Equals_should_render_supported_type<T>(
             T value,
             string valueRendered,
-            Expression<Func<Person, T>> fieldExpression,
+            string fieldPath,
             string fieldRendered)
         {
             var subject = CreateSubject<BsonDocument>();
@@ -328,7 +303,7 @@ namespace MongoDB.Whippet.Tests.Search
             }
 
             AssertRendered(
-                subjectTyped.Equals(fieldExpression, value),
+                subjectTyped.Equals(fieldPath, value),
                 $"{{ equals: {{ path: '{fieldRendered}', value: {valueRendered} }} }}");
         }
 
@@ -337,7 +312,7 @@ namespace MongoDB.Whippet.Tests.Search
         public void Equals_with_configured_serializers_false_should_render_supported_type<T>(
             T value,
             string valueRendered,
-            Expression<Func<Person, T>> fieldExpression,
+            string fieldPath,
             string fieldRendered)
         {
             var subject = CreateSubject<BsonDocument>();
@@ -355,64 +330,49 @@ namespace MongoDB.Whippet.Tests.Search
                 $"{{ equals: {{ path: 'x', value: {valueRendered}, score: {{ constant: {{ value: 1 }} }} }} }}");
 
             AssertRendered(
-                subjectTyped.Equals(fieldExpression, value).UseConfiguredSerializers(false),
+                subjectTyped.Equals(fieldPath, value).UseConfiguredSerializers(false),
                 $"{{ equals: {{ path: '{fieldRendered}', value: {valueRendered} }} }}");
         }
 
         public static object[][] EqualsSupportedTypesTestData => new[]
         {
-            new object[] { true, "true", Exp(p => p.Retired), "ret" },
-            new object[] { (sbyte)1, "1", Exp(p => p.Int8), nameof(Person.Int8), },
-            new object[] { (byte)1, "1", Exp(p => p.UInt8), nameof(Person.UInt8), },
-            new object[] { (short)1, "1", Exp(p => p.Int16), nameof(Person.Int16) },
-            new object[] { (ushort)1, "1", Exp(p => p.UInt16), nameof(Person.UInt16) },
-            new object[] { (int)1, "1", Exp(p => p.Int32), nameof(Person.Int32) },
-            new object[] { (uint)1, "1", Exp(p => p.UInt32), nameof(Person.UInt32) },
-            new object[] { long.MaxValue, "NumberLong(\"9223372036854775807\")", Exp(p => p.Int64), nameof(Person.Int64) },
-            new object[] { (float)1, "1", Exp(p => p.Float), nameof(Person.Float) },
-            new object[] { (double)1, "1", Exp(p => p.Double), nameof(Person.Double) },
-            new object[] { DateTime.MinValue, "ISODate(\"0001-01-01T00:00:00Z\")", Exp(p => p.Birthday), "dob" },
-            new object[] { DateTimeOffset.MaxValue, """{ "DateTime" : { "$date" : "9999-12-31T23:59:59.999Z" }, "Ticks" : 3155378975999999999, "Offset" : 0 }""", Exp(p => p.DateTimeOffset), nameof(Person.DateTimeOffset) },
-            new object[] { ObjectId.Empty, "{ $oid: '000000000000000000000000' }", Exp(p => p.Id), "_id" },
-            new object[] { Guid.Empty, """{ "$binary" : { "base64" : "AAAAAAAAAAAAAAAAAAAAAA==", "subType" : "04" } }""", Exp(p => p.Guid), nameof(Person.Guid) },
-            new object[] { null, "null", Exp(p => p.Name), nameof(Person.Name) },
-            new object[] { "Jim", "\"Jim\"", Exp(p => p.FirstName), "fn" }
+            new object[] { true, "true", nameof(Person.Retired), "ret" },
+            new object[] { (sbyte)1, "1", nameof(Person.Int8), nameof(Person.Int8), },
+            new object[] { (byte)1, "1", nameof(Person.UInt8), nameof(Person.UInt8), },
+            new object[] { (short)1, "1", nameof(Person.Int16), nameof(Person.Int16) },
+            new object[] { (ushort)1, "1", nameof(Person.UInt16), nameof(Person.UInt16) },
+            new object[] { (int)1, "1", nameof(Person.Int32), nameof(Person.Int32) },
+            new object[] { (uint)1, "1", nameof(Person.UInt32), nameof(Person.UInt32) },
+            new object[] { long.MaxValue, "NumberLong(\"9223372036854775807\")", nameof(Person.Int64), nameof(Person.Int64) },
+            new object[] { (float)1, "1", nameof(Person.Float), nameof(Person.Float) },
+            new object[] { (double)1, "1", nameof(Person.Double), nameof(Person.Double) },
+            new object[] { DateTime.MinValue, "ISODate(\"0001-01-01T00:00:00Z\")", nameof(Person.Birthday), "dob" },
+            new object[] { DateTimeOffset.MaxValue, """{ "DateTime" : { "$date" : "9999-12-31T23:59:59.999Z" }, "Ticks" : 3155378975999999999, "Offset" : 0 }""", nameof(Person.DateTimeOffset), nameof(Person.DateTimeOffset) },
+            new object[] { ObjectId.Empty, "{ $oid: '000000000000000000000000' }", nameof(Person.Id), "_id" },
+            new object[] { Guid.Empty, """{ "$binary" : { "base64" : "AAAAAAAAAAAAAAAAAAAAAA==", "subType" : "04" } }""", nameof(Person.Guid), nameof(Person.Guid) },
+            new object[] { null, "null", nameof(Person.Name), nameof(Person.Name) },
+            new object[] { "Jim", "\"Jim\"", nameof(Person.FirstName), "fn" }
         };
 
         public static object[][] EqualsWithConfiguredSerializersSetToFalseSupportedTypesTestData => new[]
         {
-            new object[] { true, "true", Exp(p => p.Retired), "ret" },
-            new object[] { (sbyte)1, "1", Exp(p => p.Int8), nameof(Person.Int8), },
-            new object[] { (byte)1, "1", Exp(p => p.UInt8), nameof(Person.UInt8), },
-            new object[] { (short)1, "1", Exp(p => p.Int16), nameof(Person.Int16) },
-            new object[] { (ushort)1, "1", Exp(p => p.UInt16), nameof(Person.UInt16) },
-            new object[] { (int)1, "1", Exp(p => p.Int32), nameof(Person.Int32) },
-            new object[] { (uint)1, "1", Exp(p => p.UInt32), nameof(Person.UInt32) },
-            new object[] { long.MaxValue, "NumberLong(\"9223372036854775807\")", Exp(p => p.Int64), nameof(Person.Int64) },
-            new object[] { (float)1, "1", Exp(p => p.Float), nameof(Person.Float) },
-            new object[] { (double)1, "1", Exp(p => p.Double), nameof(Person.Double) },
-            new object[] { DateTime.MinValue, "ISODate(\"0001-01-01T00:00:00Z\")", Exp(p => p.Birthday), "dob" },
-            new object[] { DateTimeOffset.MaxValue, "ISODate(\"9999-12-31T23:59:59.999Z\")", Exp(p => p.DateTimeOffset), nameof(Person.DateTimeOffset) },
-            new object[] { ObjectId.Empty, "{ $oid: '000000000000000000000000' }", Exp(p => p.Id), "_id" },
-            new object[] { Guid.Empty, """{ "$binary" : { "base64" : "AAAAAAAAAAAAAAAAAAAAAA==", "subType" : "04" } }""", Exp(p => p.Guid), nameof(Person.Guid) },
-            new object[] { null, "null", Exp(p => p.Name), nameof(Person.Name) },
-            new object[] { "Jim", "\"Jim\"", Exp(p => p.FirstName), "fn" }
+            new object[] { true, "true", nameof(Person.Retired), "ret" },
+            new object[] { (sbyte)1, "1", nameof(Person.Int8), nameof(Person.Int8), },
+            new object[] { (byte)1, "1", nameof(Person.UInt8), nameof(Person.UInt8), },
+            new object[] { (short)1, "1", nameof(Person.Int16), nameof(Person.Int16) },
+            new object[] { (ushort)1, "1", nameof(Person.UInt16), nameof(Person.UInt16) },
+            new object[] { (int)1, "1", nameof(Person.Int32), nameof(Person.Int32) },
+            new object[] { (uint)1, "1", nameof(Person.UInt32), nameof(Person.UInt32) },
+            new object[] { long.MaxValue, "NumberLong(\"9223372036854775807\")", nameof(Person.Int64), nameof(Person.Int64) },
+            new object[] { (float)1, "1", nameof(Person.Float), nameof(Person.Float) },
+            new object[] { (double)1, "1", nameof(Person.Double), nameof(Person.Double) },
+            new object[] { DateTime.MinValue, "ISODate(\"0001-01-01T00:00:00Z\")", nameof(Person.Birthday), "dob" },
+            new object[] { DateTimeOffset.MaxValue, "ISODate(\"9999-12-31T23:59:59.999Z\")", nameof(Person.DateTimeOffset), nameof(Person.DateTimeOffset) },
+            new object[] { ObjectId.Empty, "{ $oid: '000000000000000000000000' }", nameof(Person.Id), "_id" },
+            new object[] { Guid.Empty, """{ "$binary" : { "base64" : "AAAAAAAAAAAAAAAAAAAAAA==", "subType" : "04" } }""", nameof(Person.Guid), nameof(Person.Guid) },
+            new object[] { null, "null", nameof(Person.Name), nameof(Person.Name) },
+            new object[] { "Jim", "\"Jim\"", nameof(Person.FirstName), "fn" }
         };
-
-        [Fact]
-        public void Equals_should_use_correct_serializers_when_using_attributes_and_expression_path()
-        {
-            var testGuid = Guid.Parse("01020304-0506-0708-090a-0b0c0d0e0f10");
-            var subjectTyped = CreateSubject<AttributesTestClass>();
-
-            AssertRendered(
-                subjectTyped.Equals(t => t.DefaultGuid, testGuid),
-                """{ "equals" : { "value" : { "$binary" : { "base64" : "AQIDBAUGBwgJCgsMDQ4PEA==", "subType" : "04" } }, "path" : "DefaultGuid" } } """);
-
-            AssertRendered(
-                subjectTyped.Equals(t => t.StringGuid, testGuid),
-                """{ "equals" : { "value" : "01020304-0506-0708-090a-0b0c0d0e0f10", "path" : "StringGuid" } }""");
-        }
 
         [Fact]
         public void Equals_should_use_correct_serializers_when_using_attributes_and_string_path()
@@ -438,7 +398,7 @@ namespace MongoDB.Whippet.Tests.Search
             var subjectTyped = CreateSubject<AttributesTestClass>();
 
             AssertRendered(
-                subjectTyped.Equals(t => t.UndefinedRepresentationGuid, testGuid).UseConfiguredSerializers(false),
+                subjectTyped.Equals("UndefinedRepresentationGuid", testGuid).UseConfiguredSerializers(false),
                 """{ "equals" : { "value" : "01020304-0506-0708-090a-0b0c0d0e0f10", "path" : "UndefinedRepresentationGuid" } }""");
         }
 
@@ -458,14 +418,11 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.Exists(x => x.FirstName),
-                "{ exists: { path: 'fn' } }");
-            AssertRendered(
-                subject.Exists(x => x.Hobbies),
-                "{ exists: { path: 'hobbies' } }");
-            AssertRendered(
                 subject.Exists("FirstName"),
                 "{ exists: { path: 'fn' } }");
+            AssertRendered(
+                subject.Exists("Hobbies"),
+                "{ exists: { path: 'hobbies' } }");
         }
 
         [Fact]
@@ -486,7 +443,7 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var person = CreateSubject<Person>();
             var bsonDoc = CreateSubject<BsonDocument>();
-            var op = person.Phrase(x => x.LastName, "foo");
+            var op = person.Phrase("LastName", "foo");
 
             // Without operator
             Record.Exception(() => bsonDoc.Facet()).Should().BeOfType<ArgumentException>();
@@ -506,7 +463,7 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var person = CreateSubject<Person>();
             var bsonDoc = CreateSubject<BsonDocument>();
-            var op = person.Phrase(x => x.LastName, "foo");
+            var op = person.Phrase("LastName", "foo");
 
             // Without operator
             Record.Exception(() => bsonDoc.Facet((IEnumerable<SearchFacet<BsonDocument>>)null)).Should().BeOfType<ArgumentNullException>();
@@ -536,10 +493,6 @@ namespace MongoDB.Whippet.Tests.Search
 
             AssertRendered(
                 subject.Facet(
-                    subject.Phrase(x => x.LastName, "foo"),
-                    facetBuilder.String("string", x => x.FirstName, 100)), expected);
-            AssertRendered(
-                subject.Facet(
                     subject.Phrase("LastName", "foo"),
                     facetBuilder.String("string", "FirstName", 100)), expected);
         }
@@ -551,10 +504,6 @@ namespace MongoDB.Whippet.Tests.Search
             var facetBuilder = new SearchFacetBuilder<Person>();
             var expected = "{ facet: { facets: { string: { type: 'string', path: 'fn', numBuckets: 100 } } } }";
 
-            AssertRendered(
-                subject.Facet(
-                    facetBuilder.String("string", x => x.FirstName, 100)),
-                expected);
             AssertRendered(
                 subject.Facet(
                     facetBuilder.String("string", "FirstName", 100)),
@@ -592,8 +541,8 @@ namespace MongoDB.Whippet.Tests.Search
 
             AssertRendered<Person>(
                 subject.Compound().Filter(
-                    subject.Exists(p => p.Age),
-                    subject.Exists(p => p.Birthday)),
+                    subject.Exists("Age"),
+                    subject.Exists("Birthday")),
                 "{ compound: { filter: [{ exists: { path: 'age' } }, { exists: { path: 'dob' } }] } }");
         }
 
@@ -615,12 +564,6 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var subject = CreateSubject<Person>();
 
-            AssertRendered(
-                subject.GeoShape(
-                    x => x.Location,
-                    GeoShapeRelation.Disjoint,
-                    __testPolygon),
-                "{ geoShape: { geometry: { type: 'Polygon', coordinates: [[[-161.323242, 22.512557], [-152.446289, 22.065278], [-156.09375, 17.811456], [-161.323242, 22.512557]]] }, path: 'location', relation: 'disjoint' } }");
             AssertRendered(
                 subject.GeoShape(
                     "Location",
@@ -651,22 +594,13 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.GeoWithin(x => x.Location, __testPolygon),
-                "{ geoWithin: { geometry: { type: 'Polygon', coordinates: [[[-161.323242, 22.512557], [-152.446289, 22.065278], [-156.09375, 17.811456], [-161.323242, 22.512557]]] }, path: 'location' } }");
-            AssertRendered(
                 subject.GeoWithin("Location", __testPolygon),
                 "{ geoWithin: { geometry: { type: 'Polygon', coordinates: [[[-161.323242, 22.512557], [-152.446289, 22.065278], [-156.09375, 17.811456], [-161.323242, 22.512557]]] }, path: 'location' } }");
 
             AssertRendered(
-                subject.GeoWithin(x => x.Location, __testBox),
-                "{ geoWithin: { box: { bottomLeft: { type: 'Point', coordinates: [-161.323242, 22.065278] }, topRight: { type: 'Point', coordinates: [-152.446289, 22.512557] } }, path: 'location' } }");
-            AssertRendered(
                 subject.GeoWithin("Location", __testBox),
                 "{ geoWithin: { box: { bottomLeft: { type: 'Point', coordinates: [-161.323242, 22.065278] }, topRight: { type: 'Point', coordinates: [-152.446289, 22.512557] } }, path: 'location' } }");
 
-            AssertRendered(
-                subject.GeoWithin(x => x.Location, __testCircle),
-                "{ geoWithin: { circle: { center: { type: 'Point', coordinates: [-161.323242, 22.512557] }, radius: 7.5 }, path: 'location' } }");
             AssertRendered(
                 subject.GeoWithin("Location", __testCircle),
                 "{ geoWithin: { circle: { center: { type: 'Point', coordinates: [-161.323242, 22.512557] }, radius: 7.5 }, path: 'location' } }");
@@ -693,10 +627,6 @@ namespace MongoDB.Whippet.Tests.Search
             var subjectFamily = CreateSubject<Family>();
 
             AssertRendered(
-                subjectFamily.HasAncestor(f => f.Children, subjectFamily.Text("fn", "John")),
-                "{ hasAncestor: { ancestorPath: 'Children', operator: { text: { query: 'John', path: 'fn' } } } }");
-
-            AssertRendered(
                 subjectFamily.HasAncestor<SimplePerson>("Children", subjectFamily.Text("fn", "John")),
                 "{ hasAncestor: { ancestorPath: 'Children', operator: { text: { query: 'John', path: 'fn' } } } }");
 
@@ -705,8 +635,8 @@ namespace MongoDB.Whippet.Tests.Search
             AssertRendered(
                 subjectFamily.EmbeddedDocument<Family>(
                     "Children",
-                    subjectFamily.HasAncestor(
-                        f => f.Children,
+                    subjectFamily.HasAncestor<SimplePerson>(
+                        "Children",
                         subjectFamily.Text("fn", "John"))),
                 "{ embeddedDocument: { path: 'Children', operator: { hasAncestor: { ancestorPath: 'Children', operator: { text: { query: 'John', path: 'fn' } } } } } }");
         }
@@ -820,7 +750,7 @@ namespace MongoDB.Whippet.Tests.Search
         public void In_typed<T>(
             T[] fieldValues,
             string[] fieldValuesRendered,
-            Expression<Func<Person, T>> fieldExpression,
+            string fieldPath,
             string fieldNameRendered)
         {
             var subjectTyped = CreateSubject<Person>();
@@ -835,7 +765,7 @@ namespace MongoDB.Whippet.Tests.Search
             }
 
             AssertRendered(
-                subjectTyped.In(fieldExpression, fieldValues),
+                subjectTyped.In(fieldPath, fieldValues),
                 $"{{ in: {{path: '{fieldNameRendered}', value: {fieldValuesArray} }} }}");
         }
 
@@ -844,7 +774,7 @@ namespace MongoDB.Whippet.Tests.Search
         public void InWithConfiguredSerializersSetToFalse_typed<T>(
             T[] fieldValues,
             string[] fieldValuesRendered,
-            Expression<Func<Person, T>> fieldExpression,
+            string fieldPath,
             string fieldNameRendered)
         {
             var subject = CreateSubject<Person>();
@@ -855,49 +785,49 @@ namespace MongoDB.Whippet.Tests.Search
                 $"{{ in: {{ path: 'x', value: {fieldValuesArray} }} }}");
 
             AssertRendered(
-                subject.In(fieldExpression, fieldValues).UseConfiguredSerializers(false),
+                subject.In(fieldPath, fieldValues).UseConfiguredSerializers(false),
                 $"{{ in: {{path: '{fieldNameRendered}', value: {fieldValuesArray} }} }}");
         }
 
         public static readonly object[][] InTypedTestData =
         {
-             new object[] { new bool[] { true, false }, new[] { "true", "false" }, Exp(p => p.Retired), "ret" },
-             new object[] { new byte[] { 1, 2 }, new[] { "1", "2" }, Exp(p => p.UInt8), nameof(Person.UInt8) },
-             new object[] { new sbyte[] { 1, 2 }, new[] { "1", "2" }, Exp(p => p.Int8), nameof(Person.Int8) },
-             new object[] { new short[] { 1, 2 }, new[] { "1", "2" }, Exp(p => p.Int16), nameof(Person.Int16) },
-             new object[] { new ushort[] { 1, 2 }, new[] { "1", "2" }, Exp(p => p.UInt16), nameof(Person.UInt16) },
-             new object[] { new int[] { 1, 2 }, new[] { "1", "2" }, Exp(p => p.Int32), nameof(Person.Int32) },
-             new object[] { new uint[] { 1, 2 }, new[] { "1", "2" }, Exp(p => p.UInt32), nameof(Person.UInt32) },
-             new object[] { new long[] { long.MaxValue, long.MinValue }, new[] { "NumberLong(\"9223372036854775807\")", "NumberLong(\"-9223372036854775808\")" }, Exp(p => p.Int64), nameof(Person.Int64) },
-             new object[] { new float[] { 1.5f, 2.5f }, new[] { "1.5", "2.5" }, Exp(p => p.Float), nameof(Person.Float) },
-             new object[] { new double[] { 1.5, 2.5 }, new[] { "1.5", "2.5" }, Exp(p => p.Double), nameof(Person.Double) },
-             new object[] { new decimal[] { 1.5m, 2.5m }, new[] { "NumberDecimal(\"1.5\")", "NumberDecimal(\"2.5\")" }, Exp(p => p.Decimal), nameof(Person.Decimal) },
-             new object[] { new[] { "str1", "str2" }, new[] { "'str1'", "'str2'" }, Exp(p => p.FirstName), "fn" },
-             new object[] { new[] { DateTime.MinValue, DateTime.MaxValue }, new[] { "ISODate(\"0001-01-01T00:00:00Z\")", "ISODate(\"9999-12-31T23:59:59.999Z\")" }, Exp(p => p.Birthday), "dob" },
-             new object[] { new[] { DateTimeOffset.MinValue, DateTimeOffset.MaxValue }, new[] { """{ "DateTime" : { "$date" : { "$numberLong" : "-62135596800000" } }, "Ticks" : 0, "Offset" : 0 } """, """ { "DateTime" : { "$date" : "9999-12-31T23:59:59.999Z" }, "Ticks" : 3155378975999999999, "Offset" : 0 } """ }, Exp(p => p.DateTimeOffset), nameof(Person.DateTimeOffset)},
-             new object[] { new[] { ObjectId.Empty, ObjectId.Parse("4d0ce088e447ad08b4721a37") }, new[] { "{ $oid: '000000000000000000000000' }", "{ $oid: '4d0ce088e447ad08b4721a37' }" }, Exp(p => p.Id), "_id" },
-             new object[] { new[] { Guid.Empty, Guid.Parse("b52af144-bc97-454f-a578-418a64fa95bf") }, new[] { """{ "$binary" : { "base64" : "AAAAAAAAAAAAAAAAAAAAAA==", "subType" : "04" } }""", """{ "$binary" : { "base64" : "tSrxRLyXRU+leEGKZPqVvw==", "subType" : "04" } }""" }, Exp(p => p.Guid), nameof(Person.Guid) },
+             new object[] { new bool[] { true, false }, new[] { "true", "false" }, nameof(Person.Retired), "ret" },
+             new object[] { new byte[] { 1, 2 }, new[] { "1", "2" }, nameof(Person.UInt8), nameof(Person.UInt8) },
+             new object[] { new sbyte[] { 1, 2 }, new[] { "1", "2" }, nameof(Person.Int8), nameof(Person.Int8) },
+             new object[] { new short[] { 1, 2 }, new[] { "1", "2" }, nameof(Person.Int16), nameof(Person.Int16) },
+             new object[] { new ushort[] { 1, 2 }, new[] { "1", "2" }, nameof(Person.UInt16), nameof(Person.UInt16) },
+             new object[] { new int[] { 1, 2 }, new[] { "1", "2" }, nameof(Person.Int32), nameof(Person.Int32) },
+             new object[] { new uint[] { 1, 2 }, new[] { "1", "2" }, nameof(Person.UInt32), nameof(Person.UInt32) },
+             new object[] { new long[] { long.MaxValue, long.MinValue }, new[] { "NumberLong(\"9223372036854775807\")", "NumberLong(\"-9223372036854775808\")" }, nameof(Person.Int64), nameof(Person.Int64) },
+             new object[] { new float[] { 1.5f, 2.5f }, new[] { "1.5", "2.5" }, nameof(Person.Float), nameof(Person.Float) },
+             new object[] { new double[] { 1.5, 2.5 }, new[] { "1.5", "2.5" }, nameof(Person.Double), nameof(Person.Double) },
+             new object[] { new decimal[] { 1.5m, 2.5m }, new[] { "NumberDecimal(\"1.5\")", "NumberDecimal(\"2.5\")" }, nameof(Person.Decimal), nameof(Person.Decimal) },
+             new object[] { new[] { "str1", "str2" }, new[] { "'str1'", "'str2'" }, nameof(Person.FirstName), "fn" },
+             new object[] { new[] { DateTime.MinValue, DateTime.MaxValue }, new[] { "ISODate(\"0001-01-01T00:00:00Z\")", "ISODate(\"9999-12-31T23:59:59.999Z\")" }, nameof(Person.Birthday), "dob" },
+             new object[] { new[] { DateTimeOffset.MinValue, DateTimeOffset.MaxValue }, new[] { """{ "DateTime" : { "$date" : { "$numberLong" : "-62135596800000" } }, "Ticks" : 0, "Offset" : 0 } """, """ { "DateTime" : { "$date" : "9999-12-31T23:59:59.999Z" }, "Ticks" : 3155378975999999999, "Offset" : 0 } """ }, nameof(Person.DateTimeOffset), nameof(Person.DateTimeOffset)},
+             new object[] { new[] { ObjectId.Empty, ObjectId.Parse("4d0ce088e447ad08b4721a37") }, new[] { "{ $oid: '000000000000000000000000' }", "{ $oid: '4d0ce088e447ad08b4721a37' }" }, nameof(Person.Id), "_id" },
+             new object[] { new[] { Guid.Empty, Guid.Parse("b52af144-bc97-454f-a578-418a64fa95bf") }, new[] { """{ "$binary" : { "base64" : "AAAAAAAAAAAAAAAAAAAAAA==", "subType" : "04" } }""", """{ "$binary" : { "base64" : "tSrxRLyXRU+leEGKZPqVvw==", "subType" : "04" } }""" }, nameof(Person.Guid), nameof(Person.Guid) },
         };
 
         public static readonly object[][] InTypedWithConfiguredSerializersSetToFalseTestData =
         {
-             new object[] { new bool[] { true, false }, new[] { "true", "false" }, Exp(p => p.Retired), "ret" },
-             new object[] { new byte[] { 1, 2 }, new[] { "1", "2" }, Exp(p => p.UInt8), nameof(Person.UInt8) },
-             new object[] { new sbyte[] { 1, 2 }, new[] { "1", "2" }, Exp(p => p.Int8), nameof(Person.Int8) },
-             new object[] { new short[] { 1, 2 }, new[] { "1", "2" }, Exp(p => p.Int16), nameof(Person.Int16) },
-             new object[] { new ushort[] { 1, 2 }, new[] { "1", "2" }, Exp(p => p.UInt16), nameof(Person.UInt16) },
-             new object[] { new int[] { 1, 2 }, new[] { "1", "2" }, Exp(p => p.Int32), nameof(Person.Int32) },
-             new object[] { new uint[] { 1, 2 }, new[] { "1", "2" }, Exp(p => p.UInt32), nameof(Person.UInt32) },
-             new object[] { new long[] { long.MaxValue, long.MinValue }, new[] { "NumberLong(\"9223372036854775807\")", "NumberLong(\"-9223372036854775808\")" }, Exp(p => p.Int64), nameof(Person.Int64) },
-             new object[] { new float[] { 1.5f, 2.5f }, new[] { "1.5", "2.5" }, Exp(p => p.Float), nameof(Person.Float) },
-             new object[] { new double[] { 1.5, 2.5 }, new[] { "1.5", "2.5" }, Exp(p => p.Double), nameof(Person.Double) },
-             new object[] { new decimal[] { 1.5m, 2.5m }, new[] { "NumberDecimal(\"1.5\")", "NumberDecimal(\"2.5\")" }, Exp(p => p.Decimal), nameof(Person.Decimal) },
-             new object[] { new[] { "str1", "str2" }, new[] { "'str1'", "'str2'" }, Exp(p => p.FirstName), "fn" },
-             new object[] { new[] { DateTime.MinValue, DateTime.MaxValue }, new[] { "ISODate(\"0001-01-01T00:00:00Z\")", "ISODate(\"9999-12-31T23:59:59.999Z\")" }, Exp(p => p.Birthday), "dob" },
-             new object[] { new[] { DateTimeOffset.MinValue, DateTimeOffset.MaxValue }, new[] { "ISODate(\"0001-01-01T00:00:00Z\")", "ISODate(\"9999-12-31T23:59:59.999Z\")" }, Exp(p => p.DateTimeOffset), nameof(Person.DateTimeOffset)},
-             new object[] { new[] { ObjectId.Empty, ObjectId.Parse("4d0ce088e447ad08b4721a37") }, new[] { "{ $oid: '000000000000000000000000' }", "{ $oid: '4d0ce088e447ad08b4721a37' }" }, Exp(p => p.Id), "_id" },
-             new object[] { new[] { Guid.Empty, Guid.Parse("b52af144-bc97-454f-a578-418a64fa95bf") }, new[] { """{ "$binary" : { "base64" : "AAAAAAAAAAAAAAAAAAAAAA==", "subType" : "04" } }""", """{ "$binary" : { "base64" : "tSrxRLyXRU+leEGKZPqVvw==", "subType" : "04" } }""" }, Exp(p => p.Guid), nameof(Person.Guid) },
-             new object[] { new object[] { (byte)1, (short)2, (int)3 }, new[] { "1", "2", "3" }, Exp(p => p.Object), nameof(Person.Object) }
+             new object[] { new bool[] { true, false }, new[] { "true", "false" }, nameof(Person.Retired), "ret" },
+             new object[] { new byte[] { 1, 2 }, new[] { "1", "2" }, nameof(Person.UInt8), nameof(Person.UInt8) },
+             new object[] { new sbyte[] { 1, 2 }, new[] { "1", "2" }, nameof(Person.Int8), nameof(Person.Int8) },
+             new object[] { new short[] { 1, 2 }, new[] { "1", "2" }, nameof(Person.Int16), nameof(Person.Int16) },
+             new object[] { new ushort[] { 1, 2 }, new[] { "1", "2" }, nameof(Person.UInt16), nameof(Person.UInt16) },
+             new object[] { new int[] { 1, 2 }, new[] { "1", "2" }, nameof(Person.Int32), nameof(Person.Int32) },
+             new object[] { new uint[] { 1, 2 }, new[] { "1", "2" }, nameof(Person.UInt32), nameof(Person.UInt32) },
+             new object[] { new long[] { long.MaxValue, long.MinValue }, new[] { "NumberLong(\"9223372036854775807\")", "NumberLong(\"-9223372036854775808\")" }, nameof(Person.Int64), nameof(Person.Int64) },
+             new object[] { new float[] { 1.5f, 2.5f }, new[] { "1.5", "2.5" }, nameof(Person.Float), nameof(Person.Float) },
+             new object[] { new double[] { 1.5, 2.5 }, new[] { "1.5", "2.5" }, nameof(Person.Double), nameof(Person.Double) },
+             new object[] { new decimal[] { 1.5m, 2.5m }, new[] { "NumberDecimal(\"1.5\")", "NumberDecimal(\"2.5\")" }, nameof(Person.Decimal), nameof(Person.Decimal) },
+             new object[] { new[] { "str1", "str2" }, new[] { "'str1'", "'str2'" }, nameof(Person.FirstName), "fn" },
+             new object[] { new[] { DateTime.MinValue, DateTime.MaxValue }, new[] { "ISODate(\"0001-01-01T00:00:00Z\")", "ISODate(\"9999-12-31T23:59:59.999Z\")" }, nameof(Person.Birthday), "dob" },
+             new object[] { new[] { DateTimeOffset.MinValue, DateTimeOffset.MaxValue }, new[] { "ISODate(\"0001-01-01T00:00:00Z\")", "ISODate(\"9999-12-31T23:59:59.999Z\")" }, nameof(Person.DateTimeOffset), nameof(Person.DateTimeOffset)},
+             new object[] { new[] { ObjectId.Empty, ObjectId.Parse("4d0ce088e447ad08b4721a37") }, new[] { "{ $oid: '000000000000000000000000' }", "{ $oid: '4d0ce088e447ad08b4721a37' }" }, nameof(Person.Id), "_id" },
+             new object[] { new[] { Guid.Empty, Guid.Parse("b52af144-bc97-454f-a578-418a64fa95bf") }, new[] { """{ "$binary" : { "base64" : "AAAAAAAAAAAAAAAAAAAAAA==", "subType" : "04" } }""", """{ "$binary" : { "base64" : "tSrxRLyXRU+leEGKZPqVvw==", "subType" : "04" } }""" }, nameof(Person.Guid), nameof(Person.Guid) },
+             new object[] { new object[] { (byte)1, (short)2, (int)3 }, new[] { "1", "2", "3" }, nameof(Person.Object), nameof(Person.Object) }
         };
 
         [Fact]
@@ -908,23 +838,8 @@ namespace MongoDB.Whippet.Tests.Search
             Record.Exception(() => subject.In<int>("x", null)).Should().BeOfType<ArgumentNullException>();
 
             var subjectTyped = CreateSubject<Person>();
-            Record.Exception(() => subjectTyped.In(p => p.Age, new int[] { })).Should().BeOfType<ArgumentException>();
-            Record.Exception(() => subjectTyped.In(p => p.Age, null)).Should().BeOfType<ArgumentNullException>();
-        }
-
-        [Fact]
-        public void In_should_use_correct_serializers_when_using_attributes_and_expression_path()
-        {
-            var testGuid = Guid.Parse("01020304-0506-0708-090a-0b0c0d0e0f10");
-            var subjectTyped = CreateSubject<AttributesTestClass>();
-
-            AssertRendered(
-                subjectTyped.In(t => t.DefaultGuid, [testGuid, testGuid]),
-                """{ "in" : { "value" : [{ "$binary" : { "base64" : "AQIDBAUGBwgJCgsMDQ4PEA==", "subType" : "04" } }, { "$binary" : { "base64" : "AQIDBAUGBwgJCgsMDQ4PEA==", "subType" : "04" } }], "path" : "DefaultGuid" } } """);
-
-            AssertRendered(
-                subjectTyped.In(t => t.StringGuid, [testGuid, testGuid]),
-                """{ "in" : { "value" : ["01020304-0506-0708-090a-0b0c0d0e0f10", "01020304-0506-0708-090a-0b0c0d0e0f10"], "path" : "StringGuid" } }""");
+            Record.Exception(() => subjectTyped.In("Age", new int[] { })).Should().BeOfType<ArgumentException>();
+            Record.Exception(() => subjectTyped.In<int>("Age", null)).Should().BeOfType<ArgumentNullException>();
         }
 
         [Fact]
@@ -951,7 +866,7 @@ namespace MongoDB.Whippet.Tests.Search
             var subjectTyped = CreateSubject<AttributesTestClass>();
 
             AssertRendered(
-                subjectTyped.In(t => t.UndefinedRepresentationGuid, [testGuid, testGuid]),
+                subjectTyped.In("UndefinedRepresentationGuid", [testGuid, testGuid]),
                 """{ "in" : { "value" : ["01020304-0506-0708-090a-0b0c0d0e0f10", "01020304-0506-0708-090a-0b0c0d0e0f10"], "path" : "UndefinedRepresentationGuid" } }""");
         }
 
@@ -961,7 +876,7 @@ namespace MongoDB.Whippet.Tests.Search
             var subjectTyped = CreateSubject<Person>();
 
             AssertRendered(
-                subjectTyped.In(p => p.Hobbies, ["dance", "ski"]),
+                subjectTyped.In("Hobbies", ["dance", "ski"]),
                 "{ in: { path: 'hobbies', value: ['dance', 'ski'] } }");
         }
 
@@ -1033,8 +948,8 @@ namespace MongoDB.Whippet.Tests.Search
 
             AssertRendered<Person>(
                 subject.Compound().Must(
-                    subject.Exists(p => p.Age),
-                    subject.Exists(p => p.Birthday)),
+                    subject.Exists("Age"),
+                    subject.Exists("Birthday")),
                 "{ compound: { must: [{ exists: { path: 'age' } }, { exists: { path: 'dob' } }] } }");
         }
 
@@ -1045,8 +960,8 @@ namespace MongoDB.Whippet.Tests.Search
 
             AssertRendered<Person>(
                 subject.Compound().MustNot(
-                    subject.Exists(p => p.Age),
-                    subject.Exists(p => p.Birthday)),
+                    subject.Exists("Age"),
+                    subject.Exists("Birthday")),
                 "{ compound: { mustNot: [{ exists: { path: 'age' } }, { exists: { path: 'dob' } }] } }");
         }
 
@@ -1080,29 +995,17 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.Near(x => x.Age, 35.0, 5.0),
-                "{ near: { path: 'age', origin: 35.0, pivot: 5.0 } }");
-            AssertRendered(
                 subject.Near("Age", 35.0, 5.0),
                 "{ near: { path: 'age', origin: 35.0, pivot: 5.0 } }");
 
-            AssertRendered(
-                subject.Near(x => x.Age, 35, 5),
-                "{ near: { path: 'age', origin: 35, pivot: 5 } }");
             AssertRendered(
                 subject.Near("Age", 35, 5),
                 "{ near: { path: 'age', origin: 35, pivot: 5 } }");
 
             AssertRendered(
-                subject.Near(x => x.Age, 35L, 5L),
-                "{ near: { path: 'age', origin: { $numberLong: '35' }, pivot: { $numberLong: '5' } } }");
-            AssertRendered(
                 subject.Near("Age", 35L, 5L),
                 "{ near: { path: 'age', origin: { $numberLong: '35' }, pivot: { $numberLong: '5' } } }");
 
-            AssertRendered(
-                subject.Near(x => x.Birthday, new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc), 1000L),
-                "{ near: { path: 'dob', origin: { $date: '2000-01-01T00:00:00Z' }, pivot: { $numberLong: '1000' } } }");
             AssertRendered(
                 subject.Near("Birthday", new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc), 1000L),
                 "{ near: { path: 'dob', origin: { $date: '2000-01-01T00:00:00Z' }, pivot: { $numberLong: '1000' } } }");
@@ -1154,48 +1057,24 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.Phrase(x => x.FirstName, "foo"),
-                "{ phrase: { query: 'foo', path: 'fn' } }");
-            AssertRendered(
                 subject.Phrase("FirstName", "foo"),
                 "{ phrase: { query: 'foo', path: 'fn' } }");
             AssertRendered(
-                subject.Phrase(x => x.Hobbies, "foo"),
+                subject.Phrase("Hobbies", "foo"),
                 "{ phrase: { query: 'foo', path: 'hobbies' } }");
 
             AssertRendered(
-                subject.Phrase(x => x.FirstName, "foo", new SearchPhraseOptions<Person> { Synonyms = "testSynonyms" }),
+                subject.Phrase("FirstName", "foo", new SearchPhraseOptions<Person> { Synonyms = "testSynonyms" }),
                 "{ phrase: { query: 'foo', synonyms: 'testSynonyms', path: 'fn' } }");
 
-            AssertRendered(
-                subject.Phrase(
-                    new FieldDefinition<Person>[]
-                    {
-                        new ExpressionFieldDefinition<Person, string>(x => x.FirstName),
-                        new ExpressionFieldDefinition<Person, string>(x => x.LastName)
-                    },
-                    "foo"),
-                "{ phrase: { query: 'foo', path: ['fn', 'ln'] } }");
             AssertRendered(
                 subject.Phrase(new[] { "FirstName", "LastName" }, "foo"),
                 "{ phrase: { query: 'foo', path: ['fn', 'ln'] } }");
 
             AssertRendered(
-                subject.Phrase(x => x.FirstName, new[] { "foo", "bar" }),
-                "{ phrase: { query: ['foo', 'bar'], path: 'fn' } }");
-            AssertRendered(
                 subject.Phrase("FirstName", new[] { "foo", "bar" }),
                 "{ phrase: { query: ['foo', 'bar'], path: 'fn' } }");
 
-            AssertRendered(
-                subject.Phrase(
-                    new FieldDefinition<Person>[]
-                    {
-                        new ExpressionFieldDefinition<Person, string>(x => x.FirstName),
-                        new ExpressionFieldDefinition<Person, string>(x => x.LastName)
-                    },
-                    new[] { "foo", "bar" }),
-                "{ phrase: { query: ['foo', 'bar'], path: ['fn', 'ln'] } }");
             AssertRendered(
                 subject.Phrase(new[] { "FirstName", "LastName" }, new[] { "foo", "bar" }),
                 "{ phrase: { query: ['foo', 'bar'], path: ['fn', 'ln'] } }");
@@ -1222,13 +1101,10 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.QueryString(x => x.FirstName, "foo"),
-                "{ queryString: { defaultPath: 'fn', query: 'foo' } }");
-            AssertRendered(
                 subject.QueryString("FirstName", "foo"),
                 "{ queryString: { defaultPath: 'fn', query: 'foo' } }");
             AssertRendered(
-                subject.QueryString(x => x.Hobbies, "foo"),
+                subject.QueryString("Hobbies", "foo"),
                 "{ queryString: { defaultPath: 'hobbies', query: 'foo' } }");
         }
 
@@ -1266,7 +1142,7 @@ namespace MongoDB.Whippet.Tests.Search
             T max,
             string minRendered,
             string maxRendered,
-            Expression<Func<Person, T>> fieldExpression,
+            string fieldPath,
             string fieldRendered)
             where T : struct, IComparable<T>
         {
@@ -1278,7 +1154,7 @@ namespace MongoDB.Whippet.Tests.Search
                 $"{{ range: {{ path: 'age', gte: {minRendered}, lt: {maxRendered} }} }}");
 
             AssertRendered(
-                subjectTyped.Range(fieldExpression, SearchRangeBuilder.Gte(min).Lt(max)),
+                subjectTyped.Range(fieldPath, SearchRangeBuilder.Gte(min).Lt(max)),
                 $"{{ range: {{ path: '{fieldRendered}', gte: {minRendered}, lt: {maxRendered} }} }}");
         }
 
@@ -1289,7 +1165,7 @@ namespace MongoDB.Whippet.Tests.Search
             T max,
             string minRendered,
             string maxRendered,
-            Expression<Func<Person, T>> fieldExpression,
+            string fieldPath,
             string fieldRendered)
             where T : struct, IComparable<T>
         {
@@ -1301,54 +1177,39 @@ namespace MongoDB.Whippet.Tests.Search
                 $"{{ range: {{ path: 'age', gte: {minRendered}, lt: {maxRendered} }} }}");
 
             AssertRendered(
-                subjectTyped.Range(fieldExpression, SearchRangeBuilder.Gte(min).Lt(max)).UseConfiguredSerializers(false),
+                subjectTyped.Range(fieldPath, SearchRangeBuilder.Gte(min).Lt(max)).UseConfiguredSerializers(false),
                 $"{{ range: {{ path: '{fieldRendered}', gte: {minRendered}, lt: {maxRendered} }} }}");
         }
 
         public static object[][] RangeSupportedTypesTestData => new[]
         {
-            new object[] { (sbyte)1, (sbyte)2, "1", "2", Exp(p => p.Int8), nameof(Person.Int8) },
-            new object[] { (byte)1, (byte)2, "1", "2", Exp(p => p.UInt8), nameof(Person.UInt8) },
-            new object[] { (short)1, (short)2, "1", "2", Exp(p => p.Int16), nameof(Person.Int16) },
-            new object[] { (ushort)1, (ushort)2, "1", "2", Exp(p => p.UInt16), nameof(Person.UInt16) },
-            new object[] { (int)1, (int)2, "1", "2", Exp(p => p.Int32), nameof(Person.Int32) },
-            new object[] { (uint)1, (uint)2, "1", "2", Exp(p => p.UInt32), nameof(Person.UInt32) },
-            new object[] { long.MinValue, long.MaxValue, "NumberLong(\"-9223372036854775808\")", "NumberLong(\"9223372036854775807\")", Exp(p => p.Int64), nameof(Person.Int64) },
-            new object[] { (float)1, (float)2, "1", "2", Exp(p => p.Float), nameof(Person.Float) },
-            new object[] { (double)1, (double)2, "1", "2", Exp(p => p.Double), nameof(Person.Double) },
-            new object[] { DateTime.MinValue, DateTime.MaxValue, "ISODate(\"0001-01-01T00:00:00Z\")", "ISODate(\"9999-12-31T23:59:59.999Z\")", Exp(p => p.Birthday), "dob" },
-            new object[] { DateTimeOffset.MinValue, DateTimeOffset.MaxValue,"""{ "DateTime" : { "$date" : { "$numberLong" : "-62135596800000" } }, "Ticks" : 0, "Offset" : 0 }""", """{ "DateTime" : { "$date" : "9999-12-31T23:59:59.999Z" }, "Ticks" : 3155378975999999999, "Offset" : 0 }""", Exp(p => p.DateTimeOffset), nameof(Person.DateTimeOffset) }
+            new object[] { (sbyte)1, (sbyte)2, "1", "2", nameof(Person.Int8), nameof(Person.Int8) },
+            new object[] { (byte)1, (byte)2, "1", "2", nameof(Person.UInt8), nameof(Person.UInt8) },
+            new object[] { (short)1, (short)2, "1", "2", nameof(Person.Int16), nameof(Person.Int16) },
+            new object[] { (ushort)1, (ushort)2, "1", "2", nameof(Person.UInt16), nameof(Person.UInt16) },
+            new object[] { (int)1, (int)2, "1", "2", nameof(Person.Int32), nameof(Person.Int32) },
+            new object[] { (uint)1, (uint)2, "1", "2", nameof(Person.UInt32), nameof(Person.UInt32) },
+            new object[] { long.MinValue, long.MaxValue, "NumberLong(\"-9223372036854775808\")", "NumberLong(\"9223372036854775807\")", nameof(Person.Int64), nameof(Person.Int64) },
+            new object[] { (float)1, (float)2, "1", "2", nameof(Person.Float), nameof(Person.Float) },
+            new object[] { (double)1, (double)2, "1", "2", nameof(Person.Double), nameof(Person.Double) },
+            new object[] { DateTime.MinValue, DateTime.MaxValue, "ISODate(\"0001-01-01T00:00:00Z\")", "ISODate(\"9999-12-31T23:59:59.999Z\")", nameof(Person.Birthday), "dob" },
+            new object[] { DateTimeOffset.MinValue, DateTimeOffset.MaxValue,"""{ "DateTime" : { "$date" : { "$numberLong" : "-62135596800000" } }, "Ticks" : 0, "Offset" : 0 }""", """{ "DateTime" : { "$date" : "9999-12-31T23:59:59.999Z" }, "Ticks" : 3155378975999999999, "Offset" : 0 }""", nameof(Person.DateTimeOffset), nameof(Person.DateTimeOffset) }
         };
 
         public static object[][] RangeWithConfiguredSerializersSetToFalseSupportedTypesTestData => new[]
         {
-            new object[] { (sbyte)1, (sbyte)2, "1", "2", Exp(p => p.Int8), nameof(Person.Int8) },
-            new object[] { (byte)1, (byte)2, "1", "2", Exp(p => p.UInt8), nameof(Person.UInt8) },
-            new object[] { (short)1, (short)2, "1", "2", Exp(p => p.Int16), nameof(Person.Int16) },
-            new object[] { (ushort)1, (ushort)2, "1", "2", Exp(p => p.UInt16), nameof(Person.UInt16) },
-            new object[] { (int)1, (int)2, "1", "2", Exp(p => p.Int32), nameof(Person.Int32) },
-            new object[] { (uint)1, (uint)2, "1", "2", Exp(p => p.UInt32), nameof(Person.UInt32) },
-            new object[] { long.MinValue, long.MaxValue, "NumberLong(\"-9223372036854775808\")", "NumberLong(\"9223372036854775807\")", Exp(p => p.Int64), nameof(Person.Int64) },
-            new object[] { (float)1, (float)2, "1", "2", Exp(p => p.Float), nameof(Person.Float) },
-            new object[] { (double)1, (double)2, "1", "2", Exp(p => p.Double), nameof(Person.Double) },
-            new object[] { DateTime.MinValue, DateTime.MaxValue, "ISODate(\"0001-01-01T00:00:00Z\")", "ISODate(\"9999-12-31T23:59:59.999Z\")", Exp(p => p.Birthday), "dob" },
-            new object[] { DateTimeOffset.MinValue, DateTimeOffset.MaxValue, "ISODate(\"0001-01-01T00:00:00Z\")", "ISODate(\"9999-12-31T23:59:59.999Z\")", Exp(p => p.DateTimeOffset), nameof(Person.DateTimeOffset) }
+            new object[] { (sbyte)1, (sbyte)2, "1", "2", nameof(Person.Int8), nameof(Person.Int8) },
+            new object[] { (byte)1, (byte)2, "1", "2", nameof(Person.UInt8), nameof(Person.UInt8) },
+            new object[] { (short)1, (short)2, "1", "2", nameof(Person.Int16), nameof(Person.Int16) },
+            new object[] { (ushort)1, (ushort)2, "1", "2", nameof(Person.UInt16), nameof(Person.UInt16) },
+            new object[] { (int)1, (int)2, "1", "2", nameof(Person.Int32), nameof(Person.Int32) },
+            new object[] { (uint)1, (uint)2, "1", "2", nameof(Person.UInt32), nameof(Person.UInt32) },
+            new object[] { long.MinValue, long.MaxValue, "NumberLong(\"-9223372036854775808\")", "NumberLong(\"9223372036854775807\")", nameof(Person.Int64), nameof(Person.Int64) },
+            new object[] { (float)1, (float)2, "1", "2", nameof(Person.Float), nameof(Person.Float) },
+            new object[] { (double)1, (double)2, "1", "2", nameof(Person.Double), nameof(Person.Double) },
+            new object[] { DateTime.MinValue, DateTime.MaxValue, "ISODate(\"0001-01-01T00:00:00Z\")", "ISODate(\"9999-12-31T23:59:59.999Z\")", nameof(Person.Birthday), "dob" },
+            new object[] { DateTimeOffset.MinValue, DateTimeOffset.MaxValue, "ISODate(\"0001-01-01T00:00:00Z\")", "ISODate(\"9999-12-31T23:59:59.999Z\")", nameof(Person.DateTimeOffset), nameof(Person.DateTimeOffset) }
         };
-
-        [Fact]
-        public void Range_should_use_correct_serializers_when_using_attributes_and_expression_path()
-        {
-            var testLong = 23;
-            var subjectTyped = CreateSubject<AttributesTestClass>();
-
-            AssertRendered(
-                subjectTyped.Range(t => t.DefaultLong, new SearchRange<long>(testLong, null, false, false )),
-                """{"range" :{ "gt" : 23, "path" : "DefaultLong" }}""");
-
-            AssertRendered(
-                subjectTyped.Range(t => t.StringLong, new SearchRange<long>(testLong, null, false, false )),
-                """{"range":{ "gt" : "23", "path" : "StringLong" }}""");
-        }
 
         [Fact]
         public void Range_should_use_correct_serializers_when_using_attributes_and_string_path()
@@ -1374,7 +1235,7 @@ namespace MongoDB.Whippet.Tests.Search
             var subjectTyped = CreateSubject<AttributesTestClass>();
 
             AssertRendered(
-                subjectTyped.Range(t => t.DefaultLong, new SearchRange<long>(testLong, null, false, false )),
+                subjectTyped.Range("DefaultLong", new SearchRange<long>(testLong, null, false, false )),
                 """{"range":{ "gt" : "23", "path" : "DefaultLong" }}""");
         }
 
@@ -1384,7 +1245,7 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.Range(x => x.SalaryHistory, SearchRangeBuilder.Gte(1000).Lt(2000)),
+                subject.Range("SalaryHistory", SearchRangeBuilder.Gte(1000).Lt(2000)),
                 "{ range: { path: 'salaries', gte: 1000, lt: 2000 } }");
         }
 
@@ -1425,44 +1286,20 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.Regex(x => x.FirstName, "foo"),
-                "{ regex: { query: 'foo', path: 'fn' } }");
-            AssertRendered(
                 subject.Regex("FirstName", "foo"),
                 "{ regex: { query: 'foo', path: 'fn' } }");
             AssertRendered(
-                subject.Regex(x => x.Hobbies, "foo"),
+                subject.Regex("Hobbies", "foo"),
                 "{ regex: { query: 'foo', path: 'hobbies' } }");
 
-            AssertRendered(
-                subject.Regex(
-                    new FieldDefinition<Person>[]
-                    {
-                        new ExpressionFieldDefinition<Person, string>(x => x.FirstName),
-                        new ExpressionFieldDefinition<Person, string>(x => x.LastName)
-                    },
-                    "foo"),
-                "{ regex: { query: 'foo', path: ['fn', 'ln'] } }");
             AssertRendered(
                 subject.Regex(new[] { "FirstName", "LastName" }, "foo"),
                 "{ regex: { query: 'foo', path: ['fn', 'ln'] } }");
 
             AssertRendered(
-                subject.Regex(x => x.FirstName, new[] { "foo", "bar" }),
-                "{ regex: { query: ['foo', 'bar'], path: 'fn' } }");
-            AssertRendered(
                 subject.Regex("FirstName", new[] { "foo", "bar" }),
                 "{ regex: { query: ['foo', 'bar'], path: 'fn' } }");
 
-            AssertRendered(
-                subject.Regex(
-                    new FieldDefinition<Person>[]
-                    {
-                        new ExpressionFieldDefinition<Person, string>(x => x.FirstName),
-                        new ExpressionFieldDefinition<Person, string>(x => x.LastName)
-                    },
-                    new[] { "foo", "bar" }),
-                "{ regex: { query: ['foo', 'bar'], path: ['fn', 'ln'] } }");
             AssertRendered(
                 subject.Regex(new[] { "FirstName", "LastName" }, new[] { "foo", "bar" }),
                 "{ regex: { query: ['foo', 'bar'], path: ['fn', 'ln'] } }");
@@ -1476,8 +1313,8 @@ namespace MongoDB.Whippet.Tests.Search
             AssertRendered<Person>(
                 subject.Compound()
                     .Should(
-                        subject.Exists(p => p.Age),
-                        subject.Exists(p => p.Birthday))
+                        subject.Exists("Age"),
+                        subject.Exists("Birthday"))
                     .MinimumShouldMatch(2),
                 "{ compound: { should: [{ exists: { path: 'age' } }, { exists: { path: 'dob' } }], minimumShouldMatch: 2 } }");
         }
@@ -1489,7 +1326,7 @@ namespace MongoDB.Whippet.Tests.Search
 
             AssertRendered(
                 subject.Span(Builders<Person>.SearchSpan
-                        .First(Builders<Person>.SearchSpan.Term(p => p.Age, "foo"), 5)),
+                        .First(Builders<Person>.SearchSpan.Term("Age", "foo"), 5)),
                 "{ span: { first: { operator: { term: { query: 'foo', path: 'age' } }, endPositionLte: 5 } } }");
         }
 
@@ -1561,50 +1398,26 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.Text(x => x.FirstName, "foo"),
-                "{ text: { query: 'foo', path: 'fn' } }");
-            AssertRendered(
-                subject.Text(x => x.FirstName, "foo", new SearchTextOptions<Person> { MatchCriteria = MatchCriteria.All}),
-                "{ text: { query: 'foo', matchCriteria: 'all', path: 'fn' } }");
-            AssertRendered(
                 subject.Text("FirstName", "foo"),
                 "{ text: { query: 'foo', path: 'fn' } }");
             AssertRendered(
-                subject.Text(x => x.Hobbies, "foo"),
+                subject.Text("FirstName", "foo", new SearchTextOptions<Person> { MatchCriteria = MatchCriteria.All}),
+                "{ text: { query: 'foo', matchCriteria: 'all', path: 'fn' } }");
+            AssertRendered(
+                subject.Text("Hobbies", "foo"),
                 "{ text: { query: 'foo', path: 'hobbies' } }");
 
-            AssertRendered(
-                subject.Text(
-                    new FieldDefinition<Person>[]
-                    {
-                        new ExpressionFieldDefinition<Person, string>(x => x.FirstName),
-                        new ExpressionFieldDefinition<Person, string>(x => x.LastName)
-                    },
-                    "foo"),
-                "{ text: { query: 'foo', path: ['fn', 'ln'] } }");
             AssertRendered(
                 subject.Text(new[] { "FirstName", "LastName" }, "foo"),
                 "{ text: { query: 'foo', path: ['fn', 'ln'] } }");
 
             AssertRendered(
-                subject.Text(x => x.FirstName, new[] { "foo", "bar" }),
-                "{ text: { query: ['foo', 'bar'], path: 'fn' } }");
-            AssertRendered(
-                subject.Text(x => x.FirstName, new[] { "foo", "bar" }, "testSynonyms"),
-                "{ text: { query: ['foo', 'bar'], synonyms: 'testSynonyms', path: 'fn' } }");
-            AssertRendered(
                 subject.Text("FirstName", new[] { "foo", "bar" }),
                 "{ text: { query: ['foo', 'bar'], path: 'fn' } }");
-
             AssertRendered(
-                subject.Text(
-                    new FieldDefinition<Person>[]
-                    {
-                        new ExpressionFieldDefinition<Person, string>(x => x.FirstName),
-                        new ExpressionFieldDefinition<Person, string>(x => x.LastName)
-                    },
-                    new[] { "foo", "bar" }),
-                "{ text: { query: ['foo', 'bar'], path: ['fn', 'ln'] } }");
+                subject.Text("FirstName", new[] { "foo", "bar" }, "testSynonyms"),
+                "{ text: { query: ['foo', 'bar'], synonyms: 'testSynonyms', path: 'fn' } }");
+
             AssertRendered(
                 subject.Text(new[] { "FirstName", "LastName" }, new[] { "foo", "bar" }),
                 "{ text: { query: ['foo', 'bar'], path: ['fn', 'ln'] } }");
@@ -1646,19 +1459,16 @@ namespace MongoDB.Whippet.Tests.Search
             var queryVector = new[] { 1.0f, 2.0f, 3.0f };
 
             AssertRendered(
-                subject.VectorSearch(x => x.FirstName, queryVector, 5),
-                "{ vectorSearch: { queryVector: [1.0, 2.0, 3.0], limit: 5, numCandidates: 50, path: 'fn' } }");
-            AssertRendered(
                 subject.VectorSearch("FirstName", queryVector, 5),
                 "{ vectorSearch: { queryVector: [1.0, 2.0, 3.0], limit: 5, numCandidates: 50, path: 'fn' } }");
 
             var options = new VectorSearchOperatorOptions<Person>
             {
                 NumberOfCandidates = 128,
-                Filter = subject.Text(x => x.LastName, "test")
+                Filter = subject.Text("LastName", "test")
             };
             AssertRendered(
-                subject.VectorSearch(x => x.FirstName, queryVector, 10, options),
+                subject.VectorSearch("FirstName", queryVector, 10, options),
                 "{ vectorSearch: { queryVector: [1.0, 2.0, 3.0], limit: 10, numCandidates: 128, filter: { text: { query: 'test', path: 'ln' } }, path: 'fn' } }");
 
             var scoreBuilder = new SearchScoreDefinitionBuilder<Person>();
@@ -1667,7 +1477,7 @@ namespace MongoDB.Whippet.Tests.Search
                 Exact = true
             };
             AssertRendered(
-                subject.VectorSearch(x => x.FirstName, queryVector, 5, options, scoreBuilder.Constant(2)),
+                subject.VectorSearch("FirstName", queryVector, 5, options, scoreBuilder.Constant(2)),
                 "{ vectorSearch: { queryVector: [1.0, 2.0, 3.0], limit: 5, exact: true, path: 'fn', score: { constant: { value: 2 } } } }");
         }
 
@@ -1708,44 +1518,20 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.Wildcard(x => x.FirstName, "foo"),
-                "{ wildcard: { query: 'foo', path: 'fn' } }");
-            AssertRendered(
                 subject.Wildcard("FirstName", "foo"),
                 "{ wildcard: { query: 'foo', path: 'fn' } }");
             AssertRendered(
-                subject.Wildcard(x => x.Hobbies, "foo"),
+                subject.Wildcard("Hobbies", "foo"),
                 "{ wildcard: { query: 'foo', path: 'hobbies' } }");
 
-            AssertRendered(
-                subject.Wildcard(
-                    new FieldDefinition<Person>[]
-                    {
-                        new ExpressionFieldDefinition<Person, string>(x => x.FirstName),
-                        new ExpressionFieldDefinition<Person, string>(x => x.LastName)
-                    },
-                    "foo"),
-                "{ wildcard: { query: 'foo', path: ['fn', 'ln'] } }");
             AssertRendered(
                 subject.Wildcard(new[] { "FirstName", "LastName" }, "foo"),
                 "{ wildcard: { query: 'foo', path: ['fn', 'ln'] } }");
 
             AssertRendered(
-                subject.Wildcard(x => x.FirstName, new[] { "foo", "bar" }),
-                "{ wildcard: { query: ['foo', 'bar'], path: 'fn' } }");
-            AssertRendered(
                 subject.Wildcard("FirstName", new[] { "foo", "bar" }),
                 "{ wildcard: { query: ['foo', 'bar'], path: 'fn' } }");
 
-            AssertRendered(
-                subject.Wildcard(
-                    new FieldDefinition<Person>[]
-                    {
-                        new ExpressionFieldDefinition<Person, string>(x => x.FirstName),
-                        new ExpressionFieldDefinition<Person, string>(x => x.LastName)
-                    },
-                    new[] { "foo", "bar" }),
-                "{ wildcard: { query: ['foo', 'bar'], path: ['fn', 'ln'] } }");
             AssertRendered(
                 subject.Wildcard(new[] { "FirstName", "LastName" }, new[] { "foo", "bar" }),
                 "{ wildcard: { query: ['foo', 'bar'], path: ['fn', 'ln'] } }");
@@ -1763,8 +1549,6 @@ namespace MongoDB.Whippet.Tests.Search
         }
 
         private SearchDefinitionBuilder<TDocument> CreateSubject<TDocument>() => new SearchDefinitionBuilder<TDocument>();
-
-        private static Expression<Func<Person, T>> Exp<T>(Expression<Func<Person, T>> expression) => expression;
 
         public class Person : SimplePerson
         {

@@ -39,7 +39,7 @@ namespace MongoDB.Whippet.Tests.Search
                 subject.Boost("x", 1),
                 "{ boost: { path: 'x', undefined: 1 } }");
             AssertRendered(
-                subject.Boost(p => p.Age, 1),
+                subject.Boost("Age", 1),
                 "{ boost: { path: 'age', undefined: 1 } }");
         }
 
@@ -49,7 +49,7 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.Boost(x => x.Age),
+                subject.Boost("Age"),
                 "{ boost: { path: 'age' } }");
             AssertRendered(
                 subject.Boost("age"),
@@ -73,7 +73,7 @@ namespace MongoDB.Whippet.Tests.Search
             var functionBuilder = new SearchScoreFunctionBuilder<Person>();
 
             AssertRendered(
-                subject.Function(functionBuilder.Path(p => p.Age)),
+                subject.Function(functionBuilder.Path("Age")),
                 "{ function: { path: 'age' } }");
             AssertRendered(
               subject.Function(functionBuilder.Path("age")),

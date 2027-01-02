@@ -316,7 +316,7 @@ namespace MongoDB.Whippet.Tests.Search
             var indexName = "vector-all" + (async ? "-async" : "");
 
             var indexModel = new CreateVectorSearchIndexModel<EntityWithVector>(
-                e => e.Floats, indexName, VectorSimilarity.Cosine, dimensions: 2)
+                "Floats", indexName, VectorSimilarity.Cosine, dimensions: 2)
             {
                 HnswMaxEdges = 18, HnswNumEdgeCandidates = 102, Quantization = VectorQuantization.Scalar
             };
@@ -382,12 +382,12 @@ namespace MongoDB.Whippet.Tests.Search
             var indexName = "vector-flat" + (async ? "-async" : "");
 
             var indexModel = new CreateVectorSearchIndexModel<EntityWithVector>(
-                e => e.Floats, indexName, VectorSimilarity.Cosine, dimensions: 2)
+                "Floats", indexName, VectorSimilarity.Cosine, dimensions: 2)
             {
                 IndexingMethod = VectorIndexingMethod.Flat
             };
 
-            indexModel = indexModel.WithIncludedStoredFields(e => e.SomeText);
+            indexModel = indexModel.WithIncludedStoredFields("SomeText");
 
             var collection = _database.GetCollection<EntityWithVector>(_collection.CollectionNamespace.CollectionName);
             var createdName = async
@@ -421,18 +421,18 @@ namespace MongoDB.Whippet.Tests.Search
             var indexName = "vector-all-filters" + (async ? "-async" : "");
 
             var indexModel = new CreateVectorSearchIndexModel<EntityWithVector>(
-                e => e.Floats,
+                "Floats",
                 indexName,
                 VectorSimilarity.Cosine,
                 dimensions: 2,
-                e => e.Filter1, e => e.Filter2, e => e.Filter3)
+                "Filter1", "Filter2", "Filter3")
             {
                 HnswMaxEdges = 18,
                 HnswNumEdgeCandidates = 102,
                 Quantization = VectorQuantization.Scalar,
             };
 
-            indexModel = indexModel.WithIncludedStoredFields(e => e.SomeText, e => e.Filter3);
+            indexModel = indexModel.WithIncludedStoredFields("SomeText", "Filter3");
 
             var collection = _database.GetCollection<EntityWithVector>(_collection.CollectionNamespace.CollectionName);
             var createdName = async
@@ -534,12 +534,12 @@ namespace MongoDB.Whippet.Tests.Search
             var indexName = "vector-nested" + (async ? "-async" : "");
 
             var indexModel = new CreateVectorSearchIndexModel<EntityWithVector>(
-                e => e.NestedEntity.NestedFloats,
+                "NestedEntity.NestedFloats",
                 indexName,
                 VectorSimilarity.Cosine,
                 dimensions: 512,
-                e => e.Filter1, e => e.Filter2, e => e.Filter3, e => e.NestedEntity.NestedFilter1,
-                e => e.NestedEntity.NestedFilter2, e => e.NestedEntity.NestedFilter3)
+                "Filter1", "Filter2", "Filter3", "NestedEntity.NestedFilter1",
+                "NestedEntity.NestedFilter2", "NestedEntity.NestedFilter3")
             {
                 HnswMaxEdges = 18,
                 HnswNumEdgeCandidates = 102,
@@ -672,7 +672,7 @@ namespace MongoDB.Whippet.Tests.Search
             var indexName = "auto-embed-all" + (async ? "-async" : "");
 
             var indexModel = new CreateAutoEmbeddingVectorSearchIndexModel<EntityWithVector>(
-                e => e.SomeText, indexName, "voyage-4")
+                "SomeText", indexName, "voyage-4")
             {
                 Modality = VectorEmbeddingModality.Text,
             };
@@ -762,7 +762,7 @@ namespace MongoDB.Whippet.Tests.Search
 
         [Theory(Timeout = Timeout)]
         [ParameterAttributeData]
-        public async Task Can_create_autoEmbed_vector_index_with_filters_as_expressions(
+        public async Task Can_create_autoEmbed_vector_index_with_filters_and_included_stored_fields(
             [Values(false, true)] bool async)
         {
             RequireEnvironment.Check().EnvironmentVariable("AUTO_EMBEDDING_TESTS_ENABLED");
@@ -770,12 +770,12 @@ namespace MongoDB.Whippet.Tests.Search
             var indexName = "auto-embed-filters-expressions" + (async ? "-async" : "");
 
             var indexModel = new CreateAutoEmbeddingVectorSearchIndexModel<EntityWithVector>(
-                e => e.SomeText,
+                "SomeText",
                 indexName,
                 "voyage-4",
-                e => e.Filter1, e => e.Filter2, e => e.Filter3);
+                "Filter1", "Filter2", "Filter3");
 
-            indexModel = indexModel.WithIncludedStoredFields(e => e.SomeText, e => e.Filter3);
+            indexModel = indexModel.WithIncludedStoredFields("SomeText", "Filter3");
 
             var collection = _database.GetCollection<EntityWithVector>(_collection.CollectionNamespace.CollectionName);
             var createdName = async

@@ -16,7 +16,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -145,19 +144,6 @@ namespace MongoDB.Whippet.Encryption
         /// Adds a nested pattern property to the schema.
         /// </summary>
         /// <typeparam name="TField">The type of the nested field.</typeparam>
-        /// <param name="path">The field.</param>
-        /// <param name="configure">An action to configure the nested builder.</param>
-        /// <returns>The current <see cref="EncryptedCollectionBuilder{TDocument}"/> instance.</returns>
-        [Obsolete("Field names are not regex patterns. Use Property to configure a specific field, or pass a regex pattern string to match fields by pattern.")]
-        public EncryptedCollectionBuilder<TDocument> PatternProperty<TField>(
-            Expression<Func<TDocument, TField>> path,
-            Action<EncryptedCollectionBuilder<TField>> configure)
-            => PatternProperty(new ExpressionFieldDefinition<TDocument, TField>(path), configure);
-
-        /// <summary>
-        /// Adds a nested pattern property to the schema.
-        /// </summary>
-        /// <typeparam name="TField">The type of the nested field.</typeparam>
         /// <param name="path">The field, or a regex pattern given as a string.</param>
         /// <param name="configure">An action to configure the nested builder.</param>
         /// <returns>The current <see cref="EncryptedCollectionBuilder{TDocument}"/> instance.</returns>
@@ -181,38 +167,6 @@ namespace MongoDB.Whippet.Encryption
             AddToPatternProperties(pattern, nestedBuilder.Build());
             return this;
         }
-
-        /// <summary>
-        /// Adds a property to the schema with encryption settings.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="path">The field.</param>
-        /// <param name="bsonType">The BSON type of the property.</param>
-        /// <param name="algorithm">The encryption algorithm to use.</param>
-        /// <param name="keyId">The key ID to use for encryption.</param>
-        /// <returns>The current <see cref="EncryptedCollectionBuilder{TDocument}"/> instance.</returns>
-        public EncryptedCollectionBuilder<TDocument> Property<TField>(
-            Expression<Func<TDocument, TField>> path,
-            BsonType bsonType,
-            EncryptionAlgorithm? algorithm = null,
-            Guid? keyId = null)
-            => Property(path, [bsonType], algorithm, keyId);
-
-        /// <summary>
-        /// Adds a property to the schema with encryption settings.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="path">The field.</param>
-        /// <param name="bsonTypes">The BSON types of the property.</param>
-        /// <param name="algorithm">The encryption algorithm to use.</param>
-        /// <param name="keyId">The key ID to use for encryption.</param>
-        /// <returns>The current <see cref="EncryptedCollectionBuilder{TDocument}"/> instance.</returns>
-        public EncryptedCollectionBuilder<TDocument> Property<TField>(
-            Expression<Func<TDocument, TField>> path,
-            IEnumerable<BsonType> bsonTypes = null,
-            EncryptionAlgorithm? algorithm = null,
-            Guid? keyId = null)
-            => Property(new ExpressionFieldDefinition<TDocument, TField>(path), bsonTypes, algorithm, keyId);
 
         /// <summary>
         /// Adds a property to the schema with encryption settings.
@@ -247,19 +201,6 @@ namespace MongoDB.Whippet.Encryption
             AddToProperties(fieldName, CreateEncryptDocument(bsonTypes, algorithm, keyId));
             return this;
         }
-
-        /// <summary>
-        /// Adds a nested property to the schema.
-        /// </summary>
-        /// <typeparam name="TField">The type of the nested field.</typeparam>
-        /// <param name="path">The field.</param>
-        /// <param name="configure">An action to configure the nested builder.</param>
-        /// <returns>The current <see cref="EncryptedCollectionBuilder{TDocument}"/> instance.</returns>
-        public EncryptedCollectionBuilder<TDocument> Property<TField>(
-            Expression<Func<TDocument, TField>> path,
-            Action<EncryptedCollectionBuilder<TField>> configure)
-            => Property(new ExpressionFieldDefinition<TDocument, TField>(path), configure);
-
 
         /// <summary>
         /// Adds a nested property to the schema.

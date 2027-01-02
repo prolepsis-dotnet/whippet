@@ -26,7 +26,7 @@ public class CreateVectorSearchIndexModelTests
     public void Rendering_with_Flat_and_hnsw_options_should_throw()
     {
         var model = new CreateVectorSearchIndexModel<Entity>(
-            e => e.Floats, "idx", VectorSimilarity.Cosine, dimensions: 2)
+            "Floats", "idx", VectorSimilarity.Cosine, dimensions: 2)
         {
             IndexingMethod = VectorIndexingMethod.Flat,
             HnswMaxEdges = 32

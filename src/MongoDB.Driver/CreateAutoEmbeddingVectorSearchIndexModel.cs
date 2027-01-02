@@ -13,10 +13,8 @@
  * limitations under the License.
  */
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 
 namespace MongoDB.Whippet;
@@ -67,30 +65,6 @@ public sealed class CreateAutoEmbeddingVectorSearchIndexModel<TDocument> : Creat
     }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="CreateAutoEmbeddingVectorSearchIndexModel{TDocument}"/> for a vector index
-    /// that will automatically create embeddings from a given field in the document. The embedding model to use must
-    /// be passed to this constructor.
-    /// </summary>
-    /// <param name="name">The index name.</param>
-    /// <param name="field">An expression pointing to the field containing the vectors to index.</param>
-    /// <param name="embeddingModelName">The name of the embedding model to use, such as "voyage-4", "voyage-4-large", etc.</param>
-    /// <param name="filterFields">Expressions pointing to fields that may be used as filters in the vector query.</param>
-    public CreateAutoEmbeddingVectorSearchIndexModel(
-        Expression<Func<TDocument, object>> field,
-        string name,
-        string embeddingModelName,
-        params Expression<Func<TDocument, object>>[] filterFields)
-        : this(
-            new ExpressionFieldDefinition<TDocument>(field),
-            name,
-            embeddingModelName,
-            filterFields?
-                .Select(f => (FieldDefinition<TDocument>)new ExpressionFieldDefinition<TDocument>(f))
-                .ToArray())
-    {
-    }
-
-    /// <summary>
     /// Creates a new <see cref="CreateAutoEmbeddingVectorSearchIndexModel{TDocument}"/> with the given fields
     /// configured to be stored in the index. Note that storing full documents might significantly impact
     /// performance during indexing and querying. Explicitly storing vector fields is not recommended.
@@ -114,18 +88,6 @@ public sealed class CreateAutoEmbeddingVectorSearchIndexModel<TDocument> : Creat
 
     /// <summary>
     /// Creates a new <see cref="CreateAutoEmbeddingVectorSearchIndexModel{TDocument}"/> with the given fields
-    /// configured to be stored in the index. Note that storing full documents might significantly impact
-    /// performance during indexing and querying. Explicitly storing vector fields is not recommended.
-    /// </summary>
-    /// <param name="includedStoredFields">The fields to store.</param>
-    /// <returns>A new model with the fields configured.</returns>
-    public CreateAutoEmbeddingVectorSearchIndexModel<TDocument> WithIncludedStoredFields(
-        params Expression<Func<TDocument, object>>[] includedStoredFields)
-        => WithIncludedStoredFields(includedStoredFields
-            .Select(f => (FieldDefinition<TDocument>)new ExpressionFieldDefinition<TDocument>(f)).ToArray());
-
-    /// <summary>
-    /// Creates a new <see cref="CreateAutoEmbeddingVectorSearchIndexModel{TDocument}"/> with the given fields
     /// configured to be excluded from being stored in the index. This is typically used to exclude vector fields
     /// from being stored when other fields should be stored.
     /// </summary>
@@ -145,18 +107,6 @@ public sealed class CreateAutoEmbeddingVectorSearchIndexModel<TDocument> : Creat
             HnswNumEdgeCandidates = HnswNumEdgeCandidates,
             IndexingMethod = IndexingMethod,
         };
-
-    /// <summary>
-    /// Creates a new <see cref="CreateAutoEmbeddingVectorSearchIndexModel{TDocument}"/> with the given fields
-    /// configured to be excluded from being stored in the index. This is typically used to exclude vector fields
-    /// from being stored when other fields should be stored.
-    /// </summary>
-    /// <param name="excludedStoredFields">The fields to exclude from being stored.</param>
-    /// <returns>A new model with the fields configured.</returns>
-    public CreateAutoEmbeddingVectorSearchIndexModel<TDocument> WithExcludedStoredFields(
-        params Expression<Func<TDocument, object>>[] excludedStoredFields)
-        => WithExcludedStoredFields(excludedStoredFields
-            .Select(f => (FieldDefinition<TDocument>)new ExpressionFieldDefinition<TDocument>(f)).ToArray());
 
     /// <inheritdoc/>
     internal override BsonDocument Render(RenderArgs<TDocument> renderArgs)

@@ -812,7 +812,7 @@ namespace MongoDB.Whippet.Tests.Search
                 dimensions: 1536,
                 "Available", "Title", "Year", "rating", "plot");
 
-            indexModel = indexModel.WithIncludedStoredFields(e => e.Title, e => e.Year);
+            indexModel = indexModel.WithIncludedStoredFields("Title", "Year");
 
             nestedVectorCollection.SearchIndexes.CreateOne(indexModel);
 
