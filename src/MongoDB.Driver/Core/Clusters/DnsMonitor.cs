@@ -179,6 +179,10 @@ namespace MongoDB.Whippet.Core.Clusters
                 {
                     srvRecords = _dnsResolver.ResolveSrvRecords(_service, _cancellationToken);
                 }
+                catch (OperationCanceledException exception) when (_cancellationToken.IsCancellationRequested && exception.CancellationToken == _cancellationToken)
+                {
+                    throw; // the cluster is being disposed, this is not a DNS failure
+                }
                 catch (Exception exception)
                 {
                     if (!_processDnsResultHasEverBeenCalled)

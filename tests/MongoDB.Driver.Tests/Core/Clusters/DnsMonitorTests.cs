@@ -407,6 +407,48 @@ namespace MongoDB.Whippet.Core.Clusters
             mockCluster.Verify(m => m.ProcessDnsException(exception), Times.Once);
         }
 
+        [Fact]
+        public void Monitor_should_call_ProcessDnsException_when_dns_resolution_is_canceled_by_another_token()
+        {
+            using var cancellationTokenSource = new CancellationTokenSource();
+            using var otherCancellationTokenSource = new CancellationTokenSource();
+            var mockCluster = new Mock<IDnsMonitoringCluster>();
+            var mockDnsResolver = new Mock<IDnsResolver>();
+            var exception = new OperationCanceledException(otherCancellationTokenSource.Token);
+            mockCluster
+                .Setup(m => m.ShouldDnsMonitorStop())
+                .Returns(true);
+            mockDnsResolver
+                .Setup(m => m.ResolveSrvRecords(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Callback(() => cancellationTokenSource.Cancel())
+                .Throws(exception);
+            var subject = CreateSubject(cluster: mockCluster.Object, dnsResolver: mockDnsResolver.Object, cancellationToken: cancellationTokenSource.Token);
+
+            subject.Monitor();
+
+            mockCluster.Verify(m => m.ProcessDnsException(exception), Times.Once);
+        }
+
+        [Fact]
+        public void Start_should_stop_without_calling_ProcessDnsException_when_cancellation_is_requested_before_dns_resolution()
+        {
+            using var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.Cancel();
+            var mockCluster = new Mock<IDnsMonitoringCluster>();
+            mockCluster
+                .Setup(m => m.ShouldDnsMonitorStop())
+                .Returns(true);
+            // the real resolver checks the token before it sends a query, so no DNS server is contacted
+            var subject = CreateSubject(cluster: mockCluster.Object, dnsResolver: DnsClientWrapper.Instance, cancellationToken: cancellationTokenSource.Token);
+
+            var thread = subject.Start();
+            thread.Join();
+
+            subject.State.Should().Be(DnsMonitorState.Stopped);
+            subject.UnhandledException.Should().BeNull();
+            mockCluster.Verify(m => m.ProcessDnsException(It.IsAny<Exception>()), Times.Never);
+        }
+
         [Theory]
         [InlineData("oneserver.test.com", new[] { "host1.test.com:27017" })]
         [InlineData("twoservers.test.com", new[] { "host1.test.com:27017", "host2.test.com:27017" })]
