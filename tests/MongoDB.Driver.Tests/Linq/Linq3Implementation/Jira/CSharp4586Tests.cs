@@ -33,7 +33,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var id = "a";
-            var filter = Builders<Model>.Filter.Eq(m => m.Id, id);
+            var filter = Builders<Model>.Filter.Eq("Id", id);
 
             var find = collection
                 .Find(filter)
@@ -55,7 +55,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var id = "a";
-            var filter = Builders<Model>.Filter.Eq(m => m.Id, id);
+            var filter = Builders<Model>.Filter.Eq("Id", id);
 
             var find = collection
                 .Find(filter)
@@ -77,7 +77,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var id = "a";
-            var filter = Builders<Model>.Filter.Eq(m => m.Id, id);
+            var filter = Builders<Model>.Filter.Eq("Id", id);
 
             var find = collection
                 .Find(filter)
@@ -100,7 +100,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var id = "a";
-            var filter = Builders<Model>.Filter.Eq(m => m.Id, id);
+            var filter = Builders<Model>.Filter.Eq("Id", id);
 
             var find = collection
                 .Find(filter)
@@ -123,7 +123,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var id = "a";
-            var filter = Builders<Model>.Filter.Eq(m => m.Id, id);
+            var filter = Builders<Model>.Filter.Eq("Id", id);
 
             var find = collection
                 .Find(filter)

@@ -46,7 +46,7 @@ public class CSharp3435Tests : LinqIntegrationTest<CSharp3435Tests.ClassFixture>
     [Fact]
     public void Where_with_Inject_should_work()
     {
-        var filter = Builders<User>.Filter.Eq(x => x.NormalizedUsername, "PAPLABROS");
+        var filter = Builders<User>.Filter.Eq(new ExpressionFieldDefinition<User, string>(x => x.NormalizedUsername), "PAPLABROS");
         var queryable = CreateQueryable()
             .Where(x => filter.Inject());
 

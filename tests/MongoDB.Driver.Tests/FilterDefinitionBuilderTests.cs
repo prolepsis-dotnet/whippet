@@ -41,7 +41,6 @@ namespace MongoDB.Whippet.Tests
         public void All_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.All(x => x.FavoriteColors, new[] { "blue", "green" }), "{colors: {$all: ['blue','green']}}");
             Assert(subject.All("FavoriteColors", new[] { "blue", "green" }), "{colors: {$all: ['blue','green']}}");
         }
 
@@ -137,7 +136,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.BitsAllClear(x => x.Age, 43), "{age: {$bitsAllClear: 43}}");
+            Assert(subject.BitsAllClear("Age", 43), "{age: {$bitsAllClear: 43}}");
         }
 
         [Fact]
@@ -153,7 +152,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.BitsAllSet(x => x.Age, 43), "{age: {$bitsAllSet: 43}}");
+            Assert(subject.BitsAllSet("Age", 43), "{age: {$bitsAllSet: 43}}");
         }
 
         [Fact]
@@ -169,7 +168,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.BitsAnyClear(x => x.Age, 43), "{age: {$bitsAnyClear: 43}}");
+            Assert(subject.BitsAnyClear("Age", 43), "{age: {$bitsAnyClear: 43}}");
         }
 
         [Fact]
@@ -185,7 +184,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.BitsAnySet(x => x.Age, 43), "{age: {$bitsAnySet: 43}}");
+            Assert(subject.BitsAnySet("Age", 43), "{age: {$bitsAnySet: 43}}");
         }
 
         [Fact]
@@ -202,15 +201,16 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateSubject<Person>();
 
             Assert(subject.ElemMatch<Animal>("Pets", "{Name: 'Fluffy'}"), "{pets: {$elemMatch: {Name: 'Fluffy'}}}");
-            Assert(subject.ElemMatch(x => x.Pets, "{Name: 'Fluffy'}"), "{pets: {$elemMatch: {Name: 'Fluffy'}}}");
-            Assert(subject.ElemMatch(x => x.Pets, x => x.Name == "Fluffy"), "{pets: {$elemMatch: {name: 'Fluffy'}}}");
+            Assert(subject.ElemMatch<Animal>("Pets", new ExpressionFilterDefinition<Animal>(x => x.Name == "Fluffy")), "{pets: {$elemMatch: {name: 'Fluffy'}}}");
         }
 
         [Fact]
         public void ElemMatch_over_dictionary_represented_as_array_of_documents()
         {
             var subject = CreateSubject<Feature>();
-            var filter = subject.ElemMatch(x => x.Enabled, x => x.Key == ProductType.Auto && x.Value);
+            var filter = subject.ElemMatch<KeyValuePair<ProductType, bool>>(
+                "Enabled",
+                new ExpressionFilterDefinition<KeyValuePair<ProductType, bool>>(x => x.Key == ProductType.Auto && x.Value));
 
             Assert(filter, "{Enabled: {$elemMatch: { k: 0, v: true}}}");
         }
@@ -245,7 +245,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.EncStrContains(x => x.FirstName, "bar"),
+            Assert(subject.EncStrContains("FirstName", "bar"),
                 "{ $expr: { $encStrContains: { input: '$fn', substring: 'bar' } } }");
         }
 
@@ -263,7 +263,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.EncStrEndsWith(x => x.FirstName, "baz"),
+            Assert(subject.EncStrEndsWith("FirstName", "baz"),
                 "{ $expr: { $encStrEndsWith: { input: '$fn', suffix: 'baz' } } }");
         }
 
@@ -281,7 +281,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.EncStrNormalizedEq(x => x.FirstName, "foo"),
+            Assert(subject.EncStrNormalizedEq("FirstName", "foo"),
                 "{ $expr: { $encStrNormalizedEq: { input: '$fn', string: 'foo' } } }");
         }
 
@@ -299,7 +299,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.EncStrStartsWith(x => x.FirstName, "foo"),
+            Assert(subject.EncStrStartsWith("FirstName", "foo"),
                 "{ $expr: { $encStrStartsWith: { input: '$fn', prefix: 'foo' } } }");
         }
 
@@ -316,14 +316,12 @@ namespace MongoDB.Whippet.Tests
         public void Eq_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Eq(x => x.FirstName, "Jack"), "{fn: 'Jack'}");
+            Assert(subject.Eq("FirstName", "Jack"), "{fn: 'Jack'}");
             Assert(subject.Eq("FirstName", "Jim"), "{fn: 'Jim'}");
             Assert(subject.Eq("firstName", "Jim"), "{firstName: 'Jim'}");
-            Assert(subject.Eq(x => x.FavoriteColors, new[] { "yellow", "green" }), "{colors: ['yellow', 'green']}");
             Assert(subject.Eq("FavoriteColors", new[] { "yellow", "green" }), "{colors: ['yellow', 'green']}");
             Assert(subject.Eq("FavoriteColors", "yellow"), "{colors: 'yellow'}");
 
-            Assert(subject.AnyEq(x => x.FavoriteColors, "yellow"), "{colors: 'yellow'}");
             Assert(subject.AnyEq("FavoriteColors", "yellow"), "{colors: 'yellow'}");
         }
 
@@ -366,15 +364,14 @@ namespace MongoDB.Whippet.Tests
         public void Exists_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Exists(x => x.FirstName), "{fn: {$exists: true}}");
+            Assert(subject.Exists("FirstName"), "{fn: {$exists: true}}");
             Assert(subject.Exists("FirstName", false), "{fn: {$exists: false}}");
         }
 
         [Fact]
         public void Expression()
         {
-            var subject = CreateSubject<Person>();
-            Assert(subject.Where(x => x.FirstName == "Jack" && x.Age > 10), "{fn: 'Jack', age: {$gt: 10}}");
+            Assert(new ExpressionFilterDefinition<Person>(x => x.FirstName == "Jack" && x.Age > 10), "{fn: 'Jack', age: {$gt: 10}}");
         }
 
         [Fact]
@@ -400,21 +397,6 @@ namespace MongoDB.Whippet.Tests
                 GeoJson.Geographic(41, 19),
                 GeoJson.Geographic(40, 18));
 
-            Assert(subject.GeoIntersects(x => x.Location, poly), "{loc: {$geoIntersects: {$geometry: {type: 'Polygon', coordinates: [[[40.0, 18.0], [40.0, 19.0], [41.0, 19.0], [40.0, 18.0]]]}}}}");
-            Assert(subject.GeoIntersects("Location", poly), "{loc: {$geoIntersects: {$geometry: {type: 'Polygon', coordinates: [[[40.0, 18.0], [40.0, 19.0], [41.0, 19.0], [40.0, 18.0]]]}}}}");
-        }
-
-        [Fact]
-        public void GeoIntersects_Typed_with_GeoJson()
-        {
-            var subject = CreateSubject<Person>();
-            var poly = GeoJson.Polygon(
-                GeoJson.Geographic(40, 18),
-                GeoJson.Geographic(40, 19),
-                GeoJson.Geographic(41, 19),
-                GeoJson.Geographic(40, 18));
-
-            Assert(subject.GeoIntersects(x => x.Location, poly), "{loc: {$geoIntersects: {$geometry: {type: 'Polygon', coordinates: [[[40.0, 18.0], [40.0, 19.0], [41.0, 19.0], [40.0, 18.0]]]}}}}");
             Assert(subject.GeoIntersects("Location", poly), "{loc: {$geoIntersects: {$geometry: {type: 'Polygon', coordinates: [[[40.0, 18.0], [40.0, 19.0], [41.0, 19.0], [40.0, 18.0]]]}}}}");
         }
 
@@ -442,7 +424,6 @@ namespace MongoDB.Whippet.Tests
                 GeoJson.Geographic(41, 19),
                 GeoJson.Geographic(40, 18));
 
-            Assert(subject.GeoWithin(x => x.Location, poly), "{loc: {$geoWithin: {$geometry: {type: 'Polygon', coordinates: [[[40.0, 18.0], [40.0, 19.0], [41.0, 19.0], [40.0, 18.0]]]}}}}");
             Assert(subject.GeoWithin("Location", poly), "{loc: {$geoWithin: {$geometry: {type: 'Polygon', coordinates: [[[40.0, 18.0], [40.0, 19.0], [41.0, 19.0], [40.0, 18.0]]]}}}}");
         }
 
@@ -459,7 +440,6 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.GeoWithinBox(x => x.Location, 10, 20, 30, 40), "{loc: {$geoWithin: {$box: [[10.0, 20.0], [30.0, 40.0]]}}}");
             Assert(subject.GeoWithinBox("Location", 10, 20, 30, 40), "{loc: {$geoWithin: {$box: [[10.0, 20.0], [30.0, 40.0]]}}}");
         }
 
@@ -476,7 +456,6 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.GeoWithinCenter(x => x.Location, 10, 20, 30), "{loc: {$geoWithin: {$center: [[10.0, 20.0], 30.0]}}}");
             Assert(subject.GeoWithinCenter("Location", 10, 20, 30), "{loc: {$geoWithin: {$center: [[10.0, 20.0], 30.0]}}}");
         }
 
@@ -493,7 +472,6 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.GeoWithinCenterSphere(x => x.Location, 10, 20, 30), "{loc: {$geoWithin: {$centerSphere: [[10.0, 20.0], 30.0]}}}");
             Assert(subject.GeoWithinCenterSphere("Location", 10, 20, 30), "{loc: {$geoWithin: {$centerSphere: [[10.0, 20.0], 30.0]}}}");
         }
 
@@ -510,7 +488,6 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.GeoWithinPolygon(x => x.Location, new[,] { { 1d, 2d }, { 3d, 4d } }), "{loc: {$geoWithin: {$polygon: [[1.0, 2.0], [3.0, 4.0]]}}}");
             Assert(subject.GeoWithinPolygon("Location", new[,] { { 1d, 2d }, { 3d, 4d } }), "{loc: {$geoWithin: {$polygon: [[1.0, 2.0], [3.0, 4.0]]}}}");
         }
 
@@ -527,11 +504,9 @@ namespace MongoDB.Whippet.Tests
         public void GreaterThan_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Gt(x => x.Age, 10), "{age: {$gt: 10}}");
             Assert(subject.Gt("Age", 10), "{age: {$gt: 10}}");
             Assert(subject.Gt("FavoriteColors", "green"), "{colors: {$gt: 'green'}}");
 
-            Assert(subject.AnyGt(x => x.FavoriteColors, "green"), "{colors: {$gt: 'green'}}");
             Assert(subject.AnyGt("FavoriteColors", "green"), "{colors: {$gt: 'green'}}");
         }
 
@@ -548,11 +523,9 @@ namespace MongoDB.Whippet.Tests
         public void GreaterThanOrEqual_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Gte(x => x.Age, 10), "{age: {$gte: 10}}");
             Assert(subject.Gte("Age", 10), "{age: {$gte: 10}}");
             Assert(subject.Gte("FavoriteColors", "green"), "{colors: {$gte: 'green'}}");
 
-            Assert(subject.AnyGte(x => x.FavoriteColors, "green"), "{colors: {$gte: 'green'}}");
             Assert(subject.AnyGte("FavoriteColors", "green"), "{colors: {$gte: 'green'}}");
         }
 
@@ -569,11 +542,9 @@ namespace MongoDB.Whippet.Tests
         public void In_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.In(x => x.Age, new[] { 10, 20 }), "{age: {$in: [10, 20]}}");
             Assert(subject.In("Age", new[] { 10, 20 }), "{age: {$in: [10, 20]}}");
             Assert(subject.In("FavoriteColors", new[] { "blue", "green" }), "{colors: {$in: ['blue','green']}}");
 
-            Assert(subject.AnyIn(x => x.FavoriteColors, new[] { "blue", "green" }), "{colors: {$in: ['blue','green']}}");
             Assert(subject.AnyIn("FavoriteColors", new[] { "blue", "green" }), "{colors: {$in: ['blue','green']}}");
         }
 
@@ -635,11 +606,9 @@ namespace MongoDB.Whippet.Tests
         public void Lt_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Lt(x => x.Age, 10), "{age: {$lt: 10}}");
             Assert(subject.Lt("Age", 10), "{age: {$lt: 10}}");
             Assert(subject.Lt("FavoriteColors", "green"), "{colors: {$lt: 'green'}}");
 
-            Assert(subject.AnyLt(x => x.FavoriteColors, "green"), "{colors: {$lt: 'green'}}");
             Assert(subject.AnyLt("FavoriteColors", "green"), "{colors: {$lt: 'green'}}");
         }
 
@@ -656,11 +625,9 @@ namespace MongoDB.Whippet.Tests
         public void Lte_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Lte(x => x.Age, 10), "{age: {$lte: 10}}");
             Assert(subject.Lte("Age", 10), "{age: {$lte: 10}}");
             Assert(subject.Lte("FavoriteColors", "green"), "{colors: {$lte: 'green'}}");
 
-            Assert(subject.AnyLte(x => x.FavoriteColors, "green"), "{colors: {$lte: 'green'}}");
             Assert(subject.AnyLte("FavoriteColors", "green"), "{colors: {$lte: 'green'}}");
         }
 
@@ -676,10 +643,8 @@ namespace MongoDB.Whippet.Tests
         public void Mod_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Mod(x => x.Age, 10, 4), "{age: {$mod: [NumberLong(10), NumberLong(4)]}}");
             Assert(subject.Mod("Age", 10, 4), "{age: {$mod: [NumberLong(10), NumberLong(4)]}}");
 
-            Assert(subject.Mod(x => x.FavoriteColors, 10, 4), "{colors: {$mod: [NumberLong(10), NumberLong(4)]}}");
             Assert(subject.Mod("FavoriteColors", 10, 4), "{colors: {$mod: [NumberLong(10), NumberLong(4)]}}");
         }
 
@@ -696,11 +661,9 @@ namespace MongoDB.Whippet.Tests
         public void Ne_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Ne(x => x.Age, 10), "{age: {$ne: 10}}");
             Assert(subject.Ne("Age", 10), "{age: {$ne: 10}}");
             Assert(subject.Ne("FavoriteColors", "green"), "{colors: {$ne: 'green'}}");
 
-            Assert(subject.AnyNe(x => x.FavoriteColors, "green"), "{colors: {$ne: 'green'}}");
             Assert(subject.AnyNe("FavoriteColors", "green"), "{colors: {$ne: 'green'}}");
         }
 
@@ -809,10 +772,8 @@ namespace MongoDB.Whippet.Tests
         public void Nin_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Nin(x => x.Age, new[] { 10, 20 }), "{age: {$nin: [10, 20]}}");
             Assert(subject.Nin("Age", new[] { 10, 20 }), "{age: {$nin: [10, 20]}}");
 
-            Assert(subject.AnyNin(x => x.FavoriteColors, new[] { "blue", "green" }), "{colors: {$nin: ['blue','green']}}");
             Assert(subject.AnyNin("FavoriteColors", new[] { "blue", "green" }), "{colors: {$nin: ['blue','green']}}");
         }
 
@@ -917,29 +878,26 @@ namespace MongoDB.Whippet.Tests
 
             // test OfType overloads that apply to the document as a whole
             Assert(subject.OfType<Twin>(), "{ _t : \"Twin\" }");
-            Assert(subject.OfType<Twin>(Builders<Twin>.Filter.Eq(p => p.WasBornFirst, true)), "{ _t : \"Twin\", wasBornFirst : true }");
+            Assert(subject.OfType<Twin>(Builders<Twin>.Filter.Eq("WasBornFirst", true)), "{ _t : \"Twin\", wasBornFirst : true }");
             Assert(subject.OfType<Twin>("{ wasBornFirst : true }"), "{ _t : \"Twin\", wasBornFirst : true }");
             Assert(subject.OfType<Twin>(BsonDocument.Parse("{ wasBornFirst : true }")), "{ _t : \"Twin\", wasBornFirst : true }");
-            Assert(subject.OfType<Twin>(p => p.WasBornFirst), "{ _t : \"Twin\", wasBornFirst : true }");
 
             // test multiple OfType filters against same document
             var personFilter = Builders<Person>.Filter.Or(
-                subject.OfType<Twin>(p => p.WasBornFirst),
-                subject.OfType<Triplet>(p => p.BirthOrder == 1));
+                subject.OfType<Twin>(Builders<Twin>.Filter.Eq("WasBornFirst", true)),
+                subject.OfType<Triplet>(Builders<Triplet>.Filter.Eq("BirthOrder", 1)));
             Assert(personFilter, "{ $or : [{ _t : \"Twin\", wasBornFirst : true }, { _t : \"Triplet\", birthOrder : 1 }] }");
 
             // test OfType overloads that apply to a field of the document
             Assert(subject.OfType<Animal, Cat>("FavoritePet"), "{ \"favoritePet._t\" : \"Cat\" }");
-            Assert(subject.OfType<Animal, Cat>("FavoritePet", Builders<Cat>.Filter.Eq(c => c.LivesLeft, 9)), "{ \"favoritePet._t\" : \"Cat\", \"favoritePet.livesLeft\" : 9 }");
+            Assert(subject.OfType<Animal, Cat>("FavoritePet", Builders<Cat>.Filter.Eq("LivesLeft", 9)), "{ \"favoritePet._t\" : \"Cat\", \"favoritePet.livesLeft\" : 9 }");
             Assert(subject.OfType<Animal, Cat>("FavoritePet", "{ livesLeft : 9 }"), "{ \"favoritePet._t\" : \"Cat\", \"favoritePet.livesLeft\" : 9 }");
             Assert(subject.OfType<Animal, Cat>("FavoritePet", BsonDocument.Parse("{ livesLeft : 9 }")), "{ \"favoritePet._t\" : \"Cat\", \"favoritePet.livesLeft\" : 9 }");
-            Assert(subject.OfType<Animal, Cat>(p => p.FavoritePet), "{ \"favoritePet._t\" : \"Cat\" }");
-            Assert(subject.OfType<Animal, Cat>(p => p.FavoritePet, c => c.LivesLeft == 9), "{ \"favoritePet._t\" : \"Cat\", \"favoritePet.livesLeft\" : 9 }");
 
             // test multiple OfType filters against same field
             var animalFilter = Builders<Person>.Filter.Or(
-                subject.OfType<Animal, Cat>(p => p.FavoritePet, c => c.LivesLeft == 9),
-                subject.OfType<Animal, Dog>(p => p.FavoritePet, d => d.IsLapDog));
+                subject.OfType<Animal, Cat>("FavoritePet", Builders<Cat>.Filter.Eq("LivesLeft", 9)),
+                subject.OfType<Animal, Dog>("FavoritePet", Builders<Dog>.Filter.Eq("IsLapDog", true)));
             Assert(animalFilter, "{ $or : [{ \"favoritePet._t\" : \"Cat\", \"favoritePet.livesLeft\" : 9 }, { \"favoritePet._t\" : \"Dog\", \"favoritePet.isLapDog\" : true }] }");
         }
 
@@ -1028,10 +986,8 @@ namespace MongoDB.Whippet.Tests
         public void Regex_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Regex(x => x.FirstName, "/abc/"), "{fn: /abc/}");
             Assert(subject.Regex("FirstName", "/abc/"), "{fn: /abc/}");
 
-            Assert(subject.Regex(x => x.FavoriteColors, "/abc/"), "{colors: /abc/}");
             Assert(subject.Regex("FavoriteColors", "/abc/"), "{colors: /abc/}");
         }
 
@@ -1047,7 +1003,6 @@ namespace MongoDB.Whippet.Tests
         public void Size_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Size(x => x.FavoriteColors, 10), "{colors: {$size: 10}}");
             Assert(subject.Size("FavoriteColors", 10), "{colors: {$size: 10}}");
         }
 
@@ -1063,7 +1018,6 @@ namespace MongoDB.Whippet.Tests
         public void SizeGt_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.SizeGt(x => x.FavoriteColors, 10), "{'colors.10': {$exists: true}}");
             Assert(subject.SizeGt("FavoriteColors", 10), "{'colors.10': {$exists: true}}");
         }
 
@@ -1098,7 +1052,6 @@ namespace MongoDB.Whippet.Tests
         public void Type_Typed()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Type(x => x.FirstName, BsonType.String), "{fn: {$type: 2}}");
             Assert(subject.Type("FirstName", BsonType.String), "{fn: {$type: 2}}");
         }
 
@@ -1106,7 +1059,6 @@ namespace MongoDB.Whippet.Tests
         public void Type_Typed_string()
         {
             var subject = CreateSubject<Person>();
-            Assert(subject.Type(x => x.FirstName, "string"), "{fn: {$type: \"string\"}}");
             Assert(subject.Type("FirstName", "string"), "{fn: {$type: \"string\"}}");
         }
 
@@ -1120,7 +1072,7 @@ namespace MongoDB.Whippet.Tests
 
         private FilterDefinition<T> TypeConstrainedFilter<T>(int age) where T : Person
         {
-            return CreateSubject<T>().Eq(x => x.Age, age);
+            return CreateSubject<T>().Eq("Age", age);
         }
 
         private void Assert<TDocument>(FilterDefinition<TDocument> filter, string expected)
@@ -1280,27 +1232,6 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Theory]
-        [InlineData(0U, new[] { 2, 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gt : 0 } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(1U, new[] { 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gt : 1 } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0x7fffffffU, new[] { 4, 5, 6, 7 }, "{ $or : [ { X : { $gt : 2147483647  } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0x80000000U, new[] { 5, 6, 7 }, "{ $and : [ { X : { $gt : -2147483648 } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0x80000001U, new[] { 6, 7 }, "{ $and : [ { X : { $gt : -2147483647 } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0xfffffffeU, new[] { 7 }, "{ $and : [ { X : { $gt : -2 } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0xffffffffU, new int[0], "{ $and : [ { X : { $gt : -1 } }, { X : { $lt : 0 } } ] }")]
-        public void Gt_UInt32_typed(uint value, int[] expectedIds, string expectedFilter)
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var filter = Builders<DocumentWithUInt32Field>.Filter.Gt(d => d.X, value);
-
-            var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
-
-            renderedFilter.Should().Be(expectedFilter);
-            ids.Should().Equal(expectedIds);
-        }
-
-        [Theory]
         [InlineData(0U, new[] { 1, 2, 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lt : 0 } } ] }")]
         [InlineData(1U, new[] { 2, 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : 1 } }, { X : { $lt : 0 } } ] }")]
         [InlineData(0x7fffffffU, new[] { 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : 2147483647 } }, { X : { $lt : 0 } } ] }")]
@@ -1313,27 +1244,6 @@ namespace MongoDB.Whippet.Tests
             RequireServer.Check();
             EnsureTestData();
             var filter = Builders<DocumentWithUInt32Field>.Filter.Gte("X", value);
-
-            var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
-
-            renderedFilter.Should().Be(expectedFilter);
-            ids.Should().Equal(expectedIds);
-        }
-
-        [Theory]
-        [InlineData(0U, new[] { 1, 2, 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(1U, new[] { 2, 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : 1 } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0x7fffffffU, new[] { 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : 2147483647 } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0x80000000U, new[] { 4, 5, 6, 7 }, "{ $and : [ { X : { $gte : -2147483648 } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0x80000001U, new[] { 5, 6, 7 }, "{ $and : [ { X : { $gte : -2147483647 } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0xfffffffeU, new[] { 6, 7 }, "{ $and : [ { X : { $gte : -2 } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0xffffffffU, new[] { 7 }, "{ $and : [ { X : { $gte : -1 } }, { X : { $lt : 0 } } ] }")]
-        public void Gte_UInt32_typed(uint value, int[] expectedIds, string expectedFilter)
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var filter = Builders<DocumentWithUInt32Field>.Filter.Gte(d => d.X, value);
 
             var renderedFilter = Render(filter);
             var ids = __collection.Find(filter).ToList().Select(d => d.Id);
@@ -1364,27 +1274,6 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Theory]
-        [InlineData(0U, new int[0], "{ $and : [ { X : { $gte : 0 } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(1U, new[] { 1 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lt : 1 } } ] }")]
-        [InlineData(0x7fffffffU, new[] { 1, 2 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lt : 2147483647 } } ] }")]
-        [InlineData(0x80000000U, new[] { 1, 2, 3 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lt : -2147483648 } } ] }")]
-        [InlineData(0x80000001U, new[] { 1, 2, 3, 4 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lt : -2147483647 } } ] }")]
-        [InlineData(0xfffffffeU, new[] { 1, 2, 3, 4, 5 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lt : -2 } } ] }")]
-        [InlineData(0xffffffffU, new[] { 1, 2, 3, 4, 5, 6 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lt : -1 } } ] }")]
-        public void Lt_UInt32_typed(uint value, int[] expectedIds, string expectedFilter)
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var filter = Builders<DocumentWithUInt32Field>.Filter.Lt(d => d.X, value);
-
-            var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
-
-            renderedFilter.Should().Be(expectedFilter);
-            ids.Should().Equal(expectedIds);
-        }
-
-        [Theory]
         [InlineData(0U, new int[] { 1 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lte : 0 } } ] }")]
         [InlineData(1U, new[] { 1, 2 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lte : 1 } } ] }")]
         [InlineData(0x7fffffffU, new[] { 1, 2, 3 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lte : 2147483647 } } ] }")]
@@ -1397,27 +1286,6 @@ namespace MongoDB.Whippet.Tests
             RequireServer.Check();
             EnsureTestData();
             var filter = Builders<DocumentWithUInt32Field>.Filter.Lte("X", value);
-
-            var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
-
-            renderedFilter.Should().Be(expectedFilter);
-            ids.Should().Equal(expectedIds);
-        }
-
-        [Theory]
-        [InlineData(0U, new int[] { 1 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lte : 0 } } ] }")]
-        [InlineData(1U, new[] { 1, 2 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lte : 1 } } ] }")]
-        [InlineData(0x7fffffffU, new[] { 1, 2, 3 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lte : 2147483647 } } ] }")]
-        [InlineData(0x80000000U, new[] { 1, 2, 3, 4 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lte : -2147483648 } } ] }")]
-        [InlineData(0x80000001U, new[] { 1, 2, 3, 4, 5 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lte : -2147483647 } } ] }")]
-        [InlineData(0xfffffffeU, new[] { 1, 2, 3, 4, 5, 6 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lte : -2 } } ] }")]
-        [InlineData(0xffffffffU, new[] { 1, 2, 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lte : -1 } } ] }")]
-        public void Lte_UInt32_typed(uint value, int[] expectedIds, string expectedFilter)
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var filter = Builders<DocumentWithUInt32Field>.Filter.Lte(d => d.X, value);
 
             var renderedFilter = Render(filter);
             var ids = __collection.Find(filter).ToList().Select(d => d.Id);
@@ -1502,27 +1370,6 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Theory]
-        [InlineData(0UL, new[] { 2, 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gt : NumberLong(0) } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(1UL, new[] { 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gt : NumberLong(1) } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0x7fffffffffffffffUL, new[] { 4, 5, 6, 7 }, "{ $or : [ { X : { $gt : NumberLong(9223372036854775807) } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0x8000000000000000UL, new[] { 5, 6, 7 }, "{ $and : [ { X : { $gt : NumberLong(-9223372036854775808) } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0x8000000000000001UL, new[] { 6, 7 }, "{ $and : [ { X : { $gt : NumberLong(-9223372036854775807) } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0xfffffffffffffffeUL, new[] { 7 }, "{ $and : [ { X : { $gt : NumberLong(-2) } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0xffffffffffffffffUL, new int[0], "{ $and : [ { X : { $gt : NumberLong(-1) } }, { X : { $lt : 0 } } ] }")]
-        public void Gt_UInt64_typed(ulong value, int[] expectedIds, string expectedFilter)
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var filter = Builders<DocumentWithUInt64Field>.Filter.Gt(d => d.X, value);
-
-            var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
-
-            renderedFilter.Should().Be(expectedFilter);
-            ids.Should().Equal(expectedIds);
-        }
-
-        [Theory]
         [InlineData(0UL, new[] { 1, 2, 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : NumberLong(0) } }, { X : { $lt : 0 } } ] }")]
         [InlineData(1UL, new[] { 2, 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : NumberLong(1) } }, { X : { $lt : 0 } } ] }")]
         [InlineData(0x7fffffffffffffffUL, new[] { 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : NumberLong(9223372036854775807) } }, { X : { $lt : 0 } } ] }")]
@@ -1535,27 +1382,6 @@ namespace MongoDB.Whippet.Tests
             RequireServer.Check();
             EnsureTestData();
             var filter = Builders<DocumentWithUInt64Field>.Filter.Gte("X", value);
-
-            var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
-
-            renderedFilter.Should().Be(expectedFilter);
-            ids.Should().Equal(expectedIds);
-        }
-
-        [Theory]
-        [InlineData(0UL, new[] { 1, 2, 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : NumberLong(0) } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(1UL, new[] { 2, 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : NumberLong(1) } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0x7fffffffffffffffUL, new[] { 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : NumberLong(9223372036854775807) } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0x8000000000000000UL, new[] { 4, 5, 6, 7 }, "{ $and : [ { X : { $gte : NumberLong(-9223372036854775808) } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0x8000000000000001UL, new[] { 5, 6, 7 }, "{ $and : [ { X : { $gte : NumberLong(-9223372036854775807) } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0xfffffffffffffffeUL, new[] { 6, 7 }, "{ $and : [ { X : { $gte : NumberLong(-2) } }, { X : { $lt : 0 } } ] }")]
-        [InlineData(0xffffffffffffffffUL, new[] { 7 }, "{ $and : [ { X : { $gte : NumberLong(-1) } }, { X : { $lt : 0 } } ] }")]
-        public void Gte_UInt64_typed(ulong value, int[] expectedIds, string expectedFilter)
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var filter = Builders<DocumentWithUInt64Field>.Filter.Gte(d => d.X, value);
 
             var renderedFilter = Render(filter);
             var ids = __collection.Find(filter).ToList().Select(d => d.Id);
@@ -1586,27 +1412,6 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Theory]
-        [InlineData(0UL, new int[0], "{ $and : [ { X : { $gte : 0 } }, { X : { $lt : NumberLong(0) } } ] }")]
-        [InlineData(1UL, new[] { 1 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lt : NumberLong(1) } } ] }")]
-        [InlineData(0x7fffffffffffffffUL, new[] { 1, 2 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lt : NumberLong(9223372036854775807) } } ] }")]
-        [InlineData(0x8000000000000000UL, new[] { 1, 2, 3 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lt : NumberLong(-9223372036854775808) } } ] }")]
-        [InlineData(0x8000000000000001UL, new[] { 1, 2, 3, 4 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lt : NumberLong(-9223372036854775807) } } ] }")]
-        [InlineData(0xfffffffffffffffeUL, new[] { 1, 2, 3, 4, 5 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lt : NumberLong(-2) } } ] }")]
-        [InlineData(0xffffffffffffffffUL, new[] { 1, 2, 3, 4, 5, 6 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lt : NumberLong(-1) } } ] }")]
-        public void Lt_UInt64_typed(ulong value, int[] expectedIds, string expectedFilter)
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var filter = Builders<DocumentWithUInt64Field>.Filter.Lt(d => d.X, value);
-
-            var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
-
-            renderedFilter.Should().Be(expectedFilter);
-            ids.Should().Equal(expectedIds);
-        }
-
-        [Theory]
         [InlineData(0UL, new[] { 1 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lte : NumberLong(0) } } ] }")]
         [InlineData(1UL, new[] { 1, 2 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lte : NumberLong(1) } } ] }")]
         [InlineData(0x7fffffffffffffffUL, new[] { 1, 2, 3 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lte : NumberLong(9223372036854775807) } } ] }")]
@@ -1619,27 +1424,6 @@ namespace MongoDB.Whippet.Tests
             RequireServer.Check();
             EnsureTestData();
             var filter = Builders<DocumentWithUInt64Field>.Filter.Lte("X", value);
-
-            var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
-
-            renderedFilter.Should().Be(expectedFilter);
-            ids.Should().Equal(expectedIds);
-        }
-
-        [Theory]
-        [InlineData(0UL, new[] { 1 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lte : NumberLong(0) } } ] }")]
-        [InlineData(1UL, new[] { 1, 2 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lte : NumberLong(1) } } ] }")]
-        [InlineData(0x7fffffffffffffffUL, new[] { 1, 2, 3 }, "{ $and : [ { X : { $gte : 0 } }, { X : { $lte : NumberLong(9223372036854775807) } } ] }")]
-        [InlineData(0x8000000000000000UL, new[] { 1, 2, 3, 4 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lte : NumberLong(-9223372036854775808) } } ] }")]
-        [InlineData(0x8000000000000001UL, new[] { 1, 2, 3, 4, 5 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lte : NumberLong(-9223372036854775807) } } ] }")]
-        [InlineData(0xfffffffffffffffeUL, new[] { 1, 2, 3, 4, 5, 6 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lte : NumberLong(-2) } } ] }")]
-        [InlineData(0xffffffffffffffffUL, new[] { 1, 2, 3, 4, 5, 6, 7 }, "{ $or : [ { X : { $gte : 0 } }, { X : { $lte : NumberLong(-1) } } ] }")]
-        public void Lte_UInt64_typed(ulong value, int[] expectedIds, string expectedFilter)
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var filter = Builders<DocumentWithUInt64Field>.Filter.Lte(d => d.X, value);
 
             var renderedFilter = Render(filter);
             var ids = __collection.Find(filter).ToList().Select(d => d.Id);

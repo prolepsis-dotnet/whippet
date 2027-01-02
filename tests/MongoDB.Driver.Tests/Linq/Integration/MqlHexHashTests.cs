@@ -68,7 +68,7 @@ public class MqlHexHashTests : LinqIntegrationTest<MqlHexHashTests.ClassFixture>
     {
         var collection = Fixture.Collection;
 
-        var filter = Builders<C>.Filter.Where(d => Mql.HexHash(d.Data, MqlHashAlgorithm.SHA256) == "A12871FEE210FB8619291EAEA194581CBD2531E4B23759D225F6806923F63222");
+        var filter = new ExpressionFilterDefinition<C>(d => Mql.HexHash(d.Data, MqlHashAlgorithm.SHA256) == "A12871FEE210FB8619291EAEA194581CBD2531E4B23759D225F6806923F63222");
         var result = await collection.Find(filter).SingleAsync();
 
         var renderedFilter = Translate(collection, filter);

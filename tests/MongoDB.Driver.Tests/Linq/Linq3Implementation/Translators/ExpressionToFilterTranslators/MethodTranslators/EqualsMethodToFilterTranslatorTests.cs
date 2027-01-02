@@ -30,7 +30,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
         {
             ulong value = 2;
 
-            var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
+            var filter = new ExpressionFilterDefinition<TestClass>(e => e.NullableIntegerProperty.Equals(value));
 
             filter.Render(__args).Should().Be("{ NullableIntegerProperty : 2 }");
         }
@@ -40,7 +40,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
         {
             int value = 2;
 
-            var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
+            var filter = new ExpressionFilterDefinition<TestClass>(e => e.NullableIntegerProperty.Equals(value));
 
             filter.Render(__args).Should().Be("{ NullableIntegerProperty : 2 }");
         }
@@ -48,7 +48,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
         [Fact]
         public void Equals_with_null_should_translate()
         {
-            var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(null));
+            var filter = new ExpressionFilterDefinition<TestClass>(e => e.NullableIntegerProperty.Equals(null));
 
             filter.Render(__args).Should().Be("{ NullableIntegerProperty : null }");
         }
@@ -58,7 +58,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
         {
             ulong value = 1;
 
-            var filter = Builders<TestClass>.Filter.Where(e => e.IntegerProperty.Equals(value));
+            var filter = new ExpressionFilterDefinition<TestClass>(e => e.IntegerProperty.Equals(value));
 
             filter.Render(__args).Should().Be("{ IntegerProperty : 1 }");
         }
@@ -68,7 +68,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
         {
             const int value = 1;
 
-            var filter = Builders<TestClass>.Filter.Where(e => value.Equals(e.IntegerProperty));
+            var filter = new ExpressionFilterDefinition<TestClass>(e => value.Equals(e.IntegerProperty));
 
             filter.Render(__args).Should().Be("{ IntegerProperty : 1 }");
         }
@@ -78,7 +78,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
         {
             var value = "2";
 
-            var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
+            var filter = new ExpressionFilterDefinition<TestClass>(e => e.NullableIntegerProperty.Equals(value));
 
             filter.Render(__args).Should().Be("{ $expr : { $eq : ['$NullableIntegerProperty', '2'] } }");
         }
@@ -88,7 +88,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
         {
             ulong value = (ulong)int.MaxValue + 1;
 
-            var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
+            var filter = new ExpressionFilterDefinition<TestClass>(e => e.NullableIntegerProperty.Equals(value));
 
             filter.Render(__args).Should().Be("{ NullableIntegerProperty : 2147483648 }");
         }

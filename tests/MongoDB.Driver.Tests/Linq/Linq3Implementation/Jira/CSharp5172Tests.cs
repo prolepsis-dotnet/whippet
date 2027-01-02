@@ -34,7 +34,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Filter_ElemMatch_should_work()
         {
             var collection = Fixture.Collection;
-            var filter = Builders<Entity>.Filter.ElemMatch(e => e.Values, x => x > 1 && x < 3);
+            var filter = Builders<Entity>.Filter.ElemMatch<int>("Values", new ExpressionFilterDefinition<int>(x => x > 1 && x < 3));
 
             var renderedUpdate = (BsonDocument)filter.Render(new(collection.DocumentSerializer, BsonSerializer.SerializerRegistry)); ;
             renderedUpdate.Should().Be("{ Values : { $elemMatch : { $gt : 1, $lt : 3 } } }");

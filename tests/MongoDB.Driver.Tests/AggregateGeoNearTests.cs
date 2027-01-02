@@ -42,7 +42,7 @@ namespace MongoDB.Whippet.Tests
                     {
                         MaxDistance = 2,
                         Key = "GeoJsonPointLocation",
-                        Query = Builders<Place>.Filter.Eq(p => p.Category,
+                        Query = Builders<Place>.Filter.Eq("Category",
                             "Parks"),
                         Spherical = true
                     })
@@ -64,7 +64,7 @@ namespace MongoDB.Whippet.Tests
                         DistanceField = "Distance",
                         MaxDistance = 0.000313917534,
                         Key = "LegacyCoordinateLocation",
-                        Query = Builders<Place>.Filter.Eq(p => p.Category,
+                        Query = Builders<Place>.Filter.Eq("Category",
                             "Parks"),
                         Spherical = true
                     });
@@ -89,7 +89,7 @@ namespace MongoDB.Whippet.Tests
                         DistanceField = "Distance",
                         MaxDistance = 0.000313917534,
                         Key = "LegacyCoordinateLocation",
-                        Query = Builders<Place>.Filter.Eq(p => p.Category,
+                        Query = Builders<Place>.Filter.Eq("Category",
                             "Parks"),
                         Spherical = true
                     })
@@ -113,7 +113,7 @@ namespace MongoDB.Whippet.Tests
                         DistanceField = "Distance",
                         MaxDistance = 2,
                         Key = "GeoJsonPointLocation",
-                        Query = Builders<Place>.Filter.Eq(p => p.Category,
+                        Query = Builders<Place>.Filter.Eq("Category",
                             "Parks"),
                         Spherical = true
                     })

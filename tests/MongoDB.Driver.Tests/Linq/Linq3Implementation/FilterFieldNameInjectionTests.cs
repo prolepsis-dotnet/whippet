@@ -174,7 +174,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
         var collection = Fixture.Collection;
         var serializer = new StringSerializer();
 
-        var filter = Builders<C>.Filter.Where(x => Mql.Field(x, fieldName, serializer) == "this.Ssn.indexOf('123') == 0");
+        var filter = new ExpressionFilterDefinition<C>(x => Mql.Field(x, fieldName, serializer) == "this.Ssn.indexOf('123') == 0");
 
         var exception = Record.Exception(() => Render(collection, filter));
 
@@ -229,7 +229,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
         var collection = Fixture.Collection;
         var key = "a.b";
 
-        var filter = Builders<C>.Filter.Eq(x => x.D[key], "v");
+        var filter = Builders<C>.Filter.Eq(new ExpressionFieldDefinition<C, string>(x => x.D[key]), "v");
 
         AssertDottedKeyIsRejected(Record.Exception(() => Render(collection, filter)));
     }
@@ -240,7 +240,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
         var collection = Fixture.Collection;
         var key = "a.b";
 
-        var filter = Builders<C>.Filter.Eq(x => x.Doc[key], "v");
+        var filter = Builders<C>.Filter.Eq(new ExpressionFieldDefinition<C, BsonValue>(x => x.Doc[key]), "v");
 
         AssertDottedKeyIsRejected(Record.Exception(() => Render(collection, filter)));
     }
@@ -251,7 +251,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
         var collection = Fixture.Collection;
         var fieldName = "Profile.Ssn";
 
-        var filter = Builders<C>.Filter.Eq(x => Mql.Field(x, fieldName, new StringSerializer()), "123-45-6789");
+        var filter = Builders<C>.Filter.Eq(new ExpressionFieldDefinition<C, string>(x => Mql.Field(x, fieldName, new StringSerializer())), "123-45-6789");
 
         AssertDottedKeyIsRejected(Record.Exception(() => Render(collection, filter)));
     }
@@ -262,7 +262,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
         var collection = Fixture.Collection;
         var key = "k";
 
-        var filter = Builders<C>.Filter.Eq(x => x.D[key], "v");
+        var filter = Builders<C>.Filter.Eq(new ExpressionFieldDefinition<C, string>(x => x.D[key]), "v");
 
         Render(collection, filter).Should().Be("{ 'D.k' : 'v' }");
         collection.Find(filter).ToList().Select(x => x.Id).Should().Equal(1);
@@ -427,7 +427,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
     [InlineData("@<elem>")]
     public void Filter_BsonDocument_root_item_with_a_marker_key_should_throw(string key)
     {
-        var filter = Builders<BsonDocument>.Filter.Where(x => x[key]["Ssn"] == "v");
+        var filter = new ExpressionFilterDefinition<BsonDocument>(x => x[key]["Ssn"] == "v");
 
         var exception = Record.Exception(() => filter.Render(new(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry)));
 
@@ -467,7 +467,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
         var collection = Fixture.Collection;
         var serializer = new StringSerializer();
 
-        var filter = Builders<C>.Filter.Where(x => Mql.Field(x, fieldName, serializer) == "v");
+        var filter = new ExpressionFilterDefinition<C>(x => Mql.Field(x, fieldName, serializer) == "v");
 
         AssertMarkerKeyIsRejected(Record.Exception(() => Render(collection, filter)));
     }

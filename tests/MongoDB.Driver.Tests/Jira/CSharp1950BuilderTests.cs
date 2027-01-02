@@ -80,59 +80,6 @@ namespace MongoDB.Whippet.Tests.Jira
         }
 
         [Fact]
-        public void StringIn_with_field_expression_and_no_arguments_should_work()
-        {
-            Assert(
-               builder => builder.StringIn(x => x.S),
-               "{ \"S\" : { \"$in\" : [] } }");
-        }
-
-        [Fact]
-        public void StringIn_with_field_expression_and_one_regex_should_work()
-        {
-            Assert(
-               builder => builder.StringIn(x => x.S, new BsonRegularExpression("^a")),
-               "{ \"S\" : { \"$in\" : [/^a/] } }",
-               "a1", "a2");
-        }
-
-        [Fact]
-        public void StringIn_with_field_expression_and_one_string_should_work()
-        {
-            Assert(
-               builder => builder.StringIn(x => x.S, "b3"),
-               "{ \"S\" : { \"$in\" : [\"b3\"] } }",
-               "b3");
-        }
-
-        [Fact]
-        public void StringIn_with_field_expression_and_one_regex_and_one_string_should_work()
-        {
-            Assert(
-               builder => builder.StringIn(x => x.S, new BsonRegularExpression("^a"), "b3"),
-               "{ \"S\" : { \"$in\" : [/^a/, \"b3\"] } }",
-               "a1", "a2", "b3");
-        }
-
-        [Fact]
-        public void StringIn_with_field_expression_and_two_regexes_should_work()
-        {
-            Assert(
-               builder => builder.StringIn(x => x.S, new BsonRegularExpression("^a"), new BsonRegularExpression("^b3$")),
-               "{ \"S\" : { \"$in\" : [/^a/, /^b3$/] } }",
-               "a1", "a2", "b3");
-        }
-
-        [Fact]
-        public void StringIn_with_field_expression_and_two_strings_should_work()
-        {
-            Assert(
-               builder => builder.StringIn(x => x.S, "a1", "b3"),
-               "{ \"S\" : { \"$in\" : [\"a1\", \"b3\"] } }",
-               "a1", "b3");
-        }
-
-        [Fact]
         public void StringNin_with_field_name_and_no_arguments_should_work()
         {
             Assert(
@@ -182,60 +129,6 @@ namespace MongoDB.Whippet.Tests.Jira
         {
             Assert(
                builder => builder.StringNin("S", "a1", "b3"),
-               "{ \"S\" : { \"$nin\" : [\"a1\", \"b3\"] } }",
-               "a2", "b4");
-        }
-
-        [Fact]
-        public void StringNin_with_field_expression_and_no_arguments_should_work()
-        {
-            Assert(
-               builder => builder.StringNin(x => x.S),
-               "{ \"S\" : { \"$nin\" : [] } }",
-               "a1", "a2", "b3", "b4");
-        }
-
-        [Fact]
-        public void StringNin_with_field_expression_and_one_regex_should_work()
-        {
-            Assert(
-               builder => builder.StringNin(x => x.S, new BsonRegularExpression("^a")),
-               "{ \"S\" : { \"$nin\" : [/^a/] } }",
-               "b3", "b4");
-        }
-
-        [Fact]
-        public void StringNin_with_field_expression_and_one_string_should_work()
-        {
-            Assert(
-               builder => builder.StringNin(x => x.S, "b3"),
-               "{ \"S\" : { \"$nin\" : [\"b3\"] } }",
-               "a1", "a2", "b4");
-        }
-
-        [Fact]
-        public void StringNin_with_field_expression_and_one_regex_and_one_string_should_work()
-        {
-            Assert(
-               builder => builder.StringNin(x => x.S, new BsonRegularExpression("^a"), "b3"),
-               "{ \"S\" : { \"$nin\" : [/^a/, \"b3\"] } }",
-               "b4");
-        }
-
-        [Fact]
-        public void StringNin_with_field_expression_and_two_regexes_should_work()
-        {
-            Assert(
-               builder => builder.StringNin(x => x.S, new BsonRegularExpression("^a"), new BsonRegularExpression("^b3$")),
-               "{ \"S\" : { \"$nin\" : [/^a/, /^b3$/] } }",
-               "b4");
-        }
-
-        [Fact]
-        public void StringNin_with_field_expression_and_two_strings_should_work()
-        {
-            Assert(
-               builder => builder.StringNin(x => x.S, "a1", "b3"),
                "{ \"S\" : { \"$nin\" : [\"a1\", \"b3\"] } }",
                "a2", "b4");
         }
@@ -294,59 +187,6 @@ namespace MongoDB.Whippet.Tests.Jira
         }
 
         [Fact]
-        public void AnyStringIn_with_field_expression_and_no_arguments_should_work()
-        {
-            Assert(
-               builder => builder.AnyStringIn(x => x.SA),
-               "{ \"SA\" : { \"$in\" : [] } }");
-        }
-
-        [Fact]
-        public void AnyStringIn_with_field_expression_and_one_regex_should_work()
-        {
-            Assert(
-               builder => builder.AnyStringIn(x => x.SA, new BsonRegularExpression("^a")),
-               "{ \"SA\" : { \"$in\" : [/^a/] } }",
-               "a1", "a2");
-        }
-
-        [Fact]
-        public void AnyStringIn_with_field_expression_and_one_string_should_work()
-        {
-            Assert(
-               builder => builder.AnyStringIn(x => x.SA, "b3"),
-              "{ \"SA\" : { \"$in\" : [\"b3\"] } }",
-               "b3");
-        }
-
-        [Fact]
-        public void AnyStringIn_with_field_expression_and_one_regex_and_one_string_should_work()
-        {
-            Assert(
-               builder => builder.AnyStringIn(x => x.SA, new BsonRegularExpression("^a"), "b3"),
-               "{ \"SA\" : { \"$in\" : [/^a/, \"b3\"] } }",
-               "a1", "a2", "b3");
-        }
-
-        [Fact]
-        public void AnyStringIn_with_field_expression_and_two_regexes_should_work()
-        {
-            Assert(
-               builder => builder.AnyStringIn(x => x.SA, new BsonRegularExpression("^a"), new BsonRegularExpression("^b3$")),
-               "{ \"SA\" : { \"$in\" : [/^a/, /^b3$/] } }",
-               "a1", "a2", "b3");
-        }
-
-        [Fact]
-        public void AnyStringIn_with_field_expression_and_two_strings_should_work()
-        {
-            Assert(
-               builder => builder.AnyStringIn(x => x.SA, "a1", "b3"),
-               "{ \"SA\" : { \"$in\" : [\"a1\", \"b3\"] } }",
-               "a1", "b3");
-        }
-
-        [Fact]
         public void AnyStringNin_with_field_name_and_no_arguments_should_work()
         {
             Assert(
@@ -396,60 +236,6 @@ namespace MongoDB.Whippet.Tests.Jira
         {
             Assert(
                builder => builder.AnyStringNin("SA", "a1", "b3"),
-               "{ \"SA\" : { \"$nin\" : [\"a1\", \"b3\"] } }",
-               "a2", "b4");
-        }
-
-        [Fact]
-        public void AnyStringNin_with_field_expression_and_no_arguments_should_work()
-        {
-            Assert(
-               builder => builder.AnyStringNin(x => x.SA),
-               "{ \"SA\" : { \"$nin\" : [] } }",
-               "a1", "a2", "b3", "b4");
-        }
-
-        [Fact]
-        public void AnyStringNin_with_field_expression_and_one_regex_should_work()
-        {
-            Assert(
-               builder => builder.AnyStringNin(x => x.SA, new BsonRegularExpression("^a")),
-               "{ \"SA\" : { \"$nin\" : [/^a/] } }",
-               "b3", "b4");
-        }
-
-        [Fact]
-        public void AnyStringNin_with_field_expression_and_one_string_should_work()
-        {
-            Assert(
-               builder => builder.AnyStringNin(x => x.SA, "b3"),
-               "{ \"SA\" : { \"$nin\" : [\"b3\"] } }",
-               "a1", "a2", "b4");
-        }
-
-        [Fact]
-        public void AnyStringNin_with_field_expression_and_one_regex_and_one_string_should_work()
-        {
-            Assert(
-               builder => builder.AnyStringNin(x => x.SA, new BsonRegularExpression("^a"), "b3"),
-               "{ \"SA\" : { \"$nin\" : [/^a/, \"b3\"] } }",
-               "b4");
-        }
-
-        [Fact]
-        public void AnyStringNin_with_field_expression_and_two_regexes_should_work()
-        {
-            Assert(
-               builder => builder.AnyStringNin(x => x.SA, new BsonRegularExpression("^a"), new BsonRegularExpression("^b3$")),
-               "{ \"SA\" : { \"$nin\" : [/^a/, /^b3$/] } }",
-               "b4");
-        }
-
-        [Fact]
-        public void AnyStringNin_with_field_expression_and_two_strings_should_work()
-        {
-            Assert(
-               builder => builder.AnyStringNin(x => x.SA, "a1", "b3"),
                "{ \"SA\" : { \"$nin\" : [\"a1\", \"b3\"] } }",
                "a2", "b4");
         }

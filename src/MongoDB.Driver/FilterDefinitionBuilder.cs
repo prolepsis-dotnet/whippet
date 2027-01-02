@@ -16,7 +16,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
@@ -54,18 +53,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates an all filter for an array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the item.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>An all filter.</returns>
-        public FilterDefinition<TDocument> All<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, IEnumerable<TItem> values)
-        {
-            return All(new ExpressionFieldDefinition<TDocument>(field), values);
-        }
-
-        /// <summary>
         /// Creates an and filter.
         /// </summary>
         /// <param name="filters">The filters.</param>
@@ -98,18 +85,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates an equality filter for an array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the item.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>An equality filter.</returns>
-        public FilterDefinition<TDocument> AnyEq<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
-        {
-            return AnyEq(new ExpressionFieldDefinition<TDocument>(field), value);
-        }
-
-        /// <summary>
         /// Creates a greater than filter for an array field.
         /// </summary>
         /// <typeparam name="TItem">The type of the item.</typeparam>
@@ -122,18 +97,6 @@ namespace MongoDB.Whippet
                 "$gt",
                 field,
                 value);
-        }
-
-        /// <summary>
-        /// Creates a greater than filter for an array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the item.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A greater than filter.</returns>
-        public FilterDefinition<TDocument> AnyGt<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
-        {
-            return AnyGt(new ExpressionFieldDefinition<TDocument>(field), value);
         }
 
         /// <summary>
@@ -152,18 +115,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a greater than or equal filter for an array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the item.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A greater than or equal filter.</returns>
-        public FilterDefinition<TDocument> AnyGte<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
-        {
-            return AnyGte(new ExpressionFieldDefinition<TDocument>(field), value);
-        }
-
-        /// <summary>
         /// Creates a less than filter for an array field.
         /// </summary>
         /// <typeparam name="TItem">The type of the item.</typeparam>
@@ -176,18 +127,6 @@ namespace MongoDB.Whippet
                 "$lt",
                 field,
                 value);
-        }
-
-        /// <summary>
-        /// Creates a less than filter for an array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the item.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A less than filter.</returns>
-        public FilterDefinition<TDocument> AnyLt<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
-        {
-            return AnyLt(new ExpressionFieldDefinition<TDocument>(field), value);
         }
 
         /// <summary>
@@ -206,18 +145,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a less than or equal filter for an array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the item.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A less than or equal filter.</returns>
-        public FilterDefinition<TDocument> AnyLte<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
-        {
-            return AnyLte(new ExpressionFieldDefinition<TDocument>(field), value);
-        }
-
-        /// <summary>
         /// Creates an in filter for an array field.
         /// </summary>
         /// <typeparam name="TItem">The type of the item.</typeparam>
@@ -227,18 +154,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> AnyIn<TItem>(FieldDefinition<TDocument> field, IEnumerable<TItem> values)
         {
             return new ArrayOperatorFilterDefinition<TDocument, TItem>("$in", field, values);
-        }
-
-        /// <summary>
-        /// Creates an in filter for an array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the item.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>An in filter.</returns>
-        public FilterDefinition<TDocument> AnyIn<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, IEnumerable<TItem> values)
-        {
-            return AnyIn(new ExpressionFieldDefinition<TDocument>(field), values);
         }
 
         /// <summary>
@@ -257,18 +172,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a not equal filter for an array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the item.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A not equal filter.</returns>
-        public FilterDefinition<TDocument> AnyNe<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, TItem value)
-        {
-            return AnyNe(new ExpressionFieldDefinition<TDocument>(field), value);
-        }
-
-        /// <summary>
         /// Creates a not in filter for an array field.
         /// </summary>
         /// <typeparam name="TItem">The type of the item.</typeparam>
@@ -278,18 +181,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> AnyNin<TItem>(FieldDefinition<TDocument> field, IEnumerable<TItem> values)
         {
             return new ArrayOperatorFilterDefinition<TDocument, TItem>("$nin", field, values);
-        }
-
-        /// <summary>
-        /// Creates a not in filter for an array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the item.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>A not in filter.</returns>
-        public FilterDefinition<TDocument> AnyNin<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, IEnumerable<TItem> values)
-        {
-            return AnyNin(new ExpressionFieldDefinition<TDocument>(field), values);
         }
 
         /// <summary>
@@ -310,28 +201,6 @@ namespace MongoDB.Whippet
         /// <param name="values">The values.</param>
         /// <returns>An in filter.</returns>
         public FilterDefinition<TDocument> AnyStringIn(FieldDefinition<TDocument, IEnumerable<string>> field, params StringOrRegularExpression[] values)
-        {
-            return AnyStringIn(field, (IEnumerable<StringOrRegularExpression>)values);
-        }
-
-        /// <summary>
-        /// Creates an in filter for a string array field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>An in filter.</returns>
-        public FilterDefinition<TDocument> AnyStringIn(Expression<Func<TDocument, IEnumerable<string>>> field, IEnumerable<StringOrRegularExpression> values)
-        {
-            return new StringArrayFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, IEnumerable<string>>(field), "$in", values);
-        }
-
-        /// <summary>
-        /// Creates an in filter for a string array field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>An in filter.</returns>
-        public FilterDefinition<TDocument> AnyStringIn(Expression<Func<TDocument, IEnumerable<string>>> field, params StringOrRegularExpression[] values)
         {
             return AnyStringIn(field, (IEnumerable<StringOrRegularExpression>)values);
         }
@@ -359,28 +228,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a not in filter for a string array field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>A not in filter.</returns>
-        public FilterDefinition<TDocument> AnyStringNin(Expression<Func<TDocument, IEnumerable<string>>> field, IEnumerable<StringOrRegularExpression> values)
-        {
-            return new StringArrayFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, IEnumerable<string>>(field), "$nin", values);
-        }
-
-        /// <summary>
-        /// Creates a not in filter for a string array field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>A not in filter.</returns>
-        public FilterDefinition<TDocument> AnyStringNin(Expression<Func<TDocument, IEnumerable<string>>> field, params StringOrRegularExpression[] values)
-        {
-            return AnyStringNin(field, (IEnumerable<StringOrRegularExpression>)values);
-        }
-
-        /// <summary>
         /// Creates a bits all clear filter.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -389,17 +236,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> BitsAllClear(FieldDefinition<TDocument> field, long bitmask)
         {
             return new OperatorFilterDefinition<TDocument>("$bitsAllClear", field, bitmask);
-        }
-
-        /// <summary>
-        /// Creates a bits all clear filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="bitmask">The bitmask.</param>
-        /// <returns>A bits all clear filter.</returns>
-        public FilterDefinition<TDocument> BitsAllClear(Expression<Func<TDocument, object>> field, long bitmask)
-        {
-            return BitsAllClear(new ExpressionFieldDefinition<TDocument>(field), bitmask);
         }
 
         /// <summary>
@@ -414,17 +250,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a bits all set filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="bitmask">The bitmask.</param>
-        /// <returns>A bits all set filter.</returns>
-        public FilterDefinition<TDocument> BitsAllSet(Expression<Func<TDocument, object>> field, long bitmask)
-        {
-            return BitsAllSet(new ExpressionFieldDefinition<TDocument>(field), bitmask);
-        }
-
-        /// <summary>
         /// Creates a bits any clear filter.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -433,17 +258,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> BitsAnyClear(FieldDefinition<TDocument> field, long bitmask)
         {
             return new OperatorFilterDefinition<TDocument>("$bitsAnyClear", field, bitmask);
-        }
-
-        /// <summary>
-        /// Creates a bits any clear filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="bitmask">The bitmask.</param>
-        /// <returns>A bits any clear filter.</returns>
-        public FilterDefinition<TDocument> BitsAnyClear(Expression<Func<TDocument, object>> field, long bitmask)
-        {
-            return BitsAnyClear(new ExpressionFieldDefinition<TDocument>(field), bitmask);
         }
 
         /// <summary>
@@ -458,17 +272,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a bits any set filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="bitmask">The bitmask.</param>
-        /// <returns>A bits any set filter.</returns>
-        public FilterDefinition<TDocument> BitsAnySet(Expression<Func<TDocument, object>> field, long bitmask)
-        {
-            return BitsAnySet(new ExpressionFieldDefinition<TDocument>(field), bitmask);
-        }
-
-        /// <summary>
         /// Creates an element match filter for an array value.
         /// </summary>
         /// <remarks>TDocument must implement IEnumerable{TITem} when using this overload of ElemMatch.</remarks>
@@ -478,18 +281,6 @@ namespace MongoDB.Whippet
             // where TDocument : IEnumerable<TItem> (can only be checked at runtime)
         {
             return new ElementMatchFilterDefinition<TDocument, TItem>(impliedElementFilter);
-        }
-
-        /// <summary>
-        /// Creates an element match filter for an array value.
-        /// </summary>
-        /// <remarks>TDocument must implement IEnumerable{TITem} when using this overload of ElemMatch.</remarks>
-        /// <param name="impliedElementFilter">The implied element filter.</param>
-        /// <returns>An element match filter.</returns>
-        public FilterDefinition<TDocument> ElemMatch<TItem>(Expression<Func<TItem, bool>> impliedElementFilter)
-            // where TDocument : IEnumerable<TItem> (can only be checked at runtime)
-        {
-            return ElemMatch(new ExpressionFilterDefinition<TItem>(impliedElementFilter));
         }
 
         /// <summary>
@@ -506,31 +297,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates an element match filter for an array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the item.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="filter">The filter.</param>
-        /// <returns>An element match filter.</returns>
-        public FilterDefinition<TDocument> ElemMatch<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, FilterDefinition<TItem> filter)
-            // where TField : IEnumerable<TItem> (can only be checked at runtime)
-        {
-            return ElemMatch(new ExpressionFieldDefinition<TDocument>(field), filter);
-        }
-
-        /// <summary>
-        /// Creates an element match filter for an array field.
-        /// </summary>
-        /// <typeparam name="TItem">The type of the item.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="filter">The filter.</param>
-        /// <returns>An element match filter.</returns>
-        public FilterDefinition<TDocument> ElemMatch<TItem>(Expression<Func<TDocument, IEnumerable<TItem>>> field, Expression<Func<TItem, bool>> filter)
-        {
-            return ElemMatch(new ExpressionFieldDefinition<TDocument>(field), new ExpressionFilterDefinition<TItem>(filter));
-        }
-
-        /// <summary>
         /// Creates a substring filter against a QE-encrypted string field.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -539,17 +305,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> EncStrContains(FieldDefinition<TDocument, string> field, string value)
         {
             return new EncStrFilterDefinition<TDocument>("$encStrContains", "substring", field, value);
-        }
-
-        /// <summary>
-        /// Creates a substring filter against a QE-encrypted string field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A filter.</returns>
-        public FilterDefinition<TDocument> EncStrContains(Expression<Func<TDocument, string>> field, string value)
-        {
-            return EncStrContains(new ExpressionFieldDefinition<TDocument, string>(field), value);
         }
 
         /// <summary>
@@ -564,17 +319,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a suffix filter against a QE-encrypted string field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A filter.</returns>
-        public FilterDefinition<TDocument> EncStrEndsWith(Expression<Func<TDocument, string>> field, string value)
-        {
-            return EncStrEndsWith(new ExpressionFieldDefinition<TDocument, string>(field), value);
-        }
-
-        /// <summary>
         /// Creates a normalized equality filter against a QE-encrypted string field.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -586,17 +330,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a normalized equality filter against a QE-encrypted string field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A filter.</returns>
-        public FilterDefinition<TDocument> EncStrNormalizedEq(Expression<Func<TDocument, string>> field, string value)
-        {
-            return EncStrNormalizedEq(new ExpressionFieldDefinition<TDocument, string>(field), value);
-        }
-
-        /// <summary>
         /// Creates a prefix filter against a QE-encrypted string field.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -605,17 +338,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> EncStrStartsWith(FieldDefinition<TDocument, string> field, string value)
         {
             return new EncStrFilterDefinition<TDocument>("$encStrStartsWith", "prefix", field, value);
-        }
-
-        /// <summary>
-        /// Creates a prefix filter against a QE-encrypted string field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A filter.</returns>
-        public FilterDefinition<TDocument> EncStrStartsWith(Expression<Func<TDocument, string>> field, string value)
-        {
-            return EncStrStartsWith(new ExpressionFieldDefinition<TDocument, string>(field), value);
         }
 
         /// <summary>
@@ -631,18 +353,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates an equality filter.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>An equality filter.</returns>
-        public FilterDefinition<TDocument> Eq<TField>(Expression<Func<TDocument, TField>> field, TField value)
-        {
-            return Eq(new ExpressionFieldDefinition<TDocument, TField>(field), value);
-        }
-
-        /// <summary>
         /// Creates an exists filter.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -651,17 +361,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> Exists(FieldDefinition<TDocument> field, bool exists = true)
         {
             return new OperatorFilterDefinition<TDocument>("$exists", field, exists);
-        }
-
-        /// <summary>
-        /// Creates an exists filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="exists">if set to <c>true</c> [exists].</param>
-        /// <returns>An exists filter.</returns>
-        public FilterDefinition<TDocument> Exists(Expression<Func<TDocument, object>> field, bool exists = true)
-        {
-            return Exists(new ExpressionFieldDefinition<TDocument>(field), exists);
         }
 
         /// <summary>
@@ -678,19 +377,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a geo intersects filter.
-        /// </summary>
-        /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="geometry">The geometry.</param>
-        /// <returns>A geo intersects filter.</returns>
-        public FilterDefinition<TDocument> GeoIntersects<TCoordinates>(Expression<Func<TDocument, object>> field, GeoJsonGeometry<TCoordinates> geometry)
-            where TCoordinates : GeoJsonCoordinates
-        {
-            return GeoIntersects(new ExpressionFieldDefinition<TDocument>(field), geometry);
-        }
-
-        /// <summary>
         /// Creates a geo within filter.
         /// </summary>
         /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
@@ -701,19 +387,6 @@ namespace MongoDB.Whippet
             where TCoordinates : GeoJsonCoordinates
         {
             return new GeometryOperatorFilterDefinition<TDocument, TCoordinates>("$geoWithin", field, geometry);
-        }
-
-        /// <summary>
-        /// Creates a geo within filter.
-        /// </summary>
-        /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="geometry">The geometry.</param>
-        /// <returns>A geo within filter.</returns>
-        public FilterDefinition<TDocument> GeoWithin<TCoordinates>(Expression<Func<TDocument, object>> field, GeoJsonGeometry<TCoordinates> geometry)
-            where TCoordinates : GeoJsonCoordinates
-        {
-            return GeoWithin(new ExpressionFieldDefinition<TDocument>(field), geometry);
         }
 
         /// <summary>
@@ -739,20 +412,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a geo within box filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="lowerLeftX">The lower left x.</param>
-        /// <param name="lowerLeftY">The lower left y.</param>
-        /// <param name="upperRightX">The upper right x.</param>
-        /// <param name="upperRightY">The upper right y.</param>
-        /// <returns>A geo within box filter.</returns>
-        public FilterDefinition<TDocument> GeoWithinBox(Expression<Func<TDocument, object>> field, double lowerLeftX, double lowerLeftY, double upperRightX, double upperRightY)
-        {
-            return GeoWithinBox(new ExpressionFieldDefinition<TDocument>(field), lowerLeftX, lowerLeftY, upperRightX, upperRightY);
-        }
-
-        /// <summary>
         /// Creates a geo within center filter.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -766,19 +425,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a geo within center filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="x">The x.</param>
-        /// <param name="y">The y.</param>
-        /// <param name="radius">The radius.</param>
-        /// <returns>A geo within center filter.</returns>
-        public FilterDefinition<TDocument> GeoWithinCenter(Expression<Func<TDocument, object>> field, double x, double y, double radius)
-        {
-            return GeoWithinCenter(new ExpressionFieldDefinition<TDocument>(field), x, y, radius);
-        }
-
-        /// <summary>
         /// Creates a geo within center sphere filter.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -789,19 +435,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> GeoWithinCenterSphere(FieldDefinition<TDocument> field, double x, double y, double radius)
         {
             return new OperatorFilterDefinition<TDocument>("$geoWithin", field, new BsonDocument("$centerSphere", new BsonArray { new BsonArray { x, y }, radius }));
-        }
-
-        /// <summary>
-        /// Creates a geo within center sphere filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="x">The x.</param>
-        /// <param name="y">The y.</param>
-        /// <param name="radius">The radius.</param>
-        /// <returns>A geo within center sphere filter.</returns>
-        public FilterDefinition<TDocument> GeoWithinCenterSphere(Expression<Func<TDocument, object>> field, double x, double y, double radius)
-        {
-            return GeoWithinCenterSphere(new ExpressionFieldDefinition<TDocument>(field), x, y, radius);
         }
 
         /// <summary>
@@ -819,17 +452,6 @@ namespace MongoDB.Whippet
             }
 
             return new OperatorFilterDefinition<TDocument>("$geoWithin", field, new BsonDocument("$polygon", arrayOfPoints));
-        }
-
-        /// <summary>
-        /// Creates a geo within polygon filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="points">The points.</param>
-        /// <returns>A geo within polygon filter.</returns>
-        public FilterDefinition<TDocument> GeoWithinPolygon(Expression<Func<TDocument, object>> field, double[,] points)
-        {
-            return GeoWithinPolygon(new ExpressionFieldDefinition<TDocument>(field), points);
         }
 
         /// <summary>
@@ -869,42 +491,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a greater than filter for a UInt32 field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A greater than filter.</returns>
-        [CLSCompliant(false)]
-        public FilterDefinition<TDocument> Gt(Expression<Func<TDocument, uint>> field, uint value)
-        {
-            return Gt(new ExpressionFieldDefinition<TDocument, uint>(field), value);
-        }
-
-        /// <summary>
-        /// Creates a greater than filter for a UInt64 field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A greater than filter.</returns>
-        [CLSCompliant(false)]
-        public FilterDefinition<TDocument> Gt(Expression<Func<TDocument, ulong>> field, ulong value)
-        {
-            return Gt(new ExpressionFieldDefinition<TDocument, ulong>(field), value);
-        }
-
-        /// <summary>
-        /// Creates a greater than filter.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A greater than filter.</returns>
-        public FilterDefinition<TDocument> Gt<TField>(Expression<Func<TDocument, TField>> field, TField value)
-        {
-            return Gt(new ExpressionFieldDefinition<TDocument, TField>(field), value);
-        }
-
-        /// <summary>
         /// Creates a greater than or equal filter for a UInt32 field.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -941,42 +527,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a greater than or equal filter for a UInt32 field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A greater than or equal filter.</returns>
-        [CLSCompliant(false)]
-        public FilterDefinition<TDocument> Gte(Expression<Func<TDocument, uint>> field, uint value)
-        {
-            return Gte(new ExpressionFieldDefinition<TDocument, uint>(field), value);
-        }
-
-        /// <summary>
-        /// Creates a greater than or equal filter for a UInt64 field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A greater than or equal filter.</returns>
-        [CLSCompliant(false)]
-        public FilterDefinition<TDocument> Gte(Expression<Func<TDocument, ulong>> field, ulong value)
-        {
-            return Gte(new ExpressionFieldDefinition<TDocument, ulong>(field), value);
-        }
-
-        /// <summary>
-        /// Creates a greater than or equal filter.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A greater than or equal filter.</returns>
-        public FilterDefinition<TDocument> Gte<TField>(Expression<Func<TDocument, TField>> field, TField value)
-        {
-            return Gte(new ExpressionFieldDefinition<TDocument, TField>(field), value);
-        }
-
-        /// <summary>
         /// Creates an in filter.
         /// </summary>
         /// <typeparam name="TField">The type of the field.</typeparam>
@@ -986,18 +536,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> In<TField>(FieldDefinition<TDocument, TField> field, IEnumerable<TField> values)
         {
             return new SingleItemAsArrayOperatorFilterDefinition<TDocument, TField>("$in", field, values, allowScalarValueForArrayField: true);
-        }
-
-        /// <summary>
-        /// Creates an in filter.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>An in filter.</returns>
-        public FilterDefinition<TDocument> In<TField>(Expression<Func<TDocument, TField>> field, IEnumerable<TField> values)
-        {
-            return In(new ExpressionFieldDefinition<TDocument, TField>(field), values);
         }
 
         /// <summary>
@@ -1047,42 +585,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a less than filter for a UInt32 field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A less than filter.</returns>
-        [CLSCompliant(false)]
-        public FilterDefinition<TDocument> Lt(Expression<Func<TDocument, uint>> field, uint value)
-        {
-            return Lt(new ExpressionFieldDefinition<TDocument, uint>(field), value);
-        }
-
-        /// <summary>
-        /// Creates a less than filter for a UInt64 field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A less than filter.</returns>
-        [CLSCompliant(false)]
-        public FilterDefinition<TDocument> Lt(Expression<Func<TDocument, ulong>> field, ulong value)
-        {
-            return Lt(new ExpressionFieldDefinition<TDocument, ulong>(field), value);
-        }
-
-        /// <summary>
-        /// Creates a less than filter.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A less than filter.</returns>
-        public FilterDefinition<TDocument> Lt<TField>(Expression<Func<TDocument, TField>> field, TField value)
-        {
-            return Lt(new ExpressionFieldDefinition<TDocument, TField>(field), value);
-        }
-
-        /// <summary>
         /// Creates a less than or equal filter for a UInt32 field.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -1119,42 +621,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a less than or equal filter for a UInt32 field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A less than or equal filter.</returns>
-        [CLSCompliant(false)]
-        public FilterDefinition<TDocument> Lte(Expression<Func<TDocument, uint>> field, uint value)
-        {
-            return Lte(new ExpressionFieldDefinition<TDocument, uint>(field), value);
-        }
-
-        /// <summary>
-        /// Creates a less than or equal filter for a UInt64 field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A less than or equal filter.</returns>
-        [CLSCompliant(false)]
-        public FilterDefinition<TDocument> Lte(Expression<Func<TDocument, ulong>> field, ulong value)
-        {
-            return Lte(new ExpressionFieldDefinition<TDocument, ulong>(field), value);
-        }
-
-        /// <summary>
-        /// Creates a less than or equal filter.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A less than or equal filter.</returns>
-        public FilterDefinition<TDocument> Lte<TField>(Expression<Func<TDocument, TField>> field, TField value)
-        {
-            return Lte(new ExpressionFieldDefinition<TDocument, TField>(field), value);
-        }
-
-        /// <summary>
         /// Creates a modulo filter.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -1167,18 +633,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a modulo filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="modulus">The modulus.</param>
-        /// <param name="remainder">The remainder.</param>
-        /// <returns>A modulo filter.</returns>
-        public FilterDefinition<TDocument> Mod(Expression<Func<TDocument, object>> field, long modulus, long remainder)
-        {
-            return Mod(new ExpressionFieldDefinition<TDocument>(field), modulus, remainder);
-        }
-
-        /// <summary>
         /// Creates a not equal filter.
         /// </summary>
         /// <typeparam name="TField">The type of the field.</typeparam>
@@ -1188,18 +642,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> Ne<TField>(FieldDefinition<TDocument, TField> field, TField value)
         {
             return new OperatorFilterDefinition<TDocument, TField>("$ne", field, value, allowScalarValueForArrayField: true);
-        }
-
-        /// <summary>
-        /// Creates a not equal filter.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A not equal filter.</returns>
-        public FilterDefinition<TDocument> Ne<TField>(Expression<Func<TDocument, TField>> field, TField value)
-        {
-            return Ne(new ExpressionFieldDefinition<TDocument, TField>(field), value);
         }
 
         /// <summary>
@@ -1226,20 +668,6 @@ namespace MongoDB.Whippet
         /// <summary>
         /// Creates a near filter.
         /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="x">The x.</param>
-        /// <param name="y">The y.</param>
-        /// <param name="maxDistance">The maximum distance.</param>
-        /// <param name="minDistance">The minimum distance.</param>
-        /// <returns>A near filter.</returns>
-        public FilterDefinition<TDocument> Near(Expression<Func<TDocument, object>> field, double x, double y, double? maxDistance = null, double? minDistance = null)
-        {
-            return Near(new ExpressionFieldDefinition<TDocument>(field), x, y, maxDistance, minDistance);
-        }
-
-        /// <summary>
-        /// Creates a near filter.
-        /// </summary>
         /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
         /// <param name="field">The field.</param>
         /// <param name="point">The geometry.</param>
@@ -1250,21 +678,6 @@ namespace MongoDB.Whippet
             where TCoordinates : GeoJsonCoordinates
         {
             return new NearFilterDefinition<TDocument, TCoordinates>(field, point, false, maxDistance, minDistance);
-        }
-
-        /// <summary>
-        /// Creates a near filter.
-        /// </summary>
-        /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="point">The geometry.</param>
-        /// <param name="maxDistance">The maximum distance.</param>
-        /// <param name="minDistance">The minimum distance.</param>
-        /// <returns>A near filter.</returns>
-        public FilterDefinition<TDocument> Near<TCoordinates>(Expression<Func<TDocument, object>> field, GeoJsonPoint<TCoordinates> point, double? maxDistance = null, double? minDistance = null)
-            where TCoordinates : GeoJsonCoordinates
-        {
-            return Near(new ExpressionFieldDefinition<TDocument>(field), point, maxDistance, minDistance);
         }
 
         /// <summary>
@@ -1291,20 +704,6 @@ namespace MongoDB.Whippet
         /// <summary>
         /// Creates a near sphere filter.
         /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="x">The x.</param>
-        /// <param name="y">The y.</param>
-        /// <param name="maxDistance">The maximum distance.</param>
-        /// <param name="minDistance">The minimum distance.</param>
-        /// <returns>A near sphere filter.</returns>
-        public FilterDefinition<TDocument> NearSphere(Expression<Func<TDocument, object>> field, double x, double y, double? maxDistance = null, double? minDistance = null)
-        {
-            return NearSphere(new ExpressionFieldDefinition<TDocument>(field), x, y, maxDistance, minDistance);
-        }
-
-        /// <summary>
-        /// Creates a near sphere filter.
-        /// </summary>
         /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
         /// <param name="field">The field.</param>
         /// <param name="point">The geometry.</param>
@@ -1315,21 +714,6 @@ namespace MongoDB.Whippet
             where TCoordinates : GeoJsonCoordinates
         {
             return new NearFilterDefinition<TDocument, TCoordinates>(field, point, true, maxDistance, minDistance);
-        }
-
-        /// <summary>
-        /// Creates a near sphere filter.
-        /// </summary>
-        /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="point">The geometry.</param>
-        /// <param name="maxDistance">The maximum distance.</param>
-        /// <param name="minDistance">The minimum distance.</param>
-        /// <returns>A near sphere filter.</returns>
-        public FilterDefinition<TDocument> NearSphere<TCoordinates>(Expression<Func<TDocument, object>> field, GeoJsonPoint<TCoordinates> point, double? maxDistance = null, double? minDistance = null)
-            where TCoordinates : GeoJsonCoordinates
-        {
-            return NearSphere(new ExpressionFieldDefinition<TDocument>(field), point, maxDistance, minDistance);
         }
 
         /// <summary>
@@ -1345,18 +729,6 @@ namespace MongoDB.Whippet
                 "$nin",
                 field,
                 values);
-        }
-
-        /// <summary>
-        /// Creates a not in filter.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>A not in filter.</returns>
-        public FilterDefinition<TDocument> Nin<TField>(Expression<Func<TDocument, TField>> field, IEnumerable<TField> values)
-        {
-            return Nin(new ExpressionFieldDefinition<TDocument, TField>(field), values);
         }
 
         /// <summary>
@@ -1392,18 +764,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates an OfType filter that matches documents of a derived type and that also match a filter on the derived document.
-        /// </summary>
-        /// <typeparam name="TDerived">The type of the matching derived documents.</typeparam>
-        /// <param name="derivedDocumentFilter">A filter on the derived document.</param>
-        /// <returns>An OfType filter.</returns>
-        public FilterDefinition<TDocument> OfType<TDerived>(Expression<Func<TDerived, bool>> derivedDocumentFilter) where TDerived : TDocument
-        {
-            Ensure.IsNotNull(derivedDocumentFilter, nameof(derivedDocumentFilter));
-            return OfType<TDerived>(new ExpressionFilterDefinition<TDerived>(derivedDocumentFilter));
-        }
-
-        /// <summary>
         /// Creates an OfType filter that matches documents with a field of a derived typer.
         /// </summary>
         /// <typeparam name="TField">The type of the field.</typeparam>
@@ -1429,34 +789,6 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(field, nameof(field));
             Ensure.IsNotNull(derivedFieldFilter, nameof(derivedFieldFilter));
             return new FieldOfTypeFilterDefinition<TDocument, TField, TDerived>(field, derivedFieldFilter);
-        }
-
-        /// <summary>
-        /// Creates an OfType filter that matches documents with a field of a derived type.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <typeparam name="TDerived">The type of the matching derived field value.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <returns>An OfType filter.</returns>
-        public FilterDefinition<TDocument> OfType<TField, TDerived>(Expression<Func<TDocument, TField>> field) where TDerived : TField
-        {
-            Ensure.IsNotNull(field, nameof(field));
-            return OfType<TField, TDerived>(new ExpressionFieldDefinition<TDocument, TField>(field));
-        }
-
-        /// <summary>
-        /// Creates an OfType filter that matches documents with a field of a derived type and that also match a filter on the derived field.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <typeparam name="TDerived">The type of the matching derived field value.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="derivedFieldFilter">A filter on the derived field.</param>
-        /// <returns>An OfType filter.</returns>
-        public FilterDefinition<TDocument> OfType<TField, TDerived>(Expression<Func<TDocument, TField>> field, Expression<Func<TDerived, bool>> derivedFieldFilter) where TDerived : TField
-        {
-            Ensure.IsNotNull(field, nameof(field));
-            Ensure.IsNotNull(derivedFieldFilter, nameof(derivedFieldFilter));
-            return OfType<TField, TDerived>(new ExpressionFieldDefinition<TDocument, TField>(field), new ExpressionFilterDefinition<TDerived>(derivedFieldFilter));
         }
 
         /// <summary>
@@ -1491,17 +823,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a regular expression filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="regex">The regex.</param>
-        /// <returns>A regular expression filter.</returns>
-        public FilterDefinition<TDocument> Regex(Expression<Func<TDocument, object>> field, BsonRegularExpression regex)
-        {
-            return Regex(new ExpressionFieldDefinition<TDocument>(field), regex);
-        }
-
-        /// <summary>
         /// Creates a size filter.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -1510,17 +831,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> Size(FieldDefinition<TDocument> field, int size)
         {
             return new OperatorFilterDefinition<TDocument>("$size", field, size);
-        }
-
-        /// <summary>
-        /// Creates a size filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="size">The size.</param>
-        /// <returns>A size filter.</returns>
-        public FilterDefinition<TDocument> Size(Expression<Func<TDocument, object>> field, int size)
-        {
-            return Size(new ExpressionFieldDefinition<TDocument>(field), size);
         }
 
         /// <summary>
@@ -1535,17 +845,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a size greater than filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="size">The size.</param>
-        /// <returns>A size greater than filter.</returns>
-        public FilterDefinition<TDocument> SizeGt(Expression<Func<TDocument, object>> field, int size)
-        {
-            return SizeGt(new ExpressionFieldDefinition<TDocument>(field), size);
-        }
-
-        /// <summary>
         /// Creates a size greater than or equal filter.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -1554,17 +853,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> SizeGte(FieldDefinition<TDocument> field, int size)
         {
             return new ArrayIndexExistsFilterDefinition<TDocument>(field, size - 1, true);
-        }
-
-        /// <summary>
-        /// Creates a size greater than or equal filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="size">The size.</param>
-        /// <returns>A size greater than or equal filter.</returns>
-        public FilterDefinition<TDocument> SizeGte(Expression<Func<TDocument, object>> field, int size)
-        {
-            return SizeGte(new ExpressionFieldDefinition<TDocument>(field), size);
         }
 
         /// <summary>
@@ -1579,17 +867,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a size less than filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="size">The size.</param>
-        /// <returns>A size less than filter.</returns>
-        public FilterDefinition<TDocument> SizeLt(Expression<Func<TDocument, object>> field, int size)
-        {
-            return SizeLt(new ExpressionFieldDefinition<TDocument>(field), size);
-        }
-
-        /// <summary>
         /// Creates a size less than or equal filter.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -1598,17 +875,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> SizeLte(FieldDefinition<TDocument> field, int size)
         {
             return new ArrayIndexExistsFilterDefinition<TDocument>(field, size, false);
-        }
-
-        /// <summary>
-        /// Creates a size less than or equal filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="size">The size.</param>
-        /// <returns>A size less than or equal filter.</returns>
-        public FilterDefinition<TDocument> SizeLte(Expression<Func<TDocument, object>> field, int size)
-        {
-            return SizeLte(new ExpressionFieldDefinition<TDocument>(field), size);
         }
 
         /// <summary>
@@ -1634,28 +900,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates an in filter for a string field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>An in filter.</returns>
-        public FilterDefinition<TDocument> StringIn(Expression<Func<TDocument, string>> field, IEnumerable<StringOrRegularExpression> values)
-        {
-            return new StringFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, string>(field), "$in", values);
-        }
-
-        /// <summary>
-        /// Creates an in filter for a string field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>An in filter.</returns>
-        public FilterDefinition<TDocument> StringIn(Expression<Func<TDocument, string>> field, params StringOrRegularExpression[] values)
-        {
-            return StringIn(field, (IEnumerable<StringOrRegularExpression>)values);
-        }
-
-        /// <summary>
         /// Creates a not in filter for a string field.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -1673,28 +917,6 @@ namespace MongoDB.Whippet
         /// <param name="values">The values.</param>
         /// <returns>A not in filter.</returns>
         public FilterDefinition<TDocument> StringNin(FieldDefinition<TDocument, string> field, params StringOrRegularExpression[] values)
-        {
-            return StringNin(field, (IEnumerable<StringOrRegularExpression>)values);
-        }
-
-        /// <summary>
-        /// Creates a not in filter for a string field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>A not in filter.</returns>
-        public FilterDefinition<TDocument> StringNin(Expression<Func<TDocument, string>> field, IEnumerable<StringOrRegularExpression> values)
-        {
-            return new StringFieldInOrNinFilterDefinition<TDocument>(new ExpressionFieldDefinition<TDocument, string>(field), "$nin", values);
-        }
-
-        /// <summary>
-        /// Creates a not in filter for a string field.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="values">The values.</param>
-        /// <returns>A not in filter.</returns>
-        public FilterDefinition<TDocument> StringNin(Expression<Func<TDocument, string>> field, params StringOrRegularExpression[] values)
         {
             return StringNin(field, (IEnumerable<StringOrRegularExpression>)values);
         }
@@ -1749,37 +971,6 @@ namespace MongoDB.Whippet
         public FilterDefinition<TDocument> Type(FieldDefinition<TDocument> field, string type)
         {
             return new OperatorFilterDefinition<TDocument>("$type", field, type);
-        }
-
-        /// <summary>
-        /// Creates a type filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="type">The type.</param>
-        /// <returns>A type filter.</returns>
-        public FilterDefinition<TDocument> Type(Expression<Func<TDocument, object>> field, BsonType type)
-        {
-            return Type(new ExpressionFieldDefinition<TDocument>(field), type);
-        }
-        /// <summary>
-        /// Creates a type filter.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="type">The type.</param>
-        /// <returns>A type filter.</returns>
-        public FilterDefinition<TDocument> Type(Expression<Func<TDocument, object>> field, string type)
-        {
-            return Type(new ExpressionFieldDefinition<TDocument>(field), type);
-        }
-
-        /// <summary>
-        /// Creates a filter based on the expression.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        /// <returns>An expression filter.</returns>
-        public FilterDefinition<TDocument> Where(Expression<Func<TDocument, bool>> expression)
-        {
-            return new ExpressionFilterDefinition<TDocument>(expression);
         }
     }
 

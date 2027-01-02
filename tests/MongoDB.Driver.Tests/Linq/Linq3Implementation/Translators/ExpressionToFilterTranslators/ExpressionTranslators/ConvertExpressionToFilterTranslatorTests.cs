@@ -91,7 +91,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
         {
             var collection = GetInterfaceCollection();
 
-            var filter = Builders<IData>.Filter.Eq(x => ((Data)x).AdditionalValue, "value");
+            var filter = Builders<IData>.Filter.Eq(new ExpressionFieldDefinition<IData, string>(x => ((Data)x).AdditionalValue), "value");
 
             var result = collection.Find(filter).Single();
             result.Id.Should().Be(2);

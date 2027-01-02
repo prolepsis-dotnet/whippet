@@ -67,7 +67,7 @@ public class CSharp4593Tests : LinqIntegrationTest<CSharp4593Tests.ClassFixture>
     public void Second_example_should_work()
     {
         var collection = Fixture.Entities;
-        var idsFilter = Builders<Entity>.Filter.Eq(x => x.Id, 1);
+        var idsFilter = Builders<Entity>.Filter.Eq("Id", 1);
 
         var aggregate = collection.Aggregate()
             .Match(idsFilter)

@@ -1557,7 +1557,7 @@ namespace MongoDB.Whippet.Examples
             var keys = Builders<BsonDocument>.IndexKeys.Ascending("cuisine").Ascending("name");
             var indexOptions = new CreateIndexOptions<BsonDocument>
             {
-                PartialFilterExpression = Builders<BsonDocument>.Filter.Gt(document => document["rating"], 5)
+                PartialFilterExpression = Builders<BsonDocument>.Filter.Gt("rating", 5)
             };
             var indexModel = new CreateIndexModel<BsonDocument>(keys, indexOptions);
             var result = collection.Indexes.CreateOne(indexModel);

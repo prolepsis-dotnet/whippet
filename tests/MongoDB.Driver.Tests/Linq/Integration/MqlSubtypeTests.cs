@@ -70,7 +70,7 @@ public class MqlSubtypeTests : LinqIntegrationTest<MqlSubtypeTests.ClassFixture>
     {
         var collection = Fixture.Collection;
 
-        var filter = Builders<C>.Filter.Where(d => Mql.Subtype(d.Data) == BsonBinarySubType.UuidStandard);
+        var filter = new ExpressionFilterDefinition<C>(d => Mql.Subtype(d.Data) == BsonBinarySubType.UuidStandard);
         var result = await collection.Find(filter).SingleAsync();
 
         var renderedFilter = Translate(collection, filter);

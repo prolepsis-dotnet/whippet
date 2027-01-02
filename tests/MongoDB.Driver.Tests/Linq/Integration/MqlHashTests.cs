@@ -66,7 +66,7 @@ public class MqlHashTests : LinqIntegrationTest<MqlHashTests.ClassFixture>
     {
         var collection = Fixture.Collection;
 
-        var filter = Builders<C>.Filter.Where(d => Mql.Hash(d.Data, MqlHashAlgorithm.SHA256) == new BsonBinaryData(Convert.FromBase64String("oShx/uIQ+4YZKR6uoZRYHL0lMeSyN1nSJfaAaSP2MiI="), BsonBinarySubType.Binary));
+        var filter = new ExpressionFilterDefinition<C>(d => Mql.Hash(d.Data, MqlHashAlgorithm.SHA256) == new BsonBinaryData(Convert.FromBase64String("oShx/uIQ+4YZKR6uoZRYHL0lMeSyN1nSJfaAaSP2MiI="), BsonBinarySubType.Binary));
         var result = await collection.Find(filter).SingleAsync();
 
         var renderedFilter = Translate(collection, filter);

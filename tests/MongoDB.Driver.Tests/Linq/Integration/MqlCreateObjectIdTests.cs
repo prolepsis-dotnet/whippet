@@ -69,7 +69,7 @@ public class MqlCreateObjectIdTests : LinqIntegrationTest<MqlCreateObjectIdTests
     {
         var collection = Fixture.Collection;
 
-        var filter = Builders<C>.Filter.Where(d => d.Id == Mql.CreateObjectId());
+        var filter = new ExpressionFilterDefinition<C>(d => d.Id == Mql.CreateObjectId());
         var result = await collection.Find(filter).ToListAsync();
 
         var renderedFilter = Translate(collection, filter);

@@ -34,8 +34,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Filter_with_bool_field_should_work()
         {
             var collection = Fixture.Collection;
-            var builder = Builders<C>.Filter;
-            var filter = builder.Where(x => x.BoolField);
+            var filter = new ExpressionFilterDefinition<C>(x => x.BoolField);
 
             var rendered = RenderFilter(filter);
             rendered.Should().Be("{ BoolField : true }");
@@ -48,8 +47,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Filter_with_bool_property_should_work()
         {
             var collection = Fixture.Collection;
-            var builder = Builders<C>.Filter;
-            var filter = builder.Where(x => x.BoolProperty);
+            var filter = new ExpressionFilterDefinition<C>(x => x.BoolProperty);
 
             var rendered = RenderFilter(filter);
             rendered.Should().Be("{ BoolProperty : true }");
@@ -62,8 +60,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Filter_with_not_bool_field_should_work()
         {
             var collection = Fixture.Collection;
-            var builder = Builders<C>.Filter;
-            var filter = builder.Where(x => !x.BoolField);
+            var filter = new ExpressionFilterDefinition<C>(x => !x.BoolField);
 
             var rendered = RenderFilter(filter);
             rendered.Should().Be("{ BoolField : { $ne : true } }");
@@ -76,8 +73,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Filter_with_not_bool_property_should_work()
         {
             var collection = Fixture.Collection;
-            var builder = Builders<C>.Filter;
-            var filter = builder.Where(x => !x.BoolProperty);
+            var filter = new ExpressionFilterDefinition<C>(x => !x.BoolProperty);
 
             var rendered = RenderFilter(filter);
             rendered.Should().Be("{ BoolProperty : { $ne : true } }");

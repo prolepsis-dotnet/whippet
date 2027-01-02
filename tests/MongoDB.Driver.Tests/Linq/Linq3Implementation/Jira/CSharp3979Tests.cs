@@ -28,7 +28,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var database = client.GetDatabase("test");
             var collection = database.GetCollection<C>("test");
 
-            var filter = Builders<C>.Filter.Eq(c => c.X, 1);
+            var filter = Builders<C>.Filter.Eq("X", 1);
             var queryable = collection.AsQueryable().Where(x => filter.Inject());
 
             var stages = Translate(collection, queryable);
@@ -46,7 +46,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var database = client.GetDatabase("test");
             var collection = database.GetCollection<C>("test");
 
-            var filter = Builders<C>.Filter.Lte(c => c.X, 10);
+            var filter = Builders<C>.Filter.Lte("X", 10);
             var queryable = collection.AsQueryable().Where(x => x.X >= 1 && filter.Inject());
 
             var stages = Translate(collection, queryable);

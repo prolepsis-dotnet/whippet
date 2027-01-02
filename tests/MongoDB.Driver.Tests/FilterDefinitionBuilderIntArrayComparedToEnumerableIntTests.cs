@@ -40,46 +40,10 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Theory]
-        [InlineData(new int[] { 1, 2 }, "{ A : [1, 2] }")]
-        public void Eq_with_lambda_should_render_correctly(IEnumerable<int> values, string expectedFilter)
-        {
-            var filter = __subject.Eq(x => x.A, values);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
         [InlineData(new int[] { 1, 2 }, "{ A : { $ne : [1, 2] } }")]
         public void Ne_with_field_name_should_render_correctly(IEnumerable<int> values, string expectedFilter)
         {
             var filter = __subject.Ne("A", values);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
-        [InlineData(new int[] { 1, 2 }, "{ A : { $ne : [1, 2] } }")]
-        public void Ne_with_lambda_should_render_correctly(IEnumerable<int> values, string expectedFilter)
-        {
-            var filter = __subject.Ne(x => x.A, values);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
-        [InlineData(new int[] { 1, 2 }, "{ A : [1, 2] }")]
-        public void Where_operator_equals_should_render_correctly(IEnumerable<int> values, string expectedFilter)
-        {
-            var filter = __subject.Where(x => x.A == values);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
-        [InlineData(new int[] { 1, 2 }, "{ A : { $ne : [1, 2] } }")]
-        public void Where_operator_not_equals_should_render_correctly(IEnumerable<int> values, string expectedFilter)
-        {
-            var filter = __subject.Where(x => x.A != values);
 
             filter.Render(__args).Should().Be(expectedFilter);
         }

@@ -254,7 +254,7 @@ namespace MongoDB.Whippet.Tests
             var session = new Mock<IClientSessionHandle>().Object;
             var fieldDefinition = (FieldDefinition<Person, string>)"LastName";
             var fieldExpression = (Expression<Func<Person, string>>)(x => x.LastName);
-            var filterDefinition = Builders<Person>.Filter.Eq(x => x.FirstName, "Jack");
+            var filterDefinition = Builders<Person>.Filter.Eq("FirstName", "Jack");
             var filterExpression = (Expression<Func<Person, bool>>)(x => x.FirstName == "Jack");
             var options = new DistinctOptions();
             using var cancellationTokenSource = new CancellationTokenSource();
@@ -403,7 +403,7 @@ namespace MongoDB.Whippet.Tests
             var session = new Mock<IClientSessionHandle>().Object;
             var fieldDefinition = (FieldDefinition<Person, IEnumerable<string>>)"Pets.Name";
             var fieldExpression = (Expression<Func<Person, IEnumerable<string>>>)(x => x.Pets.Select(p => p.Name));
-            var filterDefinition = Builders<Person>.Filter.Eq(x => x.FirstName, "Jack");
+            var filterDefinition = Builders<Person>.Filter.Eq("FirstName", "Jack");
             var filterExpression = (Expression<Func<Person, bool>>)(x => x.FirstName == "Jack");
             var options = new DistinctOptions();
             using var cancellationTokenSource = new CancellationTokenSource();

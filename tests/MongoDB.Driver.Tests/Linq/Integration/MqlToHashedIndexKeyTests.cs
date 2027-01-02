@@ -86,7 +86,7 @@ public class MqlToHashedIndexKeyTests : LinqIntegrationTest<MqlToHashedIndexKeyT
 
         var hashedValue = 5347277839332858538L; // hash of "hello"
 
-        var filter = Builders<C>.Filter.Where(d => Mql.ToHashedIndexKey(d.Value) == hashedValue);
+        var filter = new ExpressionFilterDefinition<C>(d => Mql.ToHashedIndexKey(d.Value) == hashedValue);
 
         var renderedFilter = Translate(collection, filter);
         renderedFilter.Should().Be($"{{ $expr : {{ $eq : [{{ $toHashedIndexKey : '$Value' }}, {{ $numberLong : '{hashedValue}' }}] }} }}");

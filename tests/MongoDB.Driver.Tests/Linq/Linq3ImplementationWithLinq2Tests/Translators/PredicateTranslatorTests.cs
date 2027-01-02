@@ -1114,7 +1114,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translato
         [Fact]
         public void Injecting_a_filter()
         {
-            var filter = Builders<Root>.Filter.Eq(x => x.B, "Balloon");
+            var filter = Builders<Root>.Filter.Eq("B", "Balloon");
             var root = __collection.FindSync(x => filter.Inject()).Single();
 
             root.Should().NotBeNull();
@@ -1125,7 +1125,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translato
         [Fact]
         public void Injecting_a_filter_with_a_conjunction()
         {
-            var filter = Builders<Root>.Filter.Eq(x => x.B, "Balloon");
+            var filter = Builders<Root>.Filter.Eq("B", "Balloon");
             var root = __collection.FindSync(x => x.A == "Awesome" && filter.Inject()).Single();
 
             root.Should().NotBeNull();
@@ -1140,7 +1140,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translato
 
         private TDocument FindFirstOrDefaultWithBuilder<TDocument>(IMongoCollection<TDocument> collection, int id) where TDocument : IRoot
         {
-            return collection.FindSync(Builders<TDocument>.Filter.Eq(x => x.Id, id)).FirstOrDefault();
+            return collection.FindSync(Builders<TDocument>.Filter.Eq("Id", id)).FirstOrDefault();
         }
 
         private void Assert<TDocument>(IMongoCollection<TDocument> collection, Expression<Func<TDocument, bool>> filter, int expectedCount, string expectedFilter)
