@@ -25,8 +25,7 @@ namespace MongoDB.Whippet.Core.Misc;
 /// </summary>
 public class Feature
 {
-
-#region static
+    #region static
 
     /// <summary>
     /// Gets the aggregate $function stage feature.

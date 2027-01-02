@@ -27,7 +27,6 @@ namespace MongoDB.Whippet
     /// </summary>
     public static class IMongoCollectionExtensions
     {
-
         /// <summary>
         /// Begins a fluent find interface.
         /// </summary>

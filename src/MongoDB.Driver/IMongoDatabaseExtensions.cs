@@ -26,7 +26,6 @@ namespace MongoDB.Whippet
     /// </summary>
     public static class IMongoDatabaseExtensions
     {
-
         /// <summary>
         /// Watches changes on all collection in a database.
         /// </summary>
