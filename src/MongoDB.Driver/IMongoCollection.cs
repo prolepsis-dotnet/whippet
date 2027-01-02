@@ -17,7 +17,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Search;
 
@@ -860,14 +859,6 @@ namespace MongoDB.Whippet
         /// The result of the insert operation.
         /// </returns>
         Task InsertManyAsync(IClientSessionHandle session, IEnumerable<TDocument> documents, InsertManyOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Returns a filtered collection that appears to contain only documents of the derived type.
-        /// All operations using this filtered collection will automatically use discriminators as necessary.
-        /// </summary>
-        /// <typeparam name="TDerivedDocument">The type of the derived document.</typeparam>
-        /// <returns>A filtered collection.</returns>
-        IFilteredMongoCollection<TDerivedDocument> OfType<TDerivedDocument>() where TDerivedDocument : TDocument;
 
         /// <summary>
         /// Replaces a single document.

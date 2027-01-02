@@ -868,36 +868,6 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Fact]
-        public void OfType_Typed()
-        {
-            var subject = CreateSubject<Person>();
-
-            // test OfType overloads that apply to the document as a whole
-            Assert(subject.OfType<Twin>(), "{ _t : \"Twin\" }");
-            Assert(subject.OfType<Twin>(Builders<Twin>.Filter.Eq("WasBornFirst", true)), "{ _t : \"Twin\", wasBornFirst : true }");
-            Assert(subject.OfType<Twin>("{ wasBornFirst : true }"), "{ _t : \"Twin\", wasBornFirst : true }");
-            Assert(subject.OfType<Twin>(BsonDocument.Parse("{ wasBornFirst : true }")), "{ _t : \"Twin\", wasBornFirst : true }");
-
-            // test multiple OfType filters against same document
-            var personFilter = Builders<Person>.Filter.Or(
-                subject.OfType<Twin>(Builders<Twin>.Filter.Eq("WasBornFirst", true)),
-                subject.OfType<Triplet>(Builders<Triplet>.Filter.Eq("BirthOrder", 1)));
-            Assert(personFilter, "{ $or : [{ _t : \"Twin\", wasBornFirst : true }, { _t : \"Triplet\", birthOrder : 1 }] }");
-
-            // test OfType overloads that apply to a field of the document
-            Assert(subject.OfType<Animal, Cat>("FavoritePet"), "{ \"favoritePet._t\" : \"Cat\" }");
-            Assert(subject.OfType<Animal, Cat>("FavoritePet", Builders<Cat>.Filter.Eq("LivesLeft", 9)), "{ \"favoritePet._t\" : \"Cat\", \"favoritePet.livesLeft\" : 9 }");
-            Assert(subject.OfType<Animal, Cat>("FavoritePet", "{ livesLeft : 9 }"), "{ \"favoritePet._t\" : \"Cat\", \"favoritePet.livesLeft\" : 9 }");
-            Assert(subject.OfType<Animal, Cat>("FavoritePet", BsonDocument.Parse("{ livesLeft : 9 }")), "{ \"favoritePet._t\" : \"Cat\", \"favoritePet.livesLeft\" : 9 }");
-
-            // test multiple OfType filters against same field
-            var animalFilter = Builders<Person>.Filter.Or(
-                subject.OfType<Animal, Cat>("FavoritePet", Builders<Cat>.Filter.Eq("LivesLeft", 9)),
-                subject.OfType<Animal, Dog>("FavoritePet", Builders<Dog>.Filter.Eq("IsLapDog", true)));
-            Assert(animalFilter, "{ $or : [{ \"favoritePet._t\" : \"Cat\", \"favoritePet.livesLeft\" : 9 }, { \"favoritePet._t\" : \"Dog\", \"favoritePet.isLapDog\" : true }] }");
-        }
-
-        [Fact]
         public void Or()
         {
             var subject = CreateSubject<BsonDocument>();

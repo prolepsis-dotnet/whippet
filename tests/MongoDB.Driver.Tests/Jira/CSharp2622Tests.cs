@@ -25,7 +25,7 @@ namespace MongoDB.Whippet.Tests.Jira
     {
         // public methods
         [Fact]
-        public void InsertOne_to_oftype_collection_should_generate_id()
+        public void InsertOne_to_collection_of_derived_type_should_generate_id_and_write_discriminator()
         {
             var collectionNamespace = CoreTestConfiguration.GetCollectionNamespaceForTestClass(typeof(CSharp2622Tests));
             var databaseName = collectionNamespace.DatabaseNamespace.DatabaseName;
@@ -33,11 +33,12 @@ namespace MongoDB.Whippet.Tests.Jira
             var client = DriverTestConfiguration.Client;
             var database = client.GetDatabase(databaseName);
             var collection = database.GetCollection<C>(collectionName);
-            var ofTypeCollection = collection.OfType<D>();
+            var derivedCollection = database.GetCollection<D>(collectionName);
+            var rawCollection = database.GetCollection<BsonDocument>(collectionName);
             database.DropCollection(collectionName);
             var document = new D { X = 1 };
 
-            ofTypeCollection.InsertOne(document);
+            derivedCollection.InsertOne(document);
 
             var insertedDocuments = collection.FindSync(new BsonDocument()).ToList();
             insertedDocuments.Count.Should().Be(1);
@@ -45,6 +46,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var insertedDocument = (D)insertedDocuments[0];
             insertedDocument.Id.Should().NotBe(ObjectId.Empty);
             insertedDocument.X.Should().Be(1);
+            rawCollection.FindSync(new BsonDocument()).Single()["_t"].Should().Be(new BsonArray { "C", "D" });
         }
 
         // nested types

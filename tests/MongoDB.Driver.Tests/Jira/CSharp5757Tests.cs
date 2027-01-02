@@ -14,9 +14,7 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using MongoDB.Whippet.TestHelpers;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
@@ -32,9 +30,7 @@ public class CSharp5757Tests : RenderingIntegrationTest<CSharp5757Tests.ClassFix
     static CSharp5757Tests()
     {
         var scalarDiscriminatorConvention = new AnimalDiscriminatorConvention();
-        var hierarchicalDiscriminatorConvention = new PersonDiscriminatorConvention();
         BsonSerializer.RegisterDiscriminatorConvention(typeof(Animal), scalarDiscriminatorConvention);
-        BsonSerializer.RegisterDiscriminatorConvention(typeof(Person), hierarchicalDiscriminatorConvention);
     }
 
     public CSharp5757Tests(ClassFixture fixture)
@@ -43,59 +39,13 @@ public class CSharp5757Tests : RenderingIntegrationTest<CSharp5757Tests.ClassFix
     }
 
     [Fact]
-    public void HierarchicalDiscriminator_with_Filter_OfType_HealthCareWorker_should_throw()
-    {
-        var collection = Fixture.PersonCollection;
-        var filter = Builders<Person>.Filter.OfType<HealthCareWorker>();
-
-        var renderedArgs =
-            new RenderArgs<Person>(collection.DocumentSerializer, BsonSerializer.SerializerRegistry);
-
-        var exception = Record.Exception(() => filter.Render(renderedArgs));
-        exception.Should().BeOfType<NotSupportedException>();
-        exception.Message.Should().Be("Discriminator value for type HealthCareWorker is null which is not allowed with hierarchical discriminator conventions.");
-    }
-
-    [Fact]
-    public void ScalarDiscriminator_with_Filter_OfType_Mammal_should_work()
+    public void ScalarDiscriminator_with_filter_on_discriminator_should_work()
     {
         var collection = Fixture.AnimalCollection;
-        var filter = Builders<Animal>.Filter.OfType<Mammal>();
-
-        var renderedFilter = filter.Render(new RenderArgs<Animal>(collection.DocumentSerializer, BsonSerializer.SerializerRegistry));
-        renderedFilter.Should().Be("{ _t : { $in : ['Cat', 'Dog'] } }");
+        var filter = BsonDocument.Parse("{ _t : { $in : ['Cat', 'Dog'] } }");
 
         var results = collection.FindSync(filter).ToList();
         results.Select(x => x.Id).Should().Equal(1, 2);
-    }
-
-    public abstract class Person
-    {
-    }
-
-    public abstract class HealthCareWorker : Person
-    {
-    }
-
-    public class Doctor : HealthCareWorker
-    {
-    }
-
-    public class Nurse : HealthCareWorker
-    {
-    }
-
-    public class PersonDiscriminatorConvention : IHierarchicalDiscriminatorConvention
-    {
-        public string ElementName => "_t";
-
-        public Type GetActualType(IBsonReader bsonReader, Type nominalType)
-        {
-            throw new NotImplementedException();
-        }
-
-        public BsonValue GetDiscriminator(Type nominalType, Type actualType)
-            => actualType.IsAbstract ? null : actualType.Name;
     }
 
     public abstract class Animal
@@ -170,7 +120,6 @@ public class CSharp5757Tests : RenderingIntegrationTest<CSharp5757Tests.ClassFix
     public sealed class ClassFixture : MongoDatabaseFixture
     {
         public IMongoCollection<Animal> AnimalCollection { get; private set; }
-        public IMongoCollection<Person> PersonCollection { get; private set; }
 
         protected override void InitializeFixture()
         {
@@ -178,8 +127,6 @@ public class CSharp5757Tests : RenderingIntegrationTest<CSharp5757Tests.ClassFix
             AnimalCollection.InsertMany([
                 new Cat { Id = 1 },
                 new Dog { Id = 2 }]);
-
-            PersonCollection = CreateCollection<Person>("personCollection");
         }
     }
 }

@@ -19,7 +19,6 @@ using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
-using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Misc;
 using MongoDB.Whippet.GeoJsonObjectModel;
@@ -742,56 +741,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates an OfType filter that matches documents of a derived type.
-        /// </summary>
-        /// <typeparam name="TDerived">The type of the matching derived documents.</typeparam>
-        /// <returns>An OfType filter.</returns>
-        public FilterDefinition<TDocument> OfType<TDerived>() where TDerived : TDocument
-        {
-            return new DocumentOfTypeFilterDefinition<TDocument, TDerived>();
-        }
-
-        /// <summary>
-        /// Creates an OfType filter that matches documents of a derived type and that also match a filter on the derived document.
-        /// </summary>
-        /// <typeparam name="TDerived">The type of the matching derived documents.</typeparam>
-        /// <param name="derivedDocumentFilter">A filter on the derived document.</param>
-        /// <returns>An OfType filter.</returns>
-        public FilterDefinition<TDocument> OfType<TDerived>(FilterDefinition<TDerived> derivedDocumentFilter) where TDerived : TDocument
-        {
-            Ensure.IsNotNull(derivedDocumentFilter, nameof(derivedDocumentFilter));
-            return new DocumentOfTypeFilterDefinition<TDocument, TDerived>(derivedDocumentFilter);
-        }
-
-        /// <summary>
-        /// Creates an OfType filter that matches documents with a field of a derived typer.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <typeparam name="TDerived">The type of the matching derived field value.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <returns>An OfType filter.</returns>
-        public FilterDefinition<TDocument> OfType<TField, TDerived>(FieldDefinition<TDocument, TField> field) where TDerived : TField
-        {
-            Ensure.IsNotNull(field, nameof(field));
-            return new FieldOfTypeFilterDefinition<TDocument, TField, TDerived>(field);
-        }
-
-        /// <summary>
-        /// Creates an OfType filter that matches documents with a field of a derived type and that also match a filter on the derived field.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <typeparam name="TDerived">The type of the matching derived field value.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="derivedFieldFilter">A filter on the derived field.</param>
-        /// <returns>An OfType filter.</returns>
-        public FilterDefinition<TDocument> OfType<TField, TDerived>(FieldDefinition<TDocument, TField> field, FilterDefinition<TDerived> derivedFieldFilter) where TDerived : TField
-        {
-            Ensure.IsNotNull(field, nameof(field));
-            Ensure.IsNotNull(derivedFieldFilter, nameof(derivedFieldFilter));
-            return new FieldOfTypeFilterDefinition<TDocument, TField, TDerived>(field, derivedFieldFilter);
-        }
-
-        /// <summary>
         /// Creates an or filter.
         /// </summary>
         /// <param name="filters">The filters.</param>
@@ -1395,105 +1344,6 @@ namespace MongoDB.Whippet
                 default:
                     return NegateArbitraryFilter(filter);
             }
-        }
-    }
-
-    internal sealed class DocumentOfTypeFilterDefinition<TDocument, TDerived> : FilterDefinition<TDocument>
-        where TDerived : TDocument
-    {
-        private readonly FilterDefinition<TDerived> _derivedDocumentFilter;
-
-        public DocumentOfTypeFilterDefinition(FilterDefinition<TDerived> derivedDocumentFilter = null)
-        {
-            _derivedDocumentFilter = derivedDocumentFilter; // can be null
-        }
-
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            var nominalType = typeof(TDocument);
-            var actualType = typeof(TDerived);
-
-            BsonDocument ofTypeFilter;
-            if (nominalType == actualType)
-            {
-                ofTypeFilter = new BsonDocument();
-            }
-            else
-            {
-                var discriminatorConvention = args.DocumentSerializer.GetDiscriminatorConvention();
-                if (discriminatorConvention == null)
-                {
-                    var message = string.Format("OfType requires a discriminator convention for type: {0}.", BsonUtils.GetFriendlyTypeName(typeof(TDocument)));
-                    throw new NotSupportedException(message);
-                }
-
-                var discriminatorFieldName = discriminatorConvention.ElementName;
-                ofTypeFilter = DiscriminatorFilter.TypeIs(discriminatorFieldName, discriminatorConvention, nominalType, actualType);
-            }
-
-            if (_derivedDocumentFilter == null)
-            {
-                return ofTypeFilter;
-            }
-
-            var derivedDocumentRenderArgs = args.WithNewDocumentType(args.SerializerRegistry.GetSerializer<TDerived>());
-            var renderedDerivedDocumentFilter = _derivedDocumentFilter.Render(derivedDocumentRenderArgs);
-            var combinedFilter = Builders<TDerived>.Filter.And(
-                new BsonDocumentFilterDefinition<TDerived>(ofTypeFilter),
-                new BsonDocumentFilterDefinition<TDerived>(renderedDerivedDocumentFilter));
-            return combinedFilter.Render(derivedDocumentRenderArgs);
-        }
-    }
-
-    internal sealed class FieldOfTypeFilterDefinition<TDocument, TField, TDerived> : FilterDefinition<TDocument>
-        where TDerived : TField
-    {
-        private readonly FilterDefinition<TDerived> _derivedFieldFilter;
-        private readonly FieldDefinition<TDocument, TField> _field;
-
-        public FieldOfTypeFilterDefinition(FieldDefinition<TDocument, TField> field, FilterDefinition<TDerived> derivedFieldFilter = null)
-        {
-            _field = Ensure.IsNotNull(field, nameof(field));
-            _derivedFieldFilter = derivedFieldFilter; // can be null
-        }
-
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            var nominalType = typeof(TDocument);
-            var actualType = typeof(TDerived);
-            var renderedField = _field.Render(args);
-
-            BsonDocument ofTypeFilter;
-            if (nominalType == actualType)
-            {
-                ofTypeFilter = new BsonDocument();
-            }
-            else
-            {
-                var discriminatorConvention = renderedField.FieldSerializer.GetDiscriminatorConvention();
-                if (discriminatorConvention == null)
-                {
-                    var message = string.Format("OfType requires a discriminator convention for type: {0}.", BsonUtils.GetFriendlyTypeName(typeof(TField)));
-                    throw new NotSupportedException(message);
-                }
-
-                var discriminatorFieldName = renderedField.FieldName + "." + discriminatorConvention.ElementName;
-                ofTypeFilter = DiscriminatorFilter.TypeIs(discriminatorFieldName, discriminatorConvention, nominalType, actualType);
-            }
-
-            if (_derivedFieldFilter == null)
-            {
-                return ofTypeFilter;
-            }
-
-            var derivedDocumentRenderArgs = args.WithNewDocumentType(args.SerializerRegistry.GetSerializer<TDerived>());
-            var unprefixedRenderedDerivedFilter = _derivedFieldFilter.Render(derivedDocumentRenderArgs);
-            var renderedDerivedFilter = new BsonDocument(
-                unprefixedRenderedDerivedFilter.Select(e => new BsonElement(renderedField.FieldName + "." + e.Name, e.Value)));
-            var combinedFilter = Builders<TDerived>.Filter.And(
-                new BsonDocumentFilterDefinition<TDerived>(ofTypeFilter),
-                new BsonDocumentFilterDefinition<TDerived>(renderedDerivedFilter));
-            return combinedFilter.Render(derivedDocumentRenderArgs);
         }
     }
 
