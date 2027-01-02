@@ -18,6 +18,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Misc;
 
 namespace MongoDB.Whippet
@@ -27,6 +29,96 @@ namespace MongoDB.Whippet
     /// </summary>
     public static class IMongoCollectionExtensions
     {
+        /// <summary>
+        /// Runs an aggregation pipeline. The results are BSON documents.
+        /// </summary>
+        /// <typeparam name="TDocument">The type of the document.</typeparam>
+        /// <param name="collection">The collection.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// A cursor.
+        /// </returns>
+        public static IAsyncCursor<BsonDocument> Aggregate<TDocument>(
+            this IMongoCollection<TDocument> collection,
+            IReadOnlyList<BsonDocument> pipeline,
+            AggregateOptions options = null,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            Ensure.IsNotNull(collection, nameof(collection));
+            return collection.Aggregate(pipeline, BsonDocumentSerializer.Instance, options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Runs an aggregation pipeline. The results are BSON documents.
+        /// </summary>
+        /// <typeparam name="TDocument">The type of the document.</typeparam>
+        /// <param name="collection">The collection.</param>
+        /// <param name="session">The session.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// A cursor.
+        /// </returns>
+        public static IAsyncCursor<BsonDocument> Aggregate<TDocument>(
+            this IMongoCollection<TDocument> collection,
+            IClientSessionHandle session,
+            IReadOnlyList<BsonDocument> pipeline,
+            AggregateOptions options = null,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            Ensure.IsNotNull(collection, nameof(collection));
+            Ensure.IsNotNull(session, nameof(session));
+            return collection.Aggregate(session, pipeline, BsonDocumentSerializer.Instance, options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Runs an aggregation pipeline. The results are BSON documents.
+        /// </summary>
+        /// <typeparam name="TDocument">The type of the document.</typeparam>
+        /// <param name="collection">The collection.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// A Task whose result is a cursor.
+        /// </returns>
+        public static Task<IAsyncCursor<BsonDocument>> AggregateAsync<TDocument>(
+            this IMongoCollection<TDocument> collection,
+            IReadOnlyList<BsonDocument> pipeline,
+            AggregateOptions options = null,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            Ensure.IsNotNull(collection, nameof(collection));
+            return collection.AggregateAsync(pipeline, BsonDocumentSerializer.Instance, options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Runs an aggregation pipeline. The results are BSON documents.
+        /// </summary>
+        /// <typeparam name="TDocument">The type of the document.</typeparam>
+        /// <param name="collection">The collection.</param>
+        /// <param name="session">The session.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// A Task whose result is a cursor.
+        /// </returns>
+        public static Task<IAsyncCursor<BsonDocument>> AggregateAsync<TDocument>(
+            this IMongoCollection<TDocument> collection,
+            IClientSessionHandle session,
+            IReadOnlyList<BsonDocument> pipeline,
+            AggregateOptions options = null,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            Ensure.IsNotNull(collection, nameof(collection));
+            Ensure.IsNotNull(session, nameof(session));
+            return collection.AggregateAsync(session, pipeline, BsonDocumentSerializer.Instance, options, cancellationToken);
+        }
+
         /// <summary>
         /// Finds the documents matching the filter. The find runs each time the result is read.
         /// </summary>
@@ -429,8 +521,7 @@ namespace MongoDB.Whippet
             CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
-            var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<TDocument>>();
-            return collection.Watch(emptyPipeline, options, cancellationToken);
+            return collection.Watch([], options, cancellationToken);
         }
 
         /// <summary>
@@ -452,8 +543,7 @@ namespace MongoDB.Whippet
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(session, nameof(session));
-            var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<TDocument>>();
-            return collection.Watch(session, emptyPipeline, options, cancellationToken);
+            return collection.Watch(session, [], options, cancellationToken);
         }
 
         /// <summary>
@@ -472,8 +562,7 @@ namespace MongoDB.Whippet
             CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
-            var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<TDocument>>();
-            return collection.WatchAsync(emptyPipeline, options, cancellationToken);
+            return collection.WatchAsync([], options, cancellationToken);
         }
 
         /// <summary>
@@ -495,8 +584,97 @@ namespace MongoDB.Whippet
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(session, nameof(session));
-            var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<TDocument>>();
-            return collection.WatchAsync(session, emptyPipeline, options, cancellationToken);
+            return collection.WatchAsync(session, [], options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Watches changes on the collection.
+        /// </summary>
+        /// <typeparam name="TDocument">The type of the document.</typeparam>
+        /// <param name="collection">The collection.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// A change stream.
+        /// </returns>
+        public static IChangeStreamCursor<ChangeStreamDocument<TDocument>> Watch<TDocument>(
+            this IMongoCollection<TDocument> collection,
+            IReadOnlyList<BsonDocument> pipeline,
+            ChangeStreamOptions options = null,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            Ensure.IsNotNull(collection, nameof(collection));
+            return collection.Watch(pipeline, new ChangeStreamDocumentSerializer<TDocument>(collection.DocumentSerializer), options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Watches changes on the collection.
+        /// </summary>
+        /// <typeparam name="TDocument">The type of the document.</typeparam>
+        /// <param name="collection">The collection.</param>
+        /// <param name="session">The session.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// A change stream.
+        /// </returns>
+        public static IChangeStreamCursor<ChangeStreamDocument<TDocument>> Watch<TDocument>(
+            this IMongoCollection<TDocument> collection,
+            IClientSessionHandle session,
+            IReadOnlyList<BsonDocument> pipeline,
+            ChangeStreamOptions options = null,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            Ensure.IsNotNull(collection, nameof(collection));
+            Ensure.IsNotNull(session, nameof(session));
+            return collection.Watch(session, pipeline, new ChangeStreamDocumentSerializer<TDocument>(collection.DocumentSerializer), options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Watches changes on the collection.
+        /// </summary>
+        /// <typeparam name="TDocument">The type of the document.</typeparam>
+        /// <param name="collection">The collection.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// A Task whose result is a change stream.
+        /// </returns>
+        public static Task<IChangeStreamCursor<ChangeStreamDocument<TDocument>>> WatchAsync<TDocument>(
+            this IMongoCollection<TDocument> collection,
+            IReadOnlyList<BsonDocument> pipeline,
+            ChangeStreamOptions options = null,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            Ensure.IsNotNull(collection, nameof(collection));
+            return collection.WatchAsync(pipeline, new ChangeStreamDocumentSerializer<TDocument>(collection.DocumentSerializer), options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Watches changes on the collection.
+        /// </summary>
+        /// <typeparam name="TDocument">The type of the document.</typeparam>
+        /// <param name="collection">The collection.</param>
+        /// <param name="session">The session.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// A Task whose result is a change stream.
+        /// </returns>
+        public static Task<IChangeStreamCursor<ChangeStreamDocument<TDocument>>> WatchAsync<TDocument>(
+            this IMongoCollection<TDocument> collection,
+            IClientSessionHandle session,
+            IReadOnlyList<BsonDocument> pipeline,
+            ChangeStreamOptions options = null,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            Ensure.IsNotNull(collection, nameof(collection));
+            Ensure.IsNotNull(session, nameof(session));
+            return collection.WatchAsync(session, pipeline, new ChangeStreamDocumentSerializer<TDocument>(collection.DocumentSerializer), options, cancellationToken);
         }
     }
 }

@@ -13,9 +13,11 @@
 * limitations under the License.
 */
 
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Clusters;
 using MongoDB.Whippet.Core.Configuration;
 using MongoDB.Whippet.Core.Misc;
@@ -56,8 +58,7 @@ namespace MongoDB.Whippet
             CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(client, nameof(client));
-            var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>();
-            return client.Watch(emptyPipeline, options, cancellationToken);
+            return client.Watch([], options, cancellationToken);
         }
 
         /// <summary>
@@ -78,8 +79,7 @@ namespace MongoDB.Whippet
         {
             Ensure.IsNotNull(client, nameof(client));
             Ensure.IsNotNull(session, nameof(session));
-            var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>();
-            return client.Watch(session, emptyPipeline, options, cancellationToken);
+            return client.Watch(session, [], options, cancellationToken);
         }
 
         /// <summary>
@@ -97,8 +97,7 @@ namespace MongoDB.Whippet
             CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(client, nameof(client));
-            var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>();
-            return client.WatchAsync(emptyPipeline, options, cancellationToken);
+            return client.WatchAsync([], options, cancellationToken);
         }
 
         /// <summary>
@@ -119,11 +118,96 @@ namespace MongoDB.Whippet
         {
             Ensure.IsNotNull(client, nameof(client));
             Ensure.IsNotNull(session, nameof(session));
-            var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>();
-            return client.WatchAsync(session, emptyPipeline, options, cancellationToken);
+            return client.WatchAsync(session, [], options, cancellationToken);
         }
 
         // internal static methods
         internal static IClusterInternal GetClusterInternal(this IMongoClient client) => (IClusterInternal)client.Cluster;
+
+        /// <summary>
+        /// Watches changes on all collections in all databases.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// A change stream.
+        /// </returns>
+        public static IChangeStreamCursor<ChangeStreamDocument<BsonDocument>> Watch(
+            this IMongoClient client,
+            IReadOnlyList<BsonDocument> pipeline,
+            ChangeStreamOptions options = null,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            Ensure.IsNotNull(client, nameof(client));
+            return client.Watch(pipeline, new ChangeStreamDocumentSerializer<BsonDocument>(BsonDocumentSerializer.Instance), options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Watches changes on all collections in all databases.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="session">The session.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// A change stream.
+        /// </returns>
+        public static IChangeStreamCursor<ChangeStreamDocument<BsonDocument>> Watch(
+            this IMongoClient client,
+            IClientSessionHandle session,
+            IReadOnlyList<BsonDocument> pipeline,
+            ChangeStreamOptions options = null,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            Ensure.IsNotNull(client, nameof(client));
+            Ensure.IsNotNull(session, nameof(session));
+            return client.Watch(session, pipeline, new ChangeStreamDocumentSerializer<BsonDocument>(BsonDocumentSerializer.Instance), options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Watches changes on all collections in all databases.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// A Task whose result is a change stream.
+        /// </returns>
+        public static Task<IChangeStreamCursor<ChangeStreamDocument<BsonDocument>>> WatchAsync(
+            this IMongoClient client,
+            IReadOnlyList<BsonDocument> pipeline,
+            ChangeStreamOptions options = null,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            Ensure.IsNotNull(client, nameof(client));
+            return client.WatchAsync(pipeline, new ChangeStreamDocumentSerializer<BsonDocument>(BsonDocumentSerializer.Instance), options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Watches changes on all collections in all databases.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="session">The session.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="options">The options.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>
+        /// A Task whose result is a change stream.
+        /// </returns>
+        public static Task<IChangeStreamCursor<ChangeStreamDocument<BsonDocument>>> WatchAsync(
+            this IMongoClient client,
+            IClientSessionHandle session,
+            IReadOnlyList<BsonDocument> pipeline,
+            ChangeStreamOptions options = null,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            Ensure.IsNotNull(client, nameof(client));
+            Ensure.IsNotNull(session, nameof(session));
+            return client.WatchAsync(session, pipeline, new ChangeStreamDocumentSerializer<BsonDocument>(BsonDocumentSerializer.Instance), options, cancellationToken);
+        }
     }
 }

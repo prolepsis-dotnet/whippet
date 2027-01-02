@@ -1265,7 +1265,7 @@ namespace MongoDB.Whippet.Examples
                 new BsonDocument("$sort", new BsonDocument("date", 1))
             };
 
-            var cursor = collection.Aggregate<BsonDocument>(pipeline);
+            var cursor = collection.Aggregate(pipeline);
             // End Aggregation Example 1
 
             Render(pipeline).Should().Be("[{ $match : { \"items.fruit\" : \"banana\" } },   { $sort : { \"date\" : 1 } }]");
@@ -1311,7 +1311,7 @@ namespace MongoDB.Whippet.Examples
                 new BsonDocument("$sort", new BsonDocument("numberSold", 1))
             };
 
-            var cursor = collection.Aggregate<BsonDocument>(pipeline);
+            var cursor = collection.Aggregate(pipeline);
             // End Aggregation Example 2
 
             Render(pipeline).Should().Be(@"
@@ -1381,7 +1381,7 @@ namespace MongoDB.Whippet.Examples
                 })
             };
 
-            var cursor = collection.Aggregate<BsonDocument>(pipeline);
+            var cursor = collection.Aggregate(pipeline);
             // End Aggregation Example 3
 
             Render(pipeline).Should().Be(@"
@@ -1474,7 +1474,7 @@ namespace MongoDB.Whippet.Examples
                 })
             };
 
-            var cursor = collection.Aggregate<BsonDocument>(pipeline);
+            var cursor = collection.Aggregate(pipeline);
             // End Aggregation Example 4
 
             Render(pipeline).Should().Be(@"

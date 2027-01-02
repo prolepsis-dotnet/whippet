@@ -357,35 +357,4 @@ namespace MongoDB.Whippet
             return stages;
         }
     }
-
-    /// <summary>
-    /// Represents an empty pipeline.
-    /// </summary>
-    /// <typeparam name="TInput">The type of the input documents.</typeparam>
-    public sealed class EmptyPipelineDefinition<TInput> : PipelineDefinition<TInput, TInput>
-    {
-        private readonly IBsonSerializer<TInput> _inputSerializer;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EmptyPipelineDefinition{TOutput}"/> class.
-        /// </summary>
-        /// <param name="inputSerializer">The output serializer.</param>
-        public EmptyPipelineDefinition(IBsonSerializer<TInput> inputSerializer = null)
-        {
-            _inputSerializer = inputSerializer; // can be null
-        }
-
-        /// <inheritdoc/>
-        public override IBsonSerializer<TInput> OutputSerializer => _inputSerializer;
-
-        /// <inheritdoc/>
-        public override IEnumerable<IPipelineStageDefinition> Stages => Enumerable.Empty<IPipelineStageDefinition>();
-
-        /// <inheritdoc/>
-        public override RenderedPipelineDefinition<TInput> Render(RenderArgs<TInput> args)
-        {
-            var documents = Enumerable.Empty<BsonDocument>();
-            return new RenderedPipelineDefinition<TInput>(documents, _inputSerializer ?? args.DocumentSerializer);
-        }
-    }
 }

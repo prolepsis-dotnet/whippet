@@ -280,12 +280,12 @@ namespace MongoDB.Whippet.Tests
                 if (async)
                 {
                     collection.WatchAsync(session, options, cancellationToken);
-                    mockCollection.Verify(m => m.WatchAsync(session, It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<Person>>>(), options, cancellationToken), Times.Once);
+                    mockCollection.Verify(m => m.WatchAsync(session, It.Is<IReadOnlyList<BsonDocument>>(p => p.Count == 0), It.IsAny<ChangeStreamDocumentSerializer<Person>>(), options, cancellationToken), Times.Once);
                 }
                 else
                 {
                     collection.Watch(session, options, cancellationToken);
-                    mockCollection.Verify(m => m.Watch(session, It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<Person>>>(), options, cancellationToken), Times.Once);
+                    mockCollection.Verify(m => m.Watch(session, It.Is<IReadOnlyList<BsonDocument>>(p => p.Count == 0), It.IsAny<ChangeStreamDocumentSerializer<Person>>(), options, cancellationToken), Times.Once);
                 }
             }
             else
@@ -293,12 +293,12 @@ namespace MongoDB.Whippet.Tests
                 if (async)
                 {
                     collection.WatchAsync(options, cancellationToken);
-                    mockCollection.Verify(m => m.WatchAsync(It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<Person>>>(), options, cancellationToken), Times.Once);
+                    mockCollection.Verify(m => m.WatchAsync(It.Is<IReadOnlyList<BsonDocument>>(p => p.Count == 0), It.IsAny<ChangeStreamDocumentSerializer<Person>>(), options, cancellationToken), Times.Once);
                 }
                 else
                 {
                     collection.Watch(options, cancellationToken);
-                    mockCollection.Verify(m => m.Watch(It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<Person>>>(), options, cancellationToken), Times.Once);
+                    mockCollection.Verify(m => m.Watch(It.Is<IReadOnlyList<BsonDocument>>(p => p.Count == 0), It.IsAny<ChangeStreamDocumentSerializer<Person>>(), options, cancellationToken), Times.Once);
                 }
             }
         }

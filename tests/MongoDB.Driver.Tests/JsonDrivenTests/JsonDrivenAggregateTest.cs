@@ -56,11 +56,11 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             IAsyncCursor<BsonDocument> cursor;
             if (_session == null)
             {
-                cursor = _collection.Aggregate<BsonDocument>(_pipeline, _options, cancellationToken);
+                cursor = _collection.Aggregate(_pipeline, _options, cancellationToken);
             }
             else
             {
-                cursor = _collection.Aggregate<BsonDocument>(_session, _pipeline, _options, cancellationToken);
+                cursor = _collection.Aggregate(_session, _pipeline, _options, cancellationToken);
             }
             _result = cursor.ToList();
         }
@@ -70,11 +70,11 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             IAsyncCursor<BsonDocument> cursor;
             if (_session == null)
             {
-                cursor = await _collection.AggregateAsync<BsonDocument>(_pipeline, _options, cancellationToken).ConfigureAwait(false);
+                cursor = await _collection.AggregateAsync(_pipeline, _options, cancellationToken).ConfigureAwait(false);
             }
             else
             {
-                cursor = await _collection.AggregateAsync<BsonDocument>(_session, _pipeline, _options, cancellationToken).ConfigureAwait(false);
+                cursor = await _collection.AggregateAsync(_session, _pipeline, _options, cancellationToken).ConfigureAwait(false);
             }
             _result = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
         }

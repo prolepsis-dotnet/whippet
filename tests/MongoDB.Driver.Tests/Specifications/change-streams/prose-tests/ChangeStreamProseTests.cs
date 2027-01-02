@@ -52,7 +52,7 @@ namespace MongoDB.Whippet.Tests.Specifications.change_streams.prose_tests
             collection.InsertOne(new BsonDocument("value", new string('q', dataLength)));
 
             var pipeline = new[] { new BsonDocument("$changeStreamSplitLargeEvent", new BsonDocument()) };
-            var changeStreamCursor = collection.Watch<ChangeStreamDocument<BsonDocument>>(pipeline, new() { FullDocumentBeforeChange = ChangeStreamFullDocumentBeforeChangeOption.Required });
+            var changeStreamCursor = collection.Watch(pipeline, new() { FullDocumentBeforeChange = ChangeStreamFullDocumentBeforeChangeOption.Required });
 
             var update = new BsonDocument("$set", new BsonDocument("value", new string('z', dataLength)));
             collection.UpdateOne(new BsonDocument(), update);

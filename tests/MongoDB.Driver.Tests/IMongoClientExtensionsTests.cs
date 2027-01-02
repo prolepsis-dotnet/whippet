@@ -13,6 +13,7 @@
 * limitations under the License.
 */
 
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
@@ -42,12 +43,12 @@ namespace MongoDB.Whippet.Tests
                 if (async)
                 {
                     await client.WatchAsync(session, options, cancellationToken);
-                    mockClient.Verify(m => m.WatchAsync(session, It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>>(), options, cancellationToken), Times.Once);
+                    mockClient.Verify(m => m.WatchAsync(session, It.Is<IReadOnlyList<BsonDocument>>(p => p.Count == 0), It.IsAny<ChangeStreamDocumentSerializer<BsonDocument>>(), options, cancellationToken), Times.Once);
                 }
                 else
                 {
                     client.Watch(session, options, cancellationToken);
-                    mockClient.Verify(m => m.Watch(session, It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>>(), options, cancellationToken), Times.Once);
+                    mockClient.Verify(m => m.Watch(session, It.Is<IReadOnlyList<BsonDocument>>(p => p.Count == 0), It.IsAny<ChangeStreamDocumentSerializer<BsonDocument>>(), options, cancellationToken), Times.Once);
                 }
             }
             else
@@ -55,12 +56,12 @@ namespace MongoDB.Whippet.Tests
                 if (async)
                 {
                     await client.WatchAsync(options, cancellationToken);
-                    mockClient.Verify(m => m.WatchAsync(It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>>(), options, cancellationToken), Times.Once);
+                    mockClient.Verify(m => m.WatchAsync(It.Is<IReadOnlyList<BsonDocument>>(p => p.Count == 0), It.IsAny<ChangeStreamDocumentSerializer<BsonDocument>>(), options, cancellationToken), Times.Once);
                 }
                 else
                 {
                     client.Watch(options, cancellationToken);
-                    mockClient.Verify(m => m.Watch(It.IsAny<EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>>(), options, cancellationToken), Times.Once);
+                    mockClient.Verify(m => m.Watch(It.Is<IReadOnlyList<BsonDocument>>(p => p.Count == 0), It.IsAny<ChangeStreamDocumentSerializer<BsonDocument>>(), options, cancellationToken), Times.Once);
                 }
             }
         }

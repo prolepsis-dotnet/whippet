@@ -398,22 +398,22 @@ namespace MongoDB.Whippet.Tests
             {
                 if (async)
                 {
-                    subject.WatchAsync<ChangeStreamDocument<BsonDocument>>(session, pipeline, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.WatchAsync(session, pipeline, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.Watch<ChangeStreamDocument<BsonDocument>>(session, pipeline, options, cancellationToken);
+                    subject.Watch(session, pipeline, options, cancellationToken);
                 }
             }
             else
             {
                 if (async)
                 {
-                    subject.WatchAsync<ChangeStreamDocument<BsonDocument>>(pipeline, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.WatchAsync(pipeline, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.Watch<ChangeStreamDocument<BsonDocument>>(pipeline, options, cancellationToken);
+                    subject.Watch(pipeline, options, cancellationToken);
                 }
             }
 

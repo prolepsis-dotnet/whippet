@@ -13,9 +13,11 @@
 * limitations under the License.
 */
 
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
 
 namespace MongoDB.Whippet
 {
@@ -44,10 +46,11 @@ namespace MongoDB.Whippet
         /// </summary>
         /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="pipeline">The pipeline.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A cursor.</returns>
-        IAsyncCursor<TResult> Aggregate<TResult>(PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        IAsyncCursor<TResult> Aggregate<TResult>(IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Runs an aggregation pipeline.
@@ -55,22 +58,24 @@ namespace MongoDB.Whippet
         /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="pipeline">The pipeline.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// A cursor.
         /// </returns>
-        IAsyncCursor<TResult> Aggregate<TResult>(IClientSessionHandle session, PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        IAsyncCursor<TResult> Aggregate<TResult>(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Runs an aggregation pipeline.
         /// </summary>
         /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="pipeline">The pipeline.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A Task whose result is a cursor.</returns>
-        Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Runs an aggregation pipeline.
@@ -78,52 +83,49 @@ namespace MongoDB.Whippet
         /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="pipeline">The pipeline.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// A Task whose result is a cursor.
         /// </returns>
-        Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(IClientSessionHandle session, PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Runs an aggregation pipeline.
         /// </summary>
-        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="pipeline">The pipeline.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
-        void AggregateToCollection<TResult>(PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        void AggregateToCollection(IReadOnlyList<BsonDocument> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Runs an aggregation pipeline.
         /// </summary>
-        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="pipeline">The pipeline.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
-        void AggregateToCollection<TResult>(IClientSessionHandle session, PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        void AggregateToCollection(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Runs an aggregation pipeline.
         /// </summary>
-        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="pipeline">The pipeline.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A Task.</returns>
-        Task AggregateToCollectionAsync<TResult>(PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task AggregateToCollectionAsync(IReadOnlyList<BsonDocument> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Runs an aggregation pipeline.
         /// </summary>
-        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="pipeline">The pipeline.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A Task.</returns>
-        Task AggregateToCollectionAsync<TResult>(IClientSessionHandle session, PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task AggregateToCollectionAsync(IClientSessionHandle session, IReadOnlyList<BsonDocument> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Creates the collection with the specified name.
@@ -166,46 +168,38 @@ namespace MongoDB.Whippet
         /// <summary>
         /// Creates a view.
         /// </summary>
-        /// <typeparam name="TDocument">The type of the input documents.</typeparam>
-        /// <typeparam name="TResult">The type of the pipeline result documents.</typeparam>
         /// <param name="viewName">The name of the view.</param>
         /// <param name="viewOn">The name of the collection that the view is on.</param>
         /// <param name="pipeline">The pipeline.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
-        void CreateView<TDocument, TResult>(string viewName, string viewOn, PipelineDefinition<TDocument, TResult> pipeline, CreateViewOptions<TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        void CreateView(string viewName, string viewOn, IReadOnlyList<BsonDocument> pipeline, CreateViewOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Creates a view.
         /// </summary>
-        /// <typeparam name="TDocument">The type of the input documents.</typeparam>
-        /// <typeparam name="TResult">The type of the pipeline result documents.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="viewName">The name of the view.</param>
         /// <param name="viewOn">The name of the collection that the view is on.</param>
         /// <param name="pipeline">The pipeline.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
-        void CreateView<TDocument, TResult>(IClientSessionHandle session, string viewName, string viewOn, PipelineDefinition<TDocument, TResult> pipeline, CreateViewOptions<TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        void CreateView(IClientSessionHandle session, string viewName, string viewOn, IReadOnlyList<BsonDocument> pipeline, CreateViewOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Creates a view.
         /// </summary>
-        /// <typeparam name="TDocument">The type of the input documents.</typeparam>
-        /// <typeparam name="TResult">The type of the pipeline result documents.</typeparam>
         /// <param name="viewName">The name of the view.</param>
         /// <param name="viewOn">The name of the collection that the view is on.</param>
         /// <param name="pipeline">The pipeline.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A task.</returns>
-        Task CreateViewAsync<TDocument, TResult>(string viewName, string viewOn, PipelineDefinition<TDocument, TResult> pipeline, CreateViewOptions<TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task CreateViewAsync(string viewName, string viewOn, IReadOnlyList<BsonDocument> pipeline, CreateViewOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Creates a view.
         /// </summary>
-        /// <typeparam name="TDocument">The type of the input documents.</typeparam>
-        /// <typeparam name="TResult">The type of the pipeline result documents.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="viewName">The name of the view.</param>
         /// <param name="viewOn">The name of the collection that the view is on.</param>
@@ -215,7 +209,7 @@ namespace MongoDB.Whippet
         /// <returns>
         /// A task.
         /// </returns>
-        Task CreateViewAsync<TDocument, TResult>(IClientSessionHandle session, string viewName, string viewOn, PipelineDefinition<TDocument, TResult> pipeline, CreateViewOptions<TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task CreateViewAsync(IClientSessionHandle session, string viewName, string viewOn, IReadOnlyList<BsonDocument> pipeline, CreateViewOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Drops the collection with the specified name.
@@ -467,13 +461,15 @@ namespace MongoDB.Whippet
         /// </summary>
         /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="pipeline">The pipeline.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// A change stream.
         /// </returns>
         IChangeStreamCursor<TResult> Watch<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default(CancellationToken));
 
@@ -483,6 +479,7 @@ namespace MongoDB.Whippet
         /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="pipeline">The pipeline.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
@@ -490,7 +487,8 @@ namespace MongoDB.Whippet
         /// </returns>
         IChangeStreamCursor<TResult> Watch<TResult>(
             IClientSessionHandle session,
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default(CancellationToken));
 
@@ -499,13 +497,15 @@ namespace MongoDB.Whippet
         /// </summary>
         /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="pipeline">The pipeline.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// A change stream.
         /// </returns>
         Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default(CancellationToken));
 
@@ -515,6 +515,7 @@ namespace MongoDB.Whippet
         /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="pipeline">The pipeline.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
@@ -522,7 +523,8 @@ namespace MongoDB.Whippet
         /// </returns>
         Task<IChangeStreamCursor<TResult>> WatchAsync<TResult>(
             IClientSessionHandle session,
-            PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
+            IReadOnlyList<BsonDocument> pipeline,
+            IBsonSerializer<TResult> resultSerializer,
             ChangeStreamOptions options = null,
             CancellationToken cancellationToken = default(CancellationToken));
 

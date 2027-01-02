@@ -61,8 +61,8 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             try
             {
                 using var cursor = _session == null
-                    ? _database.Aggregate<BsonDocument>(_pipeline, _options, cancellationToken)
-                    : _database.Aggregate<BsonDocument>(_session, _pipeline, _options, cancellationToken);
+                    ? _database.Aggregate(_pipeline, _options, cancellationToken)
+                    : _database.Aggregate(_session, _pipeline, _options, cancellationToken);
 
                 var result = cursor.ToList(cancellationToken);
 
@@ -79,8 +79,8 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             try
             {
                 using var cursor = _session == null
-                    ? await _database.AggregateAsync<BsonDocument>(_pipeline, _options, cancellationToken)
-                    : await _database.AggregateAsync<BsonDocument>(_session, _pipeline, _options, cancellationToken);
+                    ? await _database.AggregateAsync(_pipeline, _options, cancellationToken)
+                    : await _database.AggregateAsync(_session, _pipeline, _options, cancellationToken);
 
                 var result = await cursor.ToListAsync(cancellationToken);
 
@@ -112,8 +112,8 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             try
             {
                 using var cursor = _session == null
-                    ? _collection.Aggregate<BsonDocument>(_pipeline, _options, cancellationToken)
-                    : _collection.Aggregate<BsonDocument>(_session, _pipeline, _options, cancellationToken);
+                    ? _collection.Aggregate(_pipeline, _options, cancellationToken)
+                    : _collection.Aggregate(_session, _pipeline, _options, cancellationToken);
 
                 var result = cursor.ToList(cancellationToken);
 
@@ -130,8 +130,8 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             try
             {
                 using var cursor = _session == null
-                    ? await _collection.AggregateAsync<BsonDocument>(_pipeline, _options, cancellationToken)
-                    : await _collection.AggregateAsync<BsonDocument>(_session, _pipeline, _options, cancellationToken);
+                    ? await _collection.AggregateAsync(_pipeline, _options, cancellationToken)
+                    : await _collection.AggregateAsync(_session, _pipeline, _options, cancellationToken);
 
                 var result = await cursor.ToListAsync(cancellationToken);
 

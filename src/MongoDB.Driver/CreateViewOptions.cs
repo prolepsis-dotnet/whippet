@@ -14,7 +14,6 @@
 */
 
 using System;
-using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.Misc;
 
 namespace MongoDB.Whippet
@@ -22,13 +21,10 @@ namespace MongoDB.Whippet
     /// <summary>
     /// Options for creating a view.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the documents.</typeparam>
-    public class CreateViewOptions<TDocument>
+    public class CreateViewOptions
     {
         // fields
         private Collation _collation;
-        private IBsonSerializer<TDocument> _documentSerializer;
-        private IBsonSerializerRegistry _serializerRegistry;
         private TimeSpan? _timeout;
 
         // properties
@@ -42,30 +38,6 @@ namespace MongoDB.Whippet
         {
             get { return _collation; }
             set { _collation = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the document serializer.
-        /// </summary>
-        /// <value>
-        /// The document serializer.
-        /// </value>
-        public IBsonSerializer<TDocument> DocumentSerializer
-        {
-            get { return _documentSerializer; }
-            set { _documentSerializer = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the serializer registry.
-        /// </summary>
-        /// <value>
-        /// The serializer registry.
-        /// </value>
-        public IBsonSerializerRegistry SerializerRegistry
-        {
-            get { return _serializerRegistry; }
-            set { _serializerRegistry = value; }
         }
 
         /// <summary>

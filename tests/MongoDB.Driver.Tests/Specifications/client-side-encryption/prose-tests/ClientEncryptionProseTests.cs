@@ -1364,8 +1364,8 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
             {
                 var matchAggregatePipeline = new[] { new BsonDocument("$match", new BsonDocument()) };
                 return async
-                    ? collection.AggregateAsync<BsonDocument>(matchAggregatePipeline).GetAwaiter().GetResult().Single()
-                    : collection.Aggregate<BsonDocument>(matchAggregatePipeline).Single();
+                    ? collection.AggregateAsync(matchAggregatePipeline).GetAwaiter().GetResult().Single()
+                    : collection.Aggregate(matchAggregatePipeline).Single();
             }
         }
 
@@ -2782,7 +2782,7 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
                 using var mongoClient = ConfigureClientEncrypted(kmsProviderFilter: "local",
                     keyVaultCollectionNamespace: keyVaultCollectionNamespace);
                 var collection = GetCollection(mongoClient, collectionNamespace);
-                var result = collection.Aggregate<BsonDocument>(CreatePipeline(pipeline)).Single();
+                var result = collection.Aggregate(CreatePipeline(pipeline)).Single();
                 var expectedBsonResult = BsonDocument.Parse(expectedResult);
                 result.Should().Be(expectedBsonResult);
             }
@@ -2829,7 +2829,7 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
                 using var mongoClient = ConfigureClientEncrypted(kmsProviderFilter: "local",
                     keyVaultCollectionNamespace: keyVaultCollectionNamespace);
                 var collection = GetCollection(mongoClient, collectionNamespace);
-                collection.Aggregate<BsonDocument>(CreatePipeline(pipeline)).Single();
+                collection.Aggregate(CreatePipeline(pipeline)).Single();
             }
 
             List<BsonDocument> CreatePipeline(string pipelineJson)
@@ -2869,7 +2869,7 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
             using var mongoClient = ConfigureClientEncrypted(kmsProviderFilter: "local",
                 keyVaultCollectionNamespace: keyVaultCollectionNamespace);
             var collection = GetCollection(mongoClient, qeNamespace);
-            var result = collection.Aggregate<BsonDocument>(CreatePipeline(pipeline10)).Single();
+            var result = collection.Aggregate(CreatePipeline(pipeline10)).Single();
             result.Should().Be(BsonDocument.Parse(expectedResult10));
 
             List<BsonDocument> CreatePipeline(string pipelineJson)
@@ -3261,7 +3261,7 @@ namespace MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_test
                 DropCollection(viewName);
                 client
                     .GetDatabase(viewName.DatabaseNamespace.DatabaseName)
-                    .CreateView<BsonDocument, BsonDocument>(
+                    .CreateView(
                         viewName.CollectionName,
                         __collCollectionNamespace.CollectionName,
                         new List<BsonDocument>());

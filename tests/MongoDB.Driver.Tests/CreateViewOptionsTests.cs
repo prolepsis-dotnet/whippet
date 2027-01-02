@@ -14,9 +14,6 @@
 */
 
 using FluentAssertions;
-using MongoDB.Bson;
-using MongoDB.Bson.Serialization;
-using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
@@ -27,11 +24,9 @@ namespace MongoDB.Whippet.Tests
         [Fact]
         public void constructor_should_initialize_instance()
         {
-            var subject = new CreateViewOptions<BsonDocument>();
+            var subject = new CreateViewOptions();
 
             subject.Collation.Should().BeNull();
-            subject.DocumentSerializer.Should().BeNull();
-            subject.SerializerRegistry.Should().BeNull();
         }
 
         [Theory]
@@ -40,41 +35,11 @@ namespace MongoDB.Whippet.Tests
             [Values(null, "en_US", "fr_CA")]
             string locale)
         {
-            var subject = new CreateViewOptions<BsonDocument>();
+            var subject = new CreateViewOptions();
             var value = locale == null ? null : new Collation(locale);
 
             subject.Collation = value;
             var result = subject.Collation;
-
-            result.Should().BeSameAs(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void DocumentSerializer_get_and_set_should_work(
-            [Values(false, true)]
-            bool isValueNull)
-        {
-            var subject = new CreateViewOptions<BsonDocument>();
-            var documentSerializer = isValueNull ? null : new BsonDocumentSerializer();
-
-            subject.DocumentSerializer = documentSerializer;
-            var result = subject.DocumentSerializer;
-
-            result.Should().BeSameAs(documentSerializer);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void SerializerRegistry_get_and_set_should_work(
-            [Values(false, true)]
-            bool isValueNull)
-        {
-            var subject = new CreateViewOptions<BsonDocument>();
-            var value = isValueNull ? null : new BsonSerializerRegistry();
-
-            subject.SerializerRegistry = value;
-            var result = subject.SerializerRegistry;
 
             result.Should().BeSameAs(value);
         }

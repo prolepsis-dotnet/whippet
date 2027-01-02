@@ -89,7 +89,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         private readonly string _viewName;
         private readonly string _viewOn;
         private readonly List<BsonDocument> _pipeline;
-        private readonly CreateViewOptions<BsonDocument> _options;
+        private readonly CreateViewOptions _options;
         private readonly IMongoDatabase _database;
         private readonly IClientSessionHandle _session;
 
@@ -99,7 +99,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             string viewName,
             string viewOn,
             List<BsonDocument> pipeline,
-            CreateViewOptions<BsonDocument> options)
+            CreateViewOptions options)
         {
             _session = session;
             _database = database;
@@ -115,11 +115,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             {
                 if (_session == null)
                 {
-                    _database.CreateView<BsonDocument, BsonDocument>(_viewName, _viewOn, _pipeline, _options, cancellationToken);
+                    _database.CreateView(_viewName, _viewOn, _pipeline, _options, cancellationToken);
                 }
                 else
                 {
-                    _database.CreateView<BsonDocument, BsonDocument>(_session, _viewName, _viewOn, _pipeline, _options, cancellationToken);
+                    _database.CreateView(_session, _viewName, _viewOn, _pipeline, _options, cancellationToken);
                 }
 
                 return OperationResult.FromResult(null);
@@ -136,11 +136,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             {
                 if (_session == null)
                 {
-                    await _database.CreateViewAsync<BsonDocument, BsonDocument>(_viewName, _viewOn, _pipeline, _options, cancellationToken);
+                    await _database.CreateViewAsync(_viewName, _viewOn, _pipeline, _options, cancellationToken);
                 }
                 else
                 {
-                    await _database.CreateViewAsync<BsonDocument, BsonDocument>(_session, _viewName, _viewOn, _pipeline, _options, cancellationToken);
+                    await _database.CreateViewAsync(_session, _viewName, _viewOn, _pipeline, _options, cancellationToken);
                 }
 
                 return OperationResult.FromResult(null);
@@ -242,7 +242,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             }
             if (viewOn != null && expireAfter == null && timeSeriesOptions == null && clusteredIndex == null)
             {
-                var options = new CreateViewOptions<BsonDocument>();
+                var options = new CreateViewOptions();
                 pipeline ??= new List<BsonDocument>();
                 return new UnifiedCreateViewOperation(session, database, name, viewOn, pipeline, options);
             }
