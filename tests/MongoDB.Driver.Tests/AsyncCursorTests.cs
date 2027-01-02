@@ -115,7 +115,7 @@ namespace MongoDB.Whippet.Tests
 
             using (var cancellationTokenSource = new CancellationTokenSource())
             {
-                var findOptions = new FindOptions<BsonDocument>()
+                var findOptions = new FindOptions()
                 {
                     BatchSize = 1,
                     CursorType = CursorType.TailableAwait

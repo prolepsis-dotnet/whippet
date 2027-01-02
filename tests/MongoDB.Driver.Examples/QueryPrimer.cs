@@ -182,8 +182,8 @@ namespace MongoDB.Whippet.Examples
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
             var filter = new BsonDocument();
-            var sort = Builders<BsonDocument>.Sort.Ascending("borough").Ascending("address.zipcode");
-            var result = await collection.Find(filter).Sort(sort).ToListAsync();
+            var sort = new BsonDocument { { "borough", 1 }, { "address.zipcode", 1 } };
+            var result = await collection.Find(filter, new FindOptions { Sort = sort }).ToListAsync();
             // @code: end
 
             // @results: start

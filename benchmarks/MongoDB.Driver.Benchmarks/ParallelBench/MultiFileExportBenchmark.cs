@@ -65,7 +65,7 @@ public class MultiFileExportBenchmark
             while (_filesToDownload.TryDequeue(out var fileToDownloadInfo))
             {
                 var (filePath, fileNumber) = fileToDownloadInfo;
-                var documents = _collection.Find(Builders<BsonDocument>.Filter.Empty).Skip(fileNumber * 5000).Limit(5000).ToList();
+                var documents = _collection.Find(new BsonDocument(), new FindOptions { Skip = fileNumber * 5000, Limit = 5000 }).ToList();
 
                 using (var streamWriter = File.CreateText(filePath))
                 {

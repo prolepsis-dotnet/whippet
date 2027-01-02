@@ -218,24 +218,24 @@ namespace MongoDB.Whippet
             throw new NotSupportedException("EstimatedDocumentCountAsync is not supported for filtered collections.");
         }
 
-        public override IAsyncCursor<TProjection> FindSync<TProjection>(FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public override IAsyncCursor<TResult> FindSync<TResult>(FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
-            return _wrappedCollection.FindSync(CombineFilters(filter), options, cancellationToken);
+            return _wrappedCollection.FindSync(CombineFilters(filter), resultSerializer, options, cancellationToken);
         }
 
-        public override IAsyncCursor<TProjection> FindSync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public override IAsyncCursor<TResult> FindSync<TResult>(IClientSessionHandle session, FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
-            return _wrappedCollection.FindSync(session, CombineFilters(filter), options, cancellationToken);
+            return _wrappedCollection.FindSync(session, CombineFilters(filter), resultSerializer, options, cancellationToken);
         }
 
-        public override Task<IAsyncCursor<TProjection>> FindAsync<TProjection>(FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public override Task<IAsyncCursor<TResult>> FindAsync<TResult>(FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
-            return _wrappedCollection.FindAsync(CombineFilters(filter), options, cancellationToken);
+            return _wrappedCollection.FindAsync(CombineFilters(filter), resultSerializer, options, cancellationToken);
         }
 
-        public override Task<IAsyncCursor<TProjection>> FindAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public override Task<IAsyncCursor<TResult>> FindAsync<TResult>(IClientSessionHandle session, FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
-            return _wrappedCollection.FindAsync(session, CombineFilters(filter), options, cancellationToken);
+            return _wrappedCollection.FindAsync(session, CombineFilters(filter), resultSerializer, options, cancellationToken);
         }
 
         public override TProjection FindOneAndDelete<TProjection>(FilterDefinition<TDocument> filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
