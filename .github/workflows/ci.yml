@@ -138,7 +138,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/crypt_shared"
           cd "$RUNNER_TEMP/crypt_shared"
-          curl -fsSL -o library.tgz "$CRYPT_SHARED_URL"
+          curl -fsSL --retry 3 -o library.tgz "$CRYPT_SHARED_URL"
           echo "$CRYPT_SHARED_SHA256  library.tgz" | sha256sum --check --strict
           tar -xzf library.tgz lib/mongo_crypt_v1.so
           echo "CRYPT_SHARED_LIB_PATH=$PWD/lib/mongo_crypt_v1.so" >> "$GITHUB_ENV"
