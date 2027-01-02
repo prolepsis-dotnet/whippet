@@ -50,9 +50,6 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.Date("date", x => x.Birthday, DateTime.MinValue, DateTime.MaxValue),
-                "{ type: 'date', path: 'dob', boundaries: [{ $date: '0001-01-01T00:00:00Z' }, { $date: '9999-12-31T23:59:59.9999999Z' }] }");
-            AssertRendered(
                 subject.Date("date", "Birthday", DateTime.MinValue, DateTime.MaxValue),
                 "{ type: 'date', path: 'dob', boundaries: [{ $date: '0001-01-01T00:00:00Z' }, { $date: '9999-12-31T23:59:59.9999999Z' }] }");
         }
@@ -82,9 +79,6 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.Number("number", x => x.Age, 0, 18, 65, 120),
-                "{ type: 'number', path: 'age', boundaries: [0, 18, 65, 120] }");
-            AssertRendered(
                 subject.Number("number", "Age", 0, 18, 65, 120),
                 "{ type: 'number', path: 'age', boundaries: [0, 18, 65, 120] }");
         }
@@ -104,9 +98,6 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var subject = CreateSubject<Person>();
 
-            AssertRendered(
-                subject.String("string", x => x.FirstName, 100),
-                "{ type: 'string', path: 'fn', numBuckets: 100 }");
             AssertRendered(
                 subject.String("string", "FirstName", 100),
                 "{ type: 'string', path: 'fn', numBuckets: 100 }");

@@ -13,8 +13,6 @@
 * limitations under the License.
 */
 
-using System;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Whippet.Core.Misc;
 
@@ -51,22 +49,6 @@ namespace MongoDB.Whippet.Search
         /// </returns>
         public SearchScoreDefinition<TDocument> Boost(SearchPathDefinition<TDocument> path, double undefined = 0) =>
             new BoostPathSearchScoreDefinition<TDocument>(path, undefined);
-
-        /// <summary>
-        /// Creates a score modifier that multiplies a result's base score by the value of a numeric
-        /// field in the documents.
-        /// </summary>
-        /// <param name="path">
-        /// The path to the numeric field whose value to multiply the default base score by.
-        /// </param>
-        /// <param name="undefined">
-        /// The numeric value to substitute if the numeric field is not found in the documents.
-        /// </param>
-        /// <returns>
-        /// A boost score modifier.
-        /// </returns>
-        public SearchScoreDefinition<TDocument> Boost(Expression<Func<TDocument, double>> path, double undefined = 0) =>
-            Boost(new ExpressionFieldDefinition<TDocument>(path), undefined);
 
         /// <summary>
         /// Creates a score modifier that replaces the base score with a given number.

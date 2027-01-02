@@ -41,9 +41,6 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.First(subject.Term(x => x.Biography, "born"), 5),
-                "{ first: { operator: { term: { query: 'born', path: 'bio' } }, endPositionLte: 5 } }");
-            AssertRendered(
                 subject.First(subject.Term("Biography", "born"), 5),
                 "{ first: { operator: { term: { query: 'born', path: 'bio' } }, endPositionLte: 5 } }");
         }
@@ -70,16 +67,6 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var subject = CreateSubject<Person>();
 
-            AssertRendered(
-                subject.Near(
-                    new List<SearchSpanDefinition<Person>>()
-                    {
-                        subject.Term(x => x.Biography, "born"),
-                        subject.Term(x => x.Biography, "school")
-                    },
-                    5,
-                    inOrder: true),
-                "{ near: { clauses: [{ term: { query: 'born', path: 'bio' } }, { term: { query: 'school', path: 'bio' } }], slop: 5, inOrder: true } }");
             AssertRendered(
                 subject.Near(
                     new List<SearchSpanDefinition<Person>>()
@@ -111,11 +98,6 @@ namespace MongoDB.Whippet.Tests.Search
 
             AssertRendered(
                 subject.Or(
-                    subject.Term(x => x.Biography, "engineer"),
-                    subject.Term(x => x.Biography, "developer")),
-                "{ or: { clauses: [{ term: { query: 'engineer', path: 'bio' } }, { term: { query: 'developer', path: 'bio' } }] } }");
-            AssertRendered(
-                subject.Or(
                     subject.Term("Biography", "engineer"),
                     subject.Term("Biography", "developer")),
                 "{ or: { clauses: [{ term: { query: 'engineer', path: 'bio' } }, { term: { query: 'developer', path: 'bio' } }] } }");
@@ -138,11 +120,6 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var subject = CreateSubject<Person>();
 
-            AssertRendered(
-                subject.Subtract(
-                    subject.Term(x => x.Biography, "engineer"),
-                    subject.Term(x => x.Biography, "train")),
-                "{ subtract: { include: { term: { query: 'engineer', path: 'bio' } }, exclude: { term: { query: 'train', path: 'bio' } } } }");
             AssertRendered(
                 subject.Subtract(
                     subject.Term("Biography", "engineer"),

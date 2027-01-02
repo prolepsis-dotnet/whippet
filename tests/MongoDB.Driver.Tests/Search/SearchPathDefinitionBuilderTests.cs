@@ -45,13 +45,6 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.Analyzer(x => x.FirstName, "english"),
-                "{ value: 'fn', multi: 'english' }");
-            AssertRendered(
-                subject.Analyzer(x => x.FirstName, "english"),
-                "{ value: 'basepath.fn', multi: 'english' }",
-                "basepath");
-            AssertRendered(
                 subject.Analyzer("FirstName", "english"),
                 "{ value: 'fn', multi: 'english' }");
             AssertRendered(
@@ -113,21 +106,6 @@ namespace MongoDB.Whippet.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.Multi(x => x.FirstName, x => x.LastName),
-                new BsonArray()
-                {
-                    new BsonString("fn"),
-                    new BsonString("ln")
-                });
-            AssertRendered(
-                subject.Multi(x => x.FirstName, x => x.LastName),
-                new BsonArray()
-                {
-                    new BsonString("basepath.fn"),
-                    new BsonString("basepath.ln")
-                },
-                "basepath");
-            AssertRendered(
                 subject.Multi("FirstName", "LastName"),
                 new BsonArray()
                 {
@@ -166,8 +144,6 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var subject = CreateSubject<Person>();
 
-            AssertRendered(subject.Single(x => x.FirstName), new BsonString("fn"));
-            AssertRendered(subject.Single(x => x.FirstName), new BsonString("basepath.fn"), "basepath");
             AssertRendered(subject.Single("FirstName"), new BsonString("fn"));
             AssertRendered(subject.Single("FirstName"), new BsonString("basepath.fn"), "basepath");
         }

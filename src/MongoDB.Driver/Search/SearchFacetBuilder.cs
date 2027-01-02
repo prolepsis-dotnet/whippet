@@ -16,7 +16,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Whippet.Core.Misc;
 
@@ -64,43 +63,6 @@ namespace MongoDB.Whippet.Search
                 Date(name, path, (IEnumerable<DateTime>)boundaries);
 
         /// <summary>
-        /// Creates a facet that narrows down search result based on a date.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="name">The name of the fact.</param>
-        /// <param name="path">The field path to facet on.</param>
-        /// <param name="boundaries">
-        /// A list of date values that specify the boundaries for each bucket.
-        /// </param>
-        /// <param name="default">
-        /// The name of an additional bucket that counts documents returned from the operator that
-        /// do not fall within the specified boundaries.
-        /// </param>
-        /// <returns>A date search facet.</returns>
-        public SearchFacet<TDocument> Date<TField>(
-            string name,
-            Expression<Func<TDocument, TField>> path,
-            IEnumerable<DateTime> boundaries,
-            string @default = null) =>
-                Date(name, new ExpressionFieldDefinition<TDocument>(path), boundaries, @default);
-
-        /// <summary>
-        /// Creates a facet that narrows down search result based on a date.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="name">The name of the fact.</param>
-        /// <param name="path">The field path to facet on.</param>
-        /// <param name="boundaries">
-        /// A list of date values that specify the boundaries for each bucket.
-        /// </param>
-        /// <returns>A date search facet.</returns>
-        public SearchFacet<TDocument> Date<TField>(
-            string name,
-            Expression<Func<TDocument, TField>> path,
-            params DateTime[] boundaries) =>
-                Date(name, new ExpressionFieldDefinition<TDocument>(path), boundaries);
-
-        /// <summary>
         /// Creates a facet that determines the frequency of numeric values by breaking the search
         /// results into separate ranges of numbers.
         /// </summary>
@@ -138,45 +100,6 @@ namespace MongoDB.Whippet.Search
                 Number(name, path, (IEnumerable<BsonValue>)boundaries);
 
         /// <summary>
-        /// Creates a facet that determines the frequency of numeric values by breaking the search
-        /// results into separate ranges of numbers.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="name">The name of the facet.</param>
-        /// <param name="path">The field path to facet on.</param>
-        /// <param name="boundaries">
-        /// A list of numeric values that specify the boundaries for each bucket.
-        /// </param>
-        /// <param name="default">
-        /// The name of an additional bucket that counts documents returned from the operator that
-        /// do not fall within the specified boundaries.
-        /// </param>
-        /// <returns>A number search facet.</returns>
-        public SearchFacet<TDocument> Number<TField>(
-            string name,
-            Expression<Func<TDocument, TField>> path,
-            IEnumerable<BsonValue> boundaries,
-            string @default = null) =>
-                Number(name, new ExpressionFieldDefinition<TDocument>(path), boundaries, @default);
-
-        /// <summary>
-        /// Creates a facet that determines the frequency of numeric values by breaking the search
-        /// results into separate ranges of numbers.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="name">The name of the facet.</param>
-        /// <param name="path">The field path to facet on.</param>
-        /// <param name="boundaries">
-        /// A list of numeric values that specify the boundaries for each bucket.
-        /// </param>
-        /// <returns>A number search facet.</returns>
-        public SearchFacet<TDocument> Number<TField>(
-            string name,
-            Expression<Func<TDocument, TField>> path,
-            params BsonValue[] boundaries) =>
-                Number(name, new ExpressionFieldDefinition<TDocument>(path), boundaries);
-
-        /// <summary>
         /// Creates a facet that narrows down Atlas Search results based on the most frequent
         /// string values in the specified string field.
         /// </summary>
@@ -188,20 +111,6 @@ namespace MongoDB.Whippet.Search
         /// <returns>A string search facet.</returns>
         public SearchFacet<TDocument> String(string name, SearchPathDefinition<TDocument> path, int? numBuckets = null) =>
             new StringSearchFacet<TDocument>(name, path, numBuckets);
-
-        /// <summary>
-        /// Creates a facet that narrows down Atlas Search result based on the most frequent
-        /// string values in the specified string field.
-        /// </summary>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="name">The name of the facet.</param>
-        /// <param name="path">The field path to facet on.</param>
-        /// <param name="numBuckets">
-        /// The maximum number of facet categories to return in the results.
-        /// </param>
-        /// <returns>A string search facet.</returns>
-        public SearchFacet<TDocument> String<TField>(string name, Expression<Func<TDocument, TField>> path, int? numBuckets = null) =>
-            String(name, new ExpressionFieldDefinition<TDocument>(path), numBuckets);
     }
 
     internal sealed class DateSearchFacet<TDocument> : SearchFacet<TDocument>

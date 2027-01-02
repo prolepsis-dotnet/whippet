@@ -13,10 +13,8 @@
 * limitations under the License.
 */
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Whippet.Core.Misc;
 
@@ -79,32 +77,6 @@ namespace MongoDB.Whippet.Search
                 => new GaussSearchScoreFunction<TDocument>(path, origin, scale, decay, offset);
 
         /// <summary>
-        /// Creates a function that decays, or reduces by multiplying, the final scores of the
-        /// documents based on the distance of a numeric field from a specified origin point.
-        /// </summary>
-        /// <param name="path">The path to the numeric field.</param>
-        /// <param name="origin">The point of origin from which to calculate the distance.</param>
-        /// <param name="scale">
-        /// The distance from <paramref name="origin"/> plus or minus <paramref name="offset"/> at
-        /// which scores must be multiplied.
-        /// </param>
-        /// <param name="decay">
-        /// The rate at which to multiply score values, which must be a positive number between
-        /// 0 and 1 exclusive.
-        /// </param>
-        /// <param name="offset">
-        /// The number of use to determine the distance from <paramref name="origin"/>.
-        /// </param>
-        /// <returns>A Guassian score function.</returns>
-        public SearchScoreFunction<TDocument> Gauss(
-            Expression<Func<TDocument, double>> path,
-            double origin,
-            double scale,
-            double decay = 0.5,
-            double offset = 0)
-                => Gauss(new ExpressionFieldDefinition<TDocument>(path), origin, scale, decay, offset);
-
-        /// <summary>
         /// Creates a function that calculates the base-10 logarithm of a number.
         /// </summary>
         /// <param name="operand">The number.</param>
@@ -147,18 +119,6 @@ namespace MongoDB.Whippet.Search
         /// <returns>A path score function.</returns>
         public SearchScoreFunction<TDocument> Path(SearchPathDefinition<TDocument> path, double undefined = 0) =>
             new PathSearchScoreFunction<TDocument>(path, undefined);
-
-        /// <summary>
-        /// Creates a function that incorporates an indexed numeric field value into the score.
-        /// </summary>
-        /// <param name="path">The path to the numeric field.</param>
-        /// <param name="undefined">
-        /// The value to use if the numeric field specified using <paramref name="path"/> is
-        /// missing in the document.
-        /// </param>
-        /// <returns>A path score function.</returns>
-        public SearchScoreFunction<TDocument> Path(Expression<Func<TDocument, double>> path, double undefined = 0) =>
-            Path(new ExpressionFieldDefinition<TDocument>(path), undefined);
 
         /// <summary>
         /// Creates a function that represents the relevance score, which is the score Atlas Search
