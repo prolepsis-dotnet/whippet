@@ -15,7 +15,7 @@ Read `src/MongoDB.Driver/AGENTS.md` (router; aggregation/change-stream sections)
 
 - Pipeline stage shape — `IAggregateFluent<T>.Match/Group/Sort/Project/Lookup/Unwind/Facet/GraphLookup/...` must produce documented BSON.
 - New stage support — when MongoDB adds a server-side stage, both the fluent method and the pipeline builders need updates.
-- `AggregateOptions` — non-exhaustive set of fields (including `AllowDiskUse`, `BatchSize`, `MaxTime`, `MaxAwaitTime`, `Comment`, `Hint`, `Collation`, `Let`, `BypassDocumentValidation`, `TranslationOptions`, `UseCursor`, and more — consult `AggregateOptions.cs` for the full list). Defaults are SemVer; `MaxAwaitTime` is honored only by tailable / change-stream cursors.
+- `AggregateOptions` — non-exhaustive set of fields (including `AllowDiskUse`, `BatchSize`, `MaxTime`, `MaxAwaitTime`, `Comment`, `Hint`, `Collation`, `Let`, `BypassDocumentValidation`, `UseCursor`, and more — consult `AggregateOptions.cs` for the full list). Defaults are SemVer; `MaxAwaitTime` is honored only by tailable / change-stream cursors.
 - `AggregateToCollectionOperation` (`$out`/`$merge`) — write operation; observe write-concern rules.
 - Change-stream pipelines: input type is `ChangeStreamDocument<BsonDocument>` for client- and database-level watches and `ChangeStreamDocument<TDocument>` for collection-level watches. Materializing stages (`$out`, `$merge`) at the end of a change-stream pipeline are rejected by the **server**, not by the driver — don't expect or add client-side validation here.
 - Resumability — `ResumeAfter` / `StartAfter` / `StartAtOperationTime` semantics. Resume token round-trip is exact.

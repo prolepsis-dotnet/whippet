@@ -68,6 +68,5 @@ namespace MongoDB.Whippet
 
         /// <inheritdoc />
         public abstract Task<IAsyncCursor<TProjection>> ToCursorAsync(CancellationToken cancellationToken);
-
     }
 }

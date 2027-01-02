@@ -265,7 +265,6 @@ namespace MongoDB.Whippet
         {
             return Render(new((IBsonSerializer<TInput>)inputSerializer, serializerRegistry));
         }
-
     }
 
     /// <summary>

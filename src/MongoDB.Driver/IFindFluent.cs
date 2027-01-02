@@ -124,6 +124,5 @@ namespace MongoDB.Whippet
         /// <param name="sort">The sort.</param>
         /// <returns>The fluent find interface.</returns>
         IFindFluent<TDocument, TProjection> Sort(SortDefinition<TDocument> sort);
-
     }
 }

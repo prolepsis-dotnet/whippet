@@ -762,7 +762,6 @@ namespace MongoDB.Whippet
             PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
             ChangeStreamOptions options)
         {
-
             return ChangeStreamHelper.CreateChangeStreamOperation(
                 this,
                 pipeline,
@@ -895,6 +894,5 @@ namespace MongoDB.Whippet
         {
             return new RenderArgs<TDocument>(documentSerializer, _settings.SerializerRegistry);
         }
-
     }
 }

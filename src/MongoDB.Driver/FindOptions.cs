@@ -207,7 +207,6 @@ namespace MongoDB.Whippet
             get => _timeout;
             set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
         }
-
     }
 
     /// <summary>

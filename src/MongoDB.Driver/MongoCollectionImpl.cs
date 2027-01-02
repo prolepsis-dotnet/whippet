@@ -787,7 +787,6 @@ namespace MongoDB.Whippet
             PipelineDefinition<ChangeStreamDocument<TDocument>, TResult> pipeline,
             ChangeStreamOptions options)
         {
-
             return ChangeStreamHelper.CreateChangeStreamOperation(
                 this,
                 pipeline,
