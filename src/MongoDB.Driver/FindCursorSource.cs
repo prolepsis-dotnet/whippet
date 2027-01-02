@@ -43,6 +43,7 @@ namespace MongoDB.Whippet
         private readonly IBsonSerializer<TResult> _resultSerializer;
         private readonly IClientSessionHandle _session;
 
+        // takes over the options: the caller must not change them afterwards
         public FindCursorSource(
             IClientSessionHandle session,
             IMongoCollection<TDocument> collection,
@@ -54,7 +55,7 @@ namespace MongoDB.Whippet
             _collection = Ensure.IsNotNull(collection, nameof(collection));
             _filter = Ensure.IsNotNull(filter, nameof(filter));
             _resultSerializer = resultSerializer;
-            _options = options?.Clone() ?? new FindOptions(); // later changes by the caller have no effect
+            _options = Ensure.IsNotNull(options, nameof(options));
         }
 
         public IAsyncCursorSource<BsonDocument> ForAny()

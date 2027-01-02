@@ -79,6 +79,17 @@ namespace MongoDB.Whippet.Tests
             collection.Calls.Single().Options.Limit.Should().Be(7);
         }
 
+        [Theory]
+        [ParameterAttributeData]
+        public void Find_should_throw_when_collection_is_null([Values(false, true)] bool usingSession)
+        {
+            IMongoCollection<Person> collection = null;
+
+            var exception = Record.Exception(() => usingSession ? collection.Find(Mock.Of<IClientSessionHandle>(), __filter) : collection.Find(__filter));
+
+            exception.Should().BeOfType<ArgumentNullException>().Subject.ParamName.Should().Be("collection");
+        }
+
         [Fact]
         public void Find_should_throw_when_filter_is_null()
         {

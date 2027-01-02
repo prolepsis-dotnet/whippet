@@ -60,22 +60,23 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Begins a fluent find interface.
+        /// Finds the documents matching the filter. The find runs each time the result is read.
         /// </summary>
         /// <typeparam name="TDocument">The type of the document.</typeparam>
         /// <param name="collection">The collection.</param>
         /// <param name="filter">The filter.</param>
         /// <param name="options">The options.</param>
         /// <returns>
-        /// A fluent find interface.
+        /// A cursor source.
         /// </returns>
         public static IAsyncCursorSource<TDocument> Find<TDocument>(this IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions options = null)
         {
-            return new FindCursorSource<TDocument, TDocument>(null, collection, filter, collection.DocumentSerializer, options);
+            Ensure.IsNotNull(collection, nameof(collection));
+            return CreateFindSource(null, collection, filter, options);
         }
 
         /// <summary>
-        /// Begins a fluent find interface.
+        /// Finds the documents matching the filter. The find runs each time the result is read.
         /// </summary>
         /// <typeparam name="TDocument">The type of the document.</typeparam>
         /// <param name="collection">The collection.</param>
@@ -83,12 +84,20 @@ namespace MongoDB.Whippet
         /// <param name="filter">The filter.</param>
         /// <param name="options">The options.</param>
         /// <returns>
-        /// A fluent find interface.
+        /// A cursor source.
         /// </returns>
         public static IAsyncCursorSource<TDocument> Find<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions options = null)
         {
+            Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(session, nameof(session));
-            return new FindCursorSource<TDocument, TDocument>(session, collection, filter, collection.DocumentSerializer, options);
+            return CreateFindSource(session, collection, filter, options);
+        }
+
+        private static FindCursorSource<TDocument, TDocument> CreateFindSource<TDocument>(IClientSessionHandle session, IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions options)
+        {
+            // a copy, so that later changes by the caller have no effect
+            var ownOptions = options?.Clone() ?? new FindOptions();
+            return new FindCursorSource<TDocument, TDocument>(session, collection, filter, collection.DocumentSerializer, ownOptions);
         }
 
         /// <summary>
