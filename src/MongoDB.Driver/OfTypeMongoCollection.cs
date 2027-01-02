@@ -91,7 +91,7 @@ namespace MongoDB.Whippet
                             }
                         }
                     };
-                    result = pipeline.Pipeline.AppendStage<TDerivedDocument, TDerivedDocument, TDerivedDocument>(setOnInsertStage);
+                    result = new AppendedStagePipelineDefinition<TDerivedDocument, TDerivedDocument, TDerivedDocument>(pipeline.Pipeline, setOnInsertStage);
                 }
                 else
                 {

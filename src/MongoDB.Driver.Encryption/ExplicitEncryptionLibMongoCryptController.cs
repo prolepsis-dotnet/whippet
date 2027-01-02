@@ -480,30 +480,29 @@ namespace MongoDB.Whippet.Encryption
         private static FilterDefinition<BsonDocument> CreateFilterById(Guid id) => CreateFilterById(new BsonBinaryData(GuidConverter.ToBytes(id, GuidRepresentation.Standard), BsonBinarySubType.UuidStandard));
         private static FilterDefinition<BsonDocument> CreateFilterById(BsonBinaryData id) => CreateFilter(new BsonDocument("_id", id));
         private static UpdateDefinition<BsonDocument> CreateRemoveAlternateKeyNameUpdatePipeline(string keyAlterName) =>
-            new EmptyPipelineDefinition<BsonDocument>()
-                .AppendStage<BsonDocument, BsonDocument, BsonDocument>(
-                    // Better to have this spec defined $set query in a raw string form for better visibility
-                    BsonDocument.Parse(@$"
+            PipelineDefinition<BsonDocument, BsonDocument>.Create(
+                // Better to have this spec defined $set query in a raw string form for better visibility
+                BsonDocument.Parse(@$"
+                {{
+                    ""$set"" :
                     {{
-                        ""$set"" :
+                        ""keyAltNames"" :
                         {{
-                            ""keyAltNames"" :
-                            {{
-                                ""$cond"":
-                                [
-                                    {{  ""$eq"": [ ""$keyAltNames"", [ ""{keyAlterName}"" ] ] }},
-                                    ""$$REMOVE"",
+                            ""$cond"":
+                            [
+                                {{  ""$eq"": [ ""$keyAltNames"", [ ""{keyAlterName}"" ] ] }},
+                                ""$$REMOVE"",
+                                {{
+                                    ""$filter"":
                                     {{
-                                        ""$filter"":
-                                        {{
-                                            ""input"": ""$keyAltNames"",
-                                            ""cond"": {{ ""$ne"": [ ""$$this"", ""{keyAlterName}"" ] }}
-                                        }}
+                                        ""input"": ""$keyAltNames"",
+                                        ""cond"": {{ ""$ne"": [ ""$$this"", ""{keyAlterName}"" ] }}
                                     }}
-                                ]
-                            }}
+                                }}
+                            ]
                         }}
-                    }}"));
+                    }}
+                }}"));
 #pragma warning disable CA1822
         private IEnumerable<UpdateOneModel<BsonDocument>> CreateRewrapManyDataKeysBulkUpdateRequests(byte[] rewrappedDocumentBytes) =>
             UnwrapValue(rewrappedDocumentBytes)

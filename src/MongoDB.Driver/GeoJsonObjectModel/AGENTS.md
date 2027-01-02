@@ -7,7 +7,7 @@ adjacent-areas: [Driver root (filter/index builders), Bson/Serialization]
 
 # GeoJSON Object Model — AGENTS.md
 
-Strongly-typed GeoJSON (RFC 7946) for use with MongoDB geospatial filters and indexes. Used by `FilterDefinitionBuilder.GeoIntersects` / `GeoWithin` / `Near` / `NearSphere`, `IndexKeysDefinitionBuilder.Geo2DSphere`, and the `$geoNear` aggregation stage. `PipelineStageDefinitionBuilder.GeoNear` exposes two `public static` convenience overloads — one taking a `GeoJsonPoint<TCoordinates>` and one taking a `double[]` — that both delegate to an `internal static` generic overload taking a `TPoint` directly. There is no `GeoNearOperation` class; geoNear is expressed as a pipeline stage.
+Strongly-typed GeoJSON (RFC 7946) for use with MongoDB geospatial filters and indexes. Used by `FilterDefinitionBuilder.GeoIntersects` / `GeoWithin` / `Near` / `NearSphere`, `IndexKeysDefinitionBuilder.Geo2DSphere`, and the `$geoNear` aggregation stage. There is no `GeoNearOperation` class and no builder for the stage; write it as a `BsonDocument`.
 
 ## GeoJSON object types
 

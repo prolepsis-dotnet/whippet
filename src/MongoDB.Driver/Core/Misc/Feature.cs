@@ -28,11 +28,6 @@ public class Feature
     #region static
 
     /// <summary>
-    /// Gets the aggregate accumulator feature.
-    /// </summary>
-    public static Feature AggregateAccumulator { get; } = new("AggregateAccumulator", WireVersion.Server44);
-
-    /// <summary>
     /// Gets the aggregate $function stage feature.
     /// </summary>
     public static Feature AggregateFunction { get; } = new("AggregateFunction", WireVersion.Server44);
@@ -68,11 +63,6 @@ public class Feature
     /// </summary>
     [Obsolete("This feature is supported by all server versions supported by this driver. This property will be removed in the next major release.")]
     public static Feature AggregateToString { get; } = new("AggregateToString", WireVersion.Server40);
-
-    /// <summary>
-    /// Gets the aggregate unionWith feature.
-    /// </summary>
-    public static Feature AggregateUnionWith { get; } = new("AggregateUnionWith", WireVersion.Server44);
 
     /// <summary>
     /// Gets the change stream all changes for cluster feature.
@@ -181,16 +171,6 @@ public class Feature
     /// </summary>
     [Obsolete("This feature is supported by all server versions supported by this driver. This property will be removed in the next major release.")]
     public static Feature DateFromStringFormatArgument { get; } = new("DateFromStringFormatArgument", WireVersion.Server40);
-
-    /// <summary>
-    /// Gets the aggregate $densify stage feature.
-    /// </summary>
-    public static Feature DensifyStage { get; } = new("DensifyStage", WireVersion.Server51);
-
-    /// <summary>
-    /// Gets the documents stage feature.
-    /// </summary>
-    public static Feature DocumentsStage { get; } = new("DocumentsStage", WireVersion.Server51);
 
     /// <summary>
     /// Gets the directConnection setting feature.
@@ -321,11 +301,6 @@ public class Feature
     public static Feature MmapV1StorageEngine { get; } = new("MmapV1StorageEngine", WireVersion.Zero, WireVersion.Server42);
 
     /// <summary>
-    /// Gets the $rankFusion feature.
-    /// </summary>
-    public static Feature RankFusionStage { get; } = new("RankFusionStage", WireVersion.Server81);
-
-    /// <summary>
     /// Gets the regex match feature.
     /// </summary>
     [Obsolete("This feature is supported by all server versions supported by this driver. This property will be removed in the next major release.")]
@@ -336,11 +311,6 @@ public class Feature
     /// </summary>
     [Obsolete("This feature is supported by all server versions supported by this driver. This property will be removed in the next major release.")]
     public static Feature Round { get; } = new("Round", WireVersion.Server42);
-
-    /// <summary>
-    /// Gets the $scoreFusion feature.
-    /// </summary>
-    public static Feature ScoreFusionStage { get; } = new("ScoreFusionStage", WireVersion.Server82);
 
     /// <summary>
     /// Gets the scram sha256 authentication feature.
@@ -363,11 +333,6 @@ public class Feature
     /// </summary>
     [Obsolete("This feature is supported by all server versions supported by this driver. This property will be removed in the next major release.")]
     public static Feature SetStage { get; } = new("SetStage", WireVersion.Server42);
-
-    /// <summary>
-    /// Gets the set window fields feature.
-    /// </summary>
-    public static Feature SetWindowFields { get; } = new("SetWindowFields", WireVersion.Server50);
 
     /// <summary>
     /// Gets the sharded transactions feature.

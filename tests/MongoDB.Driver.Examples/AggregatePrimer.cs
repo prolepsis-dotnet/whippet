@@ -28,8 +28,11 @@ namespace MongoDB.Whippet.Examples
             // @begin: group-documents-by-a-field-and-calculate-count
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var aggregate = collection.Aggregate().Group(new BsonDocument { { "_id", "$borough" }, { "count", new BsonDocument("$sum", 1) } });
-            var results = await aggregate.ToListAsync();
+            var pipeline = new[]
+            {
+                new BsonDocument("$group", new BsonDocument { { "_id", "$borough" }, { "count", new BsonDocument("$sum", 1) } })
+            };
+            var results = await collection.Aggregate<BsonDocument>(pipeline).ToListAsync();
             // @code: end
 
             // @results: start
@@ -54,10 +57,12 @@ namespace MongoDB.Whippet.Examples
             // @begin: filter-and-group-documents
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var aggregate = collection.Aggregate()
-                .Match(new BsonDocument { { "borough", "Queens" }, { "cuisine", "Brazilian" } })
-                .Group(new BsonDocument { { "_id", "$address.zipcode" }, { "count", new BsonDocument("$sum", 1) } });
-            var results = await aggregate.ToListAsync();
+            var pipeline = new[]
+            {
+                new BsonDocument("$match", new BsonDocument { { "borough", "Queens" }, { "cuisine", "Brazilian" } }),
+                new BsonDocument("$group", new BsonDocument { { "_id", "$address.zipcode" }, { "count", new BsonDocument("$sum", 1) } })
+            };
+            var results = await collection.Aggregate<BsonDocument>(pipeline).ToListAsync();
             // @code: end
 
             // @results: start

@@ -59,8 +59,5 @@ namespace MongoDB.Whippet
         {
             return value.Length == 0 ? "" : value.Substring(0, 1).ToLower() + value.Substring(1);
         }
-
-        internal static string ToCamelCase<TEnum>(this TEnum @enum) where TEnum : Enum =>
-           ToCamelCase(@enum.ToString());
     }
 }

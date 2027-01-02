@@ -33,8 +33,6 @@ namespace MongoDB.Whippet
     {
         private readonly IBsonSerializer<TDocument> _documentSerializer = default;
         private readonly PathRenderArgs _pathRenderArgs = default;
-        private readonly string _subPathRoot = default;
-        private readonly bool _renderDollarForm = default;
         private readonly bool _renderForFind = false;
         private readonly IBsonSerializerRegistry _serializerRegistry = default;
 
@@ -44,19 +42,16 @@ namespace MongoDB.Whippet
         /// <param name="documentSerializer">The document serializer.</param>
         /// <param name="serializerRegistry">The serializer registry.</param>
         /// <param name="pathRenderArgs">The path render arguments.</param>
-        /// <param name="renderDollarForm">Value that specifies whether full dollar for should be rendered.</param>
         /// <param name="renderForFind">Value that specifies whether rendering a find operation.</param>
         public RenderArgs(
             IBsonSerializer<TDocument> documentSerializer,
             IBsonSerializerRegistry serializerRegistry,
             PathRenderArgs pathRenderArgs = default,
-            bool renderDollarForm = default,
             bool renderForFind = false)
         {
             DocumentSerializer = documentSerializer;
             PathRenderArgs = pathRenderArgs;
             SerializerRegistry = serializerRegistry;
-            RenderDollarForm = renderDollarForm;
             _renderForFind = renderForFind;
         }
 
@@ -78,16 +73,6 @@ namespace MongoDB.Whippet
         /// Gets the path render arguments.
         /// </summary>
         public readonly PathRenderArgs PathRenderArgs { get => _pathRenderArgs; init => _pathRenderArgs = value; }
-
-        /// <summary>
-        /// Gets the sub-path that should be used for the root of the rendered document.
-        /// </summary>
-        public readonly string SubPathRoot { get => _subPathRoot; init => _subPathRoot = value; }
-
-        /// <summary>
-        /// Gets the value indicating whether full dollar form should be rendered.
-        /// </summary>
-        public readonly bool RenderDollarForm { get => _renderDollarForm; init => _renderDollarForm = value; }
 
         /// <summary>
         /// Gets the serializer registry.
@@ -113,6 +98,6 @@ namespace MongoDB.Whippet
         /// A new RenderArgs{TNewDocument} instance.
         /// </returns>
         public readonly RenderArgs<TNewDocument> WithNewDocumentType<TNewDocument>(IBsonSerializer<TNewDocument> serializer) =>
-            new(serializer, _serializerRegistry, _pathRenderArgs, _renderDollarForm, _renderForFind);
+            new(serializer, _serializerRegistry, _pathRenderArgs, _renderForFind);
     }
 }

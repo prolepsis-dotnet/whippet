@@ -2,7 +2,7 @@
 area: Operations, Sessions & Transactions
 scope: ["src/MongoDB.Driver/Core/Operations/**/*.cs", "src/MongoDB.Driver/Core/Bindings/**/*.cs", "src/MongoDB.Driver/ClientSession*.cs", "src/MongoDB.Driver/AbortTransactionOptions.cs", "src/MongoDB.Driver/CommitTransactionOptions.cs"]
 reviewer-agent: operations-reviewer
-adjacent-areas: [Core (transport/SDAM), Driver root (aggregation fluent, change streams, ClientSessionHandle), Authentication]
+adjacent-areas: [Core (transport/SDAM), Driver root (aggregation, change streams, ClientSessionHandle), Authentication]
 ---
 
 # Core/Operations — AGENTS.md (Operations, Sessions & Transactions)
@@ -163,5 +163,5 @@ These exercise the state machines end-to-end. See the spec-conformance AGENTS.md
 ## Boundaries
 
 - **vs `Core/` (transport/SDAM).** This layer asks for a server via a binding and uses the channel handed back. Never opens or pools connections directly.
-- **vs `Driver` root (aggregation fluent / change streams / sessions).** The root surface is the public API; this layer is the engine. Operation classes under `Core/Operations/` are mostly `internal sealed`; a few are non-sealed where derivation is intentional (`AsyncCursor<T>` is `internal class`; `EndTransactionOperation` is `internal abstract` with `CommitTransactionOperation` / `AbortTransactionOperation` deriving from it). The operation interfaces (`IReadOperation<TResult>`, `IWriteOperation<TResult>`, `IExecutableInRetryableReadContext<TResult>`, `IExecutableInRetryableWriteContext<TResult>`) are also all `internal`. **`Core/Bindings/`, however, contains several public types** — `CoreSession`, `CoreTransaction`, `CoreTransactionState`, `CoreSessionHandle`, `ICoreSession`, `ICoreSessionHandle`, `WrappingCoreSession`, `NoCoreSession`, `CoreSessionOptions`, `ICoreServerSession` — so changes there are SemVer-sensitive. Other parts of `Core/` also expose public types — see `Core/AGENTS.md`.
+- **vs `Driver` root (aggregation / change streams / sessions).** The root surface is the public API; this layer is the engine. Operation classes under `Core/Operations/` are mostly `internal sealed`; a few are non-sealed where derivation is intentional (`AsyncCursor<T>` is `internal class`; `EndTransactionOperation` is `internal abstract` with `CommitTransactionOperation` / `AbortTransactionOperation` deriving from it). The operation interfaces (`IReadOperation<TResult>`, `IWriteOperation<TResult>`, `IExecutableInRetryableReadContext<TResult>`, `IExecutableInRetryableWriteContext<TResult>`) are also all `internal`. **`Core/Bindings/`, however, contains several public types** — `CoreSession`, `CoreTransaction`, `CoreTransactionState`, `CoreSessionHandle`, `ICoreSession`, `ICoreSessionHandle`, `WrappingCoreSession`, `NoCoreSession`, `CoreSessionOptions`, `ICoreServerSession` — so changes there are SemVer-sensitive. Other parts of `Core/` also expose public types — see `Core/AGENTS.md`.
 - **vs `Authentication/`.** Auth happens during connection establishment in the transport layer; operations don't authenticate per-op.

@@ -40,13 +40,13 @@ User-facing facades, fluent APIs, builders, and option/result records. The Opera
 
 ## Builders DSL
 
-Hub: `Builders<TDocument>` (`Builders.cs`) exposes the six core builder properties — listed alphabetically to match the source: `Filter`, `IndexKeys`, `Projection`, `SetFields`, `Sort`, `Update`. Each property returns a builder that produces an immutable `*Definition<TDocument>`.
+Hub: `Builders<TDocument>` (`Builders.cs`) exposes five builder properties: `Filter`, `IndexKeys`, `Projection`, `Sort`, `Update`. Each property returns a builder that produces an immutable `*Definition<TDocument>`.
 
-The same `*Definition` / `*DefinitionBuilder` pattern is used by `FilterDefinition*`, `UpdateDefinition*`, `ProjectionDefinition*`, `SortDefinition*`, `IndexKeysDefinition*`, `SetFieldDefinitions*`. **`SetFields` is the odd one out** in that family: the builder is singular (`SetFieldDefinitionsBuilder<T>`) but the definition it produces is plural (`SetFieldDefinitions<T>`, a collection). Don't grep for a non-existent `SetFieldDefinitionBuilder`. `PipelineDefinition*` and `PipelineStageDefinition*` follow the same shape, but their helpers are the standalone static classes `PipelineDefinitionBuilder` / `PipelineStageDefinitionBuilder` rather than properties on `Builders<T>`. `FieldDefinition` and `ArrayFilterDefinition` are definition-only — polymorphic subtypes are constructed directly, with no builder hub. For fields specifically, there are two parallel generic shapes: `FieldDefinition<T>` (untyped field) with `StringFieldDefinition<T>` / `ExpressionFieldDefinition<T>` subclasses, and `FieldDefinition<T, TField>` (typed field, used when the projected field's CLR type matters) with `StringFieldDefinition<T, TField>` / `ExpressionFieldDefinition<T, TField>` subclasses. Renders bottom out in `RenderedFieldDefinition` / `RenderedFieldDefinition<TField>`.
+The same `*Definition` / `*DefinitionBuilder` pattern is used by `FilterDefinition*`, `UpdateDefinition*`, `ProjectionDefinition*`, `SortDefinition*`, `IndexKeysDefinition*`. `PipelineDefinition*` and `PipelineStageDefinition*` have no builder: make a pipeline from BSON documents, with `PipelineDefinition<TInput, TOutput>.Create` or an implicit conversion. `FieldDefinition` and `ArrayFilterDefinition` are definition-only — polymorphic subtypes are constructed directly, with no builder hub. For fields specifically, there are two parallel generic shapes: `FieldDefinition<T>` (untyped field) with `StringFieldDefinition<T>` / `ExpressionFieldDefinition<T>` subclasses, and `FieldDefinition<T, TField>` (typed field, used when the projected field's CLR type matters) with `StringFieldDefinition<T, TField>` / `ExpressionFieldDefinition<T, TField>` subclasses. Renders bottom out in `RenderedFieldDefinition` / `RenderedFieldDefinition<TField>`.
 
 - A `*Definition<T>` is an abstract immutable that knows how to `Render(RenderArgs<T>)` to BSON. Most types render to a `BsonDocument`, with three notable exceptions. `UpdateDefinition<T>.Render` returns the broader `BsonValue` because pipeline-form updates render as a `BsonArray`; cast accordingly when asserting against rendered output. The two-generic `ProjectionDefinition<TSource, TProjection>.Render` returns `RenderedProjectionDefinition<TProjection>` (a wrapper of `BsonDocument` plus the projection-result serializer); only the single-generic `ProjectionDefinition<TSource>.Render` returns a bare `BsonDocument`. `PipelineDefinition<TInput, TOutput>.Render` returns `RenderedPipelineDefinition<TOutput>` (a wrapper of `IReadOnlyList<BsonDocument>` plus the output serializer), not a `BsonDocument`. **Signature outlier:** `ArrayFilterDefinition<TItem>.Render` does *not* take `RenderArgs<T>` — it exposes two overloads, the non-generic `Render(IBsonSerializer itemSerializer, IBsonSerializerRegistry serializerRegistry)` declared on the base `ArrayFilterDefinition` and the typed `Render(IBsonSerializer<TItem> itemSerializer, IBsonSerializerRegistry serializerRegistry)` on `ArrayFilterDefinition<TItem>` (see `ArrayFilterDefinition.cs:46` and `:103`). Don't waste time grepping for a `RenderArgs` overload on it.
 - A `*DefinitionBuilder<T>` constructs concrete definitions via fluent methods.
-- Implicit conversions vary by definition type. Most accept `BsonDocument` and `string` (parsed as JSON — a frequent overload-ambiguity hazard); the `FieldDefinition` family accepts only `string`; `SetFieldDefinitions<T>` accepts nothing. The full matrix:
+- Implicit conversions vary by definition type. Most accept `BsonDocument` and `string` (parsed as JSON — a frequent overload-ambiguity hazard); the `FieldDefinition` family accepts only `string`. The full matrix:
 
   | Definition type | `BsonDocument` | `string` (JSON) | Other implicit conversions |
   |---|---|---|---|
@@ -60,24 +60,22 @@ The same `*Definition` / `*DefinitionBuilder` pattern is used by `FilterDefiniti
   | `FieldDefinition<T>` | ❌ | ✅ (treated as a **literal field name** via `StringFieldDefinition<T>` — *not* JSON-parsed; this is the asymmetry vs. the other definitions' string conversions, and it applies family-wide — `FieldDefinition<TDocument, TField>` below behaves the same way) | — |
   | `FieldDefinition<TDocument, TField>` | ❌ | ✅ (also a literal field name) | up-cast **to** `FieldDefinition<TDocument>` (drops field-CLR-type parameter) |
   | `PipelineDefinition<TInput, TOutput>` | ❌ | — | `IPipelineStageDefinition[]`, `List<IPipelineStageDefinition>`, `BsonDocument[]`, `List<BsonDocument>` (arrays/lists of `BsonDocument`, **not** a singular `BsonDocument` — wrap a single doc in `new[] { doc }` to use the array conversion) |
-  | `SetFieldDefinitions<T>` (plural, the collection type exposed via `Builders<T>.SetFields`; distinct from the singular `SetFieldDefinition<T>`, no `s`) | ❌ | ❌ | — |
 
   The four `PipelineDefinition<TInput, TOutput>` array/list conversions are a known overload-resolution hazard: a method overloaded on both `PipelineDefinition<…>` and one of those collection shapes may resolve to either depending on the call site.
 
 **Render is where bugs hide.** `Render` receives `RenderArgs<TDocument>` carrying the active serializer registry, document serializer, and translation options. A definition rendered with the wrong document serializer produces silently-wrong BSON — never compile errors. When changing builder behavior, add a test that compares the rendered BSON, not just round-trip behavior.
 
-## Aggregation fluent API
+## Aggregation
 
-- `IAggregateFluent<TResult>` / `AggregateFluentBase<TResult>` (public abstract) / `AggregateFluent<TInput,TResult>` (`internal abstract`) — fluent stage chaining over a `PipelineDefinition`.
-- Stage options and result records: `AggregateOptions` (consult `AggregateOptions.cs` for the full list of properties; load-bearing ones include `AllowDiskUse`, `BatchSize`, `Comment`, `Hint`, `MaxTime`, `MaxAwaitTime`, `Collation`, `Let`, and `BypassDocumentValidation`; **`UseCursor` is `[Obsolete]`** and new code should not propagate it to any new API surface), `AggregateBucket*`, `AggregateFacet*`, `AggregateGraphLookupOptions`, `AggregateLookupOptions`, `AggregateUnwindOptions`. `AggregateHelper` is `internal static` (a render helper), not part of the public surface. `MaxAwaitTime` (here on `AggregateOptions`, mirrored on `ChangeStreamOptions`) is honored only by **tailable / change-stream** cursors (it bounds the server-side wait on `getMore`); it is **inert** for ordinary aggregation cursors — see `AggregateOptions.cs` for the property definition and surrounding context. Don't set it expecting it to bound a regular aggregation.
-- `AggregateExpressionDefinition<TSource, TResult>` is separate — an aggregation-expression abstraction with concrete subclasses `BsonValueAggregateExpressionDefinition<TSource, TResult>`, `ExpressionAggregateExpressionDefinition<TSource, TResult>`, and `DocumentsAggregateExpressionDefinition<TDocument>`. The last is the input shape for `$documents` and is consumed via the `PipelineStageDefinitionBuilder.Documents(...)` helper, which produces the first stage on a client- or database-level `Aggregate(...)`; there is no collection-level fluent equivalent (collection-level aggregates run against the collection itself). Used by stage builders that take expression arguments, not itself a stage option.
+- There is no fluent aggregate. `Aggregate` takes a pipeline of BSON documents.
+- `AggregateOptions` (consult `AggregateOptions.cs` for the full list of properties; load-bearing ones include `AllowDiskUse`, `BatchSize`, `Comment`, `Hint`, `MaxTime`, `MaxAwaitTime`, `Collation`, `Let`, and `BypassDocumentValidation`; **`UseCursor` is `[Obsolete]`** and new code should not propagate it to any new API surface). `AggregateHelper` is `internal static` (a render helper), not part of the public surface. `MaxAwaitTime` (here on `AggregateOptions`, mirrored on `ChangeStreamOptions`) is honored only by **tailable / change-stream** cursors (it bounds the server-side wait on `getMore`); it is **inert** for ordinary aggregation cursors — see `AggregateOptions.cs` for the property definition and surrounding context. Don't set it expecting it to bound a regular aggregation.
 - Bottoms out in `Core/Operations/AggregateOperation<T>` and `AggregateToCollectionOperation` (for `$out` / `$merge`).
 
-Boundary with `operations-reviewer`: this layer owns **stage shape and pipeline semantics**. The Operations layer owns **cursor lifecycle, retry, and binding selection**.
+Boundary with `operations-reviewer`: this layer owns **how a pipeline is rendered and passed on**. The Operations layer owns **cursor lifecycle, retry, and binding selection**.
 
 ## Change streams
 
-- `ChangeStreamOptions`, `ChangeStreamPreAndPostImagesOptions`, `ChangeStreamStageOptions`. `ChangeStreamHelper` is `internal static` (an internal render helper), not part of the public surface.
+- `ChangeStreamOptions`, `ChangeStreamPreAndPostImagesOptions`. `ChangeStreamHelper` is `internal static` (an internal render helper), not part of the public surface.
 - Entry points `IMongoClient.Watch` (cluster-wide), `IMongoDatabase.Watch` (db-wide), `IMongoCollection.Watch` (collection-scoped). Bottoms out in `Core/Operations/ChangeStreamOperation` and `ChangeStreamCursor`.
 
 The change-stream pipeline input type is `ChangeStreamDocument<BsonDocument>` for client- and database-level watches and `ChangeStreamDocument<TDocument>` for collection-level watches; only the output type is user-defined. Stages that materialize results (`$out`, `$merge`) are rejected by the **server** in a change-stream pipeline — the driver does not validate this client-side. If client-side validation is ever added, treat the change in *which* stages are legal as a SemVer-relevant behavior change, not a pure bug-fix.
@@ -113,8 +111,8 @@ Two parallel surfaces, do **not** mix them.
 
 ## Vector search surface
 
-- `QueryVector`, `BinaryVectorExtensions`, `VectorSearchOptions`, `VectorEmbeddingModality`, `VectorIndexingMethod`, `VectorQuantization`, `VectorSimilarity`.
-- There are no builders for `$search` and `$searchMeta`; see `Search/AGENTS.md`.
+- `QueryVector`, `BinaryVectorExtensions`, `VectorEmbeddingModality`, `VectorIndexingMethod`, `VectorQuantization`, `VectorSimilarity`.
+- There are no builders for `$search`, `$searchMeta` and `$vectorSearch`; see `Search/AGENTS.md`.
 
 ## Exceptions
 
@@ -136,7 +134,7 @@ When in doubt, add an `[Obsolete]` overload first and route through the new path
 
 ```bash
 dotnet test tests/MongoDB.Driver.Tests/MongoDB.Driver.Tests.csproj -f net10.0 \
-  --filter "FullyQualifiedName~MongoCollectionImplTests|FullyQualifiedName~FilterDefinitionBuilderTests|FullyQualifiedName~UpdateDefinitionBuilderTests|FullyQualifiedName~ProjectionDefinitionBuilderTests|FullyQualifiedName~SortDefinitionBuilderTests|FullyQualifiedName~IndexKeysDefinitionBuilderTests|FullyQualifiedName~PipelineDefinitionBuilderTests|FullyQualifiedName~AggregateFluentTests"
+  --filter "FullyQualifiedName~MongoCollectionImplTests|FullyQualifiedName~FilterDefinitionBuilderTests|FullyQualifiedName~UpdateDefinitionBuilderTests|FullyQualifiedName~ProjectionDefinitionBuilderTests|FullyQualifiedName~SortDefinitionBuilderTests|FullyQualifiedName~IndexKeysDefinitionBuilderTests"
 ```
 
 For builder rendering specifically: most tests under `tests/MongoDB.Driver.Tests/` at the root assert against rendered BSON via `.Render(...)` rather than executing against a server — fast and deterministic. Prefer adding to that pattern.

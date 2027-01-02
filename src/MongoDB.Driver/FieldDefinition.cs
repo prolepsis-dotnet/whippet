@@ -55,22 +55,6 @@ namespace MongoDB.Whippet
         {
             get { return _fieldSerializer; }
         }
-
-        internal static string RemoveSubPathRoot(string fieldName, string subPathRoot)
-        {
-            if (subPathRoot == null)
-            {
-                return fieldName;
-            }
-
-            if (fieldName.StartsWith(subPathRoot + ".", StringComparison.Ordinal))
-            {
-                return fieldName.Remove(0, subPathRoot.Length + 1);
-            }
-
-            throw new InvalidOperationException(
-                $"The field '{fieldName}' is not part of the nested document '{subPathRoot}', which is the root of this search. Search over nested documents requires filters either on the root or on at the nested document level being searched.");
-        }
     }
 
     /// <summary>
@@ -242,8 +226,6 @@ namespace MongoDB.Whippet
             IBsonSerializer resolvedSerializer;
             StringFieldDefinitionHelper.Resolve<TDocument>(_fieldName, args.DocumentSerializer, out resolvedName, out resolvedSerializer);
 
-            resolvedName = RenderedFieldDefinition.RemoveSubPathRoot(resolvedName, args.SubPathRoot);
-
             return new RenderedFieldDefinition(resolvedName, resolvedSerializer);
         }
     }
@@ -291,8 +273,6 @@ namespace MongoDB.Whippet
             {
                 valueSerializer = args.SerializerRegistry.GetSerializer<TField>();
             }
-
-            resolvedName = RenderedFieldDefinition.RemoveSubPathRoot(resolvedName, args.SubPathRoot);
 
             return new RenderedFieldDefinition<TField>(resolvedName, fieldSerializer, valueSerializer, underlyingSerializer);
         }
@@ -394,9 +374,7 @@ namespace MongoDB.Whippet
         public override RenderedFieldDefinition Render(RenderArgs<TDocument> args)
         {
             var rendered = _adaptee.Render(args);
-            var fieldName = RenderedFieldDefinition.RemoveSubPathRoot(rendered.FieldName, args.SubPathRoot);
-
-            return new RenderedFieldDefinition(fieldName, rendered.UnderlyingSerializer);
+            return new RenderedFieldDefinition(rendered.FieldName, rendered.UnderlyingSerializer);
         }
     }
 }

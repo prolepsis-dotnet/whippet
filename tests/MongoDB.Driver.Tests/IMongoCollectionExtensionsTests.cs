@@ -30,32 +30,6 @@ namespace MongoDB.Whippet.Tests
     {
         [Theory]
         [ParameterAttributeData]
-        public void Aggregate_should_return_expected_result(
-            [Values(false, true)] bool usingSession)
-        {
-            var collection = CreateMockCollection().Object;
-            var session = usingSession ? new Mock<IClientSessionHandle>().Object : null;
-            var options = new AggregateOptions();
-
-            IAggregateFluent<Person> result;
-            if (usingSession)
-            {
-                result = collection.Aggregate(session, options);
-            }
-            else
-            {
-                result = collection.Aggregate(options);
-            }
-
-            var fluent = result.Should().BeOfType<CollectionAggregateFluent<Person, Person>>().Subject;
-            fluent._collection().Should().BeSameAs(collection);
-            fluent._options().Should().BeSameAs(options);
-            fluent._pipeline().Should().BeOfType<EmptyPipelineDefinition<Person>>();
-            fluent._session().Should().BeSameAs(session);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
         public void Find_should_return_expected_result(
             [Values(false, true)] bool usingSession)
         {

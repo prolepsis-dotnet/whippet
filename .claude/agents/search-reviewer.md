@@ -1,6 +1,6 @@
 ---
 name: search-reviewer
-description: Reviews changes to Atlas Search index management and Vector Search. Use proactively when modifying anything under src/MongoDB.Driver/Search/, plus the search/vector index helpers and QueryVector / VectorSearchOptions / BinaryVectorExtensions at the root of src/MongoDB.Driver/. Atlas-only — no local MongoDB equivalent.
+description: Reviews changes to Atlas Search index management and Vector Search. Use proactively when modifying anything under src/MongoDB.Driver/Search/, plus the search/vector index helpers and QueryVector / BinaryVectorExtensions at the root of src/MongoDB.Driver/. Atlas-only — no local MongoDB equivalent.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
@@ -13,8 +13,6 @@ Read `src/MongoDB.Driver/Search/AGENTS.md` first; then root `AGENTS.md` for buil
 
 ## Review focus
 
-- `$search` / `$vectorSearch` must be the first stage — server-enforced; we don't validate, but we shouldn't generate later-stage variants.
-- Vector search tuning — `NumberOfCandidates` >> `Limit` for ANN; ignored when `Exact = true`.
 - `QueryVector` types — the public constructor set is narrower than the implicit-conversion set, so don't assume one mirrors the other. Public ctors: `string` (auto-embedding), `BsonBinaryData` (the one input shape with **no** implicit conversion), and `ReadOnlyMemory<double|float|int>`. Implicit conversions additionally cover `double[]` / `float[]` / `int[]` and the three BinaryVector types (`BinaryVectorInt8` / `BinaryVectorFloat32` / `BinaryVectorPackedBit`) — `new QueryVector(myDoubleArray)` does **not** compile. There are no `.Embedded(...)` / `.BinaryVector(...)` factory methods.
 - Index helpers — `CreateSearchIndexModel`, plus the vector-search family rooted at the abstract `CreateVectorSearchIndexModelBase<TDocument>` with concrete `CreateVectorSearchIndexModel<TDocument>` and `CreateAutoEmbeddingVectorSearchIndexModel<TDocument>`. Coordinate with builders-reviewer.
 - All tests gated by `ATLAS_SEARCH_TESTS_ENABLED` and `ATLAS_SEARCH_URI`. Index-helper tests additionally need `ATLAS_SEARCH_INDEX_HELPERS_TESTS_ENABLED`.
@@ -23,13 +21,10 @@ Read `src/MongoDB.Driver/Search/AGENTS.md` first; then root `AGENTS.md` for buil
 ## Required checks before approving
 
 1. With Atlas env vars set: `ATLAS_SEARCH_TESTS_ENABLED=true ATLAS_SEARCH_URI=<…> dotnet test tests/MongoDB.Driver.Tests/MongoDB.Driver.Tests.csproj -f net10.0 --filter "FullyQualifiedName~Search"`.
-2. For changes to the vector search stage, render-based tests assert exact BSON.
 
 ## Escalate to user (do not auto-approve) when
 
-- Public surface change on `IMongoSearchIndexManager`, `VectorSearchOptions<T>`, or related types.
-- Default behavior change on vector tuning parameters.
+- Public surface change on `IMongoSearchIndexManager`, `QueryVector`, or related types.
 - Atlas Search env vars not available — tests cannot be exercised.
 - Index-helper API change (search/vector/auto-embedding).
-- BSON shape change for `$vectorSearch`.
-- Auto-embedding flow change — anything affecting `IndexName`, `AutoEmbeddingModelName`, or `EmbeddedScoreMode` on `VectorSearchOptions<T>`, or how a `QueryVector(string text)` is dispatched against an auto-embedding index. These three fields are load-bearing public surface and silently affect query results.
+- BSON shape change of `QueryVector`.

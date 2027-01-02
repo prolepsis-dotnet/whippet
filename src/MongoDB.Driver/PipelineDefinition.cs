@@ -399,4 +399,125 @@ namespace MongoDB.Whippet
             return rendered;
         }
     }
+
+    /// <summary>
+    /// Represents a pipeline consisting of an existing pipeline with one additional stage appended.
+    /// </summary>
+    /// <typeparam name="TInput">The type of the input documents.</typeparam>
+    /// <typeparam name="TIntermediate">The type of the intermediate documents.</typeparam>
+    /// <typeparam name="TOutput">The type of the output documents.</typeparam>
+    public sealed class AppendedStagePipelineDefinition<TInput, TIntermediate, TOutput> : PipelineDefinition<TInput, TOutput>
+    {
+        private readonly IBsonSerializer<TOutput> _outputSerializer;
+        private readonly PipelineDefinition<TInput, TIntermediate> _pipeline;
+        private readonly PipelineStageDefinition<TIntermediate, TOutput> _stage;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AppendedStagePipelineDefinition{TInput, TIntermediate, TOutput}" /> class.
+        /// </summary>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="stage">The stage.</param>
+        /// <param name="outputSerializer">The output serializer.</param>
+        public AppendedStagePipelineDefinition(
+            PipelineDefinition<TInput, TIntermediate> pipeline,
+            PipelineStageDefinition<TIntermediate, TOutput> stage,
+            IBsonSerializer<TOutput> outputSerializer = null)
+        {
+            _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
+            _stage = Ensure.IsNotNull(stage, nameof(stage));
+            _outputSerializer = outputSerializer; // can be null
+        }
+
+        /// <inheritdoc/>
+        public override IBsonSerializer<TOutput> OutputSerializer => _outputSerializer;
+
+        /// <inheritdoc/>
+        public override IEnumerable<IPipelineStageDefinition> Stages => _pipeline.Stages.Concat(new[] { _stage });
+
+        /// <inheritdoc/>
+        public override RenderedPipelineDefinition<TOutput> Render(RenderArgs<TInput> args)
+        {
+            var renderedPipeline = _pipeline.Render(args);
+            var renderedStage = _stage.Render(new(renderedPipeline.OutputSerializer, args.SerializerRegistry));
+            var documents = renderedPipeline.Documents.Concat(renderedStage.Documents);
+            var outputSerializer = _outputSerializer ?? renderedStage.OutputSerializer;
+            return new RenderedPipelineDefinition<TOutput>(documents, outputSerializer);
+        }
+    }
+
+    /// <summary>
+    /// Represents an empty pipeline.
+    /// </summary>
+    /// <typeparam name="TInput">The type of the input documents.</typeparam>
+    public sealed class EmptyPipelineDefinition<TInput> : PipelineDefinition<TInput, TInput>
+    {
+        private readonly IBsonSerializer<TInput> _inputSerializer;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EmptyPipelineDefinition{TOutput}"/> class.
+        /// </summary>
+        /// <param name="inputSerializer">The output serializer.</param>
+        public EmptyPipelineDefinition(IBsonSerializer<TInput> inputSerializer = null)
+        {
+            _inputSerializer = inputSerializer; // can be null
+        }
+
+        /// <inheritdoc/>
+        public override IBsonSerializer<TInput> OutputSerializer => _inputSerializer;
+
+        /// <inheritdoc/>
+        public override IEnumerable<IPipelineStageDefinition> Stages => Enumerable.Empty<IPipelineStageDefinition>();
+
+        /// <inheritdoc/>
+        public override RenderedPipelineDefinition<TInput> Render(RenderArgs<TInput> args)
+        {
+            var documents = Enumerable.Empty<BsonDocument>();
+            return new RenderedPipelineDefinition<TInput>(documents, _inputSerializer ?? args.DocumentSerializer);
+        }
+    }
+
+    /// <summary>
+    /// Represents a pipeline consisting of an existing pipeline with one additional stage prepended.
+    /// </summary>
+    /// <typeparam name="TInput">The type of the input documents.</typeparam>
+    /// <typeparam name="TIntermediate">The type of the intermediate documents.</typeparam>
+    /// <typeparam name="TOutput">The type of the output documents.</typeparam>
+    public sealed class PrependedStagePipelineDefinition<TInput, TIntermediate, TOutput> : PipelineDefinition<TInput, TOutput>
+    {
+        private readonly IBsonSerializer<TOutput> _outputSerializer;
+        private readonly PipelineDefinition<TIntermediate, TOutput> _pipeline;
+        private readonly PipelineStageDefinition<TInput, TIntermediate> _stage;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PrependedStagePipelineDefinition{TInput, TIntermediate, TOutput}" /> class.
+        /// </summary>
+        /// <param name="stage">The stage.</param>
+        /// <param name="pipeline">The pipeline.</param>
+        /// <param name="outputSerializer">The output serializer.</param>
+        public PrependedStagePipelineDefinition(
+            PipelineStageDefinition<TInput, TIntermediate> stage,
+            PipelineDefinition<TIntermediate, TOutput> pipeline,
+            IBsonSerializer<TOutput> outputSerializer = null)
+        {
+            _stage = Ensure.IsNotNull(stage, nameof(stage));
+            _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
+            _outputSerializer = outputSerializer; // can be null
+        }
+
+        /// <inheritdoc/>
+        public override IBsonSerializer<TOutput> OutputSerializer => _outputSerializer;
+
+        /// <inheritdoc/>
+        public override IEnumerable<IPipelineStageDefinition> Stages => new[] { _stage }.Concat(_pipeline.Stages);
+
+        /// <inheritdoc/>
+        public override RenderedPipelineDefinition<TOutput> Render(RenderArgs<TInput> args)
+        {
+            var renderedStage = _stage.Render(args);
+            var renderedPipeline = _pipeline.Render(new(renderedStage.OutputSerializer, args.SerializerRegistry));
+            var documents = renderedStage.Documents.Concat(renderedPipeline.Documents);
+            var outputSerializer = _outputSerializer ?? renderedPipeline.OutputSerializer;
+            return new RenderedPipelineDefinition<TOutput>(documents, outputSerializer);
+        }
+    }
 }
