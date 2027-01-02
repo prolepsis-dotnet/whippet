@@ -32,7 +32,7 @@ namespace MongoDB.Whippet.Examples
             // @begin: update-top-level-fields
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var filter = Builders<BsonDocument>.Filter.Eq("name", "Juni");
+            var filter = new BsonDocument("name", "Juni");
             var update = Builders<BsonDocument>.Update
                 .Set("cuisine", "American (New)")
                 .CurrentDate("lastModified");
@@ -58,7 +58,7 @@ namespace MongoDB.Whippet.Examples
             // @begin: update-embedded-field
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var filter = Builders<BsonDocument>.Filter.Eq("restaurant_id", "41156888");
+            var filter = new BsonDocument("restaurant_id", "41156888");
             var update = Builders<BsonDocument>.Update.Set("address.street", "East 31st Street");
             var result = await collection.UpdateOneAsync(filter, update);
             // @code: end
@@ -83,8 +83,7 @@ namespace MongoDB.Whippet.Examples
             // @begin: update-multiple-documents
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var builder = Builders<BsonDocument>.Filter;
-            var filter = builder.Eq("address.zipcode", "10016") & builder.Eq("cuisine", "Other");
+            var filter = new BsonDocument { { "address.zipcode", "10016" }, { "cuisine", "Other" } };
             var update = Builders<BsonDocument>.Update
                 .Set("cuisine", "Category To Be Determined")
                 .CurrentDate("lastModified");

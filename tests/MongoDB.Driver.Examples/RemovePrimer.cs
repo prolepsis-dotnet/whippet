@@ -30,7 +30,7 @@ namespace MongoDB.Whippet.Examples
             // @begin: remove-matching-documents
             // @code: start
             var collection = __database.GetCollection<BsonDocument>("restaurants");
-            var filter = Builders<BsonDocument>.Filter.Eq("borough", "Manhattan");
+            var filter = new BsonDocument("borough", "Manhattan");
             var result = await collection.DeleteManyAsync(filter);
             // @code: end
 

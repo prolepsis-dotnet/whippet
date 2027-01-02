@@ -49,13 +49,13 @@ public class FindManyBenchmark
     [Benchmark]
     public void FindManyAndEmptyCursor()
     {
-       _ = _collection.Find(Builders<BsonDocument>.Filter.Empty).ToList();
+       _ = _collection.Find(new BsonDocument()).ToList();
     }
 
     [Benchmark]
     public void FindManyAndEmptyCursorPoco()
     {
-        _ = _collectionPoco.Find(Builders<Tweet>.Filter.Empty).ToList();
+        _ = _collectionPoco.Find(new BsonDocument()).ToList();
     }
 
     [GlobalCleanup]

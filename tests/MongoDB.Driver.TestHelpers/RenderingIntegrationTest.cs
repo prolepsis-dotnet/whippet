@@ -20,7 +20,6 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
-using Xunit.Abstractions;
 
 namespace MongoDB.Whippet.Tests
 {
@@ -57,20 +56,6 @@ namespace MongoDB.Whippet.Tests
             var renderedPipeline = pipelineDefinition.Render(new(documentSerializer, serializerRegistry));
             outputSerializer = renderedPipeline.OutputSerializer;
             return renderedPipeline.Documents.ToList();
-        }
-
-        protected BsonDocument Translate<TDocument>(IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filterDefinition)
-        {
-            var documentSerializer = collection.DocumentSerializer;
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            return filterDefinition.Render(new(documentSerializer, serializerRegistry));
-        }
-
-        protected BsonDocument TranslateFilter<TDocument>(IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter)
-        {
-            var documentSerializer = collection.DocumentSerializer;
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            return filter.Render(new(documentSerializer, serializerRegistry));
         }
 
         protected BsonDocument TranslateFindProjection<TDocument, TProjection>(

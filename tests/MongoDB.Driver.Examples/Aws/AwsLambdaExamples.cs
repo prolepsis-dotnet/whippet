@@ -44,7 +44,7 @@ namespace LambdaTest
         {
             var database = MongoClient.GetDatabase("db");
             var collection = database.GetCollection<BsonDocument>("coll");
-            var result = collection.Find(FilterDefinition<BsonDocument>.Empty).First();
+            var result = collection.Find(new BsonDocument()).First();
             return result.ToString();
         }
         // End AWS Lambda Example 1
@@ -83,7 +83,7 @@ namespace LambdaTest
         {
             var database = MongoClient.GetDatabase("db");
             var collection = database.GetCollection<BsonDocument>("coll");
-            var result = collection.Find(FilterDefinition<BsonDocument>.Empty).First();
+            var result = collection.Find(new BsonDocument()).First();
             return result.ToString();
         }
     }

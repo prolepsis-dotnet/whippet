@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -795,6 +796,30 @@ namespace MongoDB.Whippet
             var op = call.Operation.Should().BeOfType<DropCollectionOperation>().Subject;
             op.CollectionNamespace.Should().Be(new CollectionNamespace(subject.DatabaseNamespace, name));
             op.WriteConcern.Should().BeSameAs(writeConcern);
+        }
+
+        [Theory]
+        [ParameterAttributeData]
+        public async Task DropCollection_should_look_up_the_encrypted_fields_of_any_collection_name(
+            [Values("bar", "it's", "a\\b")] string name,
+            [Values(false, true)] bool async)
+        {
+            var kmsProviders = new Dictionary<string, IReadOnlyDictionary<string, object>> { { "local", new Dictionary<string, object> { { "key", new byte[96] } } } };
+            var encryptedFieldsMap = new Dictionary<string, BsonDocument> { { "foo.other", new BsonDocument("fields", new BsonArray()) } };
+            _client.Settings.AutoEncryptionOptions = new AutoEncryptionOptions(CollectionNamespace.FromFullName("keyvault.datakeys"), kmsProviders, encryptedFieldsMap: encryptedFieldsMap);
+            _operationExecutor.EnqueueResult<IAsyncCursor<BsonDocument>>(new Mock<IAsyncCursor<BsonDocument>>().Object);
+
+            if (async)
+            {
+                await _subject.DropCollectionAsync(name, CancellationToken.None);
+            }
+            else
+            {
+                _subject.DropCollection(name, CancellationToken.None);
+            }
+
+            var operation = _operationExecutor.GetReadCall<IAsyncCursor<BsonDocument>>().Operation.Should().BeOfType<ListCollectionsOperation>().Subject;
+            operation.Filter.Should().Be(new BsonDocument("name", name));
         }
 
         [Theory]

@@ -23,7 +23,6 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Bindings;
 using MongoDB.Whippet.Core.Clusters;
@@ -1089,29 +1088,29 @@ namespace MongoDB.Whippet
             {
                 if (async)
                 {
-                    subject.DistinctAsync<int>(session, fieldName, filterDocument, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.DistinctAsync(session, fieldName, filterDocument, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.Distinct<int>(session, fieldName, filterDocument, options, cancellationToken);
+                    subject.Distinct(session, fieldName, filterDocument, options, cancellationToken);
                 }
             }
             else
             {
                 if (async)
                 {
-                    subject.DistinctAsync<int>(fieldName, filterDocument, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.DistinctAsync(fieldName, filterDocument, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.Distinct<int>(fieldName, filterDocument, options, cancellationToken);
+                    subject.Distinct(fieldName, filterDocument, options, cancellationToken);
                 }
             }
 
-            var call = _operationExecutor.GetReadCall<IAsyncCursor<int>>();
+            var call = _operationExecutor.GetReadCall<IAsyncCursor<BsonValue>>();
             VerifySessionAndCancellationToken(call, session, cancellationToken);
 
-            var operation = call.Operation.Should().BeOfType<DistinctOperation<int>>().Subject;
+            var operation = call.Operation.Should().BeOfType<DistinctOperation<BsonValue>>().Subject;
             operation.Collation.Should().BeSameAs(options.Collation);
             operation.CollectionNamespace.Should().Be(subject.CollectionNamespace);
             operation.FieldName.Should().Be(fieldName);
@@ -1119,193 +1118,7 @@ namespace MongoDB.Whippet
             operation.MaxTime.Should().Be(options.MaxTime);
             operation.ReadConcern.Should().Be(_readConcern);
             operation.RetryRequested.Should().BeTrue();
-            operation.ValueSerializer.ValueType.Should().Be(typeof(int));
-        }
-
-        private enum EnumForDistinctWithArrayField { A, B }
-
-        private class ClassForDistinctWithArrayField
-        {
-            public int Id { get; set; }
-            [BsonRepresentation(BsonType.String)]
-            public EnumForDistinctWithArrayField[] A { get; set; }
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Distinct_should_execute_a_DistinctOperation_when_type_parameter_is_array_field_item_type(
-            [Values(false, true)] bool usingSession,
-            [Values(false, true)] bool async)
-        {
-            var subject = CreateSubject<ClassForDistinctWithArrayField>();
-            var session = CreateSession(usingSession);
-            var fieldName = "A";
-            var filterDocument = new BsonDocument("x", 1);
-            var options = new DistinctOptions
-            {
-                Collation = new Collation("en_US"),
-                MaxTime = TimeSpan.FromSeconds(20)
-            };
-            using var cancellationTokenSource = new CancellationTokenSource();
-            var cancellationToken = cancellationTokenSource.Token;
-
-            if (usingSession)
-            {
-                if (async)
-                {
-                    subject.DistinctAsync<EnumForDistinctWithArrayField>(session, fieldName, filterDocument, options, cancellationToken).GetAwaiter().GetResult();
-                }
-                else
-                {
-                    subject.Distinct<EnumForDistinctWithArrayField>(session, fieldName, filterDocument, options, cancellationToken);
-                }
-            }
-            else
-            {
-                if (async)
-                {
-                    subject.DistinctAsync<EnumForDistinctWithArrayField>(fieldName, filterDocument, options, cancellationToken).GetAwaiter().GetResult();
-                }
-                else
-                {
-                    subject.Distinct<EnumForDistinctWithArrayField>(fieldName, filterDocument, options, cancellationToken);
-                }
-            }
-
-            var call = _operationExecutor.GetReadCall<IAsyncCursor<EnumForDistinctWithArrayField>>();
-            VerifySessionAndCancellationToken(call, session, cancellationToken);
-
-            var operation = call.Operation.Should().BeOfType<DistinctOperation<EnumForDistinctWithArrayField>>().Subject;
-            operation.Collation.Should().BeSameAs(options.Collation);
-            operation.CollectionNamespace.Should().Be(subject.CollectionNamespace);
-            operation.FieldName.Should().Be(fieldName);
-            operation.Filter.Should().Be(filterDocument);
-            operation.MaxTime.Should().Be(options.MaxTime);
-            operation.ReadConcern.Should().Be(_readConcern);
-            operation.RetryRequested.Should().BeTrue();
-
-            var documentSerializer = BsonSerializer.SerializerRegistry.GetSerializer<ClassForDistinctWithArrayField>();
-            BsonSerializationInfo fieldSerializationInfo;
-            ((IBsonDocumentSerializer)documentSerializer).TryGetMemberSerializationInfo(fieldName, out fieldSerializationInfo).Should().BeTrue();
-            var fieldSerializer = (ArraySerializer<EnumForDistinctWithArrayField>)fieldSerializationInfo.Serializer;
-            operation.ValueSerializer.Should().BeSameAs(fieldSerializer.ItemSerializer);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Distinct_should_execute_a_DistinctOperation_when_type_parameter_is_string_instead_of_enum(
-            [Values(false, true)] bool usingSession,
-            [Values(false, true)] bool async)
-        {
-            var subject = CreateSubject<ClassForDistinctWithArrayField>();
-            var session = CreateSession(usingSession);
-            var fieldName = "A";
-            var filterDocument = new BsonDocument("x", 1);
-            var options = new DistinctOptions
-            {
-                Collation = new Collation("en_US"),
-                MaxTime = TimeSpan.FromSeconds(20)
-            };
-            using var cancellationTokenSource = new CancellationTokenSource();
-            var cancellationToken = cancellationTokenSource.Token;
-
-            if (usingSession)
-            {
-                if (async)
-                {
-                    subject.DistinctAsync<string>(session, fieldName, filterDocument, options, cancellationToken).GetAwaiter().GetResult();
-                }
-                else
-                {
-                    subject.Distinct<string>(session, fieldName, filterDocument, options, cancellationToken);
-                }
-            }
-            else
-            {
-                if (async)
-                {
-                    subject.DistinctAsync<string>(fieldName, filterDocument, options, cancellationToken).GetAwaiter().GetResult();
-                }
-                else
-                {
-                    subject.Distinct<string>(fieldName, filterDocument, options, cancellationToken);
-                }
-            }
-
-            var call = _operationExecutor.GetReadCall<IAsyncCursor<string>>();
-            VerifySessionAndCancellationToken(call, session, cancellationToken);
-
-            var operation = call.Operation.Should().BeOfType<DistinctOperation<string>>().Subject;
-            operation.Collation.Should().BeSameAs(options.Collation);
-            operation.CollectionNamespace.Should().Be(subject.CollectionNamespace);
-            operation.FieldName.Should().Be(fieldName);
-            operation.Filter.Should().Be(filterDocument);
-            operation.MaxTime.Should().Be(options.MaxTime);
-            operation.ReadConcern.Should().Be(_readConcern);
-            operation.RetryRequested.Should().BeTrue();
-
-            var stringSerializer = BsonSerializer.SerializerRegistry.GetSerializer<string>();
-            operation.ValueSerializer.Should().BeSameAs(stringSerializer);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void DistinctMany_should_execute_a_DistinctOperation_when_type_parameter_is_array_field(
-            [Values(false, true)] bool usingSession,
-            [Values(false, true)] bool async)
-        {
-            var subject = CreateSubject<ClassForDistinctWithArrayField>();
-            var session = CreateSession(usingSession);
-            var fieldName = "A";
-
-            var filterDocument = new BsonDocument("x", 1);
-            var options = new DistinctOptions
-            {
-                Collation = new Collation("en_US"),
-                MaxTime = TimeSpan.FromSeconds(20)
-            };
-            using var cancellationTokenSource = new CancellationTokenSource();
-            var cancellationToken = cancellationTokenSource.Token;
-
-            if (usingSession)
-            {
-                if (async)
-                {
-                    subject.DistinctManyAsync<EnumForDistinctWithArrayField>(session, fieldName, filterDocument, options, cancellationToken).GetAwaiter().GetResult();
-                }
-                else
-                {
-                    subject.DistinctMany<EnumForDistinctWithArrayField>(session, fieldName, filterDocument, options, cancellationToken);
-                }
-            }
-            else
-            {
-                if (async)
-                {
-                    subject.DistinctManyAsync<EnumForDistinctWithArrayField>(fieldName, filterDocument, options, cancellationToken).GetAwaiter().GetResult();
-                }
-                else
-                {
-                    subject.DistinctMany<EnumForDistinctWithArrayField>(fieldName, filterDocument, options, cancellationToken);
-                }
-            }
-
-            var call = _operationExecutor.GetReadCall<IAsyncCursor<EnumForDistinctWithArrayField>>();
-            VerifySessionAndCancellationToken(call, session, cancellationToken);
-
-            var operation = call.Operation.Should().BeOfType<DistinctOperation<EnumForDistinctWithArrayField>>().Subject;
-            operation.Collation.Should().BeSameAs(options.Collation);
-            operation.CollectionNamespace.Should().Be(subject.CollectionNamespace);
-            operation.FieldName.Should().Be(fieldName);
-            operation.Filter.Should().Be(filterDocument);
-            operation.MaxTime.Should().Be(options.MaxTime);
-            operation.ReadConcern.Should().Be(_readConcern);
-            operation.RetryRequested.Should().BeTrue();
-
-            var documentSerializer = BsonSerializer.SerializerRegistry.GetSerializer<ClassForDistinctWithArrayField>();
-            ((IBsonDocumentSerializer)documentSerializer).TryGetMemberSerializationInfo(fieldName, out var fieldSerializationInfo).Should().BeTrue();
-            var fieldSerializer = (ArraySerializer<EnumForDistinctWithArrayField>)fieldSerializationInfo.Serializer;
-            operation.ValueSerializer.Should().BeSameAs(fieldSerializer.ItemSerializer);
+            operation.ValueSerializer.Should().BeSameAs(BsonValueSerializer.Instance);
         }
 
         [Theory]

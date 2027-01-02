@@ -39,7 +39,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = GetCollection("{ _id : 1, X : 2 }");
 
             var find = collection
-                .Find("{}", new FindOptions { Projection = BsonDocument.Parse(projection) });
+                .Find(new BsonDocument(), new FindOptions { Projection = BsonDocument.Parse(projection) });
 
             var result = find.Single();
             result.Should().Be(expectedResult);
@@ -63,7 +63,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = GetCollection("{ _id : 1, A : [1, 2, 3] }");
 
             var find = collection
-                .Find(filter, new FindOptions { Projection = BsonDocument.Parse(projection) });
+                .Find(BsonDocument.Parse(filter), new FindOptions { Projection = BsonDocument.Parse(projection) });
 
             var result = find.Single();
             result.Should().BeEquivalentTo(expectedResult); // order of result elements varies by server version
@@ -79,7 +79,7 @@ namespace MongoDB.Whippet.Tests.Jira
             collection.Indexes.CreateOne(indexModel);
 
             var find = collection
-                .Find(filter, new FindOptions { Projection = BsonDocument.Parse(projection) });
+                .Find(BsonDocument.Parse(filter), new FindOptions { Projection = BsonDocument.Parse(projection) });
 
             var result = find.Single();
             result.Should().Be(expectedResult);
@@ -98,7 +98,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = GetCollection("{ _id : 1, X : 2, Y : 3 }");
 
             var find = collection
-                .Find("{}", new FindOptions { Projection = BsonDocument.Parse(projection) });
+                .Find(new BsonDocument(), new FindOptions { Projection = BsonDocument.Parse(projection) });
 
             var result = find.Single();
             result.Should().BeEquivalentTo(expectedResult); // order of result elements varies by server version
@@ -114,7 +114,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = GetCollection("{ _id : 1, X : { Y : 2, Z : 3 } }");
 
             var find = collection
-                .Find("{}", new FindOptions { Projection = BsonDocument.Parse(projection) });
+                .Find(new BsonDocument(), new FindOptions { Projection = BsonDocument.Parse(projection) });
 
             var result = find.Single();
             result.Should().BeEquivalentTo(expectedResult); // order of result elements varies by server version
@@ -124,7 +124,7 @@ namespace MongoDB.Whippet.Tests.Jira
         public void FindOneAndDelete_with_projections_that_should_work_only_on_servers_newer_than_44()
         {
             var collection = GetCollection("{ _id : 1, X : 2, Y : 3 }");
-            var filter = "{ _id : 1 }";
+            var filter = new BsonDocument("_id", 1);
             var options = new FindOneAndDeleteOptions<BsonDocument> { Projection = "{ Z : '$Y' }" };
 
             var result = collection.FindOneAndDelete(filter, options);
@@ -135,7 +135,7 @@ namespace MongoDB.Whippet.Tests.Jira
         public void FindOneAndReplace_with_projections_that_should_work_only_on_servers_newer_than_44()
         {
             var collection = GetCollection("{ _id : 1, X : 2, Y : 3 }");
-            var filter = "{ _id : 1 }";
+            var filter = new BsonDocument("_id", 1);
             var replacement = BsonDocument.Parse("{ _id : 1, X : 4, Y : 5 }");
             var options = new FindOneAndReplaceOptions<BsonDocument> { Projection = "{ Z : '$Y' }", ReturnDocument = ReturnDocument.After };
 
@@ -147,7 +147,7 @@ namespace MongoDB.Whippet.Tests.Jira
         public void FindOneAndUpdate_with_projections_that_should_work_only_on_servers_newer_than_44()
         {
             var collection = GetCollection("{ _id : 1, X : 2, Y : 3 }");
-            var filter = "{ _id : 1 }";
+            var filter = new BsonDocument("_id", 1);
             var update = "{ $inc : { Y : 1 } }";
             var options = new FindOneAndUpdateOptions<BsonDocument> { Projection = "{ Z : '$Y' }", ReturnDocument = ReturnDocument.After };
 

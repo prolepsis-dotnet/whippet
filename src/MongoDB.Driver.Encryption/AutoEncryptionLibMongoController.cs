@@ -181,8 +181,7 @@ namespace MongoDB.Whippet.Encryption
             var database = _metadataClient.GetDatabase(databaseName);
             using var binary = context.GetOperation();
             var filterBytes = binary.ToArray();
-            using var filterDocument = new RawBsonDocument(filterBytes);
-            var filter = new BsonDocumentFilterDefinition<BsonDocument>(filterDocument);
+            using var filter = new RawBsonDocument(filterBytes);
             var options = new ListCollectionsOptions { Filter = filter };
             var cursor = database.ListCollections(options, cancellationToken);
             var results = cursor.ToList(cancellationToken);
@@ -200,8 +199,7 @@ namespace MongoDB.Whippet.Encryption
             var database = _metadataClient.GetDatabase(databaseName);
             using var binary = context.GetOperation();
             var filterBytes = binary.ToArray();
-            using var filterDocument = new RawBsonDocument(filterBytes);
-            var filter = new BsonDocumentFilterDefinition<BsonDocument>(filterDocument);
+            using var filter = new RawBsonDocument(filterBytes);
             var options = new ListCollectionsOptions { Filter = filter };
             var cursor = await database.ListCollectionsAsync(options, cancellationToken).ConfigureAwait(false);
             var results = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);

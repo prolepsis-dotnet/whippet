@@ -7,7 +7,7 @@ adjacent-areas: [Driver root (filter/index builders), Bson/Serialization]
 
 # GeoJSON Object Model — AGENTS.md
 
-Strongly-typed GeoJSON (RFC 7946) for use with MongoDB geospatial filters and indexes. Used by `FilterDefinitionBuilder.GeoIntersects` / `GeoWithin` / `Near` / `NearSphere`, `IndexKeysDefinitionBuilder.Geo2DSphere`, and the `$geoNear` aggregation stage. There is no `GeoNearOperation` class and no builder for the stage; write it as a `BsonDocument`.
+Strongly-typed GeoJSON (RFC 7946) for use with MongoDB geospatial filters and indexes. Nothing else in the driver uses these types: a geospatial filter or a `$geoNear` stage is a `BsonDocument`, and `ToBsonDocument()` on a geometry gives the value to put in it.
 
 ## GeoJSON object types
 
@@ -52,4 +52,4 @@ Local MongoDB only; no environment variables. For any modified geometry type, in
 ## Spec links
 
 - GeoJSON RFC 7946: `https://datatracker.ietf.org/doc/html/rfc7946`
-- MongoDB geospatial server operators: `$geoIntersects`, `$geoWithin`, `$near`, `$nearSphere`, `2dsphere` index (the corresponding `FilterDefinitionBuilder` methods are `GeoIntersects` / `GeoWithin` / `Near` / `NearSphere`)
+- MongoDB geospatial server operators: `$geoIntersects`, `$geoWithin`, `$near`, `$nearSphere`, `2dsphere` index
