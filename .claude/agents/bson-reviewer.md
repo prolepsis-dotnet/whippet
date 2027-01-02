@@ -1,6 +1,6 @@
 ---
 name: bson-reviewer
-description: Reviews changes to the BSON library (object model, IO, serialization framework, conventions, attributes, custom serializers). Use proactively when modifying anything under src/MongoDB.Bson/ or any IBsonSerializer<T> implementation. Boundary with linq-reviewer/operations-reviewer: this reviewer owns BSON encoding correctness; consumers own how they call it.
+description: Reviews changes to the BSON library (object model, IO, serialization framework, conventions, attributes, custom serializers). Use proactively when modifying anything under src/MongoDB.Bson/ or any IBsonSerializer<T> implementation. Boundary with operations-reviewer: this reviewer owns BSON encoding correctness; consumers own how they call it.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

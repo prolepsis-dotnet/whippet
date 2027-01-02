@@ -2,12 +2,12 @@
 area: MongoDB.Driver — public API surface (router)
 scope: ["src/MongoDB.Driver/*.cs"]
 reviewer-agent: [client-api-reviewer, builders-reviewer, aggregation-reviewer]
-adjacent-areas: [Core/Operations, Core, Linq, GridFS, Search, Encryption, GeoJsonObjectModel, Authentication]
+adjacent-areas: [Core/Operations, Core, GridFS, Search, Encryption, GeoJsonObjectModel, Authentication]
 ---
 
 # MongoDB.Driver — AGENTS.md (router)
 
-This file is the entry point for any work under `src/MongoDB.Driver/`. Over 200 `.cs` files at this directory root are predominantly the **public API surface** — client facades, builders DSL, fluent APIs, and option/result types — though a meaningful minority (~20%) are `internal` helpers that happen to live alongside it. Public API is **not confined to this directory**: `Core/`, `Core/Events/`, `Core/Logging/`, `GridFS/`, `Search/`, `Linq/`, `GeoJsonObjectModel/`, and the `MongoDB.Bson` project also expose public types. Subdirectories own their own deep concerns and have their own `AGENTS.md`. **This file holds substantive guidance only for code that actually lives at the root.**
+This file is the entry point for any work under `src/MongoDB.Driver/`. Over 200 `.cs` files at this directory root are predominantly the **public API surface** — client facades, builders DSL, fluent APIs, and option/result types — though a meaningful minority (~20%) are `internal` helpers that happen to live alongside it. Public API is **not confined to this directory**: `Core/`, `Core/Events/`, `Core/Logging/`, `GridFS/`, `Search/`, `GeoJsonObjectModel/`, and the `MongoDB.Bson` project also expose public types. Subdirectories own their own deep concerns and have their own `AGENTS.md`. **This file holds substantive guidance only for code that actually lives at the root.**
 
 ## Area router
 
@@ -16,7 +16,6 @@ This file is the entry point for any work under `src/MongoDB.Driver/`. Over 200 
 | `Core/Clusters/`, `Core/Servers/`, `Core/Connections/`, `Core/ConnectionPools/`, `Core/WireProtocol/`, `Core/Compression/`, `Core/Configuration/`, `Core/Misc/` | `Core/AGENTS.md` (Connection & Transport / SDAM) |
 | `Core/Operations/`, `Core/Bindings/`, plus `ClientSession*.cs`, `CoreSession*` | `Core/Operations/AGENTS.md` (Operations, Sessions & Transactions) |
 | `Authentication/` | `Authentication/AGENTS.md` |
-| `Linq/`, `Linq/Linq3Implementation/` | `Linq/AGENTS.md` (LINQ provider) |
 | `GridFS/` | `GridFS/AGENTS.md` |
 | `Search/` | `Search/AGENTS.md` (Atlas Search & Vector Search) |
 | `Encryption/` (driver-side glue) | `Encryption/AGENTS.md` and the sibling `src/MongoDB.Driver.Encryption/AGENTS.md` (libmongocrypt) |
@@ -51,7 +50,7 @@ The same `*Definition` / `*DefinitionBuilder` pattern is used by `FilterDefiniti
 
   | Definition type | `BsonDocument` | `string` (JSON) | Other implicit conversions |
   |---|---|---|---|
-  | `FilterDefinition<T>` | ✅ | ✅ | `Expression<Func<T, bool>>` |
+  | `FilterDefinition<T>` | ✅ | ✅ | — |
   | `UpdateDefinition<T>` | ✅ | ✅ | `PipelineDefinition<T, T>` (pipeline-update form) |
   | `ProjectionDefinition<TSource>` | ✅ | ✅ | — |
   | `ProjectionDefinition<TSource, TProjection>` | ✅ | ✅ | `ProjectionDefinition<TSource>` (up-cast adding projection-result type) |
@@ -63,11 +62,9 @@ The same `*Definition` / `*DefinitionBuilder` pattern is used by `FilterDefiniti
   | `PipelineDefinition<TInput, TOutput>` | ❌ | — | `IPipelineStageDefinition[]`, `List<IPipelineStageDefinition>`, `BsonDocument[]`, `List<BsonDocument>` (arrays/lists of `BsonDocument`, **not** a singular `BsonDocument` — wrap a single doc in `new[] { doc }` to use the array conversion) |
   | `SetFieldDefinitions<T>` (plural, the collection type exposed via `Builders<T>.SetFields`; distinct from the singular `SetFieldDefinition<T>`, no `s`) | ❌ | ❌ | — |
 
-  The four `PipelineDefinition<TInput, TOutput>` array/list conversions are a known overload-resolution hazard: a method overloaded on both `PipelineDefinition<…>` and one of those collection shapes may resolve to either depending on the call site. `Expression<Func<T, bool>>` is implicit-convertible **only** on `FilterDefinition<T>`; other definitions accept LINQ expressions exclusively via builder methods.
+  The four `PipelineDefinition<TInput, TOutput>` array/list conversions are a known overload-resolution hazard: a method overloaded on both `PipelineDefinition<…>` and one of those collection shapes may resolve to either depending on the call site.
 
 **Render is where bugs hide.** `Render` receives `RenderArgs<TDocument>` carrying the active serializer registry, document serializer, and translation options. A definition rendered with the wrong document serializer produces silently-wrong BSON — never compile errors. When changing builder behavior, add a test that compares the rendered BSON, not just round-trip behavior.
-
-**Pitfall: lambda overload ambiguity.** Builders have many `Expression<Func<…>>` overloads. The C# compiler sometimes picks the wrong one — be explicit with type parameters when refactoring.
 
 ## Aggregation fluent API
 
@@ -124,11 +121,11 @@ Two parallel surfaces, do **not** mix them.
 
 ## Public-API change discipline
 
-The driver root is a major SemVer surface — but not the only one. Public types also live under `Core/`, `Core/Events/`, `Core/Logging/`, `GridFS/`, `Search/`, `Linq/`, `GeoJsonObjectModel/`, and the `MongoDB.Bson` project. Treat additions as load-bearing; treat changes (signature, behavior, default options) as breaking, wherever they occur. Specifically:
+The driver root is a major SemVer surface — but not the only one. Public types also live under `Core/`, `Core/Events/`, `Core/Logging/`, `GridFS/`, `Search/`, `GeoJsonObjectModel/`, and the `MongoDB.Bson` project. Treat additions as load-bearing; treat changes (signature, behavior, default options) as breaking, wherever they occur. Specifically:
 
 - Adding overloads is fine; changing an existing default value is not.
 - Renaming a property on a `*Options` record is breaking.
-- Builders' `Render` output is a behavior contract — pipeline shape changes break user expectations even if the C# signature is unchanged. (LINQ3 translator changes are a separate exception class: pipeline-shape evolution there is governed by the LINQ provider's own translation-stability rules, not the builders contract — see `Linq/AGENTS.md`.)
+- Builders' `Render` output is a behavior contract — pipeline shape changes break user expectations even if the C# signature is unchanged.
 - New methods on `IMongoClient` / `IMongoDatabase` / `IMongoCollection` break implementers (mocks, test doubles).
 - **`Freeze()` timing is a behavioral contract.** Settings types (`MongoClientSettings`, `MongoDatabaseSettings`, `MongoCollectionSettings`, `SslSettings`, etc.) freeze when handed to the framework. Moving the freeze point earlier — or later — can break callers that currently mutate post-construction, even when no signature changes.
 

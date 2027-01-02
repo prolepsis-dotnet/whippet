@@ -18,7 +18,7 @@ using MongoDB.Bson.Serialization.Options;
 namespace MongoDB.Bson.Serialization
 {
     /// <summary>
-    /// Represents a dictionary serializer that can be used in LINQ queries.
+    /// Represents a dictionary serializer that exposes its key and value serializers.
     /// </summary>
     public interface IBsonDictionarySerializer
     {

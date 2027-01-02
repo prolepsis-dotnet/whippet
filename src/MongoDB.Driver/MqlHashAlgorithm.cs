@@ -43,19 +43,3 @@ public enum MqlHashAlgorithm
     /// </summary>
     XXH64 = 3
 }
-
-internal static class HashAlgorithmExtensions
-{
-    public static string ToAlgorithmName(this MqlHashAlgorithm algorithm)
-    {
-        return algorithm switch
-        {
-#pragma warning disable CS0618 // Type or member is obsolete
-            MqlHashAlgorithm.MD5 => "md5",
-#pragma warning restore CS0618 // Type or member is obsolete
-            MqlHashAlgorithm.SHA256 => "sha256",
-            MqlHashAlgorithm.XXH64 => "xxh64",
-            _ => throw new ArgumentOutOfRangeException(nameof(algorithm), algorithm, "Invalid hash algorithm.")
-        };
-    }
-}

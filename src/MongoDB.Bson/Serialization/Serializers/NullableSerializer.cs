@@ -18,7 +18,7 @@ using System;
 namespace MongoDB.Bson.Serialization.Serializers
 {
     /// <summary>
-    /// An interface used by the LINQ3 translators to access the value serializer without needing to use reflection.
+    /// An interface to access the value serializer without needing to use reflection.
     /// </summary>
     public interface INullableSerializer
     {

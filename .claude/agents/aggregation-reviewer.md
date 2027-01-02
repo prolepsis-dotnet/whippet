@@ -14,7 +14,7 @@ Read `src/MongoDB.Driver/AGENTS.md` (router; aggregation/change-stream sections)
 ## Review focus
 
 - Pipeline stage shape — `IAggregateFluent<T>.Match/Group/Sort/Project/Lookup/Unwind/Facet/GraphLookup/...` must produce documented BSON.
-- New stage support — when MongoDB adds a server-side stage, both the fluent method **and** the LINQ provider's translator need updates (coordinate with linq-reviewer).
+- New stage support — when MongoDB adds a server-side stage, both the fluent method and the pipeline builders need updates.
 - `AggregateOptions` — non-exhaustive set of fields (including `AllowDiskUse`, `BatchSize`, `MaxTime`, `MaxAwaitTime`, `Comment`, `Hint`, `Collation`, `Let`, `BypassDocumentValidation`, `TranslationOptions`, `UseCursor`, and more — consult `AggregateOptions.cs` for the full list). Defaults are SemVer; `MaxAwaitTime` is honored only by tailable / change-stream cursors.
 - `AggregateToCollectionOperation` (`$out`/`$merge`) — write operation; observe write-concern rules.
 - Change-stream pipelines: input type is `ChangeStreamDocument<BsonDocument>` for client- and database-level watches and `ChangeStreamDocument<TDocument>` for collection-level watches. Materializing stages (`$out`, `$merge`) at the end of a change-stream pipeline are rejected by the **server**, not by the driver — don't expect or add client-side validation here.
@@ -35,4 +35,3 @@ Read `src/MongoDB.Driver/AGENTS.md` (router; aggregation/change-stream sections)
 - Stage rendering BSON shape change (silent behavior change for users).
 - Resume-token format change.
 - Change to the legality of materializing stages in change streams (currently server-validated only; adding client-side validation flips a behavior contract).
-- Coordination needed with linq-reviewer for new LINQ translators.

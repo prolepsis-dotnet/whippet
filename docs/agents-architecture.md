@@ -4,7 +4,7 @@ This document describes how the repo is partitioned into functional areas for th
 
 ## Why this exists
 
-The driver is a large multi-project repo with very different concerns layered together (BSON serialization, SDAM, LINQ translation, CSFLE, change streams, …). Before this layout, the only repo-specific guidance was the root `AGENTS.md`. That file is general-purpose, so an agent working in `Linq/Linq3Implementation/` got the same context as one debugging connection-pool starvation. The per-area files keep the root file lean while letting deep areas carry their own invariants, pitfalls, and review checklists.
+The driver is a large multi-project repo with very different concerns layered together (BSON serialization, SDAM, CSFLE, change streams, …). Before this layout, the only repo-specific guidance was the root `AGENTS.md`. That file is general-purpose, so an agent working in `GridFS/` got the same context as one debugging connection-pool starvation. The per-area files keep the root file lean while letting deep areas carry their own invariants, pitfalls, and review checklists.
 
 The reviewer sub-agents encode area-specific review focus — what to flag, what counts as a SemVer/spec-conformance event, what tests to run.
 
@@ -14,7 +14,7 @@ The reviewer sub-agents encode area-specific review focus — what to flag, what
 - Each `AGENTS.md` carries a YAML frontmatter block with `area`, `scope` (globs), `reviewer-agent`, `adjacent-areas`. Claude Code doesn't parse it, but it's useful for humans and tooling.
 - Reviewer sub-agents live at `.claude/agents/<name>-reviewer.md`. They are read-only (`tools: Read, Grep, Glob, Bash`); they report findings, they do not patch.
 
-## Functional areas (15 numbered areas + 2 routers)
+## Functional areas (14 numbered areas + 2 routers)
 
 | # | Area | `AGENTS.md` location | Sub-agent |
 |---|---|---|---|
@@ -27,14 +27,13 @@ The reviewer sub-agents encode area-specific review focus — what to flag, what
 | 5 | Client facades & settings | section inside the driver router file | `client-api-reviewer` |
 | 6 | CRUD Builders DSL | section inside the driver router file (no dedicated dir) | `builders-reviewer` |
 | 7 | Aggregation & Change Streams | section inside the driver router file (cross-link from `Core/Operations/AGENTS.md`) | `aggregation-reviewer` |
-| 8 | LINQ Provider | `src/MongoDB.Driver/Linq/AGENTS.md` | `linq-reviewer` |
-| 9 | GridFS | `src/MongoDB.Driver/GridFS/AGENTS.md` | `gridfs-reviewer` |
-| 10 | Atlas Search & Vector Search | `src/MongoDB.Driver/Search/AGENTS.md` | `search-reviewer` |
-| 11 | CSFLE / Queryable Encryption | `src/MongoDB.Driver.Encryption/AGENTS.md` + `src/MongoDB.Driver/Encryption/AGENTS.md` (driver-side glue) | `encryption-reviewer` |
-| 12 | Diagnostics: Events | `src/MongoDB.Driver/Core/Events/AGENTS.md` | `diagnostics-reviewer` |
-| 13 | Diagnostics: Logging | `src/MongoDB.Driver/Core/Logging/AGENTS.md` | `diagnostics-reviewer` |
-| 14 | GeoJSON Object Model | `src/MongoDB.Driver/GeoJsonObjectModel/AGENTS.md` | `geojson-reviewer` |
-| 15 | Spec conformance & test infra | `tests/MongoDB.Driver.Tests/Specifications/AGENTS.md` + `tests/MongoDB.Driver.TestHelpers/AGENTS.md` | `spec-conformance-reviewer` |
+| 8 | GridFS | `src/MongoDB.Driver/GridFS/AGENTS.md` | `gridfs-reviewer` |
+| 9 | Atlas Search & Vector Search | `src/MongoDB.Driver/Search/AGENTS.md` | `search-reviewer` |
+| 10 | CSFLE / Queryable Encryption | `src/MongoDB.Driver.Encryption/AGENTS.md` + `src/MongoDB.Driver/Encryption/AGENTS.md` (driver-side glue) | `encryption-reviewer` |
+| 11 | Diagnostics: Events | `src/MongoDB.Driver/Core/Events/AGENTS.md` | `diagnostics-reviewer` |
+| 12 | Diagnostics: Logging | `src/MongoDB.Driver/Core/Logging/AGENTS.md` | `diagnostics-reviewer` |
+| 13 | GeoJSON Object Model | `src/MongoDB.Driver/GeoJsonObjectModel/AGENTS.md` | `geojson-reviewer` |
+| 14 | Spec conformance & test infra | `tests/MongoDB.Driver.Tests/Specifications/AGENTS.md` + `tests/MongoDB.Driver.TestHelpers/AGENTS.md` | `spec-conformance-reviewer` |
 
 ## Cross-cutting reviewers (3)
 
@@ -136,7 +135,7 @@ All reviewers get `Read, Grep, Glob, Bash` (read-only review with the ability to
 
 If you change the layout — add an area, move a file, rename a reviewer — re-run these checks:
 
-1. **Auto-load chain.** Open a file in three representative areas (e.g. `src/MongoDB.Driver/Linq/Linq3Implementation/Translators/SomeTranslator.cs`, `src/MongoDB.Driver/Core/ConnectionPools/ConnectionPool.cs`, `src/MongoDB.Bson/Serialization/BsonClassMap.cs`). In a fresh agent session, confirm the root `AGENTS.md`, the driver router, and the matching area `AGENTS.md` all surface in context — and that *unrelated* area files (e.g. GridFS) do not.
+1. **Auto-load chain.** Open a file in three representative areas (e.g. `src/MongoDB.Driver/Search/SearchDefinition.cs`, `src/MongoDB.Driver/Core/ConnectionPools/ConnectionPool.cs`, `src/MongoDB.Bson/Serialization/BsonClassMap.cs`). In a fresh agent session, confirm the root `AGENTS.md`, the driver router, and the matching area `AGENTS.md` all surface in context — and that *unrelated* area files (e.g. GridFS) do not.
 2. **Convention compliance.** `find . -name CLAUDE.md` — every file is one line and starts with `@AGENTS.md`. `find . -name AGENTS.md` — every per-area file has the YAML frontmatter block (the existing root one stays as-is) and the standard section headers.
 3. **Sub-agent dispatch.** Open a PR or staged diff that touches one area and confirm the matching reviewer is the obvious match by description + globs.
 4. **Test-filter sanity.** From each area's "How to test" section, copy one `dotnet test … --filter` command and run it. It should pass on a clean main checkout.

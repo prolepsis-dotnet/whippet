@@ -21,47 +21,6 @@ using MongoDB.Bson.IO;
 namespace MongoDB.Bson.Serialization.Serializers
 {
     /// <summary>
-    /// A factory class for ValueTupleSerializers.
-    /// </summary>
-    public static class ValueTupleSerializer
-    {
-        /// <summary>
-        /// Creates a ValueTupleSerializer.
-        /// </summary>
-        /// <param name="itemSerializers">The item serializers.</param>
-        /// <returns>A ValueTupleSerializer.</returns>
-        public static IBsonSerializer Create(IEnumerable<IBsonSerializer> itemSerializers)
-        {
-            var itemSerializersArray = itemSerializers.ToArray();
-            var valueTupleSerializerType = CreateValueTupleSerializerType(itemSerializersArray);
-            return (IBsonSerializer)Activator.CreateInstance(valueTupleSerializerType, itemSerializersArray);
-
-            static Type CreateValueTupleSerializerType(IBsonSerializer[] itemSerializersArray)
-            {
-                var itemTypes = itemSerializersArray.Select(s => s.ValueType).ToArray();
-                var valueTupleSerializerTypeDefinition = CreateValueTupleSerializerTypeDefinition(itemTypes.Length);
-                return valueTupleSerializerTypeDefinition.MakeGenericType(itemTypes);
-            }
-
-            static Type CreateValueTupleSerializerTypeDefinition(int itemCount)
-            {
-                return itemCount switch
-                {
-                    1 => typeof(ValueTupleSerializer<>),
-                    2 => typeof(ValueTupleSerializer<,>),
-                    3 => typeof(ValueTupleSerializer<,,>),
-                    4 => typeof(ValueTupleSerializer<,,,>),
-                    5 => typeof(ValueTupleSerializer<,,,,>),
-                    6 => typeof(ValueTupleSerializer<,,,,,>),
-                    7 => typeof(ValueTupleSerializer<,,,,,,>),
-                    8 => typeof(ValueTupleSerializer<,,,,,,,>),
-                    _ => throw new Exception($"Invalid number of ValueTuple items : {itemCount}.")
-                };
-            }
-        }
-    }
-
-    /// <summary>
     /// Represents a serializer for a <see cref="ValueTuple{T1}"/>.
     /// </summary>
     /// <typeparam name="T1">The type of item 1.</typeparam>

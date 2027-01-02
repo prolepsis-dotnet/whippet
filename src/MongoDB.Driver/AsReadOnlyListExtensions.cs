@@ -24,10 +24,5 @@ namespace MongoDB.Whippet
         {
             return (list as IReadOnlyList<T>) ?? list.ToList().AsReadOnly();
         }
-
-        public static IReadOnlyList<T> AsReadOnlyList<T>(this IReadOnlyList<T> list)
-        {
-            return list;
-        }
     }
 }
