@@ -16,7 +16,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Transactions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.Misc;
@@ -357,28 +356,6 @@ namespace MongoDB.Whippet
                 OperatorName,
                 BsonDocument.Parse(_json),
                 _outputSerializer ?? args.GetSerializer<TOutput>());
-        }
-    }
-
-    internal sealed class DelegatedPipelineStageDefinition<TInput, TOutput> : PipelineStageDefinition<TInput, TOutput>
-    {
-        private readonly string _operatorName;
-        private readonly Func<RenderArgs<TInput>, RenderedPipelineStageDefinition<TOutput>> _renderer;
-
-        public DelegatedPipelineStageDefinition(string operatorName, Func<RenderArgs<TInput>, RenderedPipelineStageDefinition<TOutput>> renderer)
-        {
-            _operatorName = operatorName;
-            _renderer = renderer;
-        }
-
-        public override string OperatorName
-        {
-            get { return _operatorName; }
-        }
-
-        public override RenderedPipelineStageDefinition<TOutput> Render(RenderArgs<TInput> args)
-        {
-            return _renderer(args);
         }
     }
 }

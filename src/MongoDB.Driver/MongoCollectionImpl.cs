@@ -42,18 +42,13 @@ namespace MongoDB.Whippet
 
         // constructors
         public MongoCollectionImpl(IMongoDatabase database, CollectionNamespace collectionNamespace, MongoCollectionSettings settings, IClusterInternal cluster, IOperationExecutor operationExecutor)
-            : this(database, collectionNamespace, settings, cluster, operationExecutor, Ensure.IsNotNull(settings, "settings").SerializerRegistry.GetSerializer<TDocument>())
-        {
-        }
-
-        private MongoCollectionImpl(IMongoDatabase database, CollectionNamespace collectionNamespace, MongoCollectionSettings settings, IClusterInternal cluster, IOperationExecutor operationExecutor, IBsonSerializer<TDocument> documentSerializer)
         {
             _database = Ensure.IsNotNull(database, nameof(database));
             _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
             _settings = Ensure.IsNotNull(settings, nameof(settings)).Freeze();
             _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
             _operationExecutor = Ensure.IsNotNull(operationExecutor, nameof(operationExecutor));
-            _documentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
+            _documentSerializer = _settings.SerializerRegistry.GetSerializer<TDocument>();
 
             _messageEncoderSettings = GetMessageEncoderSettings();
         }
@@ -491,20 +486,6 @@ namespace MongoDB.Whippet
 
             var operation = CreateFindOneAndUpdateOperation(filter, update, options);
             return ExecuteWriteOperationAsync(session, operation, options?.Timeout, cancellationToken);
-        }
-
-        public override IFilteredMongoCollection<TDerivedDocument> OfType<TDerivedDocument>()
-        {
-            var derivedDocumentSerializer = _settings.SerializerRegistry.GetSerializer<TDerivedDocument>();
-            var ofTypeSerializer = new OfTypeSerializer<TDocument, TDerivedDocument>(derivedDocumentSerializer);
-            var derivedDocumentCollection = new MongoCollectionImpl<TDerivedDocument>(_database, _collectionNamespace, _settings, _cluster, _operationExecutor, ofTypeSerializer);
-
-            var rootOfTypeFilter = Builders<TDocument>.Filter.OfType<TDerivedDocument>();
-            var renderArgs = GetRenderArgs();
-            var renderedOfTypeFilter = rootOfTypeFilter.Render(renderArgs);
-            var ofTypeFilter = new BsonDocumentFilterDefinition<TDerivedDocument>(renderedOfTypeFilter);
-
-            return new OfTypeMongoCollection<TDocument, TDerivedDocument>(this, derivedDocumentCollection, ofTypeFilter);
         }
 
         public override IChangeStreamCursor<TResult> Watch<TResult>(

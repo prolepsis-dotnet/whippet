@@ -18,7 +18,6 @@ using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Misc;
 
 namespace MongoDB.Whippet
@@ -359,92 +358,6 @@ namespace MongoDB.Whippet
         }
     }
 
-    internal class OptimizingPipelineDefinition<TInput, TOutput> : PipelineDefinition<TInput, TOutput>
-    {
-        private readonly PipelineDefinition<TInput, TOutput> _wrapped;
-
-        public OptimizingPipelineDefinition(PipelineDefinition<TInput, TOutput> wrapped)
-        {
-            _wrapped = wrapped;
-        }
-
-        /// <inheritdoc />
-        public override IBsonSerializer<TOutput> OutputSerializer => _wrapped.OutputSerializer;
-
-        /// <inheritdoc />
-        public override IEnumerable<IPipelineStageDefinition> Stages => _wrapped.Stages;
-
-        public override RenderedPipelineDefinition<TOutput> Render(RenderArgs<TInput> args)
-        {
-            var rendered = _wrapped.Render(args);
-
-            // do some combining of $match documents if possible. This is optimized for the
-            // OfType case where we've added a discriminator as a match at the beginning of the pipeline.
-            if (rendered.Documents.Count > 1)
-            {
-                var firstStage = rendered.Documents[0].GetElement(0);
-                var secondStage = rendered.Documents[1].GetElement(0);
-                if (firstStage.Name == "$match" && secondStage.Name == "$match")
-                {
-                    var combinedFilter = Builders<BsonDocument>.Filter.And(
-                        (BsonDocument)firstStage.Value,
-                        (BsonDocument)secondStage.Value);
-                    var combinedStage = new BsonDocument("$match", combinedFilter.Render(args.WithNewDocumentType(BsonDocumentSerializer.Instance)));
-
-                    rendered.Documents[0] = combinedStage;
-                    rendered.Documents.RemoveAt(1);
-                }
-            }
-
-            return rendered;
-        }
-    }
-
-    /// <summary>
-    /// Represents a pipeline consisting of an existing pipeline with one additional stage appended.
-    /// </summary>
-    /// <typeparam name="TInput">The type of the input documents.</typeparam>
-    /// <typeparam name="TIntermediate">The type of the intermediate documents.</typeparam>
-    /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-    public sealed class AppendedStagePipelineDefinition<TInput, TIntermediate, TOutput> : PipelineDefinition<TInput, TOutput>
-    {
-        private readonly IBsonSerializer<TOutput> _outputSerializer;
-        private readonly PipelineDefinition<TInput, TIntermediate> _pipeline;
-        private readonly PipelineStageDefinition<TIntermediate, TOutput> _stage;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AppendedStagePipelineDefinition{TInput, TIntermediate, TOutput}" /> class.
-        /// </summary>
-        /// <param name="pipeline">The pipeline.</param>
-        /// <param name="stage">The stage.</param>
-        /// <param name="outputSerializer">The output serializer.</param>
-        public AppendedStagePipelineDefinition(
-            PipelineDefinition<TInput, TIntermediate> pipeline,
-            PipelineStageDefinition<TIntermediate, TOutput> stage,
-            IBsonSerializer<TOutput> outputSerializer = null)
-        {
-            _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
-            _stage = Ensure.IsNotNull(stage, nameof(stage));
-            _outputSerializer = outputSerializer; // can be null
-        }
-
-        /// <inheritdoc/>
-        public override IBsonSerializer<TOutput> OutputSerializer => _outputSerializer;
-
-        /// <inheritdoc/>
-        public override IEnumerable<IPipelineStageDefinition> Stages => _pipeline.Stages.Concat(new[] { _stage });
-
-        /// <inheritdoc/>
-        public override RenderedPipelineDefinition<TOutput> Render(RenderArgs<TInput> args)
-        {
-            var renderedPipeline = _pipeline.Render(args);
-            var renderedStage = _stage.Render(new(renderedPipeline.OutputSerializer, args.SerializerRegistry));
-            var documents = renderedPipeline.Documents.Concat(renderedStage.Documents);
-            var outputSerializer = _outputSerializer ?? renderedStage.OutputSerializer;
-            return new RenderedPipelineDefinition<TOutput>(documents, outputSerializer);
-        }
-    }
-
     /// <summary>
     /// Represents an empty pipeline.
     /// </summary>
@@ -473,51 +386,6 @@ namespace MongoDB.Whippet
         {
             var documents = Enumerable.Empty<BsonDocument>();
             return new RenderedPipelineDefinition<TInput>(documents, _inputSerializer ?? args.DocumentSerializer);
-        }
-    }
-
-    /// <summary>
-    /// Represents a pipeline consisting of an existing pipeline with one additional stage prepended.
-    /// </summary>
-    /// <typeparam name="TInput">The type of the input documents.</typeparam>
-    /// <typeparam name="TIntermediate">The type of the intermediate documents.</typeparam>
-    /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-    public sealed class PrependedStagePipelineDefinition<TInput, TIntermediate, TOutput> : PipelineDefinition<TInput, TOutput>
-    {
-        private readonly IBsonSerializer<TOutput> _outputSerializer;
-        private readonly PipelineDefinition<TIntermediate, TOutput> _pipeline;
-        private readonly PipelineStageDefinition<TInput, TIntermediate> _stage;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="PrependedStagePipelineDefinition{TInput, TIntermediate, TOutput}" /> class.
-        /// </summary>
-        /// <param name="stage">The stage.</param>
-        /// <param name="pipeline">The pipeline.</param>
-        /// <param name="outputSerializer">The output serializer.</param>
-        public PrependedStagePipelineDefinition(
-            PipelineStageDefinition<TInput, TIntermediate> stage,
-            PipelineDefinition<TIntermediate, TOutput> pipeline,
-            IBsonSerializer<TOutput> outputSerializer = null)
-        {
-            _stage = Ensure.IsNotNull(stage, nameof(stage));
-            _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
-            _outputSerializer = outputSerializer; // can be null
-        }
-
-        /// <inheritdoc/>
-        public override IBsonSerializer<TOutput> OutputSerializer => _outputSerializer;
-
-        /// <inheritdoc/>
-        public override IEnumerable<IPipelineStageDefinition> Stages => new[] { _stage }.Concat(_pipeline.Stages);
-
-        /// <inheritdoc/>
-        public override RenderedPipelineDefinition<TOutput> Render(RenderArgs<TInput> args)
-        {
-            var renderedStage = _stage.Render(args);
-            var renderedPipeline = _pipeline.Render(new(renderedStage.OutputSerializer, args.SerializerRegistry));
-            var documents = renderedStage.Documents.Concat(renderedPipeline.Documents);
-            var outputSerializer = _outputSerializer ?? renderedPipeline.OutputSerializer;
-            return new RenderedPipelineDefinition<TOutput>(documents, outputSerializer);
         }
     }
 }
