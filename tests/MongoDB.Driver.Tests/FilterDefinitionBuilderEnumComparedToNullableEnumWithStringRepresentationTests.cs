@@ -94,5 +94,65 @@ namespace MongoDB.Whippet.Tests
 
             filter.Render(__args).Should().Be(expectedFilter);
         }
+
+        [Theory]
+        [InlineData(E.A, "{ E : \"A\" }")]
+        [InlineData(null, "{ E : null }")]
+        public void Where_operator_equals_should_render_correctly(E? value, string expectedFilter)
+        {
+            var filter = new ExpressionFilterDefinition<C>(x => x.E == value);
+
+            filter.Render(__args).Should().Be(expectedFilter);
+        }
+
+        [Theory]
+        [InlineData(E.A, "{ E : { $gt : \"A\" } }")]
+        [InlineData(null, "{ E : { $gt : null } }")]
+        public void Where_operator_greater_than_should_render_correctly(E? value, string expectedFilter)
+        {
+            var filter = new ExpressionFilterDefinition<C>(x => x.E > value);
+
+            filter.Render(__args).Should().Be(expectedFilter);
+        }
+
+        [Theory]
+        [InlineData(E.A, "{ E : { $gte : \"A\" } }")]
+        [InlineData(null, "{ E : { $gte : null } }")]
+        public void Where_operator_greater_than_or_equal_should_render_correctly(E? value, string expectedFilter)
+        {
+            var filter = new ExpressionFilterDefinition<C>(x => x.E >= value);
+
+            filter.Render(__args).Should().Be(expectedFilter);
+        }
+
+        [Theory]
+        [InlineData(E.A, "{ E : { $lt : \"A\" } }")]
+        [InlineData(null, "{ E : { $lt : null } }")]
+        public void Where_operator_less_than_should_render_correctly(E? value, string expectedFilter)
+        {
+            var filter = new ExpressionFilterDefinition<C>(x => x.E < value);
+
+            filter.Render(__args).Should().Be(expectedFilter);
+        }
+
+        [Theory]
+        [InlineData(E.A, "{ E : { $lte : \"A\" } }")]
+        [InlineData(null, "{ E : { $lte : null } }")]
+        public void Where_operator_less_than_or_equal_should_render_correctly(E? value, string expectedFilter)
+        {
+            var filter = new ExpressionFilterDefinition<C>(x => x.E <= value);
+
+            filter.Render(__args).Should().Be(expectedFilter);
+        }
+
+        [Theory]
+        [InlineData(E.A, "{ E : { $ne : \"A\" } }")]
+        [InlineData(null, "{ E : { $ne : null } }")]
+        public void Where_operator_not_equal_should_render_correctly(E? value, string expectedFilter)
+        {
+            var filter = new ExpressionFilterDefinition<C>(x => x.E != value);
+
+            filter.Render(__args).Should().Be(expectedFilter);
+        }
     }
 }
