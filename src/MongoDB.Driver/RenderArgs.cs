@@ -21,7 +21,7 @@ namespace MongoDB.Whippet
     /// <summary>
     /// Encapsulates settings needed for path rendering.
     /// </summary>
-    public record struct PathRenderArgs(string PathPrefix = null, bool AllowScalarValueForArray = false)
+    public record struct PathRenderArgs(bool AllowScalarValueForArray = false)
     {
     }
 

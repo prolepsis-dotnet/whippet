@@ -127,74 +127,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Combines an existing projection with a search highlights projection.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="projection">The projection.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined projection.
-        /// </returns>
-        public static ProjectionDefinition<TDocument> MetaSearchHighlights<TDocument>(
-            this ProjectionDefinition<TDocument> projection,
-            FieldDefinition<TDocument> field)
-        {
-            var builder = Builders<TDocument>.Projection;
-            return builder.Combine(projection, builder.MetaSearchHighlights(field));
-        }
-
-        /// <summary>
-        /// Combines an existing projection with a search score projection.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="projection">The projection.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined projection.
-        /// </returns>
-        public static ProjectionDefinition<TDocument> MetaSearchScore<TDocument>(
-            this ProjectionDefinition<TDocument> projection,
-            FieldDefinition<TDocument> field)
-        {
-            var builder = Builders<TDocument>.Projection;
-            return builder.Combine(projection, builder.MetaSearchScore(field));
-        }
-
-        /// <summary>
-        /// Combines an existing projection with a search score details projection.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="projection">The projection.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined projection.
-        /// </returns>
-        public static ProjectionDefinition<TDocument> MetaSearchScoreDetails<TDocument>(
-            this ProjectionDefinition<TDocument> projection,
-            FieldDefinition<TDocument> field)
-        {
-            var builder = Builders<TDocument>.Projection;
-            return builder.Combine(projection, builder.MetaSearchScoreDetails(field));
-        }
-
-        /// <summary>
-        /// Combines an existing projection with a search sequence token projection.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="projection">The projection.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined projection.
-        /// </returns>
-        public static ProjectionDefinition<TDocument> MetaSearchSequenceToken<TDocument>(
-            this ProjectionDefinition<TDocument> projection,
-            FieldDefinition<TDocument> field)
-        {
-            var builder = Builders<TDocument>.Projection;
-            return builder.Combine(projection, builder.MetaSearchSequenceToken(field));
-        }
-
-        /// <summary>
         /// Combines an existing projection with a text score projection.
         /// </summary>
         /// <typeparam name="TDocument">The type of the document.</typeparam>
@@ -209,40 +141,6 @@ namespace MongoDB.Whippet
         {
             var builder = Builders<TDocument>.Projection;
             return builder.Combine(projection, builder.MetaTextScore(field));
-        }
-
-        /// <summary>
-        /// Combines an existing projection with a VectorSearch score projection.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="projection">The projection.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined projection.
-        /// </returns>
-        public static ProjectionDefinition<TDocument> MetaVectorSearchScore<TDocument>(
-            this ProjectionDefinition<TDocument> projection,
-            FieldDefinition<TDocument> field)
-        {
-            var builder = Builders<TDocument>.Projection;
-            return builder.Combine(projection, builder.MetaVectorSearchScore(field));
-        }
-
-        /// <summary>
-        /// Combines an existing projection with a search metadata projection.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="projection">The projection.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined projection.
-        /// </returns>
-        public static ProjectionDefinition<TDocument> SearchMeta<TDocument>(
-            this ProjectionDefinition<TDocument> projection,
-            FieldDefinition<TDocument> field)
-        {
-            var builder = Builders<TDocument>.Projection;
-            return builder.Combine(projection, builder.SearchMeta(field));
         }
 
         /// <summary>
@@ -398,54 +296,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a search highlights projection.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A search highlights projection.
-        /// </returns>
-        public ProjectionDefinition<TSource> MetaSearchHighlights(FieldDefinition<TSource> field)
-        {
-            return Meta(field, "searchHighlights");
-        }
-
-        /// <summary>
-        /// Creates a search score projection.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A search score projection.
-        /// </returns>
-        public ProjectionDefinition<TSource> MetaSearchScore(FieldDefinition<TSource> field)
-        {
-            return Meta(field, "searchScore");
-        }
-
-        /// <summary>
-        /// Creates a search score details projection.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A search score details projection.
-        /// </returns>
-        public ProjectionDefinition<TSource> MetaSearchScoreDetails(FieldDefinition<TSource> field)
-        {
-            return Meta(field, "searchScoreDetails");
-        }
-
-        /// <summary>
-        /// Creates a search sequence token projection.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A search sequence token projection.
-        /// </returns>
-        public ProjectionDefinition<TSource> MetaSearchSequenceToken(FieldDefinition<TSource> field)
-        {
-            return Meta(field, "searchSequenceToken");
-        }
-
-        /// <summary>
         /// Creates a text score projection.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -455,30 +305,6 @@ namespace MongoDB.Whippet
         public ProjectionDefinition<TSource> MetaTextScore(FieldDefinition<TSource> field)
         {
             return Meta(field, "textScore");
-        }
-
-        /// <summary>
-        /// Creates a VectorSearch score projection.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A VectorSearch score projection.
-        /// </returns>
-        public ProjectionDefinition<TSource> MetaVectorSearchScore(FieldDefinition<TSource> field)
-        {
-            return Meta(field, "vectorSearchScore");
-        }
-
-        /// <summary>
-        /// Creates a search metadata projection.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A search metadata projection.
-        /// </returns>
-        public ProjectionDefinition<TSource> SearchMeta(FieldDefinition<TSource> field)
-        {
-            return new SingleFieldProjectionDefinition<TSource>(field, new BsonString("$$SEARCH_META"));
         }
 
         /// <summary>

@@ -24,25 +24,6 @@ namespace MongoDB.Whippet
 {
     internal static class DriverSerializationHelper
     {
-        public static IBsonSerializer GetItemSerializer(IBsonSerializer serializer)
-        {
-            if (serializer is IBsonArraySerializer arraySerializer)
-            {
-                if (arraySerializer.TryGetItemSerializationInfo(out var itemSerializationInfo))
-                {
-                    return itemSerializationInfo.Serializer;
-                }
-                else
-                {
-                    throw new InvalidOperationException($"{serializer.GetType().FullName}.TryGetItemSerializationInfo returned false.");
-                }
-            }
-            else
-            {
-                throw new InvalidOperationException($"{serializer.GetType().FullName} must implement IBsonArraySerializer.");
-            }
-        }
-
         public static BsonValue SerializeValue(IBsonSerializer serializer, object value)
         {
             var document = new BsonDocument();
