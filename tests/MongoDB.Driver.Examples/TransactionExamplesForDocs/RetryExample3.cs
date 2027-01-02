@@ -87,7 +87,7 @@ namespace MongoDB.Whippet.Examples.TransactionExamplesForDocs
             {
                 employeesCollection.UpdateOne(
                     session,
-                    Builders<BsonDocument>.Filter.Eq("employee", 3),
+                    new BsonDocument("employee", 3),
                     Builders<BsonDocument>.Update.Set("status", "Inactive"));
                 eventsCollection.InsertOne(
                     session,

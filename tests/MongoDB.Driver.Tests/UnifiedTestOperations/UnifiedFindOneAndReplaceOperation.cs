@@ -24,7 +24,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     {
         private readonly IMongoCollection<BsonDocument> _collection;
         private readonly BsonDocument _filter;
-        private readonly FindOneAndReplaceOptions<BsonDocument> _options;
+        private readonly FindOneAndReplaceOptions _options;
         private readonly BsonDocument _replacement;
         private readonly IClientSessionHandle _session;
 
@@ -32,7 +32,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             IMongoCollection<BsonDocument> collection,
             BsonDocument filter,
             BsonDocument replacement,
-            FindOneAndReplaceOptions<BsonDocument> options,
+            FindOneAndReplaceOptions options,
             IClientSessionHandle session)
         {
             _collection = collection;
@@ -89,7 +89,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             var collection = _entityMap.Collections[targetCollectionId];
 
             BsonDocument filter = null;
-            FindOneAndReplaceOptions<BsonDocument> options = null;
+            FindOneAndReplaceOptions options = null;
             BsonDocument replacement = null;
             IClientSessionHandle session = null;
 
@@ -102,54 +102,54 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         options.BypassDocumentValidation = argument.Value.AsBoolean;
                         break;
                     case "collation":
-                        options ??= new FindOneAndReplaceOptions<BsonDocument>();
+                        options ??= new FindOneAndReplaceOptions();
                         options.Collation = Collation.FromBsonDocument(argument.Value.AsBsonDocument);
                         break;
                     case "comment":
-                        options ??= new FindOneAndReplaceOptions<BsonDocument>();
+                        options ??= new FindOneAndReplaceOptions();
                         options.Comment = argument.Value;
                         break;
                     case "filter":
                         filter = argument.Value.AsBsonDocument;
                         break;
                     case "hint":
-                        options ??= new FindOneAndReplaceOptions<BsonDocument>();
+                        options ??= new FindOneAndReplaceOptions();
                         options.Hint = argument.Value;
                         break;
                     case "let":
-                        options ??= new FindOneAndReplaceOptions<BsonDocument>();
+                        options ??= new FindOneAndReplaceOptions();
                         options.Let = argument.Value.AsBsonDocument;
                         break;
 #pragma warning disable CS0618 // Type or member is obsolete
                     case "maxTimeMS":
-                        options ??= new FindOneAndReplaceOptions<BsonDocument>();
+                        options ??= new FindOneAndReplaceOptions();
                         options.MaxTime = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
                         break;
 #pragma warning restore CS0618 // Type or member is obsolete
                     case "projection":
-                        options ??= new FindOneAndReplaceOptions<BsonDocument>();
+                        options ??= new FindOneAndReplaceOptions();
                         options.Projection = argument.Value.AsBsonDocument;
                         break;
                     case "replacement":
                         replacement = argument.Value.AsBsonDocument;
                         break;
                     case "returnDocument":
-                        options ??= new FindOneAndReplaceOptions<BsonDocument>();
+                        options ??= new FindOneAndReplaceOptions();
                         options.ReturnDocument = (ReturnDocument)Enum.Parse(typeof(ReturnDocument), argument.Value.AsString, true);
                         break;
                     case "session":
                         session = _entityMap.Sessions[argument.Value.AsString];
                         break;
                     case "sort":
-                        options ??= new FindOneAndReplaceOptions<BsonDocument>();
+                        options ??= new FindOneAndReplaceOptions();
                         options.Sort = argument.Value.AsBsonDocument;
                         break;
                     case "upsert":
-                        options ??= new FindOneAndReplaceOptions<BsonDocument>();
+                        options ??= new FindOneAndReplaceOptions();
                         options.IsUpsert = argument.Value.AsBoolean;
                         break;
                     case "timeoutMS":
-                        options ??= new FindOneAndReplaceOptions<BsonDocument>();
+                        options ??= new FindOneAndReplaceOptions();
                         options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
                         break;
                     default:

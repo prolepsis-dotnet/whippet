@@ -57,7 +57,7 @@ var collection = database.GetCollection<Person>("bar");
 
 await collection.InsertOneAsync(new Person { Name = "Jack" });
 
-var list = await collection.Find(Builders<Person>.Filter.Eq("Name", "Jack"))
+var list = await collection.Find(new BsonDocument("Name", "Jack"))
     .ToListAsync();
 
 foreach(var person in list)

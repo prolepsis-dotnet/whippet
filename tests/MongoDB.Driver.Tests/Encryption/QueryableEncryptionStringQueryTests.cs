@@ -48,7 +48,7 @@ public class QueryableEncryptionStringQueryTests : LoggableTestClass
 
     [Theory]
     [ParameterAttributeData]
-    public void EncStr_filter_builder_should_match_encrypted_text([Values(false, true)] bool async)
+    public void Encrypted_string_operators_should_match_encrypted_text([Values(false, true)] bool async)
     {
         RequireStringSupport();
 
@@ -56,14 +56,14 @@ public class QueryableEncryptionStringQueryTests : LoggableTestClass
         var prefixSuffix = GetCollection(encryptedClient, __prefixSuffixCollectionNamespace);
         var substring = GetCollection(encryptedClient, __substringCollectionNamespace);
 
-        Find(prefixSuffix, Builders<TextDocument>.Filter.EncStrStartsWith("EncryptedText", "foo"), async)
+        Find(prefixSuffix, EncStr("$encStrStartsWith", "prefix", "foo"), async)
             .Single().EncryptedText.Should().Be("foobarbaz");
-        Find(prefixSuffix, Builders<TextDocument>.Filter.EncStrEndsWith("EncryptedText", "baz"), async)
+        Find(prefixSuffix, EncStr("$encStrEndsWith", "suffix", "baz"), async)
             .Single().EncryptedText.Should().Be("foobarbaz");
-        Find(substring, Builders<TextDocument>.Filter.EncStrContains("EncryptedText", "bar"), async)
+        Find(substring, EncStr("$encStrContains", "substring", "bar"), async)
             .Single().EncryptedText.Should().Be("foobarbaz");
 
-        Find(prefixSuffix, Builders<TextDocument>.Filter.EncStrStartsWith("EncryptedText", "baz"), async)
+        Find(prefixSuffix, EncStr("$encStrStartsWith", "prefix", "baz"), async)
             .Should().BeEmpty();
     }
 
@@ -145,7 +145,10 @@ public class QueryableEncryptionStringQueryTests : LoggableTestClass
             .GetDatabase(collectionNamespace.DatabaseNamespace.DatabaseName)
             .GetCollection<TextDocument>(collectionNamespace.CollectionName);
 
-    private static List<TextDocument> Find(IMongoCollection<TextDocument> collection, FilterDefinition<TextDocument> filter, bool async) =>
+    private static BsonDocument EncStr(string operatorName, string argumentName, string value) =>
+        new("$expr", new BsonDocument(operatorName, new BsonDocument { { "input", "$encryptedText" }, { argumentName, value } }));
+
+    private static List<TextDocument> Find(IMongoCollection<TextDocument> collection, BsonDocument filter, bool async) =>
         async
             ? collection.FindAsync(filter).GetAwaiter().GetResult().ToList()
             : collection.Find(filter).ToList();

@@ -91,7 +91,6 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateSubject<Person>();
 
             Assert(subject.ElemMatch<Pet>("Pets", "{Name: 'Fluffy'}"), "{pets: {$elemMatch: {Name: 'Fluffy'}}}");
-            Assert(subject.ElemMatch("Pets", Builders<Pet>.Filter.Eq("Name", "Fluffy")), "{pets: {$elemMatch: {name: 'Fluffy'}}}");
         }
 
         [Fact]

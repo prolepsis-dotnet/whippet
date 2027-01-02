@@ -146,7 +146,7 @@ namespace MongoDB.Whippet.Examples
                 collection.InsertOne(new BsonDocument("encryptedField", encryptedFieldValue));
 
                 // Automatically decrypts the encrypted field.
-                var decryptedValue = collection.Find(FilterDefinition<BsonDocument>.Empty).First();
+                var decryptedValue = collection.Find(new BsonDocument()).First();
                 _output.WriteLine($"Decrypted document {decryptedValue.ToJson()}.");
             }
         }

@@ -280,7 +280,7 @@ namespace MongoDB.Whippet.GridFS
         }
 
         /// <inheritdoc />
-        public IAsyncCursor<GridFSFileInfo<TFileId>> Find(FilterDefinition<GridFSFileInfo<TFileId>> filter, GridFSFindOptions<TFileId> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public IAsyncCursor<GridFSFileInfo<TFileId>> Find(BsonDocument filter, GridFSFindOptions<TFileId> options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(filter, nameof(filter));
             // TODO: CSOT implement proper way to obtain the operationContext
@@ -295,7 +295,7 @@ namespace MongoDB.Whippet.GridFS
         }
 
         /// <inheritdoc />
-        public async Task<IAsyncCursor<GridFSFileInfo<TFileId>>> FindAsync(FilterDefinition<GridFSFileInfo<TFileId>> filter, GridFSFindOptions<TFileId> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public async Task<IAsyncCursor<GridFSFileInfo<TFileId>>> FindAsync(BsonDocument filter, GridFSFindOptions<TFileId> options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(filter, nameof(filter));
             // TODO: CSOT implement proper way to obtain the operationContext
@@ -690,13 +690,12 @@ namespace MongoDB.Whippet.GridFS
         }
 
         private FindOperation<GridFSFileInfo<TFileId>> CreateFindOperation(
-            FilterDefinition<GridFSFileInfo<TFileId>> filter,
+            BsonDocument filter,
             GridFSFindOptions<TFileId> options)
         {
             var filesCollectionNamespace = this.GetFilesCollectionNamespace();
             var messageEncoderSettings = this.GetMessageEncoderSettings();
             var args = new RenderArgs<GridFSFileInfo<TFileId>>(_fileInfoSerializer, _options.SerializerRegistry);
-            var renderedFilter = filter.Render(args);
             var renderedSort = options.Sort == null ? null : options.Sort.Render(args);
 
             return new FindOperation<GridFSFileInfo<TFileId>>(
@@ -707,7 +706,7 @@ namespace MongoDB.Whippet.GridFS
                 AllowDiskUse = options.AllowDiskUse,
                 BatchSize = options.BatchSize,
                 EnableOverloadRetargeting = _database.Client.Settings.EnableOverloadRetargeting,
-                Filter = renderedFilter,
+                Filter = filter,
                 Limit = options.Limit,
                 MaxAdaptiveRetries = _database.Client.Settings.MaxAdaptiveRetries,
                 MaxTime = options.MaxTime,

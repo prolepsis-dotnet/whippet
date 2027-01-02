@@ -55,7 +55,7 @@ public class CSharp4820Tests : RenderingIntegrationTest<CSharp4820Tests.ClassFix
         var rendered = (BsonDocument)update.Render(new (documentSerializer, serializerRegistry));
         rendered.Should().Be("{ $set : { ReadOnlyCollection : ['[abc]', '[def]'] } }");
 
-        var filter = Builders<C>.Filter.Eq("Id", 1);
+        var filter = new BsonDocument("_id", 1);
         collection.UpdateOne(filter, update);
 
         var result = collection.Find(filter).Single();
@@ -74,7 +74,7 @@ public class CSharp4820Tests : RenderingIntegrationTest<CSharp4820Tests.ClassFix
         var rendered = (BsonDocument)update.Render(new (documentSerializer, serializerRegistry));
         rendered.Should().Be("{ $set : { ReadOnlyCollection : ['[abc]', '[def]'] } }");
 
-        var filter = Builders<C>.Filter.Eq("Id", 1);
+        var filter = new BsonDocument("_id", 1);
         collection.UpdateOne(filter, update);
 
         var result = collection.Find(filter).Single();
@@ -93,7 +93,7 @@ public class CSharp4820Tests : RenderingIntegrationTest<CSharp4820Tests.ClassFix
         var rendered = (BsonDocument)update.Render(new (documentSerializer, serializerRegistry));
         rendered.Should().Be("{ $set : { ReadOnlyCollection : ['[abc]', '[def]'] } }");
 
-        var filter = Builders<C>.Filter.Eq("Id", 1);
+        var filter = new BsonDocument("_id", 1);
         collection.UpdateOne(filter, update);
 
         var result = collection.Find(filter).Single();

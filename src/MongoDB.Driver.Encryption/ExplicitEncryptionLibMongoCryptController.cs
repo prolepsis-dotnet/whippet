@@ -48,7 +48,7 @@ namespace MongoDB.Whippet.Encryption
                 var previousRecord = _keyVaultCollection.Value.FindOneAndUpdate(
                     CreateFilterById(id),
                     new UpdateDefinitionBuilder<BsonDocument>().AddToSet("keyAltNames", alternateKeyName),
-                    new FindOneAndUpdateOptions<BsonDocument, BsonDocument>()
+                    new FindOneAndUpdateOptions()
                     {
                         ReturnDocument = ReturnDocument.Before
                     },
@@ -72,7 +72,7 @@ namespace MongoDB.Whippet.Encryption
                     .FindOneAndUpdateAsync(
                         CreateFilterById(id),
                         new UpdateDefinitionBuilder<BsonDocument>().AddToSet("keyAltNames", alternateKeyName),
-                        new FindOneAndUpdateOptions<BsonDocument, BsonDocument>()
+                        new FindOneAndUpdateOptions()
                         {
                             ReturnDocument = ReturnDocument.Before
                         },
@@ -317,7 +317,7 @@ namespace MongoDB.Whippet.Encryption
 
             try
             {
-                var filter = CreateFilter(new BsonDocument("keyAltNames", alternateKeyName));
+                var filter = new BsonDocument("keyAltNames", alternateKeyName);
                 var cursor = _keyVaultCollection.Value.FindSync(filter, cancellationToken: cancellationToken);
                 // keyVault collection is supposed to have a unique index on keyAltName
                 return cursor.FirstOrDefault(cancellationToken);
@@ -334,7 +334,7 @@ namespace MongoDB.Whippet.Encryption
 
             try
             {
-                var filter = CreateFilter(new BsonDocument("keyAltNames", alternateKeyName));
+                var filter = new BsonDocument("keyAltNames", alternateKeyName);
                 var cursor = await _keyVaultCollection.Value.FindAsync(filter, cancellationToken: cancellationToken).ConfigureAwait(false);
                 // keyVault collection is supposed to have a unique index on keyAltName
                 return await cursor.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
@@ -349,7 +349,7 @@ namespace MongoDB.Whippet.Encryption
         {
             try
             {
-                var cursor = _keyVaultCollection.Value.FindSync(FilterDefinition<BsonDocument>.Empty, cancellationToken: cancellationToken);
+                var cursor = _keyVaultCollection.Value.FindSync(new BsonDocument(), cancellationToken: cancellationToken);
                 return cursor.ToList(cancellationToken);
             }
             catch (Exception ex)
@@ -362,7 +362,7 @@ namespace MongoDB.Whippet.Encryption
         {
             try
             {
-                var cursor = await _keyVaultCollection.Value.FindAsync(FilterDefinition<BsonDocument>.Empty, cancellationToken: cancellationToken).ConfigureAwait(false);
+                var cursor = await _keyVaultCollection.Value.FindAsync(new BsonDocument(), cancellationToken: cancellationToken).ConfigureAwait(false);
                 return await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
             }
             catch (Exception ex)
@@ -380,7 +380,7 @@ namespace MongoDB.Whippet.Encryption
                 var result = _keyVaultCollection.Value.FindOneAndUpdate(
                     CreateFilterById(id),
                     CreateRemoveAlternateKeyNameUpdatePipeline(alternateKeyName),
-                    new FindOneAndUpdateOptions<BsonDocument, BsonDocument>
+                    new FindOneAndUpdateOptions
                     {
                         ReturnDocument = ReturnDocument.Before
                     },
@@ -406,7 +406,7 @@ namespace MongoDB.Whippet.Encryption
                     .FindOneAndUpdateAsync(
                         filter,
                         updatePipeline,
-                        options: new FindOneAndUpdateOptions<BsonDocument, BsonDocument>
+                        options: new FindOneAndUpdateOptions
                         {
                             ReturnDocument = ReturnDocument.Before
                         },
@@ -476,9 +476,8 @@ namespace MongoDB.Whippet.Encryption
         }
 
         // private methods
-        private static FilterDefinition<BsonDocument> CreateFilter(BsonDocument filter) => new BsonDocumentFilterDefinition<BsonDocument>(filter);
-        private static FilterDefinition<BsonDocument> CreateFilterById(Guid id) => CreateFilterById(new BsonBinaryData(GuidConverter.ToBytes(id, GuidRepresentation.Standard), BsonBinarySubType.UuidStandard));
-        private static FilterDefinition<BsonDocument> CreateFilterById(BsonBinaryData id) => CreateFilter(new BsonDocument("_id", id));
+        private static BsonDocument CreateFilterById(Guid id) => CreateFilterById(new BsonBinaryData(GuidConverter.ToBytes(id, GuidRepresentation.Standard), BsonBinarySubType.UuidStandard));
+        private static BsonDocument CreateFilterById(BsonBinaryData id) => new BsonDocument("_id", id);
         private static UpdateDefinition<BsonDocument> CreateRemoveAlternateKeyNameUpdatePipeline(string keyAlterName) =>
             PipelineDefinition<BsonDocument, BsonDocument>.Create(
                 // Better to have this spec defined $set query in a raw string form for better visibility

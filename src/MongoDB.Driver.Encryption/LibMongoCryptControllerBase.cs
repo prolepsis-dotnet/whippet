@@ -238,8 +238,7 @@ namespace MongoDB.Whippet.Encryption
         {
             using var binary = context.GetOperation();
             var filterBytes = binary.ToArray();
-            using var filterDocument = new RawBsonDocument(filterBytes);
-            var filter = new BsonDocumentFilterDefinition<BsonDocument>(filterDocument);
+            using var filter = new RawBsonDocument(filterBytes);
             var cursor = _keyVaultCollection.Value.FindSync(filter, cancellationToken: cancellationToken);
             var results = cursor.ToList(cancellationToken);
             FeedResults(context, results);
@@ -268,8 +267,7 @@ namespace MongoDB.Whippet.Encryption
         {
             using var binary = context.GetOperation();
             var filterBytes = binary.ToArray();
-            using var filterDocument = new RawBsonDocument(filterBytes);
-            var filter = new BsonDocumentFilterDefinition<BsonDocument>(filterDocument);
+            using var filter = new RawBsonDocument(filterBytes);
             var cursor = await _keyVaultCollection.Value.FindAsync(filter, cancellationToken: cancellationToken).ConfigureAwait(false);
             var results = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
             FeedResults(context, results);

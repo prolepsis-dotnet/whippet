@@ -27,7 +27,7 @@ namespace MongoDB.Whippet
         // fields
         private bool? _authorizedDatabases;
         private BsonValue _comment;
-        private FilterDefinition<BsonDocument> _filter;
+        private BsonDocument _filter;
         private bool? _nameOnly;
         private TimeSpan? _timeout;
 
@@ -53,7 +53,7 @@ namespace MongoDB.Whippet
         /// <summary>
         /// Gets or sets the filter.
         /// </summary>
-        public FilterDefinition<BsonDocument> Filter
+        public BsonDocument Filter
         {
             get { return _filter; }
             set { _filter = value; }

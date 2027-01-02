@@ -51,9 +51,7 @@ namespace MongoDB.Whippet.Examples
                     .GetCollection<BsonDocument>("items");
 
                 items.UpdateOne(session1,
-                    Builders<BsonDocument>.Filter.And(
-                        Builders<BsonDocument>.Filter.Eq("sku", "111"),
-                        Builders<BsonDocument>.Filter.Eq("end", BsonNull.Value)),
+                    new BsonDocument { { "sku", "111" }, { "end", BsonNull.Value } },
                     Builders<BsonDocument>.Update.Set("end", currentDate));
 
                 items.InsertOne(session1, new BsonDocument
@@ -65,7 +63,7 @@ namespace MongoDB.Whippet.Examples
             }
             // End Causal Consistency Example 1
 
-            var result = client.GetDatabase(testDatabaseName).GetCollection<BsonDocument>(itemsCollectionName).Find("{}").FirstOrDefault();
+            var result = client.GetDatabase(testDatabaseName).GetCollection<BsonDocument>(itemsCollectionName).Find(new BsonDocument()).FirstOrDefault();
             RemoveIds(new[] { result });
             result["start"].Should().NotBeNull();
             result.Remove("start");
@@ -102,7 +100,7 @@ namespace MongoDB.Whippet.Examples
                         })
                         .GetCollection<BsonDocument>("items");
 
-                    var filter = Builders<BsonDocument>.Filter.Eq("end", BsonNull.Value);
+                    var filter = new BsonDocument("end", BsonNull.Value);
                     foreach (var item in items.Find(session2, filter).ToEnumerable())
                     {
                         // process item
@@ -133,17 +131,17 @@ namespace MongoDB.Whippet.Examples
                 // Run causally related operations within the session
                 collection.InsertOne(session, new BsonDocument("name", "Tom"));
                 collection.UpdateOne(session,
-                    Builders<BsonDocument>.Filter.Eq("name", "Tom"),
+                    new BsonDocument("name", "Tom"),
                     Builders<BsonDocument>.Update.Set("name", "John"));
 
-                foreach (var document in collection.Find(session, FilterDefinition<BsonDocument>.Empty).ToEnumerable())
+                foreach (var document in collection.Find(session, new BsonDocument()).ToEnumerable())
                 {
                     // process document
                 }
             }
             // End Tunable Consistency Controls Example
 
-            var result = collection.Find("{}").FirstOrDefault();
+            var result = collection.Find(new BsonDocument()).FirstOrDefault();
             RemoveIds(new[] { result });
             result.Should().Be("{ name: 'John' }");
         }

@@ -25,11 +25,6 @@ namespace MongoDB.Whippet
 {
     internal static class FieldValueSerializerHelper
     {
-        public static IBsonSerializer GetSerializerForValueType(IBsonSerializer fieldSerializer, IBsonSerializerRegistry serializerRegistry, Type valueType)
-        {
-            return GetSerializerForValueType(fieldSerializer, serializerRegistry, valueType, allowScalarValueForArrayField: false);
-        }
-
         public static IBsonSerializer GetSerializerForValueType(IBsonSerializer fieldSerializer, IBsonSerializerRegistry serializerRegistry, Type valueType, bool allowScalarValueForArrayField)
         {
             var fieldType = fieldSerializer.ValueType;

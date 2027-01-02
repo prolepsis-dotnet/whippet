@@ -13,7 +13,6 @@
 * limitations under the License.
 */
 
-using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -154,7 +153,7 @@ namespace MongoDB.Whippet.GridFS
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A cursor of files collection documents.</returns>
-        IAsyncCursor<GridFSFileInfo<TFileId>> Find(FilterDefinition<GridFSFileInfo<TFileId>> filter, GridFSFindOptions<TFileId> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        IAsyncCursor<GridFSFileInfo<TFileId>> Find(BsonDocument filter, GridFSFindOptions<TFileId> options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds matching entries from the files collection.
@@ -163,7 +162,7 @@ namespace MongoDB.Whippet.GridFS
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A Task whose result is a cursor of files collection documents.</returns>
-        Task<IAsyncCursor<GridFSFileInfo<TFileId>>> FindAsync(FilterDefinition<GridFSFileInfo<TFileId>> filter, GridFSFindOptions<TFileId> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<IAsyncCursor<GridFSFileInfo<TFileId>>> FindAsync(BsonDocument filter, GridFSFindOptions<TFileId> options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Opens a Stream that can be used by the application to read data from a GridFS file.

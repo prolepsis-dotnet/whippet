@@ -108,7 +108,7 @@ namespace MongoDB.Whippet.Examples
             }
 
             // 3. An alternative, accepted command to count the number of documents:
-            var count = collection.CountDocuments(FilterDefinition<BsonDocument>.Empty);
+            var count = collection.CountDocuments(new BsonDocument());
 
             // 4. The output of the above command:
             Console.WriteLine(count); // 8

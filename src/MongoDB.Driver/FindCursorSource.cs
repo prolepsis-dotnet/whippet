@@ -38,7 +38,7 @@ namespace MongoDB.Whippet
     internal sealed class FindCursorSource<TDocument, TResult> : ILimitableCursorSource<TResult>
     {
         private readonly IMongoCollection<TDocument> _collection;
-        private readonly FilterDefinition<TDocument> _filter;
+        private readonly BsonDocument _filter;
         private readonly FindOptions _options;
         private readonly IBsonSerializer<TResult> _resultSerializer;
         private readonly IClientSessionHandle _session;
@@ -47,7 +47,7 @@ namespace MongoDB.Whippet
         public FindCursorSource(
             IClientSessionHandle session,
             IMongoCollection<TDocument> collection,
-            FilterDefinition<TDocument> filter,
+            BsonDocument filter,
             IBsonSerializer<TResult> resultSerializer,
             FindOptions options)
         {

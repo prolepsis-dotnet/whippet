@@ -70,7 +70,7 @@ namespace MongoDB.Whippet.Examples
             __dataset = new List<BsonDocument>();
 
             var assembly = typeof(PrimerTestFixture).GetTypeInfo().Assembly;
-            using (var stream = assembly.GetManifestResourceStream("MongoDB.Whippet.Examples.dataset.json"))
+            using (var stream = assembly.GetManifestResourceStream("MongoDB.Driver.Examples.dataset.json"))
             using (var reader = new StreamReader(stream))
             {
                 string line;
