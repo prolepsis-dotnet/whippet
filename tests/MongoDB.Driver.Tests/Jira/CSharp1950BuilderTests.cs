@@ -15,6 +15,7 @@
 
 using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
@@ -38,6 +39,15 @@ namespace MongoDB.Whippet.Tests.Jira
         {
             Assert(
                 builder => builder.StringIn("S", new BsonRegularExpression("^a")),
+                "{ \"S\" : { \"$in\" : [/^a/] } }",
+                "a1", "a2");
+        }
+
+        [Fact]
+        public void StringIn_with_field_name_and_one_dotnet_regex_should_work()
+        {
+            Assert(
+                builder => builder.StringIn("S", new Regex("^a")),
                 "{ \"S\" : { \"$in\" : [/^a/] } }",
                 "a1", "a2");
         }
