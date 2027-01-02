@@ -37,7 +37,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 
             var find = collection
                 .Find(filter)
-                .Project(Builders<Model>.Projection.Expression(m => new View1(m.Id)));
+                .Project(new ExpressionProjectionDefinition<Model, View1>(m => new View1(m.Id)));
 
             var projection = TranslateFindProjection(collection, find);
             projection.Should().Be("{ _id : 1 }");
@@ -59,7 +59,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 
             var find = collection
                 .Find(filter)
-                .Project(Builders<Model>.Projection.Expression(m => new View1(m.Id) { }));
+                .Project(new ExpressionProjectionDefinition<Model, View1>(m => new View1(m.Id) { }));
 
             var projection = TranslateFindProjection(collection, find);
             projection.Should().Be("{ _id : 1 }");
@@ -81,7 +81,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 
             var find = collection
                 .Find(filter)
-                .Project(Builders<Model>.Projection.Expression(m => new View2(m.Id)));
+                .Project(new ExpressionProjectionDefinition<Model, View2>(m => new View2(m.Id)));
 
             var projection = TranslateFindProjection(collection, find);
             projection.Should().Be("{ _id : 1 }");
@@ -104,7 +104,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 
             var find = collection
                 .Find(filter)
-                .Project(Builders<Model>.Projection.Expression(m => new View2(m.Id) { }));
+                .Project(new ExpressionProjectionDefinition<Model, View2>(m => new View2(m.Id) { }));
 
             var projection = TranslateFindProjection(collection, find);
             projection.Should().Be("{ _id : 1 }");
@@ -127,7 +127,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 
             var find = collection
                 .Find(filter)
-                .Project(Builders<Model>.Projection.Expression(m => new View2(m.Id) { Version = 1 }));
+                .Project(new ExpressionProjectionDefinition<Model, View2>(m => new View2(m.Id) { Version = 1 }));
 
             var projection = TranslateFindProjection(collection, find);
             projection.Should().Be("{ _id : 1, Version : { $literal : 1 } }");

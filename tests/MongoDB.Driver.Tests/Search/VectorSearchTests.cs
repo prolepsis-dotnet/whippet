@@ -63,7 +63,7 @@ namespace MongoDB.Whippet.Tests.Search
             var result = collection
                 .Aggregate()
                 .VectorSearch(fieldName, binaryVector.ToQueryVector(), Limit, options)
-                .Project<BinaryVectorSearchItem>(Builders<BinaryVectorSearchItem>.Projection.MetaVectorSearchScore(p => p.Score))
+                .Project<BinaryVectorSearchItem>(Builders<BinaryVectorSearchItem>.Projection.MetaVectorSearchScore("Score"))
                 .ToList();
 
             result.Count.Should().Be(Limit);
@@ -96,8 +96,8 @@ namespace MongoDB.Whippet.Tests.Search
                 .Aggregate()
                 .VectorSearch(m => m.Embedding, vector, 5, options)
                 .Project<EmbeddedMovie>(Builders<EmbeddedMovie>.Projection
-                    .Include(m => m.Title)
-                    .MetaVectorSearchScore(p => p.Score))
+                    .Include("Title")
+                    .MetaVectorSearchScore("Score"))
                 .ToList();
 
             results.Select(m => m.Title).Should().BeEquivalentTo(expectedTitles);
@@ -128,8 +128,8 @@ namespace MongoDB.Whippet.Tests.Search
                 .Aggregate()
                 .VectorSearch(m => m.Embedding, vector, 5, options)
                 .Project<EmbeddedMovie>(Builders<EmbeddedMovie>.Projection
-                    .Include(m => m.Title)
-                    .MetaVectorSearchScore(p => p.Score))
+                    .Include("Title")
+                    .MetaVectorSearchScore("Score"))
                 .ToList();
 
             results.Select(m => m.Title).Should().BeEquivalentTo(expectedTitles);
@@ -1148,8 +1148,8 @@ namespace MongoDB.Whippet.Tests.Search
                 .AppendStage(PipelineStageDefinitionBuilder.VectorSearch<MovieWithPlot>(
                     "Plots.PlotEmbedding", vector, 1, options))
                 .Project<MovieWithPlot>(Builders<MovieWithPlot>.Projection
-                    .Include(m => m.Title)
-                    .MetaVectorSearchScore(p => p.Score))
+                    .Include("Title")
+                    .MetaVectorSearchScore("Score"))
                 .ToList();
 
             results.Count.Should().Be(1);

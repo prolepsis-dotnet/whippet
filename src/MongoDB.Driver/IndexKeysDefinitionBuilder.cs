@@ -16,7 +16,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Whippet.Core.Misc;
 
@@ -43,21 +42,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Combines an existing index keys definition with an ascending index key definition.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="keys">The keys.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined index keys definition.
-        /// </returns>
-        public static IndexKeysDefinition<TDocument> Ascending<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field)
-        {
-            var builder = Builders<TDocument>.IndexKeys;
-            return builder.Combine(keys, builder.Ascending(field));
-        }
-
-        /// <summary>
         /// Combines an existing index keys definition with a descending index key definition.
         /// </summary>
         /// <typeparam name="TDocument">The type of the document.</typeparam>
@@ -73,21 +57,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Combines an existing index keys definition with a descending index key definition.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="keys">The keys.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined index keys definition.
-        /// </returns>
-        public static IndexKeysDefinition<TDocument> Descending<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field)
-        {
-            var builder = Builders<TDocument>.IndexKeys;
-            return builder.Combine(keys, builder.Descending(field));
-        }
-
-        /// <summary>
         /// Combines an existing index keys definition with a 2d index key definition.
         /// </summary>
         /// <typeparam name="TDocument">The type of the document.</typeparam>
@@ -97,21 +66,6 @@ namespace MongoDB.Whippet
         /// A combined index keys definition.
         /// </returns>
         public static IndexKeysDefinition<TDocument> Geo2D<TDocument>(this IndexKeysDefinition<TDocument> keys, FieldDefinition<TDocument> field)
-        {
-            var builder = Builders<TDocument>.IndexKeys;
-            return builder.Combine(keys, builder.Geo2D(field));
-        }
-
-        /// <summary>
-        /// Combines an existing index keys definition with a 2d index key definition.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="keys">The keys.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined index keys definition.
-        /// </returns>
-        public static IndexKeysDefinition<TDocument> Geo2D<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field)
         {
             var builder = Builders<TDocument>.IndexKeys;
             return builder.Combine(keys, builder.Geo2D(field));
@@ -135,23 +89,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Combines an existing index keys definition with a geo haystack index key definition.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="keys">The keys.</param>
-        /// <param name="field">The field.</param>
-        /// <param name="additionalFieldName">Name of the additional field.</param>
-        /// <returns>
-        /// A combined index keys definition.
-        /// </returns>
-        [Obsolete("GeoHaystack indexes were deprecated in server version 4.4.")]
-        public static IndexKeysDefinition<TDocument> GeoHaystack<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field, Expression<Func<TDocument, object>> additionalFieldName = null)
-        {
-            var builder = Builders<TDocument>.IndexKeys;
-            return builder.Combine(keys, builder.GeoHaystack(field, additionalFieldName));
-        }
-
-        /// <summary>
         /// Combines an existing index keys definition with a 2dsphere index key definition.
         /// </summary>
         /// <typeparam name="TDocument">The type of the document.</typeparam>
@@ -161,21 +98,6 @@ namespace MongoDB.Whippet
         /// A combined index keys definition.
         /// </returns>
         public static IndexKeysDefinition<TDocument> Geo2DSphere<TDocument>(this IndexKeysDefinition<TDocument> keys, FieldDefinition<TDocument> field)
-        {
-            var builder = Builders<TDocument>.IndexKeys;
-            return builder.Combine(keys, builder.Geo2DSphere(field));
-        }
-
-        /// <summary>
-        /// Combines an existing index keys definition with a 2dsphere index key definition.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="keys">The keys.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined index keys definition.
-        /// </returns>
-        public static IndexKeysDefinition<TDocument> Geo2DSphere<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field)
         {
             var builder = Builders<TDocument>.IndexKeys;
             return builder.Combine(keys, builder.Geo2DSphere(field));
@@ -197,21 +119,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Combines an existing index keys definition with a hashed index key definition.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="keys">The keys.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined index keys definition.
-        /// </returns>
-        public static IndexKeysDefinition<TDocument> Hashed<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field)
-        {
-            var builder = Builders<TDocument>.IndexKeys;
-            return builder.Combine(keys, builder.Hashed(field));
-        }
-
-        /// <summary>
         /// Combines an existing index keys definition with a text index key definition.
         /// </summary>
         /// <typeparam name="TDocument">The type of the document.</typeparam>
@@ -221,21 +128,6 @@ namespace MongoDB.Whippet
         /// A combined index keys definition.
         /// </returns>
         public static IndexKeysDefinition<TDocument> Text<TDocument>(this IndexKeysDefinition<TDocument> keys, FieldDefinition<TDocument> field)
-        {
-            var builder = Builders<TDocument>.IndexKeys;
-            return builder.Combine(keys, builder.Text(field));
-        }
-
-        /// <summary>
-        /// Combines an existing index keys definition with a text index key definition.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="keys">The keys.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined index keys definition.
-        /// </returns>
-        public static IndexKeysDefinition<TDocument> Text<TDocument>(this IndexKeysDefinition<TDocument> keys, Expression<Func<TDocument, object>> field)
         {
             var builder = Builders<TDocument>.IndexKeys;
             return builder.Combine(keys, builder.Text(field));
@@ -256,16 +148,6 @@ namespace MongoDB.Whippet
         public IndexKeysDefinition<TDocument> Ascending(FieldDefinition<TDocument> field)
         {
             return new DirectionalIndexKeyDefinition<TDocument>(field, SortDirection.Ascending);
-        }
-
-        /// <summary>
-        /// Creates an ascending index key definition.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>An ascending index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Ascending(Expression<Func<TDocument, object>> field)
-        {
-            return Ascending(new ExpressionFieldDefinition<TDocument>(field));
         }
 
         /// <summary>
@@ -299,16 +181,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a descending index key definition.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>A descending index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Descending(Expression<Func<TDocument, object>> field)
-        {
-            return Descending(new ExpressionFieldDefinition<TDocument>(field));
-        }
-
-        /// <summary>
         /// Creates a 2d index key definition.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -316,16 +188,6 @@ namespace MongoDB.Whippet
         public IndexKeysDefinition<TDocument> Geo2D(FieldDefinition<TDocument> field)
         {
             return new SimpleIndexKeyDefinition<TDocument>(field, "2d");
-        }
-
-        /// <summary>
-        /// Creates a 2d index key definition.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>A 2d index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Geo2D(Expression<Func<TDocument, object>> field)
-        {
-            return Geo2D(new ExpressionFieldDefinition<TDocument>(field));
         }
 
         /// <summary>
@@ -343,21 +205,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a geo haystack index key definition.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="additionalFieldName">Name of the additional field.</param>
-        /// <returns>
-        /// A geo haystack index key definition.
-        /// </returns>
-        [Obsolete("GeoHaystack indexes were deprecated in server version 4.4.")]
-        public IndexKeysDefinition<TDocument> GeoHaystack(Expression<Func<TDocument, object>> field, Expression<Func<TDocument, object>> additionalFieldName = null)
-        {
-            FieldDefinition<TDocument> additional = additionalFieldName == null ? null : new ExpressionFieldDefinition<TDocument>(additionalFieldName);
-            return GeoHaystack(new ExpressionFieldDefinition<TDocument>(field), additional);
-        }
-
-        /// <summary>
         /// Creates a 2dsphere index key definition.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -365,16 +212,6 @@ namespace MongoDB.Whippet
         public IndexKeysDefinition<TDocument> Geo2DSphere(FieldDefinition<TDocument> field)
         {
             return new SimpleIndexKeyDefinition<TDocument>(field, "2dsphere");
-        }
-
-        /// <summary>
-        /// Creates a 2dsphere index key definition.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>A 2dsphere index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Geo2DSphere(Expression<Func<TDocument, object>> field)
-        {
-            return Geo2DSphere(new ExpressionFieldDefinition<TDocument>(field));
         }
 
         /// <summary>
@@ -388,16 +225,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a hashed index key definition.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>A hashed index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Hashed(Expression<Func<TDocument, object>> field)
-        {
-            return Hashed(new ExpressionFieldDefinition<TDocument>(field));
-        }
-
-        /// <summary>
         /// Creates a text index key definition.
         /// </summary>
         /// <param name="field">The field.</param>
@@ -408,16 +235,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a text index key definition.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>A text index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Text(Expression<Func<TDocument, object>> field)
-        {
-            return Text(new ExpressionFieldDefinition<TDocument>(field));
-        }
-
-        /// <summary>
         /// Creates a wildcard index key definition. The method doesn't expect to specify a wildcard key explicitly.
         /// </summary>
         /// <param name="field">The wildcard key name. If the wildcard name is empty, the generated key will be `All field paths`, otherwise `A single field path`.</param>
@@ -425,16 +242,6 @@ namespace MongoDB.Whippet
         public IndexKeysDefinition<TDocument> Wildcard(FieldDefinition<TDocument> field = null)
         {
             return new WildcardIndexKeyDefinition<TDocument>(field);
-        }
-
-        /// <summary>
-        /// Creates a wildcard index key definition.
-        /// </summary>
-        /// <param name="field">The field expression representing the wildcard key name.</param>
-        /// <returns>A wildcard index key definition.</returns>
-        public IndexKeysDefinition<TDocument> Wildcard(Expression<Func<TDocument, object>> field)
-        {
-            return Wildcard(new ExpressionFieldDefinition<TDocument>(field));
         }
     }
 

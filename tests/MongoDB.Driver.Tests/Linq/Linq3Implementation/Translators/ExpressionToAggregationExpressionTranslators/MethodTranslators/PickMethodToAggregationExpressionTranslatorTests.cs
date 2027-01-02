@@ -50,7 +50,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = key,
                             PlayerId = elements.Bottom(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score })
                         });
 
@@ -80,7 +80,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = g.Key,
                             PlayerId = g.Bottom(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score })
                         });
 
@@ -109,7 +109,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = key,
                             PlayerId = elements.Bottom(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score })
                         });
 
@@ -139,7 +139,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = g.Key,
                             PlayerId = g.Bottom(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score })
                         });
 
@@ -166,7 +166,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
 
             var queryable = collection
                 .AsQueryable(translationOptions)
-                .Select(x => x.A.Bottom(Builders<ArrayElement>.Sort.Ascending(e => e.X), e => e.X));
+                .Select(x => x.A.Bottom(Builders<ArrayElement>.Sort.Ascending("X"), e => e.X));
 
             if (enableClientSideProjections)
             {
@@ -202,7 +202,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = key,
                             PlayerId = elements.BottomN(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score },
                                 3)
                         });
@@ -235,7 +235,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = g.Key,
                             PlayerId = g.BottomN(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score },
                                 3)
                         });
@@ -267,7 +267,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = key,
                             PlayerId = elements.BottomN(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score },
                                 3)
                         });
@@ -300,7 +300,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = g.Key,
                             PlayerId = g.BottomN(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score },
                                 3)
                         });
@@ -333,7 +333,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = key,
                             GameScores = elements.BottomN(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => e.Score,
                                 key,
                                 key => key.GameId == "G2" ? 1 : 3)
@@ -367,7 +367,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = g.Key,
                             GameScores = g.BottomN(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => e.Score,
                                 g.Key,
                                 key => key.GameId == "G2" ? 1 : 3)
@@ -398,7 +398,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
 
             var queryable = collection
                 .AsQueryable(translationOptions)
-                .Select(x => x.A.BottomN(Builders<ArrayElement>.Sort.Ascending(e => e.X), e => e.X, 2));
+                .Select(x => x.A.BottomN(Builders<ArrayElement>.Sort.Ascending("X"), e => e.X, 2));
 
             if (enableClientSideProjections)
             {
@@ -1544,7 +1544,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = key,
                             PlayerId = elements.Top(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score })
                         });
 
@@ -1574,7 +1574,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = g.Key,
                             PlayerId = g.Top(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score })
                         });
 
@@ -1603,7 +1603,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = key,
                             PlayerId = elements.Top(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score })
                         });
 
@@ -1633,7 +1633,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = g.Key,
                             PlayerId = g.Top(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score })
                         });
 
@@ -1660,7 +1660,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
 
             var queryable = collection
                 .AsQueryable(translationOptions)
-                .Select(x => x.A.Top(Builders<ArrayElement>.Sort.Ascending(e => e.X), e => e.X));
+                .Select(x => x.A.Top(Builders<ArrayElement>.Sort.Ascending("X"), e => e.X));
 
             if (enableClientSideProjections)
             {
@@ -1696,7 +1696,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = key,
                             PlayerId = elements.TopN(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score },
                                 3)
                         });
@@ -1729,7 +1729,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = g.Key,
                             PlayerId = g.TopN(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score },
                                 3)
                         });
@@ -1761,7 +1761,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = key,
                             PlayerId = elements.TopN(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score },
                                 3)
                         });
@@ -1794,7 +1794,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = g.Key,
                             PlayerId = g.TopN(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => new { P = e.PlayerId, S = e.Score },
                                 3)
                         });
@@ -1827,7 +1827,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = key,
                             GameScores = elements.TopN(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => e.Score,
                                 key,
                                 key => key.GameId == "G2" ? 1 : 3)
@@ -1861,7 +1861,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                         {
                             Id = g.Key,
                             GameScores = g.TopN(
-                                Builders<GameScore>.Sort.Descending(g => g.Score),
+                                Builders<GameScore>.Sort.Descending("Score"),
                                 e => e.Score,
                                 g.Key,
                                 key => key.GameId == "G2" ? 1 : 3)
@@ -1892,7 +1892,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
 
             var queryable = collection
                 .AsQueryable(translationOptions)
-                .Select(x => x.A.TopN(Builders<ArrayElement>.Sort.Ascending(e => e.X), e => e.X, 2));
+                .Select(x => x.A.TopN(Builders<ArrayElement>.Sort.Ascending("X"), e => e.X, 2));
 
             if (enableClientSideProjections)
             {

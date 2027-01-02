@@ -935,7 +935,7 @@ namespace MongoDB.Whippet
         {
             Ensure.IsNotNull(aggregate, nameof(aggregate));
             Ensure.IsNotNull(field, nameof(field));
-            var sort = Builders<TResult>.Sort.Ascending(field);
+            var sort = Builders<TResult>.Sort.Ascending(new ExpressionFieldDefinition<TResult>(field));
             return (IOrderedAggregateFluent<TResult>)aggregate.AppendStage(PipelineStageDefinitionBuilder.Sort(sort));
         }
 
@@ -970,7 +970,7 @@ namespace MongoDB.Whippet
         {
             Ensure.IsNotNull(aggregate, nameof(aggregate));
             Ensure.IsNotNull(field, nameof(field));
-            var sort = Builders<TResult>.Sort.Descending(field);
+            var sort = Builders<TResult>.Sort.Descending(new ExpressionFieldDefinition<TResult>(field));
             return (IOrderedAggregateFluent<TResult>)aggregate.AppendStage(PipelineStageDefinitionBuilder.Sort(sort));
         }
 
@@ -986,7 +986,7 @@ namespace MongoDB.Whippet
         public static IOrderedAggregateFluent<TResult> ThenBy<TResult>(this IOrderedAggregateFluent<TResult> aggregate, Expression<Func<TResult, object>> field)
         {
             Ensure.IsNotNull(aggregate, nameof(aggregate));
-            return aggregate.ThenBy(Builders<TResult>.Sort.Ascending(field));
+            return aggregate.ThenBy(Builders<TResult>.Sort.Ascending(new ExpressionFieldDefinition<TResult>(field)));
         }
 
         /// <summary>
@@ -1001,7 +1001,7 @@ namespace MongoDB.Whippet
         public static IOrderedAggregateFluent<TResult> ThenByDescending<TResult>(this IOrderedAggregateFluent<TResult> aggregate, Expression<Func<TResult, object>> field)
         {
             Ensure.IsNotNull(aggregate, nameof(aggregate));
-            return aggregate.ThenBy(Builders<TResult>.Sort.Descending(field));
+            return aggregate.ThenBy(Builders<TResult>.Sort.Descending(new ExpressionFieldDefinition<TResult>(field)));
         }
 
         /// <summary>

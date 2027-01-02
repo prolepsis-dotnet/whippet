@@ -272,7 +272,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var collection = Fixture.Collection;
 
             var aggregate = collection.Aggregate()
-                .SetWindowFields(output: p => new { Result = p.Bottom(Builders<C>.Sort.Ascending(x => x.Int32Field), x => x.Int32Field, null) });
+                .SetWindowFields(output: p => new { Result = p.Bottom(Builders<C>.Sort.Ascending("Int32Field"), x => x.Int32Field, null) });
 
             var stages = Translate(collection, aggregate);
             var expectedStages = new[] { "{ $setWindowFields : { output : { Result : { $bottom : { sortBy : { Int32Field : 1 }, output : '$Int32Field' } } } } }" };
@@ -294,8 +294,8 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
-                    output: p => new { Result = p.Bottom(Builders<C>.Sort.Ascending(x => x.Int32Field), x => x.Int32Field, DocumentsWindow.Create(-1, 0)) });
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
+                    output: p => new { Result = p.Bottom(Builders<C>.Sort.Ascending("Int32Field"), x => x.Int32Field, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
             var expectedStages = new[] { "{ $setWindowFields : { partitionBy : 1, sortBy : { _id : 1 }, output : { Result : { $bottom : { sortBy : { Int32Field : 1 }, output : '$Int32Field' }, window : { documents : [-1, 0] } } } } }" };
@@ -316,7 +316,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var collection = Fixture.Collection;
 
             var aggregate = collection.Aggregate()
-                .SetWindowFields(output: p => new { Result = p.BottomN(Builders<C>.Sort.Ascending(x => x.Int32Field), x => x.Int32Field, 2, null) });
+                .SetWindowFields(output: p => new { Result = p.BottomN(Builders<C>.Sort.Ascending("Int32Field"), x => x.Int32Field, 2, null) });
 
             var stages = Translate(collection, aggregate);
             var expectedStages = new[] { "{ $setWindowFields : { output : { Result : { $bottomN : { sortBy : { Int32Field : 1 }, output : '$Int32Field', n : 2 } } } } }" };
@@ -338,8 +338,8 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
-                    output: p => new { Result = p.BottomN(Builders<C>.Sort.Ascending(x => x.Int32Field), x => x.Int32Field, 2, DocumentsWindow.Create(-1, 0)) });
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
+                    output: p => new { Result = p.BottomN(Builders<C>.Sort.Ascending("Int32Field"), x => x.Int32Field, 2, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
             var expectedStages = new[] { "{ $setWindowFields : { partitionBy : 1, sortBy : { _id : 1 }, output : { Result : { $bottomN : { sortBy : { Int32Field : 1 }, output : '$Int32Field', n : 2 }, window : { documents : [-1, 0] } } } } }" };
@@ -760,7 +760,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.DenseRank() });
 
             var stages = Translate(collection, aggregate);
@@ -783,7 +783,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Derivative(x => x.DecimalField, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -806,7 +806,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.DayField),
+                    sortBy: Builders<C>.Sort.Ascending("DayField"),
                     output: p => new { Result = p.Derivative(x => x.DecimalField, WindowTimeUnit.Day, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -836,7 +836,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Derivative(x => x.DoubleField, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -859,7 +859,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.DayField),
+                    sortBy: Builders<C>.Sort.Ascending("DayField"),
                     output: p => new { Result = p.Derivative(x => x.DoubleField, WindowTimeUnit.Day, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -889,7 +889,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Derivative(x => x.Int32Field, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -912,7 +912,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.DayField),
+                    sortBy: Builders<C>.Sort.Ascending("DayField"),
                     output: p => new { Result = p.Derivative(x => x.Int32Field, WindowTimeUnit.Day, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -942,7 +942,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Derivative(x => x.Int64Field, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -965,7 +965,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.DayField),
+                    sortBy: Builders<C>.Sort.Ascending("DayField"),
                     output: p => new { Result = p.Derivative(x => x.Int64Field, WindowTimeUnit.Day, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -995,7 +995,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Derivative(x => x.SingleField, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1018,7 +1018,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.DayField),
+                    sortBy: Builders<C>.Sort.Ascending("DayField"),
                     output: p => new { Result = p.Derivative(x => x.SingleField, WindowTimeUnit.Day, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1048,7 +1048,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.DocumentNumber() });
 
             var stages = Translate(collection, aggregate);
@@ -1071,7 +1071,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.ExponentialMovingAverage(x => x.DecimalField, ExponentialMovingAverageWeighting.Alpha(0.5), null) });
 
             var stages = Translate(collection, aggregate);
@@ -1094,7 +1094,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.ExponentialMovingAverage(x => x.DecimalField, ExponentialMovingAverageWeighting.N(2), null) });
 
             var stages = Translate(collection, aggregate);
@@ -1117,7 +1117,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.ExponentialMovingAverage(x => x.DoubleField, ExponentialMovingAverageWeighting.Alpha(0.5), null) });
 
             var stages = Translate(collection, aggregate);
@@ -1140,7 +1140,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.ExponentialMovingAverage(x => x.DoubleField, ExponentialMovingAverageWeighting.N(2), null) });
 
             var stages = Translate(collection, aggregate);
@@ -1163,7 +1163,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.ExponentialMovingAverage(x => x.Int32Field, ExponentialMovingAverageWeighting.Alpha(0.5), null) });
 
             var stages = Translate(collection, aggregate);
@@ -1186,7 +1186,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.ExponentialMovingAverage(x => x.Int32Field, ExponentialMovingAverageWeighting.N(2), null) });
 
             var stages = Translate(collection, aggregate);
@@ -1209,7 +1209,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.ExponentialMovingAverage(x => x.Int64Field, ExponentialMovingAverageWeighting.Alpha(0.5), null) });
 
             var stages = Translate(collection, aggregate);
@@ -1232,7 +1232,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.ExponentialMovingAverage(x => x.Int64Field, ExponentialMovingAverageWeighting.N(2), null) });
 
             var stages = Translate(collection, aggregate);
@@ -1255,7 +1255,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.ExponentialMovingAverage(x => x.SingleField, ExponentialMovingAverageWeighting.Alpha(0.5), null) });
 
             var stages = Translate(collection, aggregate);
@@ -1278,7 +1278,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.ExponentialMovingAverage(x => x.SingleField, ExponentialMovingAverageWeighting.N(2), null) });
 
             var stages = Translate(collection, aggregate);
@@ -1341,7 +1341,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.FirstN(x => x.Int32Field, 2, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1364,7 +1364,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Integral(x => x.DecimalField, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1387,7 +1387,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.DayField),
+                    sortBy: Builders<C>.Sort.Ascending("DayField"),
                     output: p => new { Result = p.Integral(x => x.DecimalField, WindowTimeUnit.Day, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1410,7 +1410,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Integral(x => x.DoubleField, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1433,7 +1433,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.DayField),
+                    sortBy: Builders<C>.Sort.Ascending("DayField"),
                     output: p => new { Result = p.Integral(x => x.DoubleField, WindowTimeUnit.Day, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1456,7 +1456,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Integral(x => x.Int32Field, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1479,7 +1479,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.DayField),
+                    sortBy: Builders<C>.Sort.Ascending("DayField"),
                     output: p => new { Result = p.Integral(x => x.Int32Field, WindowTimeUnit.Day, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1502,7 +1502,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Integral(x => x.Int64Field, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1525,7 +1525,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.DayField),
+                    sortBy: Builders<C>.Sort.Ascending("DayField"),
                     output: p => new { Result = p.Integral(x => x.Int64Field, WindowTimeUnit.Day, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1548,7 +1548,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Integral(x => x.SingleField, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1571,7 +1571,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.DayField),
+                    sortBy: Builders<C>.Sort.Ascending("DayField"),
                     output: p => new { Result = p.Integral(x => x.SingleField, WindowTimeUnit.Day, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1634,7 +1634,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.LastN(x => x.Int32Field, 2, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1714,7 +1714,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MaxN(x => x.Int32Field, 2, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -1949,7 +1949,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new {
                         Result = p.Median(x => x.Int32Field, DocumentsWindow.Create(-1, 1))
                     });
@@ -2016,7 +2016,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinN(x => x.Int32Field, 2, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
@@ -2041,7 +2041,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinMaxScaler(x => x.DecimalField, 0, 1, null) });
 
             var stages = Translate(collection, aggregate);
@@ -2064,7 +2064,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinMaxScaler(x => x.DoubleField, 0, 1, null) });
 
             var stages = Translate(collection, aggregate);
@@ -2087,7 +2087,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinMaxScaler(x => x.Int32Field, 0, 1, null) });
 
             var stages = Translate(collection, aggregate);
@@ -2110,7 +2110,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinMaxScaler(x => x.Int64Field, 0, 1, null) });
 
             var stages = Translate(collection, aggregate);
@@ -2133,7 +2133,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinMaxScaler(x => x.SingleField, 0, 1, null) });
 
             var stages = Translate(collection, aggregate);
@@ -2158,7 +2158,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                 .Match(x => x.NullableDecimalField != null)
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinMaxScaler(x => x.NullableDecimalField, 0, 1, null) });
 
             var stages = Translate(collection, aggregate);
@@ -2186,7 +2186,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                 .Match(x => x.NullableDoubleField != null)
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinMaxScaler(x => x.NullableDoubleField, 0, 1, null) });
 
             var stages = Translate(collection, aggregate);
@@ -2214,7 +2214,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                 .Match(x => x.NullableInt32Field != null)
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinMaxScaler(x => x.NullableInt32Field, 0, 1, null) });
 
             var stages = Translate(collection, aggregate);
@@ -2242,7 +2242,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                 .Match(x => x.NullableInt64Field != null)
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinMaxScaler(x => x.NullableInt64Field, 0, 1, null) });
 
             var stages = Translate(collection, aggregate);
@@ -2270,7 +2270,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
                 .Match(x => x.NullableSingleField != null)
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinMaxScaler(x => x.NullableSingleField, 0, 1, null) });
 
             var stages = Translate(collection, aggregate);
@@ -2296,7 +2296,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinMaxScaler(x => x.DoubleField, 0, 100, null) });
 
             var stages = Translate(collection, aggregate);
@@ -2319,7 +2319,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.MinMaxScaler(x => x.Int32Field, 0, 1, DocumentsWindow.Create(-1, 1)) });
 
             var stages = Translate(collection, aggregate);
@@ -2578,7 +2578,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new {
                         Result = p.Percentile(x => x.Int32Field, new[] { 0.5 }, DocumentsWindow.Create(-1, 1))
                     });
@@ -2669,7 +2669,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Rank() });
 
             var stages = Translate(collection, aggregate);
@@ -2692,7 +2692,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Shift(x => x.Int32Field, 1) });
 
             var stages = Translate(collection, aggregate);
@@ -2715,7 +2715,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
                     output: p => new { Result = p.Shift(x => x.Int32Field, 1, 4) });
 
             var stages = Translate(collection, aggregate);
@@ -3307,7 +3307,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var collection = Fixture.Collection;
 
             var aggregate = collection.Aggregate()
-                .SetWindowFields(output: p => new { Result = p.Top(Builders<C>.Sort.Ascending(x => x.Int32Field), x => x.Int32Field, null) });
+                .SetWindowFields(output: p => new { Result = p.Top(Builders<C>.Sort.Ascending("Int32Field"), x => x.Int32Field, null) });
 
             var stages = Translate(collection, aggregate);
             var expectedStages = new[] { "{ $setWindowFields : { output : { Result : { $top : { sortBy : { Int32Field : 1 }, output : '$Int32Field' } } } } }" };
@@ -3329,8 +3329,8 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
-                    output: p => new { Result = p.Top(Builders<C>.Sort.Ascending(x => x.Int32Field), x => x.Int32Field, DocumentsWindow.Create(-1, 0)) });
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
+                    output: p => new { Result = p.Top(Builders<C>.Sort.Ascending("Int32Field"), x => x.Int32Field, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
             var expectedStages = new[] { "{ $setWindowFields : { partitionBy : 1, sortBy : { _id : 1 }, output : { Result : { $top : { sortBy : { Int32Field : 1 }, output : '$Int32Field' }, window : { documents : [-1, 0] } } } } }" };
@@ -3351,7 +3351,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var collection = Fixture.Collection;
 
             var aggregate = collection.Aggregate()
-                .SetWindowFields(output: p => new { Result = p.TopN(Builders<C>.Sort.Ascending(x => x.Int32Field), x => x.Int32Field, 2, null) });
+                .SetWindowFields(output: p => new { Result = p.TopN(Builders<C>.Sort.Ascending("Int32Field"), x => x.Int32Field, 2, null) });
 
             var stages = Translate(collection, aggregate);
             var expectedStages = new[] { "{ $setWindowFields : { output : { Result : { $topN : { sortBy : { Int32Field : 1 }, output : '$Int32Field', n : 2 } } } } }" };
@@ -3373,8 +3373,8 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Translators.ExpressionT
             var aggregate = collection.Aggregate()
                 .SetWindowFields(
                     partitionBy: x => 1,
-                    sortBy: Builders<C>.Sort.Ascending(x => x.Id),
-                    output: p => new { Result = p.TopN(Builders<C>.Sort.Ascending(x => x.Int32Field), x => x.Int32Field, 2, DocumentsWindow.Create(-1, 0)) });
+                    sortBy: Builders<C>.Sort.Ascending("Id"),
+                    output: p => new { Result = p.TopN(Builders<C>.Sort.Ascending("Int32Field"), x => x.Int32Field, 2, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Translate(collection, aggregate);
             var expectedStages = new[] { "{ $setWindowFields : { partitionBy : 1, sortBy : { _id : 1 }, output : { Result : { $topN : { sortBy : { Int32Field : 1 }, output : '$Int32Field', n : 2 }, window : { documents : [-1, 0] } } } } }" };

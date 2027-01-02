@@ -82,7 +82,7 @@ public class MqlCreateObjectIdTests : LinqIntegrationTest<MqlCreateObjectIdTests
     {
         var collection = Fixture.Collection;
 
-        var projection = Builders<C>.Projection.Expression(c => new { NewId = Mql.CreateObjectId() });
+        var projection = CreateProjection((C c) => new { NewId = Mql.CreateObjectId() });
         var result = await collection.Find(Builders<C>.Filter.Empty).Project(projection).ToListAsync();
 
         var renderedProjection = TranslateFindProjection(collection, projection, null);

@@ -16,7 +16,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Whippet.Core.Misc;
 
@@ -43,21 +42,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Combines an existing sort with an ascending field.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="sort">The sort.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined sort.
-        /// </returns>
-        public static SortDefinition<TDocument> Ascending<TDocument>(this SortDefinition<TDocument> sort, Expression<Func<TDocument, object>> field)
-        {
-            var builder = Builders<TDocument>.Sort;
-            return builder.Combine(sort, builder.Ascending(field));
-        }
-
-        /// <summary>
         /// Combines an existing sort with an descending field.
         /// </summary>
         /// <typeparam name="TDocument">The type of the document.</typeparam>
@@ -67,21 +51,6 @@ namespace MongoDB.Whippet
         /// A combined sort.
         /// </returns>
         public static SortDefinition<TDocument> Descending<TDocument>(this SortDefinition<TDocument> sort, FieldDefinition<TDocument> field)
-        {
-            var builder = Builders<TDocument>.Sort;
-            return builder.Combine(sort, builder.Descending(field));
-        }
-
-        /// <summary>
-        /// Combines an existing sort with an descending field.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="sort">The sort.</param>
-        /// <param name="field">The field.</param>
-        /// <returns>
-        /// A combined sort.
-        /// </returns>
-        public static SortDefinition<TDocument> Descending<TDocument>(this SortDefinition<TDocument> sort, Expression<Func<TDocument, object>> field)
         {
             var builder = Builders<TDocument>.Sort;
             return builder.Combine(sort, builder.Descending(field));
@@ -152,17 +121,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates an ascending sort based on a specific field within the document. For example, "$sort : { field : 1 }".
-        /// This is used when values are documents, and you want to sort by a particular field's value.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>An ascending sort.</returns>
-        public SortDefinition<TDocument> Ascending(Expression<Func<TDocument, object>> field)
-        {
-            return Ascending(new ExpressionFieldDefinition<TDocument>(field));
-        }
-
-        /// <summary>
         /// Creates a combined sort.
         /// </summary>
         /// <param name="sorts">The sorts.</param>
@@ -201,17 +159,6 @@ namespace MongoDB.Whippet
         public SortDefinition<TDocument> Descending(FieldDefinition<TDocument> field)
         {
             return new DirectionalSortDefinition<TDocument>(field, SortDirection.Descending);
-        }
-
-        /// <summary>
-        /// Creates a descending sort based on a specific field within the document. For example, "$sort: { field: -1 }".
-        /// This is used when values are documents, and you want to sort by a particular field's value.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <returns>A descending sort.</returns>
-        public SortDefinition<TDocument> Descending(Expression<Func<TDocument, object>> field)
-        {
-            return Descending(new ExpressionFieldDefinition<TDocument>(field));
         }
 
         /// <summary>

@@ -39,7 +39,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 .Aggregate()
                 .SetWindowFields(
                     partitionBy: x => x.State,
-                    sortBy: Builders<CakeSales>.Sort.Ascending(x => x.OrderDate),
+                    sortBy: Builders<CakeSales>.Sort.Ascending("OrderDate"),
                     output: p => new { CumulativeQuantityForState = p.Sum(x => x.Quantity, DocumentsWindow.Create(DocumentsWindow.Unbounded, DocumentsWindow.Current)) });
 
             var stages = Linq3TestHelpers.Translate(collection, aggregate);
@@ -84,7 +84,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 .Aggregate()
                 .SetWindowFields(
                     partitionBy: x => x.OrderDate.Year,
-                    sortBy: Builders<CakeSales>.Sort.Ascending(x => x.OrderDate),
+                    sortBy: Builders<CakeSales>.Sort.Ascending("OrderDate"),
                     output: p => new { CumulativeQuantityForYear = p.Sum(x => x.Quantity, DocumentsWindow.Create(DocumentsWindow.Unbounded, DocumentsWindow.Current)) });
 
             var stages = Linq3TestHelpers.Translate(collection, aggregate);
@@ -129,7 +129,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 .Aggregate()
                 .SetWindowFields(
                     partitionBy: x => x.OrderDate.Year,
-                    sortBy: Builders<CakeSales>.Sort.Ascending(x => x.OrderDate),
+                    sortBy: Builders<CakeSales>.Sort.Ascending("OrderDate"),
                     output: p => new { AverageQuantity = p.Average(x => x.Quantity, DocumentsWindow.Create(-1, 0)) });
 
             var stages = Linq3TestHelpers.Translate(collection, aggregate);
@@ -174,7 +174,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 .Aggregate()
                 .SetWindowFields(
                     partitionBy: x => x.OrderDate.Year,
-                    sortBy: Builders<CakeSales>.Sort.Ascending(x => x.OrderDate),
+                    sortBy: Builders<CakeSales>.Sort.Ascending("OrderDate"),
                     output: p => new
                     {
                         CumulativeQuantityForYear = p.Sum(x => x.Quantity, DocumentsWindow.Create(DocumentsWindow.Unbounded, DocumentsWindow.Current)),
@@ -229,7 +229,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 .Aggregate()
                 .SetWindowFields(
                     partitionBy: x => x.State,
-                    sortBy: Builders<CakeSales>.Sort.Ascending(x => x.Price),
+                    sortBy: Builders<CakeSales>.Sort.Ascending("Price"),
                     output: p => new { QuantityFromSimilarOrders = p.Sum(x => x.Quantity, RangeWindow.Create(-10, 10)) });
 
             var stages = Linq3TestHelpers.Translate(collection, aggregate);
@@ -274,7 +274,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 .Aggregate()
                 .SetWindowFields(
                     partitionBy: x => x.State,
-                    sortBy: Builders<CakeSales>.Sort.Ascending(x => x.OrderDate),
+                    sortBy: Builders<CakeSales>.Sort.Ascending("OrderDate"),
                     output: p => new { RecentOrders = p.Push(x => x.OrderDate, RangeWindow.Create(RangeWindow.Unbounded, RangeWindow.Months(10))) });
 
             var stages = Linq3TestHelpers.Translate(collection, aggregate);
@@ -320,7 +320,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 .Aggregate()
                 .SetWindowFields(
                     partitionBy: x => x.State,
-                    sortBy: Builders<CakeSales>.Sort.Ascending(x => x.OrderDate),
+                    sortBy: Builders<CakeSales>.Sort.Ascending("OrderDate"),
                     output: p => new { RecentOrders = p.Push(x => x.OrderDate, RangeWindow.Create(RangeWindow.Unbounded, RangeWindow.Months(-10))) });
 
             var stages = Linq3TestHelpers.Translate(collection, aggregate);

@@ -458,8 +458,8 @@ namespace MongoDB.Whippet.Tests
                     })))
                 .Project<Warehouse, Warehouse, StockData>(
                     Builders<Warehouse>.Projection
-                        .Exclude(warehouses => warehouses.StockItem)
-                        .Exclude(warehouses => warehouses.Id));
+                        .Exclude("StockItem")
+                        .Exclude("Id"));
 
             var result = ordersCollection
                 .Aggregate()
@@ -525,8 +525,8 @@ namespace MongoDB.Whippet.Tests
                     })))
                 .Project<Warehouse, Warehouse, StockData>(
                     Builders<Warehouse>.Projection
-                        .Exclude(warehouses => warehouses.StockItem)
-                        .Exclude(warehouses => warehouses.Id));
+                        .Exclude("StockItem")
+                        .Exclude("Id"));
 
             var result = ordersCollection
                 .Aggregate()
@@ -588,8 +588,8 @@ namespace MongoDB.Whippet.Tests
             var lookupPipeline = new EmptyPipelineDefinition<Warehouse>()
                 .Project<Warehouse, Warehouse, StockData>(
                     Builders<Warehouse>.Projection
-                        .Exclude(warehouses => warehouses.StockItem)
-                        .Exclude(warehouses => warehouses.Id));
+                        .Exclude("StockItem")
+                        .Exclude("Id"));
 
             var result = ordersCollection
                 .Aggregate()

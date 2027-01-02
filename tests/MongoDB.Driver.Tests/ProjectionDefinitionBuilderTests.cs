@@ -31,7 +31,7 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateSubject<Person>();
 
             var projection = subject.Combine(
-                subject.Include(x => x.FirstName),
+                subject.Include("FirstName"),
                 subject.Exclude("LastName"));
 
             Assert(projection, "{fn: 1, LastName: 0}");
@@ -43,7 +43,7 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateSubject<Person>();
 
             var projection = subject.Combine(
-                subject.Include(x => x.FirstName),
+                subject.Include("FirstName"),
                 subject.Exclude("LastName"),
                 subject.Include("fn"));
 
@@ -55,7 +55,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            var projection = subject.Include(x => x.FirstName).Exclude("LastName").Include("fn");
+            var projection = subject.Include("FirstName").Exclude("LastName").Include("fn");
 
             Assert(projection, "{LastName: 0, fn: 1}");
         }
@@ -65,7 +65,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            var projection = subject.Include(x => x.FirstName);
+            var projection = subject.Include("FirstName");
             var expectedProjection = new StringBuilder("{fn: 1");
             for (int i = 0; i < 10000; i++)
             {
@@ -92,8 +92,7 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateSubject<Person>();
 
             Assert(subject.ElemMatch<Pet>("Pets", "{Name: 'Fluffy'}"), "{pets: {$elemMatch: {Name: 'Fluffy'}}}");
-            Assert(subject.ElemMatch(x => x.Pets, "{Name: 'Fluffy'}"), "{pets: {$elemMatch: {Name: 'Fluffy'}}}");
-            Assert(subject.ElemMatch(x => x.Pets, x => x.Name == "Fluffy"), "{pets: {$elemMatch: {name: 'Fluffy'}}}");
+            Assert(subject.ElemMatch<Pet>("Pets", new ExpressionFilterDefinition<Pet>(x => x.Name == "Fluffy")), "{pets: {$elemMatch: {name: 'Fluffy'}}}");
         }
 
         [Fact]
@@ -109,7 +108,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            var projection = subject.Include(x => x.Pets.FirstMatchingElement());
+            var projection = subject.Include(new ExpressionFieldDefinition<Person>((Person x) => x.Pets.FirstMatchingElement()));
             Assert(projection, "{ 'pets.$' : 1 }");
 
             projection = subject.Include("Pets.$");
@@ -129,7 +128,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Exclude(x => x.FirstName), "{fn: 0}");
+            Assert(subject.Exclude("FirstName"), "{fn: 0}");
             Assert(subject.Exclude("FirstName"), "{fn: 0}");
         }
 
@@ -146,7 +145,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Include(x => x.FirstName), "{fn: 1}");
+            Assert(subject.Include("FirstName"), "{fn: 1}");
             Assert(subject.Include("FirstName"), "{fn: 1}");
         }
 
@@ -180,7 +179,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.MetaScore(p => p.MetaField), "{mf: {$meta: 'score'}}");
+            Assert(subject.MetaScore("MetaField"), "{mf: {$meta: 'score'}}");
         }
 
         [Fact]
@@ -196,7 +195,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.MetaScoreDetails(p => p.MetaField), "{mf: {$meta: 'scoreDetails'}}");
+            Assert(subject.MetaScoreDetails("MetaField"), "{mf: {$meta: 'scoreDetails'}}");
         }
 
         [Fact]
@@ -212,7 +211,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.MetaTextScore(p => p.FirstName), "{fn: {$meta: 'textScore'}}");
+            Assert(subject.MetaTextScore("FirstName"), "{fn: {$meta: 'textScore'}}");
         }
 
         [Fact]
@@ -228,7 +227,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Slice(x => x.Pets, 10), "{pets: {$slice: ['$pets', 10]}}");
+            Assert(subject.Slice("Pets", 10), "{pets: {$slice: ['$pets', 10]}}");
             Assert(subject.Slice("Pets", 10), "{pets: {$slice: ['$pets', 10]}}");
         }
 
@@ -245,7 +244,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Slice(x => x.Pets, 10, 20), "{pets: {$slice: ['$pets', 10, 20]}}");
+            Assert(subject.Slice("Pets", 10, 20), "{pets: {$slice: ['$pets', 10, 20]}}");
             Assert(subject.Slice("Pets", 10, 20), "{pets: {$slice: ['$pets', 10, 20]}}");
         }
 

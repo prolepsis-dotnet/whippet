@@ -38,8 +38,8 @@ public class CSharp5587Tests : LinqIntegrationTest<CSharp5587Tests.ClassFixture>
 
         var lion1 = new Lion { Id = 1, Name = "Lion1" };
         var updateDefinition1 = Builders<Lion>.Update
-            .SetOnInsert(l => l.Id, 1)
-            .Set(l => l.Name, lion1.Name);
+            .SetOnInsert("Id", 1)
+            .Set("Name", lion1.Name);
         collection.OfType<Lion>().FindOneAndUpdate(
             f => f.Name == lion1.Name,
             updateDefinition1,
@@ -63,8 +63,8 @@ public class CSharp5587Tests : LinqIntegrationTest<CSharp5587Tests.ClassFixture>
 
         var lion2 = new Lion { Id = 2, Name = "Lion2" };
         var updateDefinition2 = Builders<Lion>.Update
-            .SetOnInsert(l => l.Id, lion2.Id)
-            .Set(l => l.Name, lion2.Name);
+            .SetOnInsert("Id", lion2.Id)
+            .Set("Name", lion2.Name);
         collection.OfType<Lion>().UpdateOne(
             f => f.Name == lion2.Name,
             updateDefinition2,

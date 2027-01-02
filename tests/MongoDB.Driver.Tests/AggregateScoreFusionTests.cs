@@ -146,8 +146,8 @@ public class AggregateScoreFusionTests : IntegrationTest<AggregateScoreFusionTes
             .As<ScoreFusionResult>()
             .Project<ScoreFusionResult>(Builders<ScoreFusionResult>.Projection
                 .Exclude("_id")
-                .MetaScore(r => r.Score)
-                .MetaScoreDetails(r => r.ScoreDetails))
+                .MetaScore("Score")
+                .MetaScoreDetails("ScoreDetails"))
             .ToList();
 
         result.Should().ContainSingle();

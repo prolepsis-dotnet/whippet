@@ -33,7 +33,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Find_with_identity_projection_should_work()
         {
             var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Expression(x => x);
+            var projection = new ExpressionProjectionDefinition<C, C>(x => x);
 
             var find = collection
                 .Find("{}")
@@ -51,7 +51,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Aggregate_Project_with_identity_projection_should_work()
         {
             var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Expression(x => x);
+            var projection = new ExpressionProjectionDefinition<C, C>(x => x);
 
             var aggregate = collection
                 .Aggregate()

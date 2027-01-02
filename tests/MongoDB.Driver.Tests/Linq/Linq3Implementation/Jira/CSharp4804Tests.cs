@@ -32,7 +32,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Find_Slice_with_field_expression_and_limit_should_work()
         {
             var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice(x => x.A, 3);
+            var projection = Builders<C>.Projection.Slice("A", 3);
 
             var find = collection.Find("{}").Project(projection);
 
@@ -47,7 +47,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Find_Slice_with_field_expression_and_skip_and_limit_should_work()
         {
             var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice(x => x.A, 1, 3);
+            var projection = Builders<C>.Projection.Slice("A", 1, 3);
 
             var find = collection.Find("{}").Project(projection);
 
@@ -62,7 +62,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Aggregate_Slice_with_field_expression_and_limit_should_work()
         {
             var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice(x => x.A, 3);
+            var projection = Builders<C>.Projection.Slice("A", 3);
 
             var aggregate = collection.Aggregate()
                 .Project(projection);
@@ -78,7 +78,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         public void Aggregate_Slice_with_field_expression_and_skip_and_limit_should_work()
         {
             var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice(x => x.A, 1, 3);
+            var projection = Builders<C>.Projection.Slice("A", 1, 3);
 
             var aggregate = collection.Aggregate()
                 .Project(projection);

@@ -40,7 +40,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var endDate = DateTime.Parse("2020-01-03Z", null, DateTimeStyles.AdjustToUniversal);
 
             var queryable = collection.Aggregate()
-                .Sort(Builders<C>.Sort.Ascending(x => x.Id))
+                .Sort(Builders<C>.Sort.Ascending("Id"))
                 .Project(x => new { Days = endDate.Subtract(x.StartDate, DateTimeUnit.Day) });
 
             var stages = Translate(collection, queryable);

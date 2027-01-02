@@ -30,7 +30,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var collection = GetCollection<C>();
 
             var negativeOne = -1;
-            var update = Builders<C>.Update.Set(x => x.A[negativeOne], 0); // using -1 constant is a compile time error
+            var update = Builders<C>.Update.Set(new ExpressionFieldDefinition<C, int>(x => x.A[negativeOne]), 0); // using -1 constant is a compile time error
 
             var exception = Record.Exception(() => Render(update));
             exception.Should().BeOfType<ExpressionNotSupportedException>();
@@ -41,7 +41,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = GetCollection<C>();
 
-            var update = Builders<C>.Update.Set(x => x.A.ElementAt(-1), 0);
+            var update = Builders<C>.Update.Set(new ExpressionFieldDefinition<C, int>(x => x.A.ElementAt(-1)), 0);
 
             var exception = Record.Exception(() => Render(update));
             exception.Should().BeOfType<ExpressionNotSupportedException>();
@@ -53,7 +53,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         [Fact]
         public void Positional_update_operator_update_values_in_an_array_example()
         {
-            var update = Builders<Student1>.Update.Set(s => s.Grades.FirstMatchingElement(), 82);
+            var update = Builders<Student1>.Update.Set(new ExpressionFieldDefinition<Student1, int>(s => s.Grades.FirstMatchingElement()), 82);
 
             var rendered = Render(update);
             rendered.Should().Be("{ $set : { 'Grades.$' : 82 } }");
@@ -62,7 +62,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         [Fact]
         public void Positional_update_operator_update_documents_in_an_array_example()
         {
-            var update = Builders<Student2>.Update.Set(s => s.Grades.FirstMatchingElement().Std, 6);
+            var update = Builders<Student2>.Update.Set(new ExpressionFieldDefinition<Student2, int>(s => s.Grades.FirstMatchingElement().Std), 6);
 
             var rendered = Render(update);
             rendered.Should().Be("{ $set : { 'Grades.$.Std' : 6 } }");
@@ -74,7 +74,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         [Fact]
         public void All_positional_update_operator_update_all_elements_in_an_array_example()
         {
-            var update = Builders<Student1>.Update.Inc(s => s.Grades.AllElements(), 10) ;
+            var update = Builders<Student1>.Update.Inc(new ExpressionFieldDefinition<Student1, int>(s => s.Grades.AllElements()), 10) ;
 
             var rendered = Render(update);
             rendered.Should().Be("{ $inc : { 'Grades.$[]' : 10 } }");
@@ -83,7 +83,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         [Fact]
         public void All_positional_update_operator_update_all_documents_in_an_array_example()
         {
-            var update = Builders<Student2>.Update.Inc(s => s.Grades.AllElements().Std, -2);
+            var update = Builders<Student2>.Update.Inc(new ExpressionFieldDefinition<Student2, int>(s => s.Grades.AllElements().Std), -2);
 
             var rendered = Render(update);
             rendered.Should().Be("{ $inc : { 'Grades.$[].Std' : -2 } }");
@@ -92,7 +92,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         [Fact]
         public void All_positional_update_operator_update_nested_arrays_in_conjunction_with_filtered_position_operator_example()
         {
-            var update = Builders<Student4>.Update.Inc(s => s.Grades.AllElements().Questions.AllMatchingElements("score"), 2);
+            var update = Builders<Student4>.Update.Inc(new ExpressionFieldDefinition<Student4, int>(s => s.Grades.AllElements().Questions.AllMatchingElements("score")), 2);
 
             var rendered = Render(update);
             rendered.Should().Be("{ $inc : { 'Grades.$[].Questions.$[score]' : 2 } }");
@@ -104,7 +104,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         [Fact]
         public void Filtered_positional_update_operator_update_all_array_elements_that_match_array_filter_example()
         {
-            var update = Builders<Student1>.Update.Set(s => s.Grades.AllMatchingElements("element"), 100);
+            var update = Builders<Student1>.Update.Set(new ExpressionFieldDefinition<Student1, int>(s => s.Grades.AllMatchingElements("element")), 100);
 
             var rendered = Render(update);
             rendered.Should().Be("{ $set : { 'Grades.$[element]' : 100 } }");
@@ -113,7 +113,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         [Fact]
         public void Filtered_positional_update_operator_update_all_documents_that_match_array_filter_in_an_array_example()
         {
-            var update = Builders<Student2>.Update.Set(s => s.Grades.AllMatchingElements("elem").Mean, 100);
+            var update = Builders<Student2>.Update.Set(new ExpressionFieldDefinition<Student2, int>(s => s.Grades.AllMatchingElements("elem").Mean), 100);
 
             var rendered = Render(update);
             rendered.Should().Be("{ $set : { 'Grades.$[elem].Mean' : 100 } }");
@@ -122,7 +122,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         [Fact]
         public void Filtered_positional_update_operator_update_nested_arrays_example()
         {
-            var update = Builders<Student4>.Update.Inc(s => s.Grades.AllMatchingElements("t").Questions.AllMatchingElements("score"), 2);
+            var update = Builders<Student4>.Update.Inc(new ExpressionFieldDefinition<Student4, int>(s => s.Grades.AllMatchingElements("t").Questions.AllMatchingElements("score")), 2);
 
             var rendered = Render(update);
             rendered.Should().Be("{ $inc : { 'Grades.$[t].Questions.$[score]' : 2 } }");

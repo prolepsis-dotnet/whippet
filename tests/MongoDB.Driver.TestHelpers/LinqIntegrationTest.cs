@@ -16,6 +16,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
@@ -31,6 +32,12 @@ namespace MongoDB.Whippet.Tests
         public LinqIntegrationTest(TFixture fixture, Action<RequireServer> requireServerCheck = null)
             : base(fixture, requireServerCheck)
         {
+        }
+
+        // infers TProjection, which can be an anonymous type
+        protected static ProjectionDefinition<TDocument, TProjection> CreateProjection<TDocument, TProjection>(Expression<Func<TDocument, TProjection>> expression)
+        {
+            return new ExpressionProjectionDefinition<TDocument, TProjection>(expression);
         }
 
         // in this overload the collection argument is used only to infer the TDocument type
