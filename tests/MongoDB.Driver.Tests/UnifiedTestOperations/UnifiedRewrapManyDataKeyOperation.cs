@@ -26,10 +26,10 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     public class UnifiedRewrapManyDataKeyOperation : IUnifiedEntityTestOperation
     {
         private readonly ClientEncryption _clientEncryption;
-        private readonly FilterDefinition<BsonDocument> _filter;
+        private readonly BsonDocument _filter;
         private readonly RewrapManyDataKeyOptions _options;
 
-        public UnifiedRewrapManyDataKeyOperation(ClientEncryption clientEncryption, FilterDefinition<BsonDocument> filter, RewrapManyDataKeyOptions options)
+        public UnifiedRewrapManyDataKeyOperation(ClientEncryption clientEncryption, BsonDocument filter, RewrapManyDataKeyOptions options)
         {
             _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
             _filter = filter;
@@ -97,7 +97,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         {
             var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
 
-            FilterDefinition<BsonDocument> filter = null;
+            BsonDocument filter = null;
             string provider = null;
             BsonDocument masterKey = null;
 

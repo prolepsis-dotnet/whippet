@@ -61,7 +61,7 @@ namespace AtlasConnectivity.Tests
                 // test that a command that does require auth completes normally
                 var database = client.GetDatabase("test");
                 var collection = database.GetCollection<BsonDocument>("test");
-                var emptyFilter = Builders<BsonDocument>.Filter.Empty;
+                var emptyFilter = new BsonDocument();
                 var count = collection.CountDocuments(emptyFilter);
             }
         }

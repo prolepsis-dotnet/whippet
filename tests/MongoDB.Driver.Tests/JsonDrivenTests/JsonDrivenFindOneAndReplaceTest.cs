@@ -26,7 +26,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
     public sealed class JsonDrivenFindOneAndReplaceTest : JsonDrivenCollectionTest
     {
         // private fields
-        private FilterDefinition<BsonDocument> _filter;
+        private BsonDocument _filter;
         private FindOneAndReplaceOptions<BsonDocument> _options = new FindOneAndReplaceOptions<BsonDocument>();
         private BsonDocument _replacement;
         private BsonDocument _result;
@@ -80,7 +80,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             switch (name)
             {
                 case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                    _filter = value.AsBsonDocument;
                     return;
 
                 case "replacement":

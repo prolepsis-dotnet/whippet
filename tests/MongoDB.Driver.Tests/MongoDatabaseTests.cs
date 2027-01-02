@@ -74,9 +74,7 @@ namespace MongoDB.Whippet
         {
             var subject = _subject;
             var session = CreateSession(usingSession);
-            var pipeline = new EmptyPipelineDefinition<NoPipelineInput>()
-                .AppendStage<NoPipelineInput, NoPipelineInput, BsonDocument>("{ $currentOp : { } }")
-                .Limit(1);
+            var pipeline = new[] { new BsonDocument("$currentOp", new BsonDocument()), new BsonDocument("$limit", 1) };
             var options = new AggregateOptions()
             {
                 AllowDiskUse = true,
@@ -93,28 +91,27 @@ namespace MongoDB.Whippet
             };
             using var cancellationTokenSource = new CancellationTokenSource();
             var cancellationToken = cancellationTokenSource.Token;
-            var renderedPipeline = RenderPipeline(subject, pipeline);
 
             if (usingSession)
             {
                 if (async)
                 {
-                    subject.AggregateAsync(session, pipeline, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.AggregateAsync<BsonDocument>(session, pipeline, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.Aggregate(session, pipeline, options, cancellationToken);
+                    subject.Aggregate<BsonDocument>(session, pipeline, options, cancellationToken);
                 }
             }
             else
             {
                 if (async)
                 {
-                    subject.AggregateAsync(pipeline, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.AggregateAsync<BsonDocument>(pipeline, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.Aggregate(pipeline, options, cancellationToken);
+                    subject.Aggregate<BsonDocument>(pipeline, options, cancellationToken);
                 }
             }
 
@@ -132,10 +129,10 @@ namespace MongoDB.Whippet
             operation.Let.Should().Be(options.Let);
             operation.MaxAwaitTime.Should().Be(options.MaxAwaitTime);
             operation.MaxTime.Should().Be(options.MaxTime);
-            operation.Pipeline.Should().Equal(renderedPipeline.Documents);
+            operation.Pipeline.Should().Equal(pipeline);
             operation.ReadConcern.Should().Be(subject.Settings.ReadConcern);
             operation.RetryRequested.Should().BeTrue();
-            operation.ResultSerializer.Should().BeSameAs(renderedPipeline.OutputSerializer);
+            operation.ResultSerializer.Should().BeSameAs(BsonSerializer.SerializerRegistry.GetSerializer<BsonDocument>());
 #pragma warning disable 618
             operation.UseCursor.Should().Be(options.UseCursor);
 #pragma warning restore 618
@@ -153,9 +150,11 @@ namespace MongoDB.Whippet
             var session = CreateSession(usingSession);
             var outputDatabase = usingDifferentOutputDatabase ? subject.Client.GetDatabase("outputDatabaseName") : subject;
             var outputCollection = outputDatabase.GetCollection<BsonDocument>("outputCollectionName");
-            var pipeline = new EmptyPipelineDefinition<NoPipelineInput>()
-                .AppendStage<NoPipelineInput, NoPipelineInput, BsonDocument>("{ $currentOp : { } }")
-                .Out(outputCollection);
+            var pipeline = new[]
+            {
+                new BsonDocument("$currentOp", new BsonDocument()),
+                new BsonDocument("$out", new BsonDocument { { "db", outputDatabase.DatabaseNamespace.DatabaseName }, { "coll", "outputCollectionName" } })
+            };
             var options = new AggregateOptions()
             {
                 AllowDiskUse = true,
@@ -172,7 +171,7 @@ namespace MongoDB.Whippet
             };
             var cancellationToken1 = new CancellationTokenSource().Token;
             var cancellationToken2 = new CancellationTokenSource().Token;
-            var expectedPipeline = new List<BsonDocument>(RenderPipeline(subject, pipeline).Documents); // top level clone
+            var expectedPipeline = new List<BsonDocument>(pipeline); // top level clone
             if (!usingDifferentOutputDatabase)
             {
                 expectedPipeline[1] = new BsonDocument("$out", outputCollection.CollectionNamespace.CollectionName);
@@ -183,22 +182,22 @@ namespace MongoDB.Whippet
             {
                 if (async)
                 {
-                    result = subject.AggregateAsync(session, pipeline, options, cancellationToken1).GetAwaiter().GetResult();
+                    result = subject.AggregateAsync<BsonDocument>(session, pipeline, options, cancellationToken1).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    result = subject.Aggregate(session, pipeline, options, cancellationToken1);
+                    result = subject.Aggregate<BsonDocument>(session, pipeline, options, cancellationToken1);
                 }
             }
             else
             {
                 if (async)
                 {
-                    result = subject.AggregateAsync(pipeline, options, cancellationToken1).GetAwaiter().GetResult();
+                    result = subject.AggregateAsync<BsonDocument>(pipeline, options, cancellationToken1).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    result = subject.Aggregate(pipeline, options, cancellationToken1);
+                    result = subject.Aggregate<BsonDocument>(pipeline, options, cancellationToken1);
                 }
             }
 
@@ -267,14 +266,14 @@ namespace MongoDB.Whippet
             var session = CreateSession(usingSession);
             var outputDatabase = usingDifferentOutputDatabase ? subject.Client.GetDatabase("outputDatabaseName") : subject;
             var outputCollection = outputDatabase.GetCollection<BsonDocument>("outputCollectionName");
-            var pipeline = new EmptyPipelineDefinition<NoPipelineInput>()
-                .AppendStage<NoPipelineInput, NoPipelineInput, BsonDocument>("{ $currentOp : { } }");
-            switch (lastStageName)
+            var outputNamespace = new BsonDocument { { "db", outputDatabase.DatabaseNamespace.DatabaseName }, { "coll", "outputCollectionName" } };
+            var lastStage = lastStageName switch
             {
-                case "$out": pipeline = pipeline.Out(outputCollection); break;
-                case "$merge": pipeline = pipeline.Merge(outputCollection, new MergeStageOptions<BsonDocument>()); break;
-                default: throw new Exception($"Unexpected lastStageName: {lastStageName}.");
-            }
+                "$out" => new BsonDocument("$out", outputNamespace),
+                "$merge" => new BsonDocument("$merge", new BsonDocument("into", outputNamespace)),
+                _ => throw new Exception($"Unexpected lastStageName: {lastStageName}.")
+            };
+            var pipeline = new[] { new BsonDocument("$currentOp", new BsonDocument()), lastStage };
             var options = new AggregateOptions()
             {
                 AllowDiskUse = true,
@@ -291,7 +290,7 @@ namespace MongoDB.Whippet
             };
             using var cancellationTokenSource = new CancellationTokenSource();
             var cancellationToken = cancellationTokenSource.Token;
-            var expectedPipeline = new List<BsonDocument>(RenderPipeline(subject, pipeline).Documents);
+            var expectedPipeline = new List<BsonDocument>(pipeline);
             if (!usingDifferentOutputDatabase && lastStageName == "$out")
             {
                 expectedPipeline[1] = new BsonDocument("$out", outputCollection.CollectionNamespace.CollectionName);
@@ -301,22 +300,22 @@ namespace MongoDB.Whippet
             {
                 if (usingSession)
                 {
-                    subject.AggregateToCollectionAsync(session, pipeline, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.AggregateToCollectionAsync<BsonDocument>(session, pipeline, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.AggregateToCollectionAsync(pipeline, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.AggregateToCollectionAsync<BsonDocument>(pipeline, options, cancellationToken).GetAwaiter().GetResult();
                 }
             }
             else
             {
                 if (usingSession)
                 {
-                    subject.AggregateToCollection(session, pipeline, options, cancellationToken);
+                    subject.AggregateToCollection<BsonDocument>(session, pipeline, options, cancellationToken);
                 }
                 else
                 {
-                    subject.AggregateToCollection(pipeline, options, cancellationToken);
+                    subject.AggregateToCollection<BsonDocument>(pipeline, options, cancellationToken);
                 }
             }
 
@@ -345,8 +344,7 @@ namespace MongoDB.Whippet
         {
             var subject = CreateSubject();
             var session = CreateSession(usingSession);
-            var pipeline = new EmptyPipelineDefinition<NoPipelineInput>()
-                .AppendStage<NoPipelineInput, NoPipelineInput, BsonDocument>("{ $currentOp : { } }");
+            var pipeline = new[] { new BsonDocument("$currentOp", new BsonDocument()) };
             var options = new AggregateOptions();
             using var cancellationTokenSource = new CancellationTokenSource();
             var cancellationToken = cancellationTokenSource.Token;
@@ -356,22 +354,22 @@ namespace MongoDB.Whippet
             {
                 if (usingSession)
                 {
-                    exception = Record.Exception(() => subject.AggregateToCollectionAsync(session, pipeline, options, cancellationToken).GetAwaiter().GetResult());
+                    exception = Record.Exception(() => subject.AggregateToCollectionAsync<BsonDocument>(session, pipeline, options, cancellationToken).GetAwaiter().GetResult());
                 }
                 else
                 {
-                    exception = Record.Exception(() => subject.AggregateToCollectionAsync(pipeline, options, cancellationToken).GetAwaiter().GetResult());
+                    exception = Record.Exception(() => subject.AggregateToCollectionAsync<BsonDocument>(pipeline, options, cancellationToken).GetAwaiter().GetResult());
                 }
             }
             else
             {
                 if (usingSession)
                 {
-                    exception = Record.Exception(() => subject.AggregateToCollection(session, pipeline, options, cancellationToken));
+                    exception = Record.Exception(() => subject.AggregateToCollection<BsonDocument>(session, pipeline, options, cancellationToken));
                 }
                 else
                 {
-                    exception = Record.Exception(() => subject.AggregateToCollection(pipeline, options, cancellationToken));
+                    exception = Record.Exception(() => subject.AggregateToCollection<BsonDocument>(pipeline, options, cancellationToken));
                 }
             }
 
@@ -397,7 +395,6 @@ namespace MongoDB.Whippet
             var name = "bar";
             var storageEngine = new BsonDocument("awesome", true);
             var validatorDocument = BsonDocument.Parse("{ x : 1 }");
-            var validatorDefinition = (FilterDefinition<BsonDocument>)validatorDocument;
             var changeStreamPreAndPostImagesOptions = new ChangeStreamPreAndPostImagesOptions { Enabled = true };
 
             var options = new CreateCollectionOptions<BsonDocument>
@@ -412,7 +409,7 @@ namespace MongoDB.Whippet
                 StorageEngine = storageEngine,
                 ValidationAction = DocumentValidationAction.Warn,
                 ValidationLevel = DocumentValidationLevel.Off,
-                Validator = validatorDefinition
+                Validator = validatorDocument
             };
             using var cancellationTokenSource = new CancellationTokenSource();
             var cancellationToken = cancellationTokenSource.Token;
@@ -597,7 +594,6 @@ namespace MongoDB.Whippet
             var viewName = "view";
             var viewOn = "on";
             var pipelineDocuments = new[] { BsonDocument.Parse("{ a : 1 }") };
-            var pipelineDefinition = (PipelineDefinition<BsonDocument, BsonDocument>)pipelineDocuments;
             var collation = new Collation("en-us");
             var options = new CreateViewOptions<BsonDocument>
             {
@@ -612,22 +608,22 @@ namespace MongoDB.Whippet
             {
                 if (async)
                 {
-                    subject.CreateViewAsync(session, viewName, viewOn, pipelineDefinition, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.CreateViewAsync<BsonDocument, BsonDocument>(session, viewName, viewOn, pipelineDocuments, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.CreateView(session, viewName, viewOn, pipelineDefinition, options, cancellationToken);
+                    subject.CreateView<BsonDocument, BsonDocument>(session, viewName, viewOn, pipelineDocuments, options, cancellationToken);
                 }
             }
             else
             {
                 if (async)
                 {
-                    subject.CreateViewAsync(viewName, viewOn, pipelineDefinition, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.CreateViewAsync<BsonDocument, BsonDocument>(viewName, viewOn, pipelineDocuments, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.CreateView(viewName, viewOn, pipelineDefinition, options, cancellationToken);
+                    subject.CreateView<BsonDocument, BsonDocument>(viewName, viewOn, pipelineDocuments, options, cancellationToken);
                 }
             }
 
@@ -650,7 +646,7 @@ namespace MongoDB.Whippet
             [Values(false, true)] bool async)
         {
             var session = CreateSession(usingSession);
-            var pipeline = new EmptyPipelineDefinition<BsonDocument>();
+            var pipeline = new List<BsonDocument>();
 
             var exception = Record.Exception(() =>
             {
@@ -658,22 +654,22 @@ namespace MongoDB.Whippet
                 {
                     if (async)
                     {
-                        _subject.CreateViewAsync(session, null, "viewOn", pipeline).GetAwaiter().GetResult();
+                        _subject.CreateViewAsync<BsonDocument, BsonDocument>(session, null, "viewOn", pipeline).GetAwaiter().GetResult();
                     }
                     else
                     {
-                        _subject.CreateView(session, null, "viewOn", pipeline);
+                        _subject.CreateView<BsonDocument, BsonDocument>(session, null, "viewOn", pipeline);
                     }
                 }
                 else
                 {
                     if (async)
                     {
-                        _subject.CreateViewAsync(null, "viewOn", pipeline).GetAwaiter().GetResult();
+                        _subject.CreateViewAsync<BsonDocument, BsonDocument>(null, "viewOn", pipeline).GetAwaiter().GetResult();
                     }
                     else
                     {
-                        _subject.CreateView(null, "viewOn", pipeline);
+                        _subject.CreateView<BsonDocument, BsonDocument>(null, "viewOn", pipeline);
                     }
                 }
             });
@@ -689,7 +685,7 @@ namespace MongoDB.Whippet
             [Values(false, true)] bool async)
         {
             var session = CreateSession(usingSession);
-            var pipeline = new EmptyPipelineDefinition<BsonDocument>();
+            var pipeline = new List<BsonDocument>();
 
             var exception = Record.Exception(() =>
             {
@@ -697,22 +693,22 @@ namespace MongoDB.Whippet
                 {
                     if (async)
                     {
-                        _subject.CreateViewAsync(session, "viewName", null, pipeline).GetAwaiter().GetResult();
+                        _subject.CreateViewAsync<BsonDocument, BsonDocument>(session, "viewName", null, pipeline).GetAwaiter().GetResult();
                     }
                     else
                     {
-                        _subject.CreateView(session, "viewName", null, pipeline);
+                        _subject.CreateView<BsonDocument, BsonDocument>(session, "viewName", null, pipeline);
                     }
                 }
                 else
                 {
                     if (async)
                     {
-                        _subject.CreateViewAsync("viewName", null, pipeline).GetAwaiter().GetResult();
+                        _subject.CreateViewAsync<BsonDocument, BsonDocument>("viewName", null, pipeline).GetAwaiter().GetResult();
                     }
                     else
                     {
-                        _subject.CreateView("viewName", null, pipeline);
+                        _subject.CreateView<BsonDocument, BsonDocument>("viewName", null, pipeline);
                     }
                 }
             });
@@ -812,14 +808,13 @@ namespace MongoDB.Whippet
         {
             var session = CreateSession(usingSession);
             var filterDocument = BsonDocument.Parse("{ name : \"awesome\" }");
-            var filterDefinition = (FilterDefinition<BsonDocument>)filterDocument;
             ListCollectionNamesOptions options = null;
             if (usingOptions)
             {
                 options = new ListCollectionNamesOptions
                 {
                     AuthorizedCollections = true,
-                    Filter = filterDefinition
+                    Filter = filterDocument
                 };
             }
             using var cancellationTokenSource = new CancellationTokenSource();
@@ -942,14 +937,13 @@ namespace MongoDB.Whippet
         {
             var session = CreateSession(usingSession);
             var filterDocument = BsonDocument.Parse("{ name : \"awesome\" }");
-            var filterDefinition = (FilterDefinition<BsonDocument>)filterDocument;
             ListCollectionsOptions options = null;
             if (usingFilter || usingBatchSize)
             {
                 options = new ListCollectionsOptions
                 {
                     BatchSize = usingBatchSize ? 10 : (int?)null,
-                    Filter = usingFilter ? filterDefinition : null
+                    Filter = usingFilter ? filterDocument : null
                 };
             }
             using var cancellationTokenSource = new CancellationTokenSource();
@@ -1325,7 +1319,7 @@ namespace MongoDB.Whippet
            [Values(false, true)] bool async)
         {
             var session = CreateSession(usingSession);
-            var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>().Limit(1);
+            var pipeline = new[] { new BsonDocument("$limit", 1) };
             var options = new ChangeStreamOptions
             {
                 BatchSize = 123,
@@ -1344,22 +1338,22 @@ namespace MongoDB.Whippet
             {
                 if (async)
                 {
-                    _subject.WatchAsync(session, pipeline, options, cancellationToken).GetAwaiter().GetResult();
+                    _subject.WatchAsync<ChangeStreamDocument<BsonDocument>>(session, pipeline, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    _subject.Watch(session, pipeline, options, cancellationToken);
+                    _subject.Watch<ChangeStreamDocument<BsonDocument>>(session, pipeline, options, cancellationToken);
                 }
             }
             else
             {
                 if (async)
                 {
-                    _subject.WatchAsync(pipeline, options, cancellationToken).GetAwaiter().GetResult();
+                    _subject.WatchAsync<ChangeStreamDocument<BsonDocument>>(pipeline, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    _subject.Watch(pipeline, options, cancellationToken);
+                    _subject.Watch<ChangeStreamDocument<BsonDocument>>(pipeline, options, cancellationToken);
                 }
             }
 
@@ -1483,13 +1477,6 @@ namespace MongoDB.Whippet
                 settings,
                 new Mock<IClusterInternal>().Object,
                 operationExecutor ?? _operationExecutor);
-        }
-
-        private RenderedPipelineDefinition<TOutput> RenderPipeline<TOutput>(IMongoDatabase database, PipelineDefinition<NoPipelineInput, TOutput> pipeline)
-        {
-            var inputSerializer = NoPipelineInputSerializer.Instance;
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            return pipeline.Render(new(inputSerializer, serializerRegistry));
         }
 
         private static void VerifySessionAndCancellationToken<TDocument>(MockOperationExecutor.ReadCall<TDocument> call, IClientSessionHandle session, CancellationToken cancellationToken)

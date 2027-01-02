@@ -68,8 +68,8 @@ namespace MongoDB.Whippet.Tests.Specifications.sessions
             using var session = mongocryptdContext.MongoClient.StartSession();
 
             var exception = async ?
-                await Record.ExceptionAsync(() => mongocryptdContext.MongocryptdCollection.FindAsync(session, FilterDefinition<BsonDocument>.Empty)) :
-                Record.Exception(() => mongocryptdContext.MongocryptdCollection.Find(session, FilterDefinition<BsonDocument>.Empty).ToList());
+                await Record.ExceptionAsync(() => mongocryptdContext.MongocryptdCollection.FindAsync(session, new BsonDocument())) :
+                Record.Exception(() => mongocryptdContext.MongocryptdCollection.Find(session, new BsonDocument()).ToList());
 
 
             exception.Should().BeOfType<MongoClientException>().Subject.Message.Should().Be("Sessions are not supported.");
@@ -92,11 +92,11 @@ namespace MongoDB.Whippet.Tests.Specifications.sessions
             {
                 if (async)
                 {
-                    await mongocryptdContext.MongocryptdCollection.FindAsync(FilterDefinition<BsonDocument>.Empty);
+                    await mongocryptdContext.MongocryptdCollection.FindAsync(new BsonDocument());
                 }
                 else
                 {
-                    mongocryptdContext.MongocryptdCollection.Find(FilterDefinition<BsonDocument>.Empty).ToList();
+                    mongocryptdContext.MongocryptdCollection.Find(new BsonDocument()).ToList();
                 }
             }
             catch { } // Ignore command errors from mongocryptd
@@ -162,27 +162,27 @@ namespace MongoDB.Whippet.Tests.Specifications.sessions
                         case 1:
                             if (async)
                             {
-                                await collection.DeleteOneAsync(Builders<BsonDocument>.Filter.Eq("_id", 1));
+                                await collection.DeleteOneAsync(new BsonDocument("_id", 1));
                             }
                             else
                             {
-                                collection.DeleteOne(Builders<BsonDocument>.Filter.Eq("_id", 1));
+                                collection.DeleteOne(new BsonDocument("_id", 1));
                             }
                             break;
                         case 2:
                             if (async)
                             {
-                                await collection.UpdateOneAsync(Builders<BsonDocument>.Filter.Empty, Builders<BsonDocument>.Update.Set("a", 1));
+                                await collection.UpdateOneAsync(new BsonDocument(), new BsonDocument("$set", new BsonDocument("a", 1)));
                             }
                             else
                             {
-                                collection.UpdateOne(Builders<BsonDocument>.Filter.Empty, Builders<BsonDocument>.Update.Set("a", 1));
+                                collection.UpdateOne(new BsonDocument(), new BsonDocument("$set", new BsonDocument("a", 1)));
                             }
                             break;
                         case 3:
                             var bulkWriteRequests = new WriteModel<BsonDocument>[]
                             {
-                                new UpdateOneModel<BsonDocument>(Builders<BsonDocument>.Filter.Empty, new BsonDocument("$set", new BsonDocument("1", 1)))
+                                new UpdateOneModel<BsonDocument>(new BsonDocument(), new BsonDocument("$set", new BsonDocument("1", 1)))
                             };
 
                             if (async)
@@ -197,43 +197,43 @@ namespace MongoDB.Whippet.Tests.Specifications.sessions
                         case 4:
                             if (async)
                             {
-                                await collection.FindOneAndDeleteAsync(Builders<BsonDocument>.Filter.Empty);
+                                await collection.FindOneAndDeleteAsync(new BsonDocument());
                             }
                             else
                             {
-                                collection.FindOneAndDelete(Builders<BsonDocument>.Filter.Empty);
+                                collection.FindOneAndDelete(new BsonDocument());
                             }
                             break;
                         case 5:
                             if (async)
                             {
-                                await collection.FindOneAndUpdateAsync(Builders<BsonDocument>.Filter.Empty, Builders<BsonDocument>.Update.Set("a", 1));
+                                await collection.FindOneAndUpdateAsync(new BsonDocument(), new BsonDocument("$set", new BsonDocument("a", 1)));
                             }
                             else
                             {
-                                collection.FindOneAndUpdate(Builders<BsonDocument>.Filter.Empty, Builders<BsonDocument>.Update.Set("a", 1));
+                                collection.FindOneAndUpdate(new BsonDocument(), new BsonDocument("$set", new BsonDocument("a", 1)));
                             }
 
                             break;
                         case 6:
                             if (async)
                             {
-                                await collection.FindOneAndReplaceAsync(Builders<BsonDocument>.Filter.Empty, new BsonDocument("x", 0));
+                                await collection.FindOneAndReplaceAsync(new BsonDocument(), new BsonDocument("x", 0));
                             }
                             else
                             {
-                                collection.FindOneAndReplace(Builders<BsonDocument>.Filter.Empty, new BsonDocument("x", 0));
+                                collection.FindOneAndReplace(new BsonDocument(), new BsonDocument("x", 0));
                             }
                             break;
                         case 7:
                             if (async)
                             {
-                                var cursor = await collection.FindAsync(Builders<BsonDocument>.Filter.Empty);
+                                var cursor = await collection.FindAsync(new BsonDocument());
                                 _ = await cursor.ToListAsync();
                             }
                             else
                             {
-                                _ = collection.Find(Builders<BsonDocument>.Filter.Empty).ToList();
+                                _ = collection.Find(new BsonDocument()).ToList();
                             }
                             break;
                     }

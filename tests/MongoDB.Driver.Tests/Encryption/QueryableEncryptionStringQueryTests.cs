@@ -58,14 +58,14 @@ public class QueryableEncryptionStringQueryTests : LoggableTestClass
         var prefixSuffix = GetCollection(encryptedClient, __prefixSuffixCollectionNamespace);
         var substring = GetCollection(encryptedClient, __substringCollectionNamespace);
 
-        Find(prefixSuffix, Builders<TextDocument>.Filter.EncStrStartsWith(x => x.EncryptedText, "foo"), async)
+        Find(prefixSuffix, Builders<TextDocument>.Filter.EncStrStartsWith("EncryptedText", "foo"), async)
             .Single().EncryptedText.Should().Be("foobarbaz");
-        Find(prefixSuffix, Builders<TextDocument>.Filter.EncStrEndsWith(x => x.EncryptedText, "baz"), async)
+        Find(prefixSuffix, Builders<TextDocument>.Filter.EncStrEndsWith("EncryptedText", "baz"), async)
             .Single().EncryptedText.Should().Be("foobarbaz");
-        Find(substring, Builders<TextDocument>.Filter.EncStrContains(x => x.EncryptedText, "bar"), async)
+        Find(substring, Builders<TextDocument>.Filter.EncStrContains("EncryptedText", "bar"), async)
             .Single().EncryptedText.Should().Be("foobarbaz");
 
-        Find(prefixSuffix, Builders<TextDocument>.Filter.EncStrStartsWith(x => x.EncryptedText, "baz"), async)
+        Find(prefixSuffix, Builders<TextDocument>.Filter.EncStrStartsWith("EncryptedText", "baz"), async)
             .Should().BeEmpty();
     }
 

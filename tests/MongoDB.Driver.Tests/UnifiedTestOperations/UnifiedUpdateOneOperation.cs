@@ -24,7 +24,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     public class UnifiedUpdateOneOperation : IUnifiedEntityTestOperation
     {
         private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly FilterDefinition<BsonDocument> _filter;
+        private readonly BsonDocument _filter;
         private readonly UpdateOptions _options;
         private readonly IClientSessionHandle _session;
         private readonly UpdateDefinition<BsonDocument> _update;
@@ -32,7 +32,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         public UnifiedUpdateOneOperation(
             IClientSessionHandle session,
             IMongoCollection<BsonDocument> collection,
-            FilterDefinition<BsonDocument> filter,
+            BsonDocument filter,
             UpdateDefinition<BsonDocument> update,
             UpdateOptions options)
         {
@@ -103,7 +103,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         {
             var collection = _entityMap.Collections[targetCollectionId];
 
-            FilterDefinition<BsonDocument> filter = null;
+            BsonDocument filter = null;
             UpdateOptions<BsonDocument> options = null;
             IClientSessionHandle session = null;
             UpdateDefinition<BsonDocument> update = null;

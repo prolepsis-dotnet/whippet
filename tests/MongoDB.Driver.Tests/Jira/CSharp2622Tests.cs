@@ -39,7 +39,7 @@ namespace MongoDB.Whippet.Tests.Jira
 
             ofTypeCollection.InsertOne(document);
 
-            var insertedDocuments = collection.FindSync("{}").ToList();
+            var insertedDocuments = collection.FindSync(new BsonDocument()).ToList();
             insertedDocuments.Count.Should().Be(1);
             insertedDocuments[0].Should().BeOfType<D>();
             var insertedDocument = (D)insertedDocuments[0];

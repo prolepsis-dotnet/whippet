@@ -27,7 +27,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
     {
         // private fields
         private AggregateOptions _options = new AggregateOptions();
-        private PipelineDefinition<NoPipelineInput, BsonDocument> _pipeline;
+        private List<BsonDocument> _pipeline;
         private List<BsonDocument> _result;
         private IClientSessionHandle _session;
 
@@ -52,11 +52,11 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             IAsyncCursor<BsonDocument> cursor;
             if (_session == null)
             {
-                cursor = _database.Aggregate(_pipeline, _options, cancellationToken);
+                cursor = _database.Aggregate<BsonDocument>(_pipeline, _options, cancellationToken);
             }
             else
             {
-                cursor = _database.Aggregate(_session, _pipeline, _options, cancellationToken);
+                cursor = _database.Aggregate<BsonDocument>(_session, _pipeline, _options, cancellationToken);
             }
             _result = cursor.ToList();
         }
@@ -66,11 +66,11 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
             IAsyncCursor<BsonDocument> cursor;
             if (_session == null)
             {
-                cursor = await _database.AggregateAsync(_pipeline, _options, cancellationToken).ConfigureAwait(false);
+                cursor = await _database.AggregateAsync<BsonDocument>(_pipeline, _options, cancellationToken).ConfigureAwait(false);
             }
             else
             {
-                cursor = await _database.AggregateAsync(_session, _pipeline, _options, cancellationToken).ConfigureAwait(false);
+                cursor = await _database.AggregateAsync<BsonDocument>(_session, _pipeline, _options, cancellationToken).ConfigureAwait(false);
             }
             _result = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
         }
@@ -84,7 +84,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
                     return;
 
                 case "pipeline":
-                    _pipeline = new BsonDocumentStagePipelineDefinition<NoPipelineInput, BsonDocument>(value.AsBsonArray.Cast<BsonDocument>());
+                    _pipeline = value.AsBsonArray.Cast<BsonDocument>().ToList();
                     return;
 
                 case "session":

@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
+using MongoDB.Bson;
 using MongoDB.Whippet.GridFS;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
@@ -203,7 +204,7 @@ namespace MongoDB.Whippet.Tests.GridFS
         [Fact]
         public void Sort_get_should_return_expected_result()
         {
-            var sort = Builders<GridFSFileInfo>.Sort.Ascending(x => x.Length);
+            SortDefinition<GridFSFileInfo> sort = new BsonDocument("length", 1);
             var subject = new GridFSFindOptions { Sort = sort };
 
             var result = subject.Sort;
@@ -215,7 +216,7 @@ namespace MongoDB.Whippet.Tests.GridFS
         public void Sort_set_should_have_expected_result()
         {
             var subject = new GridFSFindOptions();
-            var sort = Builders<GridFSFileInfo>.Sort.Ascending(x => x.Length);
+            SortDefinition<GridFSFileInfo> sort = new BsonDocument("length", 1);
 
             subject.Sort = sort;
 

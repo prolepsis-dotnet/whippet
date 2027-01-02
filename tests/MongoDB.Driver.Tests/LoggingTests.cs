@@ -109,7 +109,7 @@ namespace MongoDB.Whippet.Tests
                 {
                     var collection = db.GetCollection<BsonDocument>(collectionName);
                     collection.InsertMany(documents);
-                    _ = collection.Find(FilterDefinition<BsonDocument>.Empty).ToList();
+                    _ = collection.Find(new BsonDocument()).ToList();
                 }
                 finally
                 {

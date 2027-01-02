@@ -182,7 +182,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         private void ParseDeleteModel(
             BsonDocument model,
             out string ns,
-            out FilterDefinition<BsonDocument> filter,
+            out BsonDocument filter,
             out BsonValue hint,
             out Collation collation)
         {
@@ -205,7 +205,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         hint = argument.Value;
                         break;
                     case "filter":
-                        filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                        filter = argument.Value.AsBsonDocument;
                         break;
                     default:
                         throw new FormatException($"Invalid ClientBulkWrite Delete model argument name: '{argument.Name}'.");
@@ -240,7 +240,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         private void ParseReplaceModel(
             BsonDocument model,
             out string ns,
-            out FilterDefinition<BsonDocument> filter,
+            out BsonDocument filter,
             out BsonDocument replacement,
             out BsonValue hint,
             out Collation collation,
@@ -263,7 +263,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         collation = Collation.FromBsonDocument(argument.Value.AsBsonDocument);
                         break;
                     case "filter":
-                        filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                        filter = argument.Value.AsBsonDocument;
                         break;
                     case "hint":
                         hint = argument.Value;
@@ -289,7 +289,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
         private void ParseUpdateModel(
             BsonDocument model,
             out string ns,
-            out FilterDefinition<BsonDocument> filter,
+            out BsonDocument filter,
             out UpdateDefinition<BsonDocument> update,
             out List<ArrayFilterDefinition> arrayFilters,
             out BsonValue hint,
@@ -322,7 +322,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         collation = Collation.FromBsonDocument(argument.Value.AsBsonDocument);
                         break;
                     case "filter":
-                        filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                        filter = argument.Value.AsBsonDocument;
                         break;
                     case "hint":
                         hint = argument.Value;

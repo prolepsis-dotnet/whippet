@@ -191,7 +191,7 @@ namespace MongoDB.Whippet.Tests.Specifications.server_discovery_and_monitoring
                 _ = client
                     .GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .Find(FilterDefinition<BsonDocument>.Empty)
+                    .Find(new BsonDocument())
                     .ToList();
 
                 // Sleep for 2 seconds. This must be long enough for multiple heartbeats to succeed.
