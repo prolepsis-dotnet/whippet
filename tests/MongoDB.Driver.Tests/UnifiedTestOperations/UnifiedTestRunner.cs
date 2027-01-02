@@ -133,6 +133,11 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             {
                 throw new SkipException($"Test skipped because '{skipReason}'.");
             }
+            var removedOperation = operations.Select(o => o["name"].AsString).FirstOrDefault(n => n is "count" or "mapReduce");
+            if (removedOperation != null)
+            {
+                throw new SkipException($"Test skipped because the {removedOperation} helper was removed.");
+            }
 
             var lastKnownClusterTime = AddInitialData(DriverTestConfiguration.Client, initialData, validateInitialDataPropagation);
             _entityMap = UnifiedEntityMap.Create(_eventFormatters, _loggingService.LoggingSettings, async, lastKnownClusterTime);

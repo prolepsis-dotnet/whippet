@@ -98,9 +98,7 @@ namespace MongoDB.Whippet.Examples
             // 2. The response from the server when running count using a strict client:
             try
             {
-#pragma warning disable CS0618 // Type or member is obsolete
-                collection.Count(FilterDefinition<BsonDocument>.Empty);
-#pragma warning restore CS0618 // Type or member is obsolete
+                database.RunCommand<BsonDocument>(new BsonDocument("count", "coll"));
             }
             catch (MongoCommandException ex)
             {
