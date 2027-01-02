@@ -544,14 +544,13 @@ namespace MongoDB.Whippet
         {
             options ??= new ListDatabasesOptions();
             var messageEncoderSettings = GetMessageEncoderSettings();
-            var translationOptions = _settings.TranslationOptions;
 
             return new ListDatabasesOperation(messageEncoderSettings)
             {
                 AuthorizedDatabases = options.AuthorizedDatabases,
                 Comment = options.Comment,
                 EnableOverloadRetargeting = _settings.EnableOverloadRetargeting,
-                Filter = options.Filter?.Render(new(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry, translationOptions: translationOptions)),
+                Filter = options.Filter?.Render(new(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry)),
                 MaxAdaptiveRetries = _settings.MaxAdaptiveRetries,
                 NameOnly = options.NameOnly,
                 RetryRequested = _settings.RetryReads
@@ -582,8 +581,7 @@ namespace MongoDB.Whippet
                 GetMessageEncoderSettings(),
                 _settings.RetryReads,
                 _settings.MaxAdaptiveRetries,
-                _settings.EnableOverloadRetargeting,
-                _settings.TranslationOptions);
+                _settings.EnableOverloadRetargeting);
 
         private OperationContext CreateOperationContext(IClientSessionHandle session, TimeSpan? timeout, string operationName, CancellationToken cancellationToken)
         {
@@ -649,9 +647,8 @@ namespace MongoDB.Whippet
 
         private RenderArgs<BsonDocument> GetRenderArgs()
         {
-            var translationOptions = Settings.TranslationOptions;
             var serializerRegistry = BsonSerializer.SerializerRegistry;
-            return new RenderArgs<BsonDocument>(BsonDocumentSerializer.Instance, serializerRegistry, translationOptions: translationOptions);
+            return new RenderArgs<BsonDocument>(BsonDocumentSerializer.Instance, serializerRegistry);
         }
 
         private IClientSessionHandle StartSession(ClientSessionOptions options)

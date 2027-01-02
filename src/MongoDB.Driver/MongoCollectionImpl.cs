@@ -104,7 +104,7 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             options ??= new AggregateOptions();
 
-            var renderArgs = GetRenderArgs(options.TranslationOptions);
+            var renderArgs = GetRenderArgs();
             var renderedPipeline = AggregateHelper.RenderAggregatePipeline(pipeline, renderArgs, out var isAggregateToCollection);
             if (isAggregateToCollection)
             {
@@ -131,7 +131,7 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             options ??= new AggregateOptions();
 
-            var renderArgs = GetRenderArgs(options.TranslationOptions);
+            var renderArgs = GetRenderArgs();
             var renderedPipeline = AggregateHelper.RenderAggregatePipeline(pipeline, renderArgs, out var isAggregateToCollection);
             if (isAggregateToCollection)
             {
@@ -158,7 +158,7 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             options ??= new AggregateOptions();
 
-            var renderArgs = GetRenderArgs(options.TranslationOptions);
+            var renderArgs = GetRenderArgs();
             var renderedPipeline = AggregateHelper.RenderAggregatePipeline(pipeline, renderArgs, out var isAggregateToCollection);
             if (renderedPipeline.Documents.Count == 0 || !isAggregateToCollection)
             {
@@ -181,7 +181,7 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             options ??= new AggregateOptions();
 
-            var renderArgs = GetRenderArgs(options.TranslationOptions);
+            var renderArgs = GetRenderArgs();
             var renderedPipeline = AggregateHelper.RenderAggregatePipeline(pipeline, renderArgs, out var isAggregateToCollection);
             if (renderedPipeline.Documents.Count == 0 || !isAggregateToCollection)
             {
@@ -787,8 +787,6 @@ namespace MongoDB.Whippet
             PipelineDefinition<ChangeStreamDocument<TDocument>, TResult> pipeline,
             ChangeStreamOptions options)
         {
-            var translationOptions = _database.Client.Settings.TranslationOptions;
-
             return ChangeStreamHelper.CreateChangeStreamOperation(
                 this,
                 pipeline,
@@ -797,8 +795,7 @@ namespace MongoDB.Whippet
                 _settings.ReadConcern, messageEncoderSettings: _messageEncoderSettings,
                 _database.Client.Settings.RetryReads,
                 _database.Client.Settings.MaxAdaptiveRetries,
-                _database.Client.Settings.EnableOverloadRetargeting,
-                translationOptions);
+                _database.Client.Settings.EnableOverloadRetargeting);
         }
 
         private CountDocumentsOperation CreateCountDocumentsOperation(
@@ -995,7 +992,7 @@ namespace MongoDB.Whippet
         {
             options ??= new FindOptions<TDocument, TProjection>();
 
-            var renderArgs = GetRenderArgs(options.TranslationOptions);
+            var renderArgs = GetRenderArgs();
             var projection = options.Projection ?? new ClientSideDeserializationProjectionDefinition<TDocument, TProjection>();
             var renderedProjection = projection.Render(renderArgs with { RenderForFind = true });
 
@@ -1163,14 +1160,7 @@ namespace MongoDB.Whippet
 
         private RenderArgs<TDocument> GetRenderArgs()
         {
-            var translationOptions = _database.Client.Settings.TranslationOptions;
-            return new RenderArgs<TDocument>(_documentSerializer, _settings.SerializerRegistry, translationOptions: translationOptions);
-        }
-
-        private RenderArgs<TDocument> GetRenderArgs(ExpressionTranslationOptions translationOptions)
-        {
-            translationOptions = translationOptions.AddMissingOptionsFrom(_database.Client.Settings.TranslationOptions);
-            return new RenderArgs<TDocument>(_documentSerializer, _settings.SerializerRegistry, translationOptions: translationOptions);
+            return new RenderArgs<TDocument>(_documentSerializer, _settings.SerializerRegistry);
         }
 
         private IEnumerable<BsonDocument> RenderArrayFilters(IEnumerable<ArrayFilterDefinition> arrayFilters)

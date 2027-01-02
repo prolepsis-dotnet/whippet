@@ -2,7 +2,7 @@
 area: Atlas Search & Vector Search
 scope: ["src/MongoDB.Driver/Search/**/*.cs"]
 reviewer-agent: search-reviewer
-adjacent-areas: [Driver root (aggregation fluent + index helpers), Driver/Linq]
+adjacent-areas: [Driver root (aggregation fluent + index helpers)]
 ---
 
 # Atlas Search & Vector Search — AGENTS.md

@@ -64,10 +64,10 @@ namespace MongoDB.Whippet
             set => _unique = value;
         }
 
-        internal BsonDocument Render(IBsonSerializer<TDocument> documentSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions translationOptions)
+        internal BsonDocument Render(IBsonSerializer<TDocument> documentSerializer, IBsonSerializerRegistry serializerRegistry)
         {
             return new BsonDocument {
-                { "key", _key.Render(new(documentSerializer, serializerRegistry, translationOptions: translationOptions)) },
+                { "key", _key.Render(new(documentSerializer, serializerRegistry)) },
                 { "unique", _unique },
                 { "name", _name, _name != null }
             };

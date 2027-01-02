@@ -68,7 +68,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 .Documents(documents)
                 .BucketAuto<NoPipelineInput, C, int>(groupBy: "$X", buckets: 4);
 
-            var stages = Translate(pipeline, NoPipelineInputSerializer.Instance, translationOptions: null);
+            var stages = Translate(pipeline, NoPipelineInputSerializer.Instance);
             AssertStages(
                 stages,
                 "{ $documents : [{ X : 10 }, { X : 2 }, { X : 5 }] }",
@@ -99,7 +99,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 .Documents(documents)
                 .BucketAuto<NoPipelineInput, C, int>(groupBy: "$X", buckets: 4);
 
-            var stages = Translate(pipeline, NoPipelineInputSerializer.Instance, translationOptions: null);
+            var stages = Translate(pipeline, NoPipelineInputSerializer.Instance);
             AssertStages(
                 stages,
                 "{ $documents : [{ X : 10 }, { X : 2 }, { X : 5 }] }",

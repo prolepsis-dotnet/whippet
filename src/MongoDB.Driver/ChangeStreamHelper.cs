@@ -31,10 +31,9 @@ namespace MongoDB.Whippet
             MessageEncoderSettings messageEncoderSettings,
             bool retryRequested,
             int maxAdaptiveRetries,
-            bool enableOverloadRetargeting,
-            ExpressionTranslationOptions translationOptions)
+            bool enableOverloadRetargeting)
         {
-            var renderedPipeline = RenderPipeline(pipeline, BsonDocumentSerializer.Instance, translationOptions);
+            var renderedPipeline = RenderPipeline(pipeline, BsonDocumentSerializer.Instance);
 
             var operation = new ChangeStreamOperation<TResult>(
                 renderedPipeline.Documents,
@@ -58,10 +57,9 @@ namespace MongoDB.Whippet
             MessageEncoderSettings messageEncoderSettings,
             bool retryRequested,
             int maxAdaptiveRetries,
-            bool enableOverloadRetargeting,
-            ExpressionTranslationOptions translationOptions)
+            bool enableOverloadRetargeting)
         {
-            var renderedPipeline = RenderPipeline(pipeline, BsonDocumentSerializer.Instance, translationOptions);
+            var renderedPipeline = RenderPipeline(pipeline, BsonDocumentSerializer.Instance);
 
             var operation = new ChangeStreamOperation<TResult>(
                 database.DatabaseNamespace,
@@ -87,10 +85,9 @@ namespace MongoDB.Whippet
             MessageEncoderSettings messageEncoderSettings,
             bool retryRequested,
             int maxAdaptiveRetries,
-            bool enableOverloadRetargeting,
-            ExpressionTranslationOptions translationOptions)
+            bool enableOverloadRetargeting)
         {
-            var renderedPipeline = RenderPipeline(pipeline, documentSerializer, translationOptions);
+            var renderedPipeline = RenderPipeline(pipeline, documentSerializer);
 
             var operation = new ChangeStreamOperation<TResult>(
                 collection.CollectionNamespace,
@@ -110,12 +107,11 @@ namespace MongoDB.Whippet
         // private static methods
         private static RenderedPipelineDefinition<TResult> RenderPipeline<TResult, TDocument>(
             PipelineDefinition<ChangeStreamDocument<TDocument>, TResult> pipeline,
-            IBsonSerializer<TDocument> documentSerializer,
-            ExpressionTranslationOptions translationOptions)
+            IBsonSerializer<TDocument> documentSerializer)
         {
             var changeStreamDocumentSerializer = new ChangeStreamDocumentSerializer<TDocument>(documentSerializer);
             var serializerRegistry = BsonSerializer.SerializerRegistry;
-            return pipeline.Render(new(changeStreamDocumentSerializer, serializerRegistry, translationOptions: translationOptions));
+            return pipeline.Render(new(changeStreamDocumentSerializer, serializerRegistry));
         }
 
         private static void SetOperationOptions<TResult>(

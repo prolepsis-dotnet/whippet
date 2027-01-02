@@ -61,7 +61,7 @@ namespace MongoDB.Whippet.Tests.Jira
 
             var pipeline = emptyPipeline.Group("{ _id : 1, Count : { $sum : 1 } }");
 
-            var stages = Translate(pipeline, BsonDocumentSerializer.Instance, translationOptions: null);
+            var stages = Translate(pipeline, BsonDocumentSerializer.Instance);
             var expectedStages = new[]
             {
                 "{ $group : { _id : 1, Count : { $sum : 1 } } }"
@@ -76,7 +76,7 @@ namespace MongoDB.Whippet.Tests.Jira
 
             var pipeline = emptyPipeline.Group<BsonDocument, BsonDocument, Result>("{ _id : 1, Count : { $sum : 1 } }");
 
-            var stages = Translate(pipeline, BsonDocumentSerializer.Instance, translationOptions: null);
+            var stages = Translate(pipeline, BsonDocumentSerializer.Instance);
             var expectedStages = new[]
             {
                 "{ $group : { _id : 1, Count : { $sum : 1 } } }"

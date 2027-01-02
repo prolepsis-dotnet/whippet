@@ -115,7 +115,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 new EmptyPipelineDefinition<C>()
                 .Limit(limit);
 
-            var stages = Translate(pipeline, collection.DocumentSerializer, translationOptions: null);
+            var stages = Translate(pipeline, collection.DocumentSerializer);
 
             AssertStages(stages, "{ $limit : 1 }");
             stages[0]["$limit"].BsonType.Should().Be(BsonType.Int64);
@@ -134,7 +134,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 new EmptyPipelineDefinition<C>()
                 .Limit(limit);
 
-            var stages = Translate(pipeline, collection.DocumentSerializer, translationOptions: null);
+            var stages = Translate(pipeline, collection.DocumentSerializer);
 
             AssertStages(stages, "{ $limit : 1 }");
             stages[0]["$limit"].BsonType.Should().Be(BsonType.Int64);
@@ -153,7 +153,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 new EmptyPipelineDefinition<C>()
                 .Skip(skip);
 
-            var stages = Translate(pipeline, collection.DocumentSerializer, translationOptions: null);
+            var stages = Translate(pipeline, collection.DocumentSerializer);
 
             AssertStages(stages, "{ $skip : 1 }");
             stages[0]["$skip"].BsonType.Should().Be(BsonType.Int64);
@@ -172,7 +172,7 @@ namespace MongoDB.Whippet.Tests.Jira
                 new EmptyPipelineDefinition<C>()
                 .Skip(skip);
 
-            var stages = Translate(pipeline, collection.DocumentSerializer, translationOptions: null);
+            var stages = Translate(pipeline, collection.DocumentSerializer);
 
             AssertStages(stages, "{ $skip : 1 }");
             stages[0]["$skip"].BsonType.Should().Be(BsonType.Int64);

@@ -116,8 +116,7 @@ namespace MongoDB.Whippet
                 ShowRecordId = _options.ShowRecordId,
                 Skip = _options.Skip,
                 Sort = _options.Sort,
-                Timeout = _options.Timeout,
-                TranslationOptions = _options.TranslationOptions
+                Timeout = _options.Timeout
             };
             return new FindFluent<TDocument, TNewProjection>(_session, _collection, _filter, newOptions);
         }
@@ -160,18 +159,13 @@ namespace MongoDB.Whippet
 
         public override string ToString()
         {
-            return ToString(translationOptions: null);
-        }
-
-        public override string ToString(ExpressionTranslationOptions translationOptions)
-        {
             var sb = new StringBuilder("find(");
-            var renderedFilter = Render(_filter.Render, translationOptions);
+            var renderedFilter = Render(_filter.Render);
             sb.Append(renderedFilter.ToString());
 
             if (_options.Projection != null)
             {
-                var renderedProjection = Render(_options.Projection.Render, translationOptions, renderForFind: true);
+                var renderedProjection = Render(_options.Projection.Render, renderForFind: true);
                 if (renderedProjection.Document != null)
                 {
                     sb.Append(", " + renderedProjection.Document.ToString());
@@ -186,7 +180,7 @@ namespace MongoDB.Whippet
 
             if (_options.Sort != null)
             {
-                var renderedSort = Render(_options.Sort.Render, translationOptions);
+                var renderedSort = Render(_options.Sort.Render);
                 sb.Append(".sort(" + renderedSort.ToString() + ")");
             }
 
@@ -252,13 +246,12 @@ namespace MongoDB.Whippet
             };
         }
 
-        private TRendered Render<TRendered>(Func<RenderArgs<TDocument>, TRendered> renderer, ExpressionTranslationOptions translationOptions, bool renderForFind = false)
+        private TRendered Render<TRendered>(Func<RenderArgs<TDocument>, TRendered> renderer, bool renderForFind = false)
         {
             var args = new RenderArgs<TDocument>(
                 _collection.DocumentSerializer,
                 _collection.Settings.SerializerRegistry,
-                renderForFind: renderForFind,
-                translationOptions: translationOptions);
+                renderForFind: renderForFind);
 
             return renderer(args);
         }

@@ -287,8 +287,7 @@ namespace MongoDB.Whippet.GridFS
             var operationContext = new OperationContext(null, cancellationToken);
             options = options ?? new GridFSFindOptions<TFileId>();
 
-            var translationOptions = _database.Client.Settings.TranslationOptions;
-            var operation = CreateFindOperation(filter, options, translationOptions);
+            var operation = CreateFindOperation(filter, options);
             using (var binding = GetSingleServerReadBinding(operationContext))
             {
                 return operation.Execute(operationContext, binding);
@@ -303,8 +302,7 @@ namespace MongoDB.Whippet.GridFS
             var operationContext = new OperationContext(null, cancellationToken);
             options = options ?? new GridFSFindOptions<TFileId>();
 
-            var translationOptions = _database.Client.Settings.TranslationOptions;
-            var operation = CreateFindOperation(filter, options, translationOptions);
+            var operation = CreateFindOperation(filter, options);
             using (var binding = await GetSingleServerReadBindingAsync(operationContext).ConfigureAwait(false))
             {
                 return await operation.ExecuteAsync(operationContext, binding).ConfigureAwait(false);
@@ -693,12 +691,11 @@ namespace MongoDB.Whippet.GridFS
 
         private FindOperation<GridFSFileInfo<TFileId>> CreateFindOperation(
             FilterDefinition<GridFSFileInfo<TFileId>> filter,
-            GridFSFindOptions<TFileId> options,
-            ExpressionTranslationOptions translationOptions)
+            GridFSFindOptions<TFileId> options)
         {
             var filesCollectionNamespace = this.GetFilesCollectionNamespace();
             var messageEncoderSettings = this.GetMessageEncoderSettings();
-            var args = new RenderArgs<GridFSFileInfo<TFileId>>(_fileInfoSerializer, _options.SerializerRegistry, translationOptions: translationOptions);
+            var args = new RenderArgs<GridFSFileInfo<TFileId>>(_fileInfoSerializer, _options.SerializerRegistry);
             var renderedFilter = filter.Render(args);
             var renderedSort = options.Sort == null ? null : options.Sort.Render(args);
 

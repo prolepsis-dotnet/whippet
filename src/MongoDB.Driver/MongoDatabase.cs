@@ -68,7 +68,7 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             options ??= new AggregateOptions();
 
-            var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance, options.TranslationOptions);
+            var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance);
             var renderedPipeline = AggregateHelper.RenderAggregatePipeline(pipeline, renderArgs, out var isAggregateToCollection);
             if (isAggregateToCollection)
             {
@@ -95,7 +95,7 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             options ??= new AggregateOptions();
 
-            var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance, options.TranslationOptions);
+            var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance);
             var renderedPipeline = AggregateHelper.RenderAggregatePipeline(pipeline, renderArgs, out var isAggregateToCollection);
             if (isAggregateToCollection)
             {
@@ -122,7 +122,7 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             options ??= new AggregateOptions();
 
-            var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance, options.TranslationOptions);
+            var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance);
             var renderedPipeline = AggregateHelper.RenderAggregatePipeline(pipeline, renderArgs, out var isAggregateToCollection);
             if (!isAggregateToCollection)
             {
@@ -145,7 +145,7 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(pipeline, nameof(pipeline));
             options ??= new AggregateOptions();
 
-            var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance, options.TranslationOptions);
+            var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance);
             var renderedPipeline = AggregateHelper.RenderAggregatePipeline(pipeline, renderArgs, out var isAggregateToCollection);
             if (!isAggregateToCollection)
             {
@@ -627,12 +627,11 @@ namespace MongoDB.Whippet
         private IWriteOperation<BsonDocument> CreateCreateCollectionOperation<TDocument>(string name, CreateCollectionOptions<TDocument> options)
         {
             options ??= new CreateCollectionOptions<TDocument>();
-            var translationOptions = _client.Settings.TranslationOptions;
             var serializerRegistry = options.SerializerRegistry ?? BsonSerializer.SerializerRegistry;
             var documentSerializer = options.DocumentSerializer ?? serializerRegistry.GetSerializer<TDocument>();
 
-            var clusteredIndex = options.ClusteredIndex?.Render(documentSerializer, serializerRegistry, translationOptions);
-            var validator = options.Validator?.Render(new(documentSerializer, serializerRegistry, translationOptions: translationOptions));
+            var clusteredIndex = options.ClusteredIndex?.Render(documentSerializer, serializerRegistry);
+            var validator = options.Validator?.Render(new(documentSerializer, serializerRegistry));
 
             var collectionNamespace = new CollectionNamespace(_databaseNamespace, name);
 
@@ -670,10 +669,9 @@ namespace MongoDB.Whippet
         {
             options ??= new CreateViewOptions<TDocument>();
 
-            var translationOptions = _client.Settings.TranslationOptions;
             var serializerRegistry = options.SerializerRegistry ?? BsonSerializer.SerializerRegistry;
             var documentSerializer = options.DocumentSerializer ?? serializerRegistry.GetSerializer<TDocument>();
-            var pipelineDocuments = pipeline.Render(new (documentSerializer, serializerRegistry, translationOptions: translationOptions)).Documents;
+            var pipelineDocuments = pipeline.Render(new (documentSerializer, serializerRegistry)).Documents;
             return new CreateViewOperation(_databaseNamespace, viewName, viewOn, pipelineDocuments, GetMessageEncoderSettings())
             {
                 Collation = options.Collation,
@@ -764,8 +762,6 @@ namespace MongoDB.Whippet
             PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
             ChangeStreamOptions options)
         {
-            var translationOptions = _client.Settings.TranslationOptions;
-
             return ChangeStreamHelper.CreateChangeStreamOperation(
                 this,
                 pipeline,
@@ -774,8 +770,7 @@ namespace MongoDB.Whippet
                 GetMessageEncoderSettings(),
                 _client.Settings.RetryReads,
                 _client.Settings.MaxAdaptiveRetries,
-                _client.Settings.EnableOverloadRetargeting,
-                translationOptions);
+                _client.Settings.EnableOverloadRetargeting);
         }
 
         private OperationContext CreateOperationContext(IClientSessionHandle session, TimeSpan? timeout, string operationName, string collectionName, CancellationToken cancellationToken)
@@ -897,14 +892,7 @@ namespace MongoDB.Whippet
 
         private RenderArgs<TDocument> GetRenderArgs<TDocument>(IBsonSerializer<TDocument> documentSerializer)
         {
-            var translationOptions = _client.Settings.TranslationOptions;
-            return new RenderArgs<TDocument>(documentSerializer, _settings.SerializerRegistry, translationOptions: translationOptions);
-        }
-
-        private RenderArgs<TDocument> GetRenderArgs<TDocument>(IBsonSerializer<TDocument> documentSerializer, ExpressionTranslationOptions translationOptions)
-        {
-            translationOptions = translationOptions.AddMissingOptionsFrom(_client.Settings.TranslationOptions);
-            return new RenderArgs<TDocument>(documentSerializer, _settings.SerializerRegistry, translationOptions: translationOptions);
+            return new RenderArgs<TDocument>(documentSerializer, _settings.SerializerRegistry);
         }
     }
 }

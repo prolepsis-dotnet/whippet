@@ -80,32 +80,28 @@ namespace MongoDB.Whippet.Tests
         {
             var pipelineDefinition = ((AggregateFluent<TDocument, TResult>)aggregate).Pipeline;
             var documentSerializer = collection.DocumentSerializer;
-            var translationOptions = aggregate.Options?.TranslationOptions.AddMissingOptionsFrom(collection.Database.Client.Settings.TranslationOptions);
-            return Translate(pipelineDefinition, documentSerializer, translationOptions, out outputSerializer);
+            return Translate(pipelineDefinition, documentSerializer, out outputSerializer);
         }
 
         protected static List<BsonDocument> Translate<TResult>(IMongoDatabase database, IAggregateFluent<TResult> aggregate)
         {
             var pipelineDefinition = ((AggregateFluent<NoPipelineInput, TResult>)aggregate).Pipeline;
-            var translationOptions = aggregate.Options?.TranslationOptions.AddMissingOptionsFrom(database.Client.Settings.TranslationOptions);
-            return Translate(pipelineDefinition, NoPipelineInputSerializer.Instance, translationOptions);
+            return Translate(pipelineDefinition, NoPipelineInputSerializer.Instance);
         }
 
         protected static List<BsonDocument> Translate<TDocument, TResult>(
             PipelineDefinition<TDocument, TResult> pipelineDefinition,
-            IBsonSerializer<TDocument> documentSerializer,
-            ExpressionTranslationOptions translationOptions) =>
-                Translate<TDocument, TResult>(pipelineDefinition, documentSerializer, translationOptions, out _);
+            IBsonSerializer<TDocument> documentSerializer) =>
+                Translate<TDocument, TResult>(pipelineDefinition, documentSerializer, out _);
 
         protected static List<BsonDocument> Translate<TDocument, TResult>(
             PipelineDefinition<TDocument, TResult> pipelineDefinition,
             IBsonSerializer<TDocument> documentSerializer,
-            ExpressionTranslationOptions translationOptions,
             out IBsonSerializer<TResult> outputSerializer)
         {
             var serializerRegistry = BsonSerializer.SerializerRegistry;
             documentSerializer ??= serializerRegistry.GetSerializer<TDocument>();
-            var renderedPipeline = pipelineDefinition.Render(new(documentSerializer, serializerRegistry, translationOptions: translationOptions));
+            var renderedPipeline = pipelineDefinition.Render(new(documentSerializer, serializerRegistry));
             outputSerializer = renderedPipeline.OutputSerializer;
             return renderedPipeline.Documents.ToList();
         }
@@ -114,23 +110,20 @@ namespace MongoDB.Whippet.Tests
         {
             var documentSerializer = collection.DocumentSerializer;
             var serializerRegistry = BsonSerializer.SerializerRegistry;
-            var translationOptions = collection.Database.Client.Settings.TranslationOptions;
-            return filterDefinition.Render(new(documentSerializer, serializerRegistry, translationOptions: translationOptions));
+            return filterDefinition.Render(new(documentSerializer, serializerRegistry));
         }
 
         protected BsonDocument TranslateFilter<TDocument>(IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter)
         {
             var documentSerializer = collection.DocumentSerializer;
             var serializerRegistry = BsonSerializer.SerializerRegistry;
-            var translationOptions = collection.Database.Client.Settings.TranslationOptions;
-            return filter.Render(new(documentSerializer, serializerRegistry, translationOptions: translationOptions));
+            return filter.Render(new(documentSerializer, serializerRegistry));
         }
 
         protected BsonDocument TranslateFindFilter<TDocument, TProjection>(IMongoCollection<TDocument> collection, IFindFluent<TDocument, TProjection> find)
         {
             var filterDefinition = ((FindFluent<TDocument, TProjection>)find).Filter;
-            var translationOptions = collection.Database.Client.Settings.TranslationOptions;
-            return filterDefinition.Render(new(collection.DocumentSerializer, BsonSerializer.SerializerRegistry, translationOptions: translationOptions));
+            return filterDefinition.Render(new(collection.DocumentSerializer, BsonSerializer.SerializerRegistry));
         }
 
         protected BsonDocument TranslateFindProjection<TDocument, TProjection>(
@@ -144,25 +137,22 @@ namespace MongoDB.Whippet.Tests
             out IBsonSerializer<TProjection> projectionSerializer)
         {
             var projection = ((FindFluent<TDocument, TProjection>)find).Options.Projection;
-            var translationOptions = find.Options?.TranslationOptions.AddMissingOptionsFrom(collection.Database.Client.Settings.TranslationOptions);
-            return TranslateFindProjection(collection, projection, translationOptions, out projectionSerializer);
+            return TranslateFindProjection(collection, projection, out projectionSerializer);
         }
 
         protected BsonDocument TranslateFindProjection<TDocument, TProjection>(
             IMongoCollection<TDocument> collection,
-            ProjectionDefinition<TDocument, TProjection> projection,
-            ExpressionTranslationOptions translationOptions) =>
-                TranslateFindProjection(collection, projection, translationOptions, out _);
+            ProjectionDefinition<TDocument, TProjection> projection) =>
+                TranslateFindProjection(collection, projection, out _);
 
         protected BsonDocument TranslateFindProjection<TDocument, TProjection>(
             IMongoCollection<TDocument> collection,
             ProjectionDefinition<TDocument, TProjection> projection,
-            ExpressionTranslationOptions translationOptions,
             out IBsonSerializer<TProjection> projectionSerializer)
         {
             var documentSerializer = collection.DocumentSerializer;
             var serializerRegistry = BsonSerializer.SerializerRegistry;
-            var renderedProjection = projection.Render(new(documentSerializer, serializerRegistry, translationOptions: translationOptions, renderForFind: true));
+            var renderedProjection = projection.Render(new(documentSerializer, serializerRegistry, renderForFind: true));
             projectionSerializer = renderedProjection.ProjectionSerializer;
             return renderedProjection.Document;
         }

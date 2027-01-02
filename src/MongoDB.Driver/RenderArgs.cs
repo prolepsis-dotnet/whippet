@@ -35,10 +35,8 @@ namespace MongoDB.Whippet
         private readonly PathRenderArgs _pathRenderArgs = default;
         private readonly string _subPathRoot = default;
         private readonly bool _renderDollarForm = default;
-        private readonly bool _renderForElemMatch = false;
         private readonly bool _renderForFind = false;
         private readonly IBsonSerializerRegistry _serializerRegistry = default;
-        private readonly ExpressionTranslationOptions _translationOptions = default;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="RenderArgs{TDocument}"/> record.
@@ -48,24 +46,18 @@ namespace MongoDB.Whippet
         /// <param name="pathRenderArgs">The path render arguments.</param>
         /// <param name="renderDollarForm">Value that specifies whether full dollar for should be rendered.</param>
         /// <param name="renderForFind">Value that specifies whether rendering a find operation.</param>
-        /// <param name="renderForElemMatch">Value that specifies whether rendering an $elemMatch.</param>
-        /// <param name="translationOptions">The translation options.</param>
         public RenderArgs(
             IBsonSerializer<TDocument> documentSerializer,
             IBsonSerializerRegistry serializerRegistry,
             PathRenderArgs pathRenderArgs = default,
             bool renderDollarForm = default,
-            bool renderForFind = false,
-            bool renderForElemMatch = false,
-            ExpressionTranslationOptions translationOptions = null)
+            bool renderForFind = false)
         {
             DocumentSerializer = documentSerializer;
             PathRenderArgs = pathRenderArgs;
             SerializerRegistry = serializerRegistry;
             RenderDollarForm = renderDollarForm;
             _renderForFind = renderForFind;
-            _renderForElemMatch = renderForElemMatch;
-            _translationOptions = translationOptions; // can be null
         }
 
         /// <summary>
@@ -76,11 +68,6 @@ namespace MongoDB.Whippet
             get => _documentSerializer;
             init => _documentSerializer = Ensure.IsNotNull(value, nameof(value));
         }
-
-        /// <summary>
-        /// Gets the value indicating whether Render is being called for ElemMatch.
-        /// </summary>
-        public readonly bool RenderForElemMatch { get => _renderForElemMatch; init => _renderForElemMatch = value; }
 
         /// <summary>
         /// Gets the value indicating whether Render is being called for Find.
@@ -112,15 +99,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Gets the translation options used when translation Expressions to MQL.
-        /// </summary>
-        public readonly ExpressionTranslationOptions TranslationOptions
-        {
-            get => _translationOptions;
-            init => _translationOptions = value;
-        }
-
-        /// <summary>
         /// Returns <see cref="DocumentSerializer"/> if it implements <c>IBsonSerializer{T}</c>
         /// or resolves <c>IBsonSerializer{T}</c> from <see cref="SerializerRegistry"/>.
         /// </summary>
@@ -135,6 +113,6 @@ namespace MongoDB.Whippet
         /// A new RenderArgs{TNewDocument} instance.
         /// </returns>
         public readonly RenderArgs<TNewDocument> WithNewDocumentType<TNewDocument>(IBsonSerializer<TNewDocument> serializer) =>
-            new(serializer, _serializerRegistry, _pathRenderArgs, _renderDollarForm, _renderForFind, _renderForElemMatch, _translationOptions);
+            new(serializer, _serializerRegistry, _pathRenderArgs, _renderDollarForm, _renderForFind);
     }
 }
