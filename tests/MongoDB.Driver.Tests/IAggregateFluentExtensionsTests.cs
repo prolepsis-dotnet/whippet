@@ -179,41 +179,12 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Fact]
-        public void Group_should_generate_the_correct_document_using_expressions()
-        {
-            var collection = GetCollection<Person>();
-            var subject = collection.Aggregate()
-                .Group(x => x.Age, g => new { Name = g.Select(x => x.FirstName + " " + x.LastName).First() });
-
-            var stages = Translate(collection, subject);
-            AssertStages(
-                stages,
-                "{ $group : { _id : '$Age', __agg0 : { $first : { $concat : ['$FirstName', ' ', '$LastName'] } } } }",
-                "{ $project : { Name : '$__agg0', _id : 0 } }");
-        }
-
-        [Fact]
         public void Lookup_should_generate_the_correct_group_when_using_BsonDocument()
         {
             var subject = CreateSubject()
                 .Lookup("from", "local", "foreign", "as");
 
             var expectedLookup = BsonDocument.Parse("{$lookup: { from: 'from', localField: 'local', foreignField: 'foreign', as: 'as' } }");
-
-            AssertLast(subject, expectedLookup);
-        }
-
-        [Fact]
-        public void Lookup_should_generate_the_correct_group_when_using_lambdas()
-        {
-            var subject = CreateSubject()
-                .Lookup<Person, NameMeaning, LookedUpPerson>(
-                    CreateCollection<NameMeaning>(),
-                    x => x.FirstName,
-                    x => x.Name,
-                    x => x.Meanings);
-
-            var expectedLookup = BsonDocument.Parse("{$lookup: { from: 'NameMeaning', localField: 'FirstName', foreignField: 'Name', as: 'Meanings' } }");
 
             AssertLast(subject, expectedLookup);
         }
@@ -235,34 +206,6 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Fact]
-        public void Lookup_expressive_should_generate_the_correct_lookup_when_using_lambdas()
-        {
-            RequireServer.Check();
-
-            var subject = CreateSubject()
-                .Lookup<Person, NameMeaning, NameMeaning, IEnumerable<NameMeaning>, LookedUpPerson>(
-                    CreateCollection<NameMeaning>(),
-                    new BsonDocument("name", "value"),
-                    PipelineDefinition<NameMeaning, NameMeaning>.Create("{}"),
-                    person => person.Meanings);
-
-            var expectedLookup = BsonDocument.Parse("{ $lookup : { from : 'NameMeaning', let : { 'name' : 'value' }, pipeline : [ { } ], as : 'Meanings' } }");
-
-            AssertLast(subject, expectedLookup);
-        }
-
-        [Fact]
-        public void Match_should_generate_the_correct_match()
-        {
-            var subject = CreateSubject()
-                .Match(x => x.Age > 20);
-
-            var expectedMatch = BsonDocument.Parse("{$match: {Age: {$gt: 20}}}");
-
-            AssertLast(subject, expectedMatch);
-        }
-
-        [Fact]
         public void Project_should_generate_the_correct_document_when_a_result_type_is_not_specified()
         {
             var subject = CreateSubject()
@@ -271,61 +214,6 @@ namespace MongoDB.Whippet.Tests
             var expectedProject = BsonDocument.Parse("{$project: {Awesome: '$Tags'}}");
 
             AssertLast(subject, expectedProject);
-        }
-
-        [Fact]
-        public void Project_should_generate_the_correct_document_using_expressions()
-        {
-            var subject = CreateSubject()
-                .Project(x => new { Name = x.FirstName + " " + x.LastName });
-
-            var expectedProject = BsonDocument.Parse("{$project: {Name: {'$concat': ['$FirstName', ' ', '$LastName']}, _id: 0}}");
-
-            AssertLast(subject, expectedProject);
-        }
-
-        [Fact]
-        public void ReplaceRoot_should_generate_the_correct_stage()
-        {
-            var subject = CreateSubject()
-                .ReplaceRoot(x => x.PhoneNumber);
-
-            var expectedStage = BsonDocument.Parse("{ $replaceRoot : { newRoot:  '$PhoneNumber' } }");
-
-            AssertLast(subject, expectedStage);
-        }
-
-        [Fact]
-        public void ReplaceRoot_should_generate_the_correct_stage_with_anonymous_class()
-        {
-            var subject = CreateSubject()
-                .ReplaceRoot(x => new { Name = x.FirstName + " " + x.LastName });
-
-            var expectedStage = BsonDocument.Parse("{ $replaceRoot : { newRoot:  { Name : { $concat : [ '$FirstName', ' ', '$LastName' ] } } } }");
-
-            AssertLast(subject, expectedStage);
-        }
-
-        [Fact]
-        public void ReplaceWith_should_generate_the_correct_stage()
-        {
-            var subject = CreateSubject()
-                .ReplaceWith(x => x.PhoneNumber);
-
-            var expectedStage = BsonDocument.Parse("{ $replaceWith : '$PhoneNumber' }");
-
-            AssertLast(subject, expectedStage);
-        }
-
-        [Fact]
-        public void ReplaceWith_should_generate_the_correct_stage_with_anonymous_class()
-        {
-            var subject = CreateSubject()
-                .ReplaceWith(x => new { Name = x.FirstName + " " + x.LastName });
-
-            var expectedStage = BsonDocument.Parse("{ $replaceWith : { Name : { $concat : [ '$FirstName', ' ', '$LastName' ] } } }");
-
-            AssertLast(subject, expectedStage);
         }
 
 #if WINDOWS
@@ -445,122 +333,6 @@ namespace MongoDB.Whippet.Tests
             }
 
             action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("aggregate");
-        }
-
-        [Fact]
-        public void SortBy_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject()
-                .SortBy(x => x.FirstName);
-
-            var expectedSort = BsonDocument.Parse("{$sort: {FirstName: 1}}");
-
-            AssertLast(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortBy_ThenBy_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject()
-                .SortBy(x => x.FirstName)
-                .ThenBy(x => x.LastName);
-
-            var expectedSort = BsonDocument.Parse("{$sort: {FirstName: 1, LastName: 1}}");
-
-            AssertLast(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortBy_ThenByDescending_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject()
-                .SortBy(x => x.FirstName)
-                .ThenByDescending(x => x.LastName);
-
-            var expectedSort = BsonDocument.Parse("{$sort: {FirstName: 1, LastName: -1}}");
-
-            AssertLast(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortBy_ThenBy_ThenBy_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject()
-                .SortBy(x => x.FirstName)
-                .ThenBy(x => x.LastName)
-                .ThenBy(x => x.Age);
-
-            var expectedSort = BsonDocument.Parse("{$sort: {FirstName: 1, LastName: 1, Age: 1}}");
-
-            AssertLast(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortByCount_should_generate_the_correct_stage()
-        {
-            var subject = CreateSubject()
-                .SortByCount(x => x.Age);
-
-            var expectedStage = BsonDocument.Parse("{ $sortByCount : '$Age' }");
-
-            AssertLast(subject, expectedStage);
-        }
-
-        [Fact]
-        public void SortByDescending_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject()
-                .SortByDescending(x => x.FirstName);
-
-            var expectedSort = BsonDocument.Parse("{$sort: {FirstName: -1}}");
-
-            AssertLast(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortByDescending_ThenBy_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject()
-                .SortByDescending(x => x.FirstName)
-                .ThenBy(x => x.LastName);
-
-            var expectedSort = BsonDocument.Parse("{$sort: {FirstName: -1, LastName: 1}}");
-
-            AssertLast(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortByDescending_ThenByDescending_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject()
-                .SortByDescending(x => x.FirstName)
-                .ThenByDescending(x => x.LastName);
-
-            var expectedSort = BsonDocument.Parse("{$sort: {FirstName: -1, LastName: -1}}");
-
-            AssertLast(subject, expectedSort);
-        }
-
-        [Fact]
-        public void Unwind_with_expression_to_BsonDocument_should_generate_the_correct_unwind()
-        {
-            var subject = CreateSubject()
-                .Unwind(x => x.Age);
-
-            var expectedUnwind = BsonDocument.Parse("{$unwind: '$Age'}");
-
-            AssertLast(subject, expectedUnwind);
-        }
-
-        [Fact]
-        public void Unwind_with_expression_to_new_result_should_generate_the_correct_unwind()
-        {
-            var subject = CreateSubject()
-                .Unwind<Person, BsonDocument>(x => x.Age);
-
-            var expectedUnwind = BsonDocument.Parse("{$unwind: '$Age'}");
-
-            AssertLast(subject, expectedUnwind);
         }
 
         [Fact]

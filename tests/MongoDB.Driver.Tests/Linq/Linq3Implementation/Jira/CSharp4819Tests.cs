@@ -34,7 +34,7 @@ public class CSharp4819Tests : LinqIntegrationTest<CSharp4819Tests.ClassFixture>
     public void ReplaceWith_should_use_configured_element_name()
     {
         var collection = Fixture.Collection;
-        var stage = PipelineStageDefinitionBuilder
+        var stage = LinqPipelineStages
             .ReplaceWith((User u) => new User { UserId = u.UserId });
 
         var aggregate = collection.Aggregate()

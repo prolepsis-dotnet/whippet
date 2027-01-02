@@ -22,7 +22,7 @@ using MongoDB.Whippet.Linq;
 using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using Xunit;
 
-namespace MongoDB.Whippet.Tests.Jira
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 {
     [Trait("Category", "Integration")]
     public class CSharp3225Tests

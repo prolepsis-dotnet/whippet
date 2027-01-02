@@ -463,11 +463,11 @@ namespace MongoDB.Whippet.Tests
 
             var result = ordersCollection
                 .Aggregate()
-                .Lookup<Order, Warehouse, StockData, IEnumerable<StockData>, Order>(
+                .Lookup<Warehouse, StockData, IEnumerable<StockData>, Order>(
                     warehousesCollection,
                     new BsonDocument { { "order_item", "$item" }, { "order_qty", "$ordered" } },
                     lookupPipeline,
-                    order => order.StockData)
+                    "StockData")
                 .ToList()
                 .Select(item =>
                 {
@@ -534,7 +534,7 @@ namespace MongoDB.Whippet.Tests
                     warehousesCollection,
                     new BsonDocument { { "order_item", "$item" }, { "order_qty", "$ordered" } },
                     lookupPipeline,
-                    new ExpressionFieldDefinition<Order, IEnumerable<StockData>>(order => order.StockData))
+                    new StringFieldDefinition<Order, IEnumerable<StockData>>("StockData"))
                 .ToList()
                 .Select(item =>
                 {
@@ -597,7 +597,7 @@ namespace MongoDB.Whippet.Tests
                     warehousesCollection,
                     emptyLetValue != null ? BsonDocument.Parse(emptyLetValue) : null,
                     lookupPipeline,
-                    new ExpressionFieldDefinition<Order, IEnumerable<StockData>>(order => order.StockData))
+                    new StringFieldDefinition<Order, IEnumerable<StockData>>("StockData"))
                 .ToList()
                 .Select(item =>
                 {
@@ -670,9 +670,9 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateCollectionSubject(collection: mockCollection.Object);
 
             var result = subject
-                .SortBy(c => c.X)
+                .Sort("{ X : 1 }")
                 .OfType<D>()
-                .Match(d => d.Y == 2);
+                .Match("{ Y : 2 }");
 
             Predicate<PipelineDefinition<C, D>> isExpectedPipeline = pipeline =>
             {
@@ -1285,12 +1285,12 @@ namespace MongoDB.Whippet.Tests
 
             var withPipeline =
                 new EmptyPipelineDefinition<Item2>()
-                .Match(item2 => item2.Name2 == "cookies")
-                .Project(item2 => new ItemResult { Name = item2.Name2 });
+                .Match(Builders<Item2>.Filter.Eq("Name2", "cookies"))
+                .Project<Item2, Item2, ItemResult>("{ Name : '$Name2', _id : 0 }");
 
             var result = items1Collection
                 .Aggregate()
-                .Project(item1 => new ItemResult { Name = item1.Name1 })
+                .Project<ItemResult>("{ Name : '$Name1', _id : 0 }")
                 .UnionWith(items2Collection, withPipeline)
                 .ToList();
 

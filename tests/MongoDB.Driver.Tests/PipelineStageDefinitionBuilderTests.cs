@@ -227,12 +227,12 @@ namespace MongoDB.Whippet.Tests
             var database = GetDatabase();
             var collection = database.GetCollection<ManyToOne>("collectionManyToOne");
 
-            var result = PipelineStageDefinitionBuilder.GraphLookup(
+            var result = PipelineStageDefinitionBuilder.GraphLookup<ManyToOne, ManyToOne, IEnumerable<int>, int, IEnumerable<int>, List<ManyToOne>, ManyToOneResult>(
                 from: collection,
-                connectFromField: x => x.From,
-                connectToField: x => x.To,
-                startWith: (ManyToOne x) => x.From,
-                @as: (ManyToOneResult x) => x.Matches);
+                connectFromField: "From",
+                connectToField: "To",
+                startWith: "$From",
+                @as: "Matches");
 
             RenderStage(result).Document.Should().Be(
                 @"{
@@ -253,12 +253,12 @@ namespace MongoDB.Whippet.Tests
             var database = GetDatabase();
             var collection = database.GetCollection<OneToMany>("collectionOneToMany");
 
-            var result = PipelineStageDefinitionBuilder.GraphLookup(
+            var result = PipelineStageDefinitionBuilder.GraphLookup<OneToMany, OneToMany, int, IEnumerable<int>, int, List<OneToMany>, OneToManyResult>(
                 from: collection,
-                connectFromField: x => x.From,
-                connectToField: x => x.To,
-                startWith: (OneToMany x) => x.From,
-                @as: (OneToManyResult x) => x.Matches);
+                connectFromField: "From",
+                connectToField: "To",
+                startWith: "$From",
+                @as: "Matches");
 
             RenderStage(result).Document.Should().Be(
                 @"{
@@ -279,12 +279,12 @@ namespace MongoDB.Whippet.Tests
             var database = GetDatabase();
             var collection = database.GetCollection<OneToOne>("collectionOneToOne");
 
-            var result = PipelineStageDefinitionBuilder.GraphLookup(
+            var result = PipelineStageDefinitionBuilder.GraphLookup<OneToOne, OneToOne, int, int, int, List<OneToOne>, OneToOneResult>(
                 from: collection,
-                connectFromField: x => x.From,
-                connectToField: x => x.To,
-                startWith: (OneToOne x) => x.From,
-                @as: (OneToOneResult x) => x.Matches);
+                connectFromField: "From",
+                connectToField: "To",
+                startWith: "$From",
+                @as: "Matches");
 
             RenderStage(result).Document.Should().Be(
                 @"{
@@ -541,7 +541,7 @@ namespace MongoDB.Whippet.Tests
                     { "order_qty", "$ordered" }
                 },
                 lookupPipeline,
-                order => order.StockData
+                "StockData"
             );
 
             RenderStage(result).Document.Should().Be(@"

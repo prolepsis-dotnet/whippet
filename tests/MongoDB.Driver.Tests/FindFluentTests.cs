@@ -229,11 +229,10 @@ namespace MongoDB.Whippet.Tests
             subject.Options.ShowRecordId = true;
 
             var find = subject
-                .SortBy(x => x.LastName)
-                .ThenByDescending(x => x.FirstName)
+                .Sort(Builders<Person>.Sort.Ascending("LastName").Descending("FirstName"))
                 .Skip(2)
                 .Limit(10)
-                .Project(x => x.FirstName + " " + x.LastName);
+                .Project("{ _v : { $concat : ['$FirstName', ' ', '$LastName'] }, _id : 0 }");
 
             var str = find.ToString();
 

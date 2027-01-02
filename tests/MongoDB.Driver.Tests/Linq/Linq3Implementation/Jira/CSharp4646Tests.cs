@@ -21,7 +21,7 @@ using MongoDB.Whippet.Core.Clusters;
 using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Whippet.Tests.Jira.CSharp624
+namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 {
     public class CSharp4646Tests : RenderingIntegrationTest
     {

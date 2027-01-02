@@ -3523,7 +3523,7 @@ namespace MongoDB.Whippet.Linq
         {
             return AppendStage(
                 source,
-                PipelineStageDefinitionBuilder.VectorSearch(field, queryVector, limit, options));
+                PipelineStageDefinitionBuilder.VectorSearch(new ExpressionFieldDefinition<TSource>(field), queryVector, limit, options));
         }
 
         private static IAsyncCursorSource<TDocument> GetCursorSource<TDocument>(IQueryable<TDocument> source)

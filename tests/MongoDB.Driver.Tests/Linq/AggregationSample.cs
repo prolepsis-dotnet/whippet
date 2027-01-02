@@ -21,7 +21,7 @@ using MongoDB.Whippet.Linq;
 using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using Xunit;
 
-namespace MongoDB.Whippet.Tests.Samples
+namespace MongoDB.Whippet.Tests.Linq
 {
     [Trait("Category", "Integration")]
     public class AggregationSample

@@ -94,7 +94,7 @@ namespace MongoDB.Whippet.Tests.Search
 
             var results = GetEmbeddedMoviesCollection()
                 .Aggregate()
-                .VectorSearch(m => m.Embedding, vector, 5, options)
+                .VectorSearch("Embedding", vector, 5, options)
                 .Project<EmbeddedMovie>(Builders<EmbeddedMovie>.Projection
                     .Include("Title")
                     .MetaVectorSearchScore("Score"))
@@ -126,7 +126,7 @@ namespace MongoDB.Whippet.Tests.Search
 
             var results = GetEmbeddedMoviesCollection()
                 .Aggregate()
-                .VectorSearch(m => m.Embedding, vector, 5, options)
+                .VectorSearch("Embedding", vector, 5, options)
                 .Project<EmbeddedMovie>(Builders<EmbeddedMovie>.Projection
                     .Include("Title")
                     .MetaVectorSearchScore("Score"))

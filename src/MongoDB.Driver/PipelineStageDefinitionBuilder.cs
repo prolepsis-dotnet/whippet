@@ -136,49 +136,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a $bucket stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TValue">The type of the values.</typeparam>
-        /// <param name="groupBy">The group by expression.</param>
-        /// <param name="boundaries">The boundaries.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, AggregateBucketResult<TValue>> Bucket<TInput, TValue>(
-            Expression<Func<TInput, TValue>> groupBy,
-            IEnumerable<TValue> boundaries,
-            AggregateBucketOptions<TValue> options = null)
-        {
-            Ensure.IsNotNull(groupBy, nameof(groupBy));
-            return Bucket(
-                new ExpressionAggregateExpressionDefinition<TInput, TValue>(groupBy),
-                boundaries,
-                options);
-        }
-
-        /// <summary>
-        /// Creates a $bucket stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TValue">The type of the values.</typeparam>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <param name="groupBy">The group by expression.</param>
-        /// <param name="boundaries">The boundaries.</param>
-        /// <param name="output">The output projection.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TOutput> Bucket<TInput, TValue, TOutput>(
-            Expression<Func<TInput, TValue>> groupBy,
-            IEnumerable<TValue> boundaries,
-            Expression<Func<IGrouping<TValue, TInput>, TOutput>> output,
-            AggregateBucketOptions<TValue> options = null)
-        {
-            Ensure.IsNotNull(groupBy, nameof(groupBy));
-            Ensure.IsNotNull(output, nameof(output));
-            return new BucketWithOutputExpressionStageDefinition<TInput, TValue, TOutput>(groupBy, boundaries, output, options);
-        }
-
-        /// <summary>
         /// Creates a $bucketAuto stage.
         /// </summary>
         /// <typeparam name="TInput">The type of the input documents.</typeparam>
@@ -269,49 +226,6 @@ namespace MongoDB.Whippet
                 });
 
             return stage;
-        }
-
-        /// <summary>
-        /// Creates a $bucketAuto stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TValue">The type of the value.</typeparam>
-        /// <param name="groupBy">The group by expression.</param>
-        /// <param name="buckets">The number of buckets.</param>
-        /// <param name="options">The options (optional).</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, AggregateBucketAutoResult<TValue>> BucketAuto<TInput, TValue>(
-            Expression<Func<TInput, TValue>> groupBy,
-            int buckets,
-            AggregateBucketAutoOptions options = null)
-        {
-            Ensure.IsNotNull(groupBy, nameof(groupBy));
-            return BucketAuto(
-                new ExpressionAggregateExpressionDefinition<TInput, TValue>(groupBy),
-                buckets,
-                options);
-        }
-
-        /// <summary>
-        /// Creates a $bucketAuto stage (this overload can only be used with LINQ3).
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TValue">The type of the output documents.</typeparam>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <param name="groupBy">The group by expression.</param>
-        /// <param name="buckets">The number of buckets.</param>
-        /// <param name="output">The output projection.</param>
-        /// <param name="options">The options (optional).</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TOutput> BucketAuto<TInput, TValue, TOutput>(
-            Expression<Func<TInput, TValue>> groupBy,
-            int buckets,
-            Expression<Func<IGrouping<AggregateBucketAutoResultId<TValue>, TInput>, TOutput>> output,
-            AggregateBucketAutoOptions options = null)
-        {
-            Ensure.IsNotNull(groupBy, nameof(groupBy));
-            Ensure.IsNotNull(output, nameof(output));
-            return new BucketAutoWithOutputExpressionStageDefinition<TInput, TValue, TOutput>(groupBy, buckets, output, options);
         }
 
         /// <summary>
@@ -438,45 +352,6 @@ namespace MongoDB.Whippet
             Ensure.IsNotNull(field, nameof(field));
             Ensure.IsNotNull(range, nameof(range));
             return Densify(field, range, (IEnumerable<FieldDefinition<TInput>>)partitionByFields);
-        }
-
-        /// <summary>
-        /// Creates a $densify stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="range">The range.</param>
-        /// <param name="partitionByFields">The partition by fields.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TInput> Densify<TInput>(
-            Expression<Func<TInput, object>> field,
-            DensifyRange range, // can be null
-            IEnumerable<Expression<Func<TInput, object>>> partitionByFields = null)
-        {
-            Ensure.IsNotNull(field, nameof(field));
-            Ensure.IsNotNull(range, nameof(range));
-            return Densify(
-                new ExpressionFieldDefinition<TInput>(field),
-                range,
-                partitionByFields?.Select(f => new ExpressionFieldDefinition<TInput>(f)));
-        }
-
-        /// <summary>
-        /// Creates a $densify stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="range">The range.</param>
-        /// <param name="partitionByFields">The partition by fields.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TInput> Densify<TInput>(
-            Expression<Func<TInput, object>> field,
-            DensifyRange range, // can be null
-            params Expression<Func<TInput, object>>[] partitionByFields)
-        {
-            Ensure.IsNotNull(field, nameof(field));
-            Ensure.IsNotNull(range, nameof(range));
-            return Densify(field, range, (IEnumerable<Expression<Func<TInput, object>>>)partitionByFields);
         }
 
         /// <summary>
@@ -798,89 +673,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a $graphLookup stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TFrom">The type of the from documents.</typeparam>
-        /// <typeparam name="TConnectFrom">The type of the connect from field (must be either TConnectTo or a type that implements IEnumerable{TConnectTo}).</typeparam>
-        /// <typeparam name="TConnectTo">The type of the connect to field.</typeparam>
-        /// <typeparam name="TStartWith">The type of the start with expression (must be either TConnectTo or a type that implements IEnumerable{TConnectTo}).</typeparam>
-        /// <typeparam name="TAs">The type of the as field.</typeparam>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <param name="from">The from collection.</param>
-        /// <param name="connectFromField">The connect from field.</param>
-        /// <param name="connectToField">The connect to field.</param>
-        /// <param name="startWith">The start with value.</param>
-        /// <param name="as">The as field.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TOutput> GraphLookup<TInput, TFrom, TConnectFrom, TConnectTo, TStartWith, TAs, TOutput>(
-            IMongoCollection<TFrom> from,
-            Expression<Func<TFrom, TConnectFrom>> connectFromField,
-            Expression<Func<TFrom, TConnectTo>> connectToField,
-            Expression<Func<TInput, TStartWith>> startWith,
-            Expression<Func<TOutput, TAs>> @as,
-            AggregateGraphLookupOptions<TFrom, TFrom, TOutput> options = null)
-                where TAs : IEnumerable<TFrom>
-        {
-            Ensure.IsNotNull(connectFromField, nameof(connectFromField));
-            Ensure.IsNotNull(connectToField, nameof(connectToField));
-            Ensure.IsNotNull(startWith, nameof(startWith));
-            Ensure.IsNotNull(@as, nameof(@as));
-            return GraphLookup(
-                from,
-                new ExpressionFieldDefinition<TFrom, TConnectFrom>(connectFromField),
-                new ExpressionFieldDefinition<TFrom, TConnectTo>(connectToField),
-                new ExpressionAggregateExpressionDefinition<TInput, TStartWith>(startWith),
-                new ExpressionFieldDefinition<TOutput, TAs>(@as),
-                options);
-        }
-
-        /// <summary>
-        /// Creates a $graphLookup stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TFrom">The type of the from documents.</typeparam>
-        /// <typeparam name="TConnectFrom">The type of the connect from field (must be either TConnectTo or a type that implements IEnumerable{TConnectTo}).</typeparam>
-        /// <typeparam name="TConnectTo">The type of the connect to field.</typeparam>
-        /// <typeparam name="TStartWith">The type of the start with expression (must be either TConnectTo or a type that implements IEnumerable{TConnectTo}).</typeparam>
-        /// <typeparam name="TAsElement">The type of the as field elements.</typeparam>
-        /// <typeparam name="TAs">The type of the as field.</typeparam>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <param name="from">The from collection.</param>
-        /// <param name="connectFromField">The connect from field.</param>
-        /// <param name="connectToField">The connect to field.</param>
-        /// <param name="startWith">The start with value.</param>
-        /// <param name="as">The as field.</param>
-        /// <param name="depthField">The depth field.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TOutput> GraphLookup<TInput, TFrom, TConnectFrom, TConnectTo, TStartWith, TAsElement, TAs, TOutput>(
-            IMongoCollection<TFrom> from,
-            Expression<Func<TFrom, TConnectFrom>> connectFromField,
-            Expression<Func<TFrom, TConnectTo>> connectToField,
-            Expression<Func<TInput, TStartWith>> startWith,
-            Expression<Func<TOutput, TAs>> @as,
-            Expression<Func<TAsElement, int>> depthField,
-            AggregateGraphLookupOptions<TFrom, TAsElement, TOutput> options = null)
-                where TAs : IEnumerable<TAsElement>
-        {
-            Ensure.IsNotNull(connectFromField, nameof(connectFromField));
-            Ensure.IsNotNull(connectToField, nameof(connectToField));
-            Ensure.IsNotNull(startWith, nameof(startWith));
-            Ensure.IsNotNull(@as, nameof(@as));
-            Ensure.IsNotNull(depthField, nameof(depthField));
-            return GraphLookup(
-                from,
-                new ExpressionFieldDefinition<TFrom, TConnectFrom>(connectFromField),
-                new ExpressionFieldDefinition<TFrom, TConnectTo>(connectToField),
-                new ExpressionAggregateExpressionDefinition<TInput, TStartWith>(startWith),
-                new ExpressionFieldDefinition<TOutput, TAs>(@as),
-                new ExpressionFieldDefinition<TAsElement, int>(depthField),
-                options);
-        }
-
-        /// <summary>
         /// Creates a $group stage.
         /// </summary>
         /// <typeparam name="TInput">The type of the input documents.</typeparam>
@@ -915,25 +707,6 @@ namespace MongoDB.Whippet
             ProjectionDefinition<TInput, BsonDocument> group)
         {
             return Group<TInput, BsonDocument>(group);
-        }
-
-        /// <summary>
-        /// Creates a $group stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TValue">The type of the values.</typeparam>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <param name="value">The value field.</param>
-        /// <param name="group">The group projection.</param>
-        /// <returns>The stage.</returns>
-        /// <remarks>This method can only be used with LINQ2 but that can't be verified until Render is called.</remarks>
-        public static PipelineStageDefinition<TInput, TOutput> Group<TInput, TValue, TOutput>(
-            Expression<Func<TInput, TValue>> value,
-            Expression<Func<IGrouping<TValue, TInput>, TOutput>> group)
-        {
-            Ensure.IsNotNull(value, nameof(value));
-            Ensure.IsNotNull(group, nameof(group));
-            return new GroupWithOutputExpressionStageDefinition<TInput, TValue, TOutput>(value, group);
         }
 
         /// <summary>
@@ -1001,36 +774,6 @@ namespace MongoDB.Whippet
         /// </summary>
         /// <typeparam name="TInput">The type of the input documents.</typeparam>
         /// <typeparam name="TForeignDocument">The type of the foreign collection documents.</typeparam>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <param name="foreignCollection">The foreign collection.</param>
-        /// <param name="localField">The local field.</param>
-        /// <param name="foreignField">The foreign field.</param>
-        /// <param name="as">The "as" field.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TOutput> Lookup<TInput, TForeignDocument, TOutput>(
-            IMongoCollection<TForeignDocument> foreignCollection,
-            Expression<Func<TInput, object>> localField,
-            Expression<Func<TForeignDocument, object>> foreignField,
-            Expression<Func<TOutput, object>> @as,
-            AggregateLookupOptions<TForeignDocument, TOutput> options = null)
-        {
-            Ensure.IsNotNull(localField, nameof(localField));
-            Ensure.IsNotNull(foreignField, nameof(foreignField));
-            Ensure.IsNotNull(@as, nameof(@as));
-            return Lookup(
-                foreignCollection,
-                new ExpressionFieldDefinition<TInput>(localField),
-                new ExpressionFieldDefinition<TForeignDocument>(foreignField),
-                new ExpressionFieldDefinition<TOutput>(@as),
-                options);
-        }
-
-        /// <summary>
-        /// Creates a $lookup stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TForeignDocument">The type of the foreign collection documents.</typeparam>
         /// <typeparam name="TAsElement">The type of the as field elements.</typeparam>
         /// <typeparam name="TAs">The type of the as field.</typeparam>
         /// <typeparam name="TOutput">The type of the output documents.</typeparam>
@@ -1078,39 +821,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a $lookup stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TForeignDocument">The type of the foreign collection documents.</typeparam>
-        /// <typeparam name="TAsElement">The type of the as field elements.</typeparam>
-        /// <typeparam name="TAs">The type of the as field.</typeparam>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <param name="foreignCollection">The foreign collection.</param>
-        /// <param name="let">The "let" definition.</param>
-        /// <param name="lookupPipeline">The lookup pipeline.</param>
-        /// <param name="as">The as field in <typeparamref name="TOutput" /> in which to place the results of the lookup pipeline.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TOutput> Lookup<TInput, TForeignDocument, TAsElement, TAs, TOutput>(
-            IMongoCollection<TForeignDocument> foreignCollection,
-            BsonDocument let,
-            PipelineDefinition<TForeignDocument, TAsElement> lookupPipeline,
-            Expression<Func<TOutput, TAs>> @as,
-            AggregateLookupOptions<TForeignDocument, TOutput> options = null)
-            where TAs : IEnumerable<TAsElement>
-        {
-            Ensure.IsNotNull(foreignCollection, nameof(foreignCollection));
-            Ensure.IsNotNull(lookupPipeline, nameof(lookupPipeline));
-            Ensure.IsNotNull(@as, nameof(@as));
-
-            return Lookup<TInput, TForeignDocument, TAsElement, TAs, TOutput>(
-                foreignCollection,
-                let,
-                lookupPipeline,
-                new ExpressionFieldDefinition<TOutput, TAs>(@as));
-        }
-
-        /// <summary>
         /// Creates a $match stage.
         /// </summary>
         /// <typeparam name="TInput">The type of the input documents.</typeparam>
@@ -1131,19 +841,6 @@ namespace MongoDB.Whippet
                 });
 
             return stage;
-        }
-
-        /// <summary>
-        /// Creates a $match stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <param name="filter">The filter.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TInput> Match<TInput>(
-            Expression<Func<TInput, bool>> filter)
-        {
-            Ensure.IsNotNull(filter, nameof(filter));
-            return Match(new ExpressionFilterDefinition<TInput>(filter));
         }
 
         /// <summary>
@@ -1365,20 +1062,6 @@ namespace MongoDB.Whippet
             ProjectionDefinition<TInput, BsonDocument> projection)
         {
             return Project<TInput, BsonDocument>(projection);
-        }
-
-        /// <summary>
-        /// Creates a $project stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <param name="projection">The projection.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TOutput> Project<TInput, TOutput>(
-            Expression<Func<TInput, TOutput>> projection)
-        {
-            Ensure.IsNotNull(projection, nameof(projection));
-            return Project(new ExpressionProjectionDefinition<TInput, TOutput>(projection));
         }
 
         /// <summary>
@@ -1651,20 +1334,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a $replaceRoot stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <param name="newRoot">The new root.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TOutput> ReplaceRoot<TInput, TOutput>(
-            Expression<Func<TInput, TOutput>> newRoot)
-        {
-            Ensure.IsNotNull(newRoot, nameof(newRoot));
-            return ReplaceRoot(new ExpressionAggregateExpressionDefinition<TInput, TOutput>(newRoot));
-        }
-
-        /// <summary>
         /// Creates a $replaceWith stage.
         /// </summary>
         /// <typeparam name="TInput">The type of the input documents.</typeparam>
@@ -1689,41 +1358,6 @@ namespace MongoDB.Whippet
 
             return stage;
         }
-
-        /// <summary>
-        /// Creates a $replaceWith stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <param name="newRoot">The new root.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TOutput> ReplaceWith<TInput, TOutput>(
-            Expression<Func<TInput, TOutput>> newRoot)
-        {
-            Ensure.IsNotNull(newRoot, nameof(newRoot));
-            return ReplaceWith(new ExpressionAggregateExpressionDefinition<TInput, TOutput>(newRoot));
-        }
-
-        /// <summary>
-        /// Creates a $rerank stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="query">The rerank query.</param>
-        /// <param name="path">The field to send to the reranker.</param>
-        /// <param name="numDocsToRerank">The maximum number of documents to rerank.</param>
-        /// <param name="model">The reranking model name.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TInput> Rerank<TInput, TField>(
-            RerankQuery query,
-            Expression<Func<TInput, TField>> path,
-            int numDocsToRerank,
-            string model)
-            => Rerank(
-                query,
-                new ExpressionFieldDefinition<TInput>(Ensure.IsNotNull(path, nameof(path))),
-                numDocsToRerank,
-                model);
 
         /// <summary>
         /// Creates a $rerank stage.
@@ -1883,20 +1517,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Creates a $set stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TFields">The type of object specifying the fields to set.</typeparam>
-        /// <param name="fields">The fields to set.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TInput> Set<TInput, TFields>(
-            Expression<Func<TInput, TFields>> fields)
-        {
-            var fieldsDefinition = new ExpressionSetFieldDefinitions<TInput, TFields>(fields);
-            return Set(fieldsDefinition);
-        }
-
-        /// <summary>
         /// Create a $setWindowFields stage.
         /// </summary>
         /// <typeparam name="TInput">The type of the input documents.</typeparam>
@@ -2013,68 +1633,6 @@ namespace MongoDB.Whippet
         }
 
         /// <summary>
-        /// Create a $setWindowFields stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TWindowFields">The type of the added window fields.</typeparam>
-        /// <param name="output">The window fields expression.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, BsonDocument> SetWindowFields<TInput, TWindowFields>(
-            Expression<Func<ISetWindowFieldsPartition<TInput>, TWindowFields>> output)
-        {
-            Ensure.IsNotNull(output, nameof(output));
-            return SetWindowFields(
-                new ExpressionAggregateExpressionDefinition<ISetWindowFieldsPartition<TInput>, TWindowFields>(output));
-        }
-
-        /// <summary>
-        /// Create a $setWindowFields stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TPartitionBy">The type of the value to partition by.</typeparam>
-        /// <typeparam name="TWindowFields">The type of the added window fields.</typeparam>
-        /// <param name="partitionBy">The partitionBy expression.</param>
-        /// <param name="output">The window fields expression.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, BsonDocument> SetWindowFields<TInput, TPartitionBy, TWindowFields>(
-            Expression<Func<TInput, TPartitionBy>> partitionBy,
-            Expression<Func<ISetWindowFieldsPartition<TInput>, TWindowFields>> output)
-        {
-            Ensure.IsNotNull(partitionBy, nameof(partitionBy));
-            Ensure.IsNotNull(output, nameof(output));
-            return SetWindowFields(
-                new ExpressionAggregateExpressionDefinition<TInput, TPartitionBy>(partitionBy),
-                new ExpressionAggregateExpressionDefinition<ISetWindowFieldsPartition<TInput>, TWindowFields>(output));
-        }
-
-        /// <summary>
-        /// Create a $setWindowFields stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TPartitionBy">The type of the value to partition by.</typeparam>
-        /// <typeparam name="TWindowFields">The type of the added window fields.</typeparam>
-        /// <param name="partitionBy">The partitionBy expression.</param>
-        /// <param name="sortBy">The sortBy expression.</param>
-        /// <param name="output">The window fields expression.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, BsonDocument> SetWindowFields<TInput, TPartitionBy, TWindowFields>(
-            Expression<Func<TInput, TPartitionBy>> partitionBy,
-            SortDefinition<TInput> sortBy,
-            Expression<Func<ISetWindowFieldsPartition<TInput>, TWindowFields>> output)
-        {
-            Ensure.IsNotNull(partitionBy, nameof(partitionBy));
-            Ensure.IsNotNull(sortBy, nameof(sortBy));
-            Ensure.IsNotNull(output, nameof(output));
-
-            var contextData = new TranslationContextData().With("SortBy", sortBy);
-
-            return SetWindowFields(
-                new ExpressionAggregateExpressionDefinition<TInput, TPartitionBy>(partitionBy),
-                sortBy,
-                new ExpressionAggregateExpressionDefinition<ISetWindowFieldsPartition<TInput>, TWindowFields>(output, contextData));
-        }
-
-        /// <summary>
         /// Creates a $skip stage.
         /// </summary>
         /// <typeparam name="TInput">The type of the input documents.</typeparam>
@@ -2136,20 +1694,6 @@ namespace MongoDB.Whippet
                 });
 
             return stage;
-        }
-
-        /// <summary>
-        /// Creates a $sortByCount stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TValue">The type of the values.</typeparam>
-        /// <param name="value">The value.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, AggregateSortByCountResult<TValue>> SortByCount<TInput, TValue>(
-            Expression<Func<TInput, TValue>> value)
-        {
-            Ensure.IsNotNull(value, nameof(value));
-            return SortByCount(new ExpressionAggregateExpressionDefinition<TInput, TValue>(value));
         }
 
         /// <summary>
@@ -2261,58 +1805,6 @@ namespace MongoDB.Whippet
         {
             return Unwind<TInput, BsonDocument>(field, options);
         }
-
-        /// <summary>
-        /// Creates an $unwind stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <param name="field">The field to unwind.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, BsonDocument> Unwind<TInput>(
-            Expression<Func<TInput, object>> field,
-            AggregateUnwindOptions<BsonDocument> options = null)
-        {
-            Ensure.IsNotNull(field, nameof(field));
-            return Unwind(new ExpressionFieldDefinition<TInput>(field), options);
-        }
-
-        /// <summary>
-        /// Creates an $unwind stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <param name="field">The field to unwind.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TOutput> Unwind<TInput, TOutput>(
-            Expression<Func<TInput, object>> field,
-            AggregateUnwindOptions<TOutput> options = null)
-        {
-            Ensure.IsNotNull(field, nameof(field));
-            return Unwind(new ExpressionFieldDefinition<TInput>(field), options);
-        }
-
-        /// <summary>
-        /// Creates a $vectorSearch stage.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TField">The type of the field.</typeparam>
-        /// <param name="field">The field.</param>
-        /// <param name="queryVector">The query vector.</param>
-        /// <param name="limit">The limit.</param>
-        /// <param name="options">The options.</param>
-        /// <returns>The stage.</returns>
-        public static PipelineStageDefinition<TInput, TInput> VectorSearch<TInput, TField>(
-            Expression<Func<TInput, TField>> field,
-            QueryVector queryVector,
-            int limit,
-            VectorSearchOptions<TInput> options)
-            => VectorSearch(
-                new ExpressionFieldDefinition<TInput>(field),
-                queryVector,
-                limit,
-                options);
 
         /// <summary>
         /// Creates a $vectorSearch stage.

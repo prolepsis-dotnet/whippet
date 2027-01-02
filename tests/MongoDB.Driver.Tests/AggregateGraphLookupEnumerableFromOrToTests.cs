@@ -53,12 +53,12 @@ namespace MongoDB.Whippet.Tests
 
             var result = collection
                 .Aggregate()
-                .GraphLookup(
+                .GraphLookup<ManyToOne, ManyToOne, IEnumerable<int>, int, IEnumerable<int>, List<ManyToOne>, ManyToOneResult>(
                     from: collection,
-                    connectFromField: x => x.From,
-                    connectToField: x => x.To,
-                    startWith: x => x.From,
-                    @as: (ManyToOneResult x) => x.Matches)
+                    connectFromField: "From",
+                    connectToField: "To",
+                    startWith: "$From",
+                    @as: "Matches")
                 .ToList();
 
             result.Count.Should().Be(2);
@@ -94,12 +94,12 @@ namespace MongoDB.Whippet.Tests
 
             var result = collection
                 .Aggregate()
-                .GraphLookup(
+                .GraphLookup<OneToMany, OneToMany, int, IEnumerable<int>, int, List<OneToMany>, OneToManyResult>(
                     from: collection,
-                    connectFromField: x => x.From,
-                    connectToField: x => x.To,
-                    startWith: x => x.From,
-                    @as: (OneToManyResult x) => x.Matches)
+                    connectFromField: "From",
+                    connectToField: "To",
+                    startWith: "$From",
+                    @as: "Matches")
                 .ToList();
 
             result.Count.Should().Be(2);
@@ -135,12 +135,12 @@ namespace MongoDB.Whippet.Tests
 
             var result = collection
                 .Aggregate()
-                .GraphLookup(
+                .GraphLookup<OneToOne, OneToOne, int, int, int, List<OneToOne>, OneToOneResult>(
                     from: collection,
-                    connectFromField: x => x.From,
-                    connectToField: x => x.To,
-                    startWith: x => x.From,
-                    @as: (OneToOneResult x) => x.Matches)
+                    connectFromField: "From",
+                    connectToField: "To",
+                    startWith: "$From",
+                    @as: "Matches")
                 .ToList();
 
             result.Count.Should().Be(2);

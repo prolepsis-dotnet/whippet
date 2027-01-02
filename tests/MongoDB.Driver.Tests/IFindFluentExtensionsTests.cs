@@ -228,21 +228,6 @@ namespace MongoDB.Whippet.Tests
             AssertProjection(subject, expectedProjection);
         }
 
-        [Fact]
-        public void Project_should_generate_the_correct_fields_and_assign_the_correct_result_serializer()
-        {
-            var subject = CreateSubject()
-                .Project(x => x.FirstName + " " + x.LastName);
-
-            var expectedProjection =
-                BsonDocument.Parse("{ _v : { $concat : ['$FirstName', ' ', '$LastName'] }, _id : 0 }");
-
-            AssertProjection(subject, expectedProjection);
-
-            var results = subject.ToList();
-            results.Should().Equal("John Doe");
-        }
-
         [Theory]
         [ParameterAttributeData]
         public void Single_should_add_limit_and_call_ToCursor(
@@ -360,83 +345,6 @@ namespace MongoDB.Whippet.Tests
             }
 
             action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("find");
-        }
-
-        [Fact]
-        public void SortBy_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortBy(x => x.FirstName);
-
-            var expectedSort = BsonDocument.Parse("{FirstName: 1}");
-
-            AssertSort(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortBy_ThenBy_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortBy(x => x.FirstName).ThenBy(x => x.LastName);
-
-            var expectedSort = BsonDocument.Parse("{FirstName: 1, LastName: 1}");
-
-            AssertSort(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortBy_ThenByDescending_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortBy(x => x.FirstName).ThenByDescending(x => x.LastName);
-
-            var expectedSort = BsonDocument.Parse("{FirstName: 1, LastName: -1}");
-
-            AssertSort(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortBy_ThenBy_ThenBy_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortBy(x => x.FirstName).ThenBy(x => x.LastName).ThenBy(x => x.Age);
-
-            var expectedSort = BsonDocument.Parse("{FirstName: 1, LastName: 1, Age: 1}");
-
-            AssertSort(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortByDescending_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortByDescending(x => x.FirstName);
-
-            var expectedSort = BsonDocument.Parse("{FirstName: -1}");
-
-            AssertSort(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortByDescending_ThenBy_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortByDescending(x => x.FirstName).ThenBy(x => x.LastName);
-
-            var expectedSort = BsonDocument.Parse("{FirstName: -1, LastName: 1}");
-
-            AssertSort(subject, expectedSort);
-        }
-
-        [Fact]
-        public void SortByDescending_ThenByDescending_should_generate_the_correct_sort()
-        {
-            var subject = CreateSubject();
-            subject.SortByDescending(x => x.FirstName).ThenByDescending(x => x.LastName);
-
-            var expectedSort = BsonDocument.Parse("{FirstName: -1, LastName: -1}");
-
-            AssertSort(subject, expectedSort);
         }
 
         private static void AssertProjection<TResult>(IFindFluent<Person, TResult> subject, BsonDocument expectedProjection)
