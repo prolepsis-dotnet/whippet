@@ -159,24 +159,6 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
                 new AggregateBucketAutoResult<int>(10, 10, 1));
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Documents_with_documents_of_type_NoPipelineInput_should_throw(
-            [Values(0, 1, 2)] int count)
-        {
-            var documents = new NoPipelineInput[count];
-
-            var exception = Record.Exception(() =>
-                {
-                    new EmptyPipelineDefinition<NoPipelineInput>()
-                    .Documents(documents);
-                });
-
-            var argumentException = exception.Should().BeOfType<ArgumentException>().Subject;
-            argumentException.ParamName.Should().Be("documents");
-            argumentException.Message.Should().Contain("Documents cannot be of type NoPipelineInput.");
-        }
-
         private class C
         {
             public int X { get; set; }

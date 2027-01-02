@@ -18,9 +18,9 @@ using FluentAssertions;
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
+namespace MongoDB.Whippet.Tests.Jira
 {
-    public class CSharp4734Tests : Linq3IntegrationTest
+    public class CSharp4734Tests : RenderingIntegrationTest
     {
         [Theory]
         [InlineData("{ X : false }", "{ _id : 1 }")]

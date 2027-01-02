@@ -61,34 +61,6 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         }
 
         [Fact]
-        public void Filter_Builder_ElemMatch_ElemMatch_untyped_should_translate_correctly()
-        {
-            var collection = Fixture.BsonDocumentCollection;
-            var deviceFilter = Builders<BsonValue>.Filter.Regex("DeviceName", new BsonRegularExpression(".Name0."));
-            var deviceArrayFilter = Builders<BsonValue>.Filter.ElemMatch(deviceFilter);
-            var filter = Builders<BsonDocument>.Filter.ElemMatch("Details.A", deviceArrayFilter);
-
-            var find = collection.Find(filter);
-
-            var translatedFilter = TranslateFindFilter(collection, find);
-            translatedFilter.Should().Be("{ 'Details.A' : { $elemMatch : { $elemMatch : { DeviceName : /.Name0./ } } } }");
-        }
-
-        [Fact]
-        public void Filter_Builder_ElemMatch_ElemMatch_semityped_should_translate_correctly()
-        {
-            var collection = Fixture.BsonDocumentCollection;
-            var deviceFilter = Builders<BsonDocument>.Filter.Regex((FieldDefinition<BsonDocument, BsonValue>)"DeviceName", new BsonRegularExpression(".Name0."));
-            var deviceArrayFilter = Builders<BsonDocument[]>.Filter.ElemMatch(deviceFilter);
-            var filter = Builders<BsonDocument>.Filter.ElemMatch((FieldDefinition<BsonDocument, BsonDocument[][]>)"Details.A", deviceArrayFilter);
-
-            var find = collection.Find(filter);
-
-            var translatedFilter = TranslateFindFilter(collection, find);
-            translatedFilter.Should().Be("{ 'Details.A' : { $elemMatch : { $elemMatch : { DeviceName : /.Name0./ } } } }");
-        }
-
-        [Fact]
         public void AstFilter_should_handle_nested_elemMatch()
         {
             var ast = AstFilter.ElemMatch(

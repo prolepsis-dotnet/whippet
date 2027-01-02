@@ -20,14 +20,13 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
 namespace MongoDB.Whippet.Tests
 {
-    public class IFindFluentExtensionsTests : Linq3IntegrationTest
+    public class IFindFluentExtensionsTests : RenderingIntegrationTest
     {
         // public methods
         [Theory]

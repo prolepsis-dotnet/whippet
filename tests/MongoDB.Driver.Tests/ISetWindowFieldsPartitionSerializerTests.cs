@@ -17,10 +17,9 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Whippet.Linq.Linq3Implementation.Serializers;
 using Xunit;
 
-namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Whippet.Tests
 {
     public class ISetWindowFieldsPartitionSerializerTests
     {

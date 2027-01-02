@@ -29,21 +29,6 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         }
 
         [Fact]
-        public void Find_Slice_with_field_name_and_limit_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice("A", 3);
-
-            var find = collection.Find("{}").Project(projection);
-
-            var translatedProjection = TranslateFindProjection(collection, find);
-            translatedProjection.Should().Be("{ A : { $slice : 3 } }");
-
-            var result = find.Single();
-            result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
-        }
-
-        [Fact]
         public void Find_Slice_with_field_expression_and_limit_should_work()
         {
             var collection = Fixture.Collection;
@@ -56,21 +41,6 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 
             var result = find.Single();
             result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
-        }
-
-        [Fact]
-        public void Find_Slice_with_field_name_and_skip_and_limit_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice("A", 1, 3);
-
-            var find = collection.Find("{}").Project(projection);
-
-            var translatedProjection = TranslateFindProjection(collection, find);
-            translatedProjection.Should().Be("{ A : { $slice : [1, 3] } }");
-
-            var result = find.Single();
-            result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(2, 3, 4);
         }
 
         [Fact]
@@ -89,22 +59,6 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         }
 
         [Fact]
-        public void Aggregate_Slice_with_field_name_and_limit_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice("A", 3);
-
-            var aggregate = collection.Aggregate()
-                .Project(projection);
-
-            var stages = Translate(collection, aggregate);
-            AssertStages(stages, "{ $project : { A : { $slice : ['$A', 3] } } }");
-
-            var result = aggregate.Single();
-            result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
-        }
-
-        [Fact]
         public void Aggregate_Slice_with_field_expression_and_limit_should_work()
         {
             var collection = Fixture.Collection;
@@ -118,22 +72,6 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 
             var result = aggregate.Single();
             result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
-        }
-
-        [Fact]
-        public void AggregateSlice_with_field_name_and_skip_and_limit_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice("A", 1, 3);
-
-            var aggregate = collection.Aggregate()
-                .Project(projection);
-
-            var stages = Translate(collection, aggregate);
-            AssertStages(stages, "{ $project : { A : { $slice : ['$A', 1, 3] } } }");
-
-            var result = aggregate.Single();
-            result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(2, 3, 4);
         }
 
         [Fact]

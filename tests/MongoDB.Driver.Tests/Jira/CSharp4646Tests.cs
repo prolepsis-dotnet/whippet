@@ -19,12 +19,11 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Clusters;
 using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
-using MongoDB.Whippet.Tests.Linq.Linq3Implementation;
 using Xunit;
 
 namespace MongoDB.Whippet.Tests.Jira.CSharp624
 {
-    public class CSharp4646Tests : Linq3IntegrationTest
+    public class CSharp4646Tests : RenderingIntegrationTest
     {
         [Fact]
         public void Watch_client_filtering_on_database_name()
