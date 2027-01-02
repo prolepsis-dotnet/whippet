@@ -234,36 +234,9 @@ namespace MongoDB.Whippet.Linq.Linq3Implementation.Misc
         }
 
         public static BsonValue SerializeValue(IBsonSerializer serializer, object value)
-        {
-            var document = new BsonDocument();
-            using (var writer = new BsonDocumentWriter(document))
-            {
-                writer.WriteStartDocument();
-                writer.WriteName("_v");
-                var context = BsonSerializationContext.CreateRoot(writer);
-                serializer.Serialize(context, value);
-                writer.WriteEndDocument();
-            }
-            return document["_v"];
-        }
+            => DriverSerializationHelper.SerializeValue(serializer, value);
 
         public static BsonArray SerializeValues(IBsonSerializer itemSerializer, IEnumerable values)
-        {
-            var document = new BsonDocument();
-            using (var writer = new BsonDocumentWriter(document))
-            {
-                writer.WriteStartDocument();
-                writer.WriteName("_v");
-                writer.WriteStartArray();
-                var context = BsonSerializationContext.CreateRoot(writer);
-                foreach(var value in values)
-                {
-                    itemSerializer.Serialize(context, value);
-                }
-                writer.WriteEndArray();
-                writer.WriteEndDocument();
-            }
-            return document["_v"].AsBsonArray;
-        }
+            => DriverSerializationHelper.SerializeValues(itemSerializer, values);
     }
 }

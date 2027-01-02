@@ -20,7 +20,6 @@ using System.Reflection;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
-using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
 namespace MongoDB.Whippet
 {

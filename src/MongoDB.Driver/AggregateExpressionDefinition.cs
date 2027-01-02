@@ -20,7 +20,6 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.Misc;
 using MongoDB.Whippet.Linq;
-using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 using MongoDB.Whippet.Linq.Linq3Implementation.Translators;
 
 namespace MongoDB.Whippet
@@ -174,7 +173,7 @@ namespace MongoDB.Whippet
         public override BsonValue Render(RenderArgs<NoPipelineInput> args)
         {
             var documentSerializer = _documentSerializer ?? args.SerializerRegistry.GetSerializer<TDocument>();
-            return SerializationHelper.SerializeValues(documentSerializer, _documents);
+            return DriverSerializationHelper.SerializeValues(documentSerializer, _documents);
         }
     }
 }

@@ -23,29 +23,10 @@ namespace MongoDB.Whippet.Linq.Linq3Implementation.Misc
     internal static class ArraySerializerHelper
     {
         public static IBsonSerializer CreateSerializer(IBsonSerializer itemSerializer)
-        {
-            var arraySerializerType = typeof(ArraySerializer<>).MakeGenericType(itemSerializer.ValueType);
-            return (IBsonSerializer)Activator.CreateInstance(arraySerializerType, [itemSerializer]);
-        }
+            => DriverSerializationHelper.CreateArraySerializer(itemSerializer);
 
         public static IBsonSerializer GetItemSerializer(IBsonSerializer serializer)
-        {
-            if (serializer is IBsonArraySerializer arraySerializer)
-            {
-                if (arraySerializer.TryGetItemSerializationInfo(out var itemSerializationInfo))
-                {
-                    return itemSerializationInfo.Serializer;
-                }
-                else
-                {
-                    throw new InvalidOperationException($"{serializer.GetType().FullName}.TryGetItemSerializationInfo returned false.");
-                }
-            }
-            else
-            {
-                throw new InvalidOperationException($"{serializer.GetType().FullName} must implement IBsonArraySerializer to be used with LINQ.");
-            }
-        }
+            => DriverSerializationHelper.GetItemSerializer(serializer);
 
         public static IBsonSerializer GetItemSerializer(Expression expression, IBsonSerializer serializer)
         {
