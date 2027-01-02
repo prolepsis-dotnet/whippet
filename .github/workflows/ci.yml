@@ -1,9 +1,11 @@
 # Builds every target framework and runs the BSON and driver tests on each pull request into prolepsis.
 #
 # What a green run does NOT cover:
-# - The tests in EXCLUDED below: most of client-side encryption, which needs mongocryptd.
+# - The tests in EXCLUDED below, which need the mongocryptd program.
 # - Tests that skip themselves, because they need something that is not here: another topology (standalone, sharded, load
 #   balanced, several replica set members), TLS, authentication, Atlas, identity providers, a proxy, or environment variables.
+#   For encryption that means keys for AWS, Azure and GCP, and mock KMS servers: nearly half of those tests skip.
+#   Six more (BypassSpawningMongocryptd...) need the crypt_shared library to be absent and the mongocryptd program.
 #   They are counted as skipped in each job's log. All of ServerSelection in UnifiedTestSpecRunner is among them.
 # - MongoDB.Driver.Encryption.Tests, the smoke tests, the examples and the Atlas and Lambda tests: built, not run.
 # - Driver tests on anything but net10.0 on Linux. The BSON tests also run on net472.
@@ -86,20 +88,22 @@ jobs:
               FullyQualifiedName!~MongoDB.Whippet.Tests.Linq.
               & FullyQualifiedName!~MongoDB.Whippet.Core.
               & FullyQualifiedName!~MongoDB.Whippet.Tests.Specifications.
+          # The encryption tests from every namespace (KIND selects them). Only this shard has the crypt_shared library.
+          - shard: encryption
+            encryption: true
+            filter: FullyQualifiedName~.
     env:
-      # Tests that fail here because they start mongocryptd, which the mongo image lacks, and a few beside them that would skip
-      # or check little. A test that skips itself does not belong here. Do not trust a category's name: SupportLoadBalancing
-      # means "can also run behind a load balancer", and Authentication includes tests that only parse connection strings.
-      # The names after CSFLE are the tests in that category that do run here.
+      # Keeps the encryption tests out of the other shards. The two halves must stay each other's opposite.
+      KIND: >-
+        ${{ matrix.encryption
+        && '(Category=CSFLE | DisplayName~poc-queryable-encryption)'
+        || '(Category!=CSFLE & DisplayName!~poc-queryable-encryption)' }}
+      # Tests that start mongocryptd even when there is a crypt_shared library. The mongo image lacks it.
+      # A test that skips itself does not belong here. Do not trust a category's name: SupportLoadBalancing means "can also
+      # run behind a load balancer", and Authentication includes tests that only parse connection strings.
       EXCLUDED: >-
-        (Category!=CSFLE
-        | FullyQualifiedName~.ClientEncryptionTests. | FullyQualifiedName~.MongocryptdFactoryTests.
-        | (FullyQualifiedName~UnifiedTestSpecRunner.ClientSideEncryption & DisplayName!~fle2v2-)
-        | FullyQualifiedName~ClientEncryptionProseTests.AutomaticDataEncryptionKeysTest
-        | FullyQualifiedName~ClientEncryptionProseTests.OnDemandCredentialsTestWithNamed
-        | FullyQualifiedName~ClientEncryptionProseTests.Rewrap
-        | FullyQualifiedName~ClientEncryptionProseTests.UniqueIndexOnKeyAltNames)
-        & FullyQualifiedName!~connection_does_not_support_sessions & DisplayName!~poc-queryable-encryption
+        FullyQualifiedName!~connection_does_not_support_sessions
+        & FullyQualifiedName!~AutoEncryptionTests.Mongocryptd_should_be_initialized
       SHARD: ${{ matrix.filter }}
       MONGODB_URI: mongodb://localhost:27017/?replicaSet=rs0
       # mongo:8.0.40
@@ -125,12 +129,26 @@ jobs:
           done
           docker logs --tail 50 mongo
           exit 1
+      - name: Get the crypt_shared library
+        # MongoDB's Enterprise licence covers this library, not this repository's licence, and its free use excludes testing. We
+        # have permission to test with it here. Do not commit, cache or upload it. To change the version, change both values.
+        if: matrix.encryption
+        env:
+          CRYPT_SHARED_URL: https://downloads.mongodb.com/linux/mongo_crypt_shared_v1-linux-x86_64-enterprise-ubuntu2404-8.0.40.tgz
+          CRYPT_SHARED_SHA256: fc9b81b84d7611d0fffd4475229ec6e6846d90e40a6c2ddca15dc9073dea0469
+        run: |
+          mkdir "$RUNNER_TEMP/crypt_shared"
+          cd "$RUNNER_TEMP/crypt_shared"
+          curl -fsSL --retry 3 -o library.tgz "$CRYPT_SHARED_URL"
+          echo "$CRYPT_SHARED_SHA256  library.tgz" | sha256sum --check --strict
+          tar -xzf library.tgz lib/mongo_crypt_v1.so
+          echo "CRYPT_SHARED_LIB_PATH=$PWD/lib/mongo_crypt_v1.so" >> "$GITHUB_ENV"
       - name: Build
         run: dotnet build tests/MongoDB.Driver.Tests/MongoDB.Driver.Tests.csproj -c Release -f net10.0
       - name: Driver tests on net10.0
         run: >-
           dotnet test tests/MongoDB.Driver.Tests/MongoDB.Driver.Tests.csproj -c Release -f net10.0 --no-build
-          --filter "($SHARD) & $EXCLUDED" --logger trx --results-directory test-results -- "$RUN_SETTINGS"
+          --filter "($SHARD) & $KIND & $EXCLUDED" --logger trx --results-directory test-results -- "$RUN_SETTINGS"
       - name: Keep the results of a failed run
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
