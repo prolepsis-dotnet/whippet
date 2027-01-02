@@ -1,0 +1,146 @@
+# Builds every target framework and runs the BSON and driver tests on each pull request into prolepsis.
+#
+# What a green run does NOT cover:
+# - The test categories and names in EXCLUDED below, which need infrastructure that this workflow does not have.
+# - Tests that skip themselves, because they need a sharded cluster, TLS, authentication, several replica set members or
+#   environment variables that are not set here. They are counted as skipped in each job's log.
+# - MongoDB.Driver.Encryption.Tests, the smoke tests, the examples and the Atlas and Lambda tests: built, not run.
+# - Driver tests on anything but net10.0 on Linux. The BSON tests also run on net472.
+name: CI
+
+on:
+  pull_request:
+    branches: [prolepsis]
+  push:
+    branches: [prolepsis]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # A filter that matches nothing must fail, not pass. After a removal that empties a shard, delete the shard.
+  RUN_SETTINGS: RunConfiguration.TreatNoTestsAsError=true
+
+jobs:
+  build:
+    name: Build, all target frameworks
+    # Windows, because the test projects only target net472 there.
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Build the solution
+        run: dotnet build CSharpDriver.sln -c Release
+      - name: BSON tests on net472
+        run: dotnet test tests/MongoDB.Bson.Tests/MongoDB.Bson.Tests.csproj -c Release -f net472 --no-build -- $env:RUN_SETTINGS
+
+  bson:
+    name: BSON tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: BSON tests on net10.0
+        run: dotnet test tests/MongoDB.Bson.Tests/MongoDB.Bson.Tests.csproj -c Release -f net10.0 -- "$RUN_SETTINGS"
+
+  driver:
+    name: Driver tests (${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: linq
+            filter: FullyQualifiedName~MongoDB.Whippet.Tests.Linq.
+          - shard: operations
+            filter: FullyQualifiedName~MongoDB.Whippet.Core.Operations.
+          - shard: core
+            filter: FullyQualifiedName~MongoDB.Whippet.Core. & FullyQualifiedName!~MongoDB.Whippet.Core.Operations.
+          - shard: specifications
+            filter: FullyQualifiedName~MongoDB.Whippet.Tests.Specifications.
+          # Everything that the shards above do not name. When you change one of them, change this one too.
+          - shard: rest
+            filter: >-
+              FullyQualifiedName!~MongoDB.Whippet.Tests.Linq.
+              & FullyQualifiedName!~MongoDB.Whippet.Core.
+              & FullyQualifiedName!~MongoDB.Whippet.Tests.Specifications.
+    env:
+      # Each needs special infrastructure: encryption libraries and key services, Atlas, identity providers, certificates, a
+      # proxy or a load balancer. The two names at the end have no category, but start mongocryptd, which the mongo image lacks.
+      EXCLUDED: >-
+        Category!=CSFLE & Category!=CsfleAZUREKMS & Category!=CsfleGCPKMS & Category!=AtlasSearch & Category!=Authentication
+        & Category!=AwsMechanism & Category!=GssapiMechanism & Category!=MongoDbOidc & Category!=OCSP & Category!=PlainMechanism
+        & Category!=Socks5Proxy & Category!=SupportLoadBalancing & Category!=X509
+        & FullyQualifiedName!~connection_does_not_support_sessions & DisplayName!~poc-queryable-encryption
+      SHARD: ${{ matrix.filter }}
+      MONGODB_URI: mongodb://localhost:27017/?replicaSet=rs0
+      # mongo:8.0.40
+      MONGO_IMAGE: mongo@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Start MongoDB as a replica set
+        # Not a service container: those cannot be given mongod's arguments. The tests set fail points, so they need enableTestCommands.
+        run: |
+          docker run -d --name mongo -p 27017:27017 "$MONGO_IMAGE" --replSet rs0 --bind_ip_all --setParameter enableTestCommands=1
+          for i in $(seq 60); do
+            if docker exec mongo mongosh --quiet --eval '
+              try { rs.status() } catch { rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] }) }
+              if (!db.hello().isWritablePrimary) quit(1)'; then exit 0; fi
+            sleep 1
+          done
+          docker logs --tail 50 mongo
+          exit 1
+      - name: Build
+        run: dotnet build tests/MongoDB.Driver.Tests/MongoDB.Driver.Tests.csproj -c Release -f net10.0
+      - name: Driver tests on net10.0
+        run: >-
+          dotnet test tests/MongoDB.Driver.Tests/MongoDB.Driver.Tests.csproj -c Release -f net10.0 --no-build
+          --filter "($SHARD) & $EXCLUDED" --logger trx --results-directory test-results -- "$RUN_SETTINGS"
+      - name: Keep the results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ matrix.shard }}
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # One check to look at: it fails unless every job above succeeded, also when one was skipped or cancelled.
+  ci:
+    name: CI
+    needs: [build, bson, driver]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: test "$FAILED" = false
