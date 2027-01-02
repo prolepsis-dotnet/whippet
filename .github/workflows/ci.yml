@@ -5,6 +5,7 @@
 # - Tests that skip themselves, because they need something that is not here: another topology (standalone, sharded, load
 #   balanced, several replica set members), TLS, authentication, Atlas, identity providers, a proxy, or environment variables.
 #   For encryption that means keys for AWS, Azure and GCP, and mock KMS servers: nearly half of those tests skip.
+#   Six more (BypassSpawningMongocryptd...) need the crypt_shared library to be absent and the mongocryptd program.
 #   They are counted as skipped in each job's log. All of ServerSelection in UnifiedTestSpecRunner is among them.
 # - MongoDB.Driver.Encryption.Tests, the smoke tests, the examples and the Atlas and Lambda tests: built, not run.
 # - Driver tests on anything but net10.0 on Linux. The BSON tests also run on net472.
@@ -148,14 +149,6 @@ jobs:
         run: >-
           dotnet test tests/MongoDB.Driver.Tests/MongoDB.Driver.Tests.csproj -c Release -f net10.0 --no-build
           --filter "($SHARD) & $KIND & $EXCLUDED" --logger trx --results-directory test-results -- "$RUN_SETTINGS"
-      - name: Encryption tests that run only without the library
-        # They check that the driver does not start mongocryptd, and skip when CRYPT_SHARED_LIB_PATH is set.
-        if: matrix.encryption
-        run: >-
-          env -u CRYPT_SHARED_LIB_PATH
-          dotnet test tests/MongoDB.Driver.Tests/MongoDB.Driver.Tests.csproj -c Release -f net10.0 --no-build
-          --filter "FullyQualifiedName~ClientEncryptionProseTests.BypassSpawningMongocryptd"
-          --logger trx --results-directory test-results -- "$RUN_SETTINGS"
       - name: Keep the results of a failed run
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
