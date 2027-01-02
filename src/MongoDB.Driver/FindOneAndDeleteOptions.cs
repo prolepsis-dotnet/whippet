@@ -22,9 +22,7 @@ namespace MongoDB.Whippet
     /// <summary>
     /// Options for a findAndModify command to delete an object.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-    public class FindOneAndDeleteOptions<TDocument, TProjection>
+    public sealed class FindOneAndDeleteOptions
     {
         // fields
         private Collation _collation;
@@ -32,8 +30,8 @@ namespace MongoDB.Whippet
         private BsonValue _hint;
         private BsonDocument _let;
         private TimeSpan? _maxTime;
-        private ProjectionDefinition<TDocument, TProjection> _projection;
-        private SortDefinition<TDocument> _sort;
+        private BsonDocument _projection;
+        private BsonDocument _sort;
         private TimeSpan? _timeout;
 
         // properties
@@ -85,7 +83,7 @@ namespace MongoDB.Whippet
         /// <summary>
         /// Gets or sets the projection.
         /// </summary>
-        public ProjectionDefinition<TDocument, TProjection> Projection
+        public BsonDocument Projection
         {
             get { return _projection; }
             set { _projection = value; }
@@ -94,7 +92,7 @@ namespace MongoDB.Whippet
         /// <summary>
         /// Gets or sets the sort.
         /// </summary>
-        public SortDefinition<TDocument> Sort
+        public BsonDocument Sort
         {
             get { return _sort; }
             set { _sort = value; }
@@ -109,13 +107,5 @@ namespace MongoDB.Whippet
             get => _timeout;
             set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
         }
-    }
-
-    /// <summary>
-    /// Options for a findAndModify command to delete an object.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the document and the result.</typeparam>
-    public class FindOneAndDeleteOptions<TDocument> : FindOneAndDeleteOptions<TDocument, TDocument>
-    {
     }
 }

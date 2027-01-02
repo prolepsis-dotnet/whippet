@@ -27,7 +27,7 @@ namespace MongoDB.Whippet.Tests.JsonDrivenTests
     {
         // private fields
         private BsonDocument _filter;
-        private FindOneAndReplaceOptions<BsonDocument> _options = new FindOneAndReplaceOptions<BsonDocument>();
+        private FindOneAndReplaceOptions _options = new FindOneAndReplaceOptions();
         private BsonDocument _replacement;
         private BsonDocument _result;
         private IClientSessionHandle _session;

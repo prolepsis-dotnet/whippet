@@ -25,7 +25,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     {
         private readonly IMongoCollection<BsonDocument> _collection;
         private readonly BsonDocument _filter;
-        private readonly FindOneAndUpdateOptions<BsonDocument> _options;
+        private readonly FindOneAndUpdateOptions _options;
         private readonly UpdateDefinition<BsonDocument> _update;
         private readonly IClientSessionHandle _session;
 
@@ -34,7 +34,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             BsonDocument filter,
             UpdateDefinition<BsonDocument> update,
             IClientSessionHandle session,
-            FindOneAndUpdateOptions<BsonDocument> options)
+            FindOneAndUpdateOptions options)
         {
             _collection = collection;
             _filter = filter;
@@ -90,7 +90,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             var collection = _entityMap.Collections[targetCollectionId];
 
             BsonDocument filter = null;
-            FindOneAndUpdateOptions<BsonDocument> options = null;
+            FindOneAndUpdateOptions options = null;
             UpdateDefinition<BsonDocument> update = null;
             IClientSessionHandle session = null;
 
@@ -99,7 +99,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                 switch (argument.Name)
                 {
                     case "arrayFilters":
-                        options ??= new FindOneAndUpdateOptions<BsonDocument>();
+                        options ??= new FindOneAndUpdateOptions();
                         options.ArrayFilters = argument
                             .Value
                             .AsBsonArray
@@ -112,47 +112,47 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         options.BypassDocumentValidation = argument.Value.AsBoolean;
                         break;
                     case "collation":
-                        options ??= new FindOneAndUpdateOptions<BsonDocument>();
+                        options ??= new FindOneAndUpdateOptions();
                         options.Collation = Collation.FromBsonDocument(argument.Value.AsBsonDocument);
                         break;
                     case "comment":
-                        options ??= new FindOneAndUpdateOptions<BsonDocument>();
+                        options ??= new FindOneAndUpdateOptions();
                         options.Comment = argument.Value;
                         break;
                     case "filter":
                         filter = argument.Value.AsBsonDocument;
                         break;
                     case "hint":
-                        options ??= new FindOneAndUpdateOptions<BsonDocument>();
+                        options ??= new FindOneAndUpdateOptions();
                         options.Hint = argument.Value;
                         break;
                     case "let":
-                        options ??= new FindOneAndUpdateOptions<BsonDocument>();
+                        options ??= new FindOneAndUpdateOptions();
                         options.Let = argument.Value.AsBsonDocument;
                         break;
 #pragma warning disable CS0618 // Type or member is obsolete
                     case "maxTimeMS":
-                        options ??= new FindOneAndUpdateOptions<BsonDocument>();
+                        options ??= new FindOneAndUpdateOptions();
                         options.MaxTime = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
                         break;
 #pragma warning restore CS0618 // Type or member is obsolete
                     case "projection":
-                        options ??= new FindOneAndUpdateOptions<BsonDocument>();
+                        options ??= new FindOneAndUpdateOptions();
                         options.Projection = argument.Value.AsBsonDocument;
                         break;
                     case "returnDocument":
-                        options ??= new FindOneAndUpdateOptions<BsonDocument>();
+                        options ??= new FindOneAndUpdateOptions();
                         options.ReturnDocument = (ReturnDocument)Enum.Parse(typeof(ReturnDocument), argument.Value.AsString);
                         break;
                     case "session":
                         session = _entityMap.Sessions[argument.Value.AsString];
                         break;
                     case "sort":
-                        options ??= new FindOneAndUpdateOptions<BsonDocument>();
+                        options ??= new FindOneAndUpdateOptions();
                         options.Sort = argument.Value.AsBsonDocument;
                         break;
                     case "timeoutMS":
-                        options ??= new FindOneAndUpdateOptions<BsonDocument>();
+                        options ??= new FindOneAndUpdateOptions();
                         options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
                         break;
                     case "update":
@@ -169,7 +169,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                         }
                         break;
                     case "upsert":
-                        options ??= new FindOneAndUpdateOptions<BsonDocument>();
+                        options ??= new FindOneAndUpdateOptions();
                         options.IsUpsert = argument.Value.AsBoolean;
                         break;
                     default:

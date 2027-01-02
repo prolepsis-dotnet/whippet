@@ -1304,7 +1304,7 @@ namespace MongoDB.Whippet
             var projectionDocument = BsonDocument.Parse("{ x : 1 }");
             var sortDocument = BsonDocument.Parse("{ a : -1 } ");
             var letDocument = let != null ? BsonDocument.Parse("{ name : 'name' }") : null;
-            var options = new FindOneAndDeleteOptions<BsonDocument, BsonDocument>
+            var options = new FindOneAndDeleteOptions
             {
                 Collation = new Collation("en_US"),
                 Let = letDocument,
@@ -1355,20 +1355,20 @@ namespace MongoDB.Whippet
 
         [Theory]
         [ParameterAttributeData]
-        public void FindOneAndDelete_with_Projection_As_should_execute_correctly(
+        public void FindOneAndDelete_should_use_the_result_serializer(
             [Values(false, true)] bool usingSession,
             [Values(false, true)] bool async)
         {
             var subject = CreateSubject<A>();
             var session = CreateSession(usingSession);
             var filter = new BsonDocument();
+            var resultSerializer = new BsonDocumentSerializer();
             var letDocument = BsonDocument.Parse("{ name : 'name' }");
-            var options = new FindOneAndDeleteOptions<A, BsonDocument>
+            var options = new FindOneAndDeleteOptions
             {
                 Collation = new Collation("en_US"),
                 Hint = new BsonDocument("_id", 1),
-                Let = letDocument,
-                Projection = Builders<A>.Projection.As<BsonDocument>()
+                Let = letDocument
             };
             using var cancellationTokenSource = new CancellationTokenSource();
             var cancellationToken = cancellationTokenSource.Token;
@@ -1377,22 +1377,22 @@ namespace MongoDB.Whippet
             {
                 if (async)
                 {
-                    subject.FindOneAndDeleteAsync(session, filter, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.FindOneAndDeleteAsync(session, filter, resultSerializer, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.FindOneAndDelete(session, filter, options, cancellationToken);
+                    subject.FindOneAndDelete(session, filter, resultSerializer, options, cancellationToken);
                 }
             }
             else
             {
                 if (async)
                 {
-                    subject.FindOneAndDeleteAsync(filter, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.FindOneAndDeleteAsync(filter, resultSerializer, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.FindOneAndDelete(filter, options, cancellationToken);
+                    subject.FindOneAndDelete(filter, resultSerializer, options, cancellationToken);
                 }
             }
 
@@ -1424,7 +1424,7 @@ namespace MongoDB.Whippet
             var projectionDocument = BsonDocument.Parse("{ x : 1 }");
             var sortDocument = BsonDocument.Parse("{ a : -1 }");
             var letDocument = BsonDocument.Parse("{ name : 'name' }");
-            var options = new FindOneAndReplaceOptions<BsonDocument, BsonDocument>()
+            var options = new FindOneAndReplaceOptions()
             {
                 BypassDocumentValidation = bypassDocumentValidation,
                 Collation = new Collation("en_US"),
@@ -1484,20 +1484,20 @@ namespace MongoDB.Whippet
 
         [Theory]
         [ParameterAttributeData]
-        public void FindOneAndReplace_with_Projection_As_should_execute_correctly(
+        public void FindOneAndReplace_should_use_the_result_serializer(
             [Values(false, true)] bool usingSession,
             [Values(false, true)] bool async)
         {
             var subject = CreateSubject<A>();
             var session = CreateSession(usingSession);
             var filter = new BsonDocument();
+            var resultSerializer = new BsonDocumentSerializer();
             var replacement = new A();
             var letDocument = BsonDocument.Parse("{ name : 'name' }");
-            var options = new FindOneAndReplaceOptions<A, BsonDocument>
+            var options = new FindOneAndReplaceOptions
             {
                 Collation = new Collation("en_US"),
-                Let = letDocument,
-                Projection = Builders<A>.Projection.As<BsonDocument>()
+                Let = letDocument
             };
             using var cancellationTokenSource = new CancellationTokenSource();
             var cancellationToken = cancellationTokenSource.Token;
@@ -1506,22 +1506,22 @@ namespace MongoDB.Whippet
             {
                 if (async)
                 {
-                    subject.FindOneAndReplaceAsync(session, filter, replacement, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.FindOneAndReplaceAsync(session, filter, replacement, resultSerializer, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.FindOneAndReplace(session, filter, replacement, options, cancellationToken);
+                    subject.FindOneAndReplace(session, filter, replacement, resultSerializer, options, cancellationToken);
                 }
             }
             else
             {
                 if (async)
                 {
-                    subject.FindOneAndReplaceAsync(filter, replacement, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.FindOneAndReplaceAsync(filter, replacement, resultSerializer, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.FindOneAndReplace(filter, replacement, options, cancellationToken);
+                    subject.FindOneAndReplace(filter, replacement, resultSerializer, options, cancellationToken);
                 }
             }
 
@@ -1554,7 +1554,7 @@ namespace MongoDB.Whippet
             var projectionDocument = BsonDocument.Parse("{ x : 1 }");
             var sortDocument = BsonDocument.Parse("{ a : -1 }");
             var letDocument = let != null ? BsonDocument.Parse(let) : null;
-            var options = new FindOneAndUpdateOptions<BsonDocument, BsonDocument>()
+            var options = new FindOneAndUpdateOptions()
             {
                 ArrayFilters = new[] { arrayFilterDefinition },
                 BypassDocumentValidation = bypassDocumentValidation,
@@ -1625,7 +1625,7 @@ namespace MongoDB.Whippet
             var filterDocument = BsonDocument.Parse("{ x : 1 }");
             var arrayFilterDocument = BsonDocument.Parse("{ b : 1 }");
             var arrayFilterDefinition = (ArrayFilterDefinition<BsonDocument>)arrayFilterDocument;
-            var options = new FindOneAndUpdateOptions<BsonDocument, BsonDocument>()
+            var options = new FindOneAndUpdateOptions()
             {
                 ArrayFilters = new[] { arrayFilterDefinition },
             };
@@ -1649,18 +1649,18 @@ namespace MongoDB.Whippet
 
         [Theory]
         [ParameterAttributeData]
-        public void FindOneAndUpdate_with_Projection_As_should_execute_correctly(
+        public void FindOneAndUpdate_should_use_the_result_serializer(
             [Values(false, true)] bool usingSession,
             [Values(false, true)] bool async)
         {
             var subject = CreateSubject<A>();
             var session = CreateSession(usingSession);
             var filter = new BsonDocument();
+            var resultSerializer = new BsonDocumentSerializer();
             var update = new BsonDocument("$inc", new BsonDocument("PropA", 1));
             var letDocument = BsonDocument.Parse("{ name : 'name' }");
-            var options = new FindOneAndUpdateOptions<A, BsonDocument>
+            var options = new FindOneAndUpdateOptions
             {
-                Projection = Builders<A>.Projection.As<BsonDocument>(),
                 Let = letDocument
             };
             using var cancellationTokenSource = new CancellationTokenSource();
@@ -1670,22 +1670,22 @@ namespace MongoDB.Whippet
             {
                 if (async)
                 {
-                    subject.FindOneAndUpdateAsync(session, filter, update, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.FindOneAndUpdateAsync(session, filter, update, resultSerializer, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.FindOneAndUpdate(session, filter, update, options, cancellationToken);
+                    subject.FindOneAndUpdate(session, filter, update, resultSerializer, options, cancellationToken);
                 }
             }
             else
             {
                 if (async)
                 {
-                    subject.FindOneAndUpdateAsync(filter, update, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.FindOneAndUpdateAsync(filter, update, resultSerializer, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.FindOneAndUpdate(filter, update, options, cancellationToken);
+                    subject.FindOneAndUpdate(filter, update, resultSerializer, options, cancellationToken);
                 }
             }
 

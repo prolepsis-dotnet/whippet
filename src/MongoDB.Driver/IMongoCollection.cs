@@ -565,160 +565,172 @@ namespace MongoDB.Whippet
         /// <summary>
         /// Finds a single document and deletes it atomically.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="filter">The filter.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        TProjection FindOneAndDelete<TProjection>(BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        TResult FindOneAndDelete<TResult>(BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOneAndDeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and deletes it atomically.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="filter">The filter.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        TProjection FindOneAndDelete<TProjection>(IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        TResult FindOneAndDelete<TResult>(IClientSessionHandle session, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOneAndDeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and deletes it atomically.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="filter">The filter.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        Task<TProjection> FindOneAndDeleteAsync<TProjection>(BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<TResult> FindOneAndDeleteAsync<TResult>(BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOneAndDeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and deletes it atomically.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="filter">The filter.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        Task<TProjection> FindOneAndDeleteAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<TResult> FindOneAndDeleteAsync<TResult>(IClientSessionHandle session, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOneAndDeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and replaces it atomically.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="filter">The filter.</param>
         /// <param name="replacement">The replacement.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        TProjection FindOneAndReplace<TProjection>(BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        TResult FindOneAndReplace<TResult>(BsonDocument filter, TDocument replacement, IBsonSerializer<TResult> resultSerializer, FindOneAndReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and replaces it atomically.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="filter">The filter.</param>
         /// <param name="replacement">The replacement.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        TProjection FindOneAndReplace<TProjection>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        TResult FindOneAndReplace<TResult>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, IBsonSerializer<TResult> resultSerializer, FindOneAndReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and replaces it atomically.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="filter">The filter.</param>
         /// <param name="replacement">The replacement.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        Task<TProjection> FindOneAndReplaceAsync<TProjection>(BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<TResult> FindOneAndReplaceAsync<TResult>(BsonDocument filter, TDocument replacement, IBsonSerializer<TResult> resultSerializer, FindOneAndReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and replaces it atomically.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="filter">The filter.</param>
         /// <param name="replacement">The replacement.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        Task<TProjection> FindOneAndReplaceAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<TResult> FindOneAndReplaceAsync<TResult>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, IBsonSerializer<TResult> resultSerializer, FindOneAndReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and updates it atomically.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="filter">The filter.</param>
         /// <param name="update">The update.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        TProjection FindOneAndUpdate<TProjection>(BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        TResult FindOneAndUpdate<TResult>(BsonDocument filter, UpdateDefinition<TDocument> update, IBsonSerializer<TResult> resultSerializer, FindOneAndUpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and updates it atomically.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="filter">The filter.</param>
         /// <param name="update">The update.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        TProjection FindOneAndUpdate<TProjection>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        TResult FindOneAndUpdate<TResult>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, IBsonSerializer<TResult> resultSerializer, FindOneAndUpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and updates it atomically.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="filter">The filter.</param>
         /// <param name="update">The update.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        Task<TProjection> FindOneAndUpdateAsync<TProjection>(BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<TResult> FindOneAndUpdateAsync<TResult>(BsonDocument filter, UpdateDefinition<TDocument> update, IBsonSerializer<TResult> resultSerializer, FindOneAndUpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and updates it atomically.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="filter">The filter.</param>
         /// <param name="update">The update.</param>
+        /// <param name="resultSerializer">The result serializer.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// The returned document.
         /// </returns>
-        Task<TProjection> FindOneAndUpdateAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<TResult> FindOneAndUpdateAsync<TResult>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, IBsonSerializer<TResult> resultSerializer, FindOneAndUpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Inserts a single document.

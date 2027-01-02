@@ -27,15 +27,15 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = new Mock<IMongoCollection<Person>>().Object;
 
             var replace = new Person { Name = "newName" };
-            collection.FindOneAndReplace(new BsonDocument("Name", "Test"), replace, new FindOneAndReplaceOptions<Person>());
-            collection.FindOneAndReplaceAsync(new BsonDocument("Name", "Test"), replace, new FindOneAndReplaceOptions<Person>());
+            collection.FindOneAndReplace(new BsonDocument("Name", "Test"), replace, new FindOneAndReplaceOptions());
+            collection.FindOneAndReplaceAsync(new BsonDocument("Name", "Test"), replace, new FindOneAndReplaceOptions());
 
             var updateDefinition = new ObjectUpdateDefinition<Person>(new Person());
-            collection.FindOneAndUpdate(new BsonDocument("Name", "Test"), updateDefinition, new FindOneAndUpdateOptions<Person>());
-            collection.FindOneAndUpdateAsync(new BsonDocument("Name", "Test"), updateDefinition, new FindOneAndUpdateOptions<Person>());
+            collection.FindOneAndUpdate(new BsonDocument("Name", "Test"), updateDefinition, new FindOneAndUpdateOptions());
+            collection.FindOneAndUpdateAsync(new BsonDocument("Name", "Test"), updateDefinition, new FindOneAndUpdateOptions());
 
-            collection.FindOneAndDelete(new BsonDocument("Name", "Test"), new FindOneAndDeleteOptions<Person>());
-            collection.FindOneAndDeleteAsync(new BsonDocument("Name", "Test"), new FindOneAndDeleteOptions<Person>());
+            collection.FindOneAndDelete(new BsonDocument("Name", "Test"), new FindOneAndDeleteOptions());
+            collection.FindOneAndDeleteAsync(new BsonDocument("Name", "Test"), new FindOneAndDeleteOptions());
         }
 
         private class Person

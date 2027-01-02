@@ -48,7 +48,7 @@ namespace MongoDB.Whippet.Encryption
                 var previousRecord = _keyVaultCollection.Value.FindOneAndUpdate(
                     CreateFilterById(id),
                     new UpdateDefinitionBuilder<BsonDocument>().AddToSet("keyAltNames", alternateKeyName),
-                    new FindOneAndUpdateOptions<BsonDocument, BsonDocument>()
+                    new FindOneAndUpdateOptions()
                     {
                         ReturnDocument = ReturnDocument.Before
                     },
@@ -72,7 +72,7 @@ namespace MongoDB.Whippet.Encryption
                     .FindOneAndUpdateAsync(
                         CreateFilterById(id),
                         new UpdateDefinitionBuilder<BsonDocument>().AddToSet("keyAltNames", alternateKeyName),
-                        new FindOneAndUpdateOptions<BsonDocument, BsonDocument>()
+                        new FindOneAndUpdateOptions()
                         {
                             ReturnDocument = ReturnDocument.Before
                         },
@@ -380,7 +380,7 @@ namespace MongoDB.Whippet.Encryption
                 var result = _keyVaultCollection.Value.FindOneAndUpdate(
                     CreateFilterById(id),
                     CreateRemoveAlternateKeyNameUpdatePipeline(alternateKeyName),
-                    new FindOneAndUpdateOptions<BsonDocument, BsonDocument>
+                    new FindOneAndUpdateOptions
                     {
                         ReturnDocument = ReturnDocument.Before
                     },
@@ -406,7 +406,7 @@ namespace MongoDB.Whippet.Encryption
                     .FindOneAndUpdateAsync(
                         filter,
                         updatePipeline,
-                        options: new FindOneAndUpdateOptions<BsonDocument, BsonDocument>
+                        options: new FindOneAndUpdateOptions
                         {
                             ReturnDocument = ReturnDocument.Before
                         },

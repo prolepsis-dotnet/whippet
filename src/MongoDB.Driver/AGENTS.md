@@ -97,7 +97,8 @@ Boundary with `operations-reviewer`: this layer owns **how a pipeline is passed 
 - `Find(filter, options)` (an extension in `IMongoCollectionExtensions`) returns an `IAsyncCursorSource<T>` and runs when it is turned into a cursor, list or single result. The source is `FindCursorSource` (`internal`). It copies the options, so later changes to them have no effect.
 - `First*` on that source sends `limit: 1`, `Single*` `limit: 2` unless the limit is already smaller, and `Any*` `limit: 1` with `{ _id: 1 }`. `IAsyncCursorSourceExtensions` asks for that through the internal `ILimitableCursorSource`. Other sources are read as they are.
 - `FindSync` / `FindAsync` run at once. The forms on `IMongoCollection<T>` take a result serializer; the extensions without one use the collection's document serializer.
-- `FindOptions` holds the sort and projection as `BsonDocument`, and the limit and skip. Also here: `FindOneAndUpdateOptions`, `FindOneAndDeleteOptions`, `FindOneAndReplaceOptions`.
+- `FindOptions` holds the sort and projection as `BsonDocument`, and the limit and skip.
+- `FindOneAndDelete`, `FindOneAndReplace` and `FindOneAndUpdate` follow the same pattern: `FindOneAnd*Options` hold the sort and projection as `BsonDocument`, and the forms on `IMongoCollection<T>` take a result serializer.
 
 ## Bulk write — two layers
 

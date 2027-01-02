@@ -346,108 +346,114 @@ namespace MongoDB.Whippet
             return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override TProjection FindOneAndDelete<TProjection>(BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override TResult FindOneAndDelete<TResult>(BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOneAndDeleteOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
-            return FindOneAndDelete(session, filter, options, cancellationToken);
+            return FindOneAndDelete(session, filter, resultSerializer, options, cancellationToken);
         }
 
-        public override TProjection FindOneAndDelete<TProjection>(IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override TResult FindOneAndDelete<TResult>(IClientSessionHandle session, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOneAndDeleteOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
 
-            var operation = CreateFindOneAndDeleteOperation(filter, options);
+            var operation = CreateFindOneAndDeleteOperation(filter, resultSerializer, options);
             return ExecuteWriteOperation(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override async Task<TProjection> FindOneAndDeleteAsync<TProjection>(BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override async Task<TResult> FindOneAndDeleteAsync<TResult>(BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOneAndDeleteOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
-            return await FindOneAndDeleteAsync(session, filter, options, cancellationToken).ConfigureAwait(false);
+            return await FindOneAndDeleteAsync(session, filter, resultSerializer, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public override Task<TProjection> FindOneAndDeleteAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override Task<TResult> FindOneAndDeleteAsync<TResult>(IClientSessionHandle session, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOneAndDeleteOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
 
-            var operation = CreateFindOneAndDeleteOperation(filter, options);
+            var operation = CreateFindOneAndDeleteOperation(filter, resultSerializer, options);
             return ExecuteWriteOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override TProjection FindOneAndReplace<TProjection>(BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override TResult FindOneAndReplace<TResult>(BsonDocument filter, TDocument replacement, IBsonSerializer<TResult> resultSerializer, FindOneAndReplaceOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
-            return FindOneAndReplace(session, filter, replacement, options, cancellationToken);
+            return FindOneAndReplace(session, filter, replacement, resultSerializer, options, cancellationToken);
         }
 
-        public override TProjection FindOneAndReplace<TProjection>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override TResult FindOneAndReplace<TResult>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, IBsonSerializer<TResult> resultSerializer, FindOneAndReplaceOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
             var replacementObject = Ensure.IsNotNull((object)replacement, nameof(replacement)); // only box once if it's a struct
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
 
-            var operation = CreateFindOneAndReplaceOperation(filter, replacementObject, options);
+            var operation = CreateFindOneAndReplaceOperation(filter, replacementObject, resultSerializer, options);
             return ExecuteWriteOperation(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override async Task<TProjection> FindOneAndReplaceAsync<TProjection>(BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override async Task<TResult> FindOneAndReplaceAsync<TResult>(BsonDocument filter, TDocument replacement, IBsonSerializer<TResult> resultSerializer, FindOneAndReplaceOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
-            return await FindOneAndReplaceAsync(session, filter, replacement, options, cancellationToken).ConfigureAwait(false);
+            return await FindOneAndReplaceAsync(session, filter, replacement, resultSerializer, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public override Task<TProjection> FindOneAndReplaceAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override Task<TResult> FindOneAndReplaceAsync<TResult>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, IBsonSerializer<TResult> resultSerializer, FindOneAndReplaceOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
             var replacementObject = Ensure.IsNotNull((object)replacement, nameof(replacement)); // only box once if it's a struct
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
 
-            var operation = CreateFindOneAndReplaceOperation(filter, replacementObject, options);
+            var operation = CreateFindOneAndReplaceOperation(filter, replacementObject, resultSerializer, options);
             return ExecuteWriteOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override TProjection FindOneAndUpdate<TProjection>(BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override TResult FindOneAndUpdate<TResult>(BsonDocument filter, UpdateDefinition<TDocument> update, IBsonSerializer<TResult> resultSerializer, FindOneAndUpdateOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
-            return FindOneAndUpdate(session, filter, update, options, cancellationToken);
+            return FindOneAndUpdate(session, filter, update, resultSerializer, options, cancellationToken);
         }
 
-        public override TProjection FindOneAndUpdate<TProjection>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override TResult FindOneAndUpdate<TResult>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, IBsonSerializer<TResult> resultSerializer, FindOneAndUpdateOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
             Ensure.IsNotNull(update, nameof(update));
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
 
-            options ??= new FindOneAndUpdateOptions<TDocument, TProjection>();
+            options ??= new FindOneAndUpdateOptions();
             if (update is PipelineUpdateDefinition<TDocument> && (options.ArrayFilters != null && options.ArrayFilters.Any()))
             {
                 throw new NotSupportedException("An arrayfilter is not supported in the pipeline-style update.");
             }
 
-            var operation = CreateFindOneAndUpdateOperation(filter, update, options);
+            var operation = CreateFindOneAndUpdateOperation(filter, update, resultSerializer, options);
             return ExecuteWriteOperation(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override async Task<TProjection> FindOneAndUpdateAsync<TProjection>(BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override async Task<TResult> FindOneAndUpdateAsync<TResult>(BsonDocument filter, UpdateDefinition<TDocument> update, IBsonSerializer<TResult> resultSerializer, FindOneAndUpdateOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
-            return await FindOneAndUpdateAsync(session, filter, update, options, cancellationToken).ConfigureAwait(false);
+            return await FindOneAndUpdateAsync(session, filter, update, resultSerializer, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public override Task<TProjection> FindOneAndUpdateAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override Task<TResult> FindOneAndUpdateAsync<TResult>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, IBsonSerializer<TResult> resultSerializer, FindOneAndUpdateOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
             Ensure.IsNotNull(update, nameof(update));
-            options ??= new FindOneAndUpdateOptions<TDocument, TProjection>();
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
+            options ??= new FindOneAndUpdateOptions();
             if (update is PipelineUpdateDefinition<TDocument> && (options.ArrayFilters != null && options.ArrayFilters.Any()))
             {
                 throw new NotSupportedException("An arrayfilter is not supported in the pipeline-style update.");
             }
 
-            var operation = CreateFindOneAndUpdateOperation(filter, update, options);
+            var operation = CreateFindOneAndUpdateOperation(filter, update, resultSerializer, options);
             return ExecuteWriteOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
 
@@ -809,19 +815,17 @@ namespace MongoDB.Whippet
             };
         }
 
-        private FindOneAndDeleteOperation<TProjection> CreateFindOneAndDeleteOperation<TProjection>(
+        private FindOneAndDeleteOperation<TResult> CreateFindOneAndDeleteOperation<TResult>(
             BsonDocument filter,
-            FindOneAndDeleteOptions<TDocument, TProjection> options)
+            IBsonSerializer<TResult> resultSerializer,
+            FindOneAndDeleteOptions options)
         {
-            options ??= new FindOneAndDeleteOptions<TDocument, TProjection>();
-            var renderArgs = GetRenderArgs();
-            var projection = options.Projection ?? new ClientSideDeserializationProjectionDefinition<TDocument, TProjection>();
-            var renderedProjection = projection.Render(renderArgs with { RenderForFind = true });
+            options ??= new FindOneAndDeleteOptions();
 
-            return new FindOneAndDeleteOperation<TProjection>(
+            return new FindOneAndDeleteOperation<TResult>(
                 _collectionNamespace,
                 filter,
-                new FindAndModifyValueDeserializer<TProjection>(renderedProjection.ProjectionSerializer),
+                new FindAndModifyValueDeserializer<TResult>(resultSerializer),
                 _messageEncoderSettings)
             {
                 Collation = options.Collation,
@@ -831,30 +835,28 @@ namespace MongoDB.Whippet
                 Let = options.Let,
                 MaxAdaptiveRetries = _database.Client.Settings.MaxAdaptiveRetries,
                 MaxTime = options.MaxTime,
-                Projection = renderedProjection.Document,
+                Projection = options.Projection,
                 RetryRequested = _database.Client.Settings.RetryWrites,
-                Sort = options.Sort?.Render(renderArgs),
+                Sort = options.Sort,
                 WriteConcern = _settings.WriteConcern
             };
         }
 
-        private FindOneAndReplaceOperation<TProjection> CreateFindOneAndReplaceOperation<TProjection>(
+        private FindOneAndReplaceOperation<TResult> CreateFindOneAndReplaceOperation<TResult>(
             BsonDocument filter,
             object replacement,
-            FindOneAndReplaceOptions<TDocument, TProjection> options)
+            IBsonSerializer<TResult> resultSerializer,
+            FindOneAndReplaceOptions options)
         {
-            options ??= new FindOneAndReplaceOptions<TDocument, TProjection>();
+            options ??= new FindOneAndReplaceOptions();
             ReplacementValidator.EnsureIsValidReplacement(replacement, nameof(replacement));
 
-            var renderArgs = GetRenderArgs();
-            var projection = options.Projection ?? new ClientSideDeserializationProjectionDefinition<TDocument, TProjection>();
-            var renderedProjection = projection.Render(renderArgs with { RenderForFind = true });
 
-            return new FindOneAndReplaceOperation<TProjection>(
+            return new FindOneAndReplaceOperation<TResult>(
                 _collectionNamespace,
                 filter,
                 new BsonDocumentWrapper(replacement, _documentSerializer),
-                new FindAndModifyValueDeserializer<TProjection>(renderedProjection.ProjectionSerializer),
+                new FindAndModifyValueDeserializer<TResult>(resultSerializer),
                 _messageEncoderSettings)
             {
                 BypassDocumentValidation = options.BypassDocumentValidation,
@@ -866,28 +868,27 @@ namespace MongoDB.Whippet
                 Let = options.Let,
                 MaxAdaptiveRetries = _database.Client.Settings.MaxAdaptiveRetries,
                 MaxTime = options.MaxTime,
-                Projection = renderedProjection.Document,
+                Projection = options.Projection,
                 RetryRequested = _database.Client.Settings.RetryWrites,
                 ReturnDocument = options.ReturnDocument,
-                Sort = options.Sort?.Render(renderArgs),
+                Sort = options.Sort,
                 WriteConcern = _settings.WriteConcern
             };
         }
 
-        private FindOneAndUpdateOperation<TProjection> CreateFindOneAndUpdateOperation<TProjection>(
+        private FindOneAndUpdateOperation<TResult> CreateFindOneAndUpdateOperation<TResult>(
             BsonDocument filter,
             UpdateDefinition<TDocument> update,
-            FindOneAndUpdateOptions<TDocument, TProjection> options)
+            IBsonSerializer<TResult> resultSerializer,
+            FindOneAndUpdateOptions options)
         {
             var renderArgs = GetRenderArgs();
-            var projection = options.Projection ?? new ClientSideDeserializationProjectionDefinition<TDocument, TProjection>();
-            var renderedProjection = projection.Render(renderArgs with { RenderForFind = true });
 
-            return new FindOneAndUpdateOperation<TProjection>(
+            return new FindOneAndUpdateOperation<TResult>(
                 _collectionNamespace,
                 filter,
                 update.Render(renderArgs),
-                new FindAndModifyValueDeserializer<TProjection>(renderedProjection.ProjectionSerializer),
+                new FindAndModifyValueDeserializer<TResult>(resultSerializer),
                 _messageEncoderSettings)
             {
                 ArrayFilters = RenderArrayFilters(options.ArrayFilters),
@@ -900,10 +901,10 @@ namespace MongoDB.Whippet
                 Let = options.Let,
                 MaxAdaptiveRetries = _database.Client.Settings.MaxAdaptiveRetries,
                 MaxTime = options.MaxTime,
-                Projection = renderedProjection.Document,
+                Projection = options.Projection,
                 RetryRequested = _database.Client.Settings.RetryWrites,
                 ReturnDocument = options.ReturnDocument,
-                Sort = options.Sort?.Render(renderArgs),
+                Sort = options.Sort,
                 WriteConcern = _settings.WriteConcern
             };
         }

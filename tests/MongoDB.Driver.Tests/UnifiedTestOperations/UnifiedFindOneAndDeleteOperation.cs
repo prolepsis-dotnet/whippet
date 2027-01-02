@@ -24,13 +24,13 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     {
         private readonly IMongoCollection<BsonDocument> _collection;
         private readonly BsonDocument _filter;
-        private readonly FindOneAndDeleteOptions<BsonDocument> _options;
+        private readonly FindOneAndDeleteOptions _options;
         private readonly IClientSessionHandle _session;
 
         public UnifiedFindOneAndDeleteOperation(
             IMongoCollection<BsonDocument> collection,
             BsonDocument filter,
-            FindOneAndDeleteOptions<BsonDocument> options,
+            FindOneAndDeleteOptions options,
             IClientSessionHandle session)
         {
             _collection = collection;
@@ -86,7 +86,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             var collection = _entityMap.Collections[targetCollectionId];
 
             BsonDocument filter = null;
-            FindOneAndDeleteOptions<BsonDocument> options = null;
+            FindOneAndDeleteOptions options = null;
             IClientSessionHandle session = null;
 
             foreach (var argument in arguments)
@@ -94,43 +94,43 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                 switch (argument.Name)
                 {
                     case "collation":
-                        options ??= new FindOneAndDeleteOptions<BsonDocument>();
+                        options ??= new FindOneAndDeleteOptions();
                         options.Collation = Collation.FromBsonDocument(argument.Value.AsBsonDocument);
                         break;
                     case "comment":
-                        options ??= new FindOneAndDeleteOptions<BsonDocument>();
+                        options ??= new FindOneAndDeleteOptions();
                         options.Comment = argument.Value;
                         break;
                     case "filter":
                         filter = argument.Value.AsBsonDocument;
                         break;
                     case "hint":
-                        options ??= new FindOneAndDeleteOptions<BsonDocument>();
+                        options ??= new FindOneAndDeleteOptions();
                         options.Hint = argument.Value;
                         break;
                     case "let":
-                        options ??= new FindOneAndDeleteOptions<BsonDocument>();
+                        options ??= new FindOneAndDeleteOptions();
                         options.Let = argument.Value.AsBsonDocument;
                         break;
 #pragma warning disable CS0618 // Type or member is obsolete
                     case "maxTimeMS":
-                        options ??= new FindOneAndDeleteOptions<BsonDocument>();
+                        options ??= new FindOneAndDeleteOptions();
                         options.MaxTime = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
                         break;
 #pragma warning restore CS0618 // Type or member is obsolete
                     case "projection":
-                        options ??= new FindOneAndDeleteOptions<BsonDocument>();
+                        options ??= new FindOneAndDeleteOptions();
                         options.Projection = argument.Value.AsBsonDocument;
                         break;
                     case "session":
                         session = _entityMap.Sessions[argument.Value.AsString];
                         break;
                     case "sort":
-                        options ??= new FindOneAndDeleteOptions<BsonDocument>();
+                        options ??= new FindOneAndDeleteOptions();
                         options.Sort = argument.Value.AsBsonDocument;
                         break;
                     case "timeoutMS":
-                        options ??= new FindOneAndDeleteOptions<BsonDocument>();
+                        options ??= new FindOneAndDeleteOptions();
                         options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
                         break;
                     default:

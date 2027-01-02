@@ -244,12 +244,12 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The deleted document if one was deleted.
         /// </returns>
-        public static TDocument FindOneAndDelete<TDocument>(this IMongoCollection<TDocument> collection, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static TDocument FindOneAndDelete<TDocument>(this IMongoCollection<TDocument> collection, BsonDocument filter, FindOneAndDeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(filter, nameof(filter));
 
-            return collection.FindOneAndDelete<TDocument>(filter, options, cancellationToken);
+            return collection.FindOneAndDelete(filter, collection.DocumentSerializer, options, cancellationToken);
         }
 
         /// <summary>
@@ -264,13 +264,13 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The deleted document if one was deleted.
         /// </returns>
-        public static TDocument FindOneAndDelete<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static TDocument FindOneAndDelete<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
 
-            return collection.FindOneAndDelete<TDocument>(session, filter, options, cancellationToken);
+            return collection.FindOneAndDelete(session, filter, collection.DocumentSerializer, options, cancellationToken);
         }
 
         /// <summary>
@@ -284,12 +284,12 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The deleted document if one was deleted.
         /// </returns>
-        public static Task<TDocument> FindOneAndDeleteAsync<TDocument>(this IMongoCollection<TDocument> collection, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static Task<TDocument> FindOneAndDeleteAsync<TDocument>(this IMongoCollection<TDocument> collection, BsonDocument filter, FindOneAndDeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(filter, nameof(filter));
 
-            return collection.FindOneAndDeleteAsync<TDocument>(filter, options, cancellationToken);
+            return collection.FindOneAndDeleteAsync(filter, collection.DocumentSerializer, options, cancellationToken);
         }
 
         /// <summary>
@@ -304,13 +304,13 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The deleted document if one was deleted.
         /// </returns>
-        public static Task<TDocument> FindOneAndDeleteAsync<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static Task<TDocument> FindOneAndDeleteAsync<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
 
-            return collection.FindOneAndDeleteAsync<TDocument>(session, filter, options, cancellationToken);
+            return collection.FindOneAndDeleteAsync(session, filter, collection.DocumentSerializer, options, cancellationToken);
         }
 
         /// <summary>
@@ -325,12 +325,12 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        public static TDocument FindOneAndReplace<TDocument>(this IMongoCollection<TDocument> collection, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static TDocument FindOneAndReplace<TDocument>(this IMongoCollection<TDocument> collection, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(filter, nameof(filter));
 
-            return collection.FindOneAndReplace<TDocument>(filter, replacement, options, cancellationToken);
+            return collection.FindOneAndReplace(filter, replacement, collection.DocumentSerializer, options, cancellationToken);
         }
 
         /// <summary>
@@ -346,13 +346,13 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        public static TDocument FindOneAndReplace<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static TDocument FindOneAndReplace<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
 
-            return collection.FindOneAndReplace<TDocument>(session, filter, replacement, options, cancellationToken);
+            return collection.FindOneAndReplace(session, filter, replacement, collection.DocumentSerializer, options, cancellationToken);
         }
 
         /// <summary>
@@ -367,12 +367,12 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        public static Task<TDocument> FindOneAndReplaceAsync<TDocument>(this IMongoCollection<TDocument> collection, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static Task<TDocument> FindOneAndReplaceAsync<TDocument>(this IMongoCollection<TDocument> collection, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(filter, nameof(filter));
 
-            return collection.FindOneAndReplaceAsync<TDocument>(filter, replacement, options, cancellationToken);
+            return collection.FindOneAndReplaceAsync(filter, replacement, collection.DocumentSerializer, options, cancellationToken);
         }
 
         /// <summary>
@@ -388,13 +388,13 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        public static Task<TDocument> FindOneAndReplaceAsync<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static Task<TDocument> FindOneAndReplaceAsync<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
 
-            return collection.FindOneAndReplaceAsync<TDocument>(session, filter, replacement, options, cancellationToken);
+            return collection.FindOneAndReplaceAsync(session, filter, replacement, collection.DocumentSerializer, options, cancellationToken);
         }
 
         /// <summary>
@@ -409,15 +409,16 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        public static TDocument FindOneAndUpdate<TDocument>(this IMongoCollection<TDocument> collection, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static TDocument FindOneAndUpdate<TDocument>(this IMongoCollection<TDocument> collection, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(filter, nameof(filter));
             Ensure.IsNotNull(update, nameof(update));
 
-            return collection.FindOneAndUpdate<TDocument>(
+            return collection.FindOneAndUpdate(
                 filter,
                 update,
+                collection.DocumentSerializer,
                 options,
                 cancellationToken);
         }
@@ -435,17 +436,18 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        public static TDocument FindOneAndUpdate<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static TDocument FindOneAndUpdate<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
             Ensure.IsNotNull(update, nameof(update));
 
-            return collection.FindOneAndUpdate<TDocument>(
+            return collection.FindOneAndUpdate(
                 session,
                 filter,
                 update,
+                collection.DocumentSerializer,
                 options,
                 cancellationToken);
         }
@@ -462,15 +464,16 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        public static Task<TDocument> FindOneAndUpdateAsync<TDocument>(this IMongoCollection<TDocument> collection, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static Task<TDocument> FindOneAndUpdateAsync<TDocument>(this IMongoCollection<TDocument> collection, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(filter, nameof(filter));
             Ensure.IsNotNull(update, nameof(update));
 
-            return collection.FindOneAndUpdateAsync<TDocument>(
+            return collection.FindOneAndUpdateAsync(
                 filter,
                 update,
+                collection.DocumentSerializer,
                 options,
                 cancellationToken);
         }
@@ -488,17 +491,18 @@ namespace MongoDB.Whippet
         /// <returns>
         /// The returned document.
         /// </returns>
-        public static Task<TDocument> FindOneAndUpdateAsync<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static Task<TDocument> FindOneAndUpdateAsync<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
             Ensure.IsNotNull(update, nameof(update));
 
-            return collection.FindOneAndUpdateAsync<TDocument>(
+            return collection.FindOneAndUpdateAsync(
                 session,
                 filter,
                 update,
+                collection.DocumentSerializer,
                 options,
                 cancellationToken);
         }

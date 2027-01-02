@@ -23,9 +23,7 @@ namespace MongoDB.Whippet
     /// <summary>
     /// Options for a findAndModify command to update an object.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-    public class FindOneAndUpdateOptions<TDocument, TProjection>
+    public sealed class FindOneAndUpdateOptions
     {
         // fields
         private IEnumerable<ArrayFilterDefinition> _arrayFilters;
@@ -36,14 +34,14 @@ namespace MongoDB.Whippet
         private bool _isUpsert;
         private BsonDocument _let;
         private TimeSpan? _maxTime;
-        private ProjectionDefinition<TDocument, TProjection> _projection;
+        private BsonDocument _projection;
         private ReturnDocument _returnDocument;
-        private SortDefinition<TDocument> _sort;
+        private BsonDocument _sort;
         private TimeSpan? _timeout;
 
         // constructors
         /// <summary>
-        /// Initializes a new instance of the <see cref="FindOneAndUpdateOptions{TDocument, TProjection}"/> class.
+        /// Initializes a new instance of the <see cref="FindOneAndUpdateOptions"/> class.
         /// </summary>
         public FindOneAndUpdateOptions()
         {
@@ -129,7 +127,7 @@ namespace MongoDB.Whippet
         /// <summary>
         /// Gets or sets the projection.
         /// </summary>
-        public ProjectionDefinition<TDocument, TProjection> Projection
+        public BsonDocument Projection
         {
             get { return _projection; }
             set { _projection = value; }
@@ -147,7 +145,7 @@ namespace MongoDB.Whippet
         /// <summary>
         /// Gets or sets the sort.
         /// </summary>
-        public SortDefinition<TDocument> Sort
+        public BsonDocument Sort
         {
             get { return _sort; }
             set { _sort = value; }
@@ -162,13 +160,5 @@ namespace MongoDB.Whippet
             get => _timeout;
             set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
         }
-    }
-
-    /// <summary>
-    /// Options for a findAndModify command to update an object.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the document and the result.</typeparam>
-    public class FindOneAndUpdateOptions<TDocument> : FindOneAndUpdateOptions<TDocument, TDocument>
-    {
     }
 }

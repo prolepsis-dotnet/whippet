@@ -125,7 +125,7 @@ namespace MongoDB.Whippet.Tests.Jira
         {
             var collection = GetCollection("{ _id : 1, X : 2, Y : 3 }");
             var filter = new BsonDocument("_id", 1);
-            var options = new FindOneAndDeleteOptions<BsonDocument> { Projection = "{ Z : '$Y' }" };
+            var options = new FindOneAndDeleteOptions { Projection = new BsonDocument("Z", "$Y") };
 
             var result = collection.FindOneAndDelete(filter, options);
             result.Should().BeEquivalentTo("{ _id : 1, Z : 3 }"); // order of result elements varies by server version
@@ -137,7 +137,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = GetCollection("{ _id : 1, X : 2, Y : 3 }");
             var filter = new BsonDocument("_id", 1);
             var replacement = BsonDocument.Parse("{ _id : 1, X : 4, Y : 5 }");
-            var options = new FindOneAndReplaceOptions<BsonDocument> { Projection = "{ Z : '$Y' }", ReturnDocument = ReturnDocument.After };
+            var options = new FindOneAndReplaceOptions { Projection = new BsonDocument("Z", "$Y"), ReturnDocument = ReturnDocument.After };
 
             var result = collection.FindOneAndReplace(filter, replacement, options);
             result.Should().BeEquivalentTo("{ _id : 1, Z : 5 }"); // order of result elements varies by server version
@@ -149,7 +149,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = GetCollection("{ _id : 1, X : 2, Y : 3 }");
             var filter = new BsonDocument("_id", 1);
             var update = "{ $inc : { Y : 1 } }";
-            var options = new FindOneAndUpdateOptions<BsonDocument> { Projection = "{ Z : '$Y' }", ReturnDocument = ReturnDocument.After };
+            var options = new FindOneAndUpdateOptions { Projection = new BsonDocument("Z", "$Y"), ReturnDocument = ReturnDocument.After };
 
             var result = collection.FindOneAndUpdate(filter, update, options);
             result.Should().BeEquivalentTo("{ _id : 1, Z : 4 }"); // order of result elements varies by server version

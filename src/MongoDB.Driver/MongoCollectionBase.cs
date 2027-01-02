@@ -325,55 +325,55 @@ namespace MongoDB.Whippet
             throw new NotImplementedException();
         }
 
-        public virtual TProjection FindOneAndDelete<TProjection>(BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual TResult FindOneAndDelete<TResult>(BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOneAndDeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public virtual TProjection FindOneAndDelete<TProjection>(IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual TResult FindOneAndDelete<TResult>(IClientSessionHandle session, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOneAndDeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public abstract Task<TProjection> FindOneAndDeleteAsync<TProjection>(BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        public abstract Task<TResult> FindOneAndDeleteAsync<TResult>(BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOneAndDeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
-        public virtual Task<TProjection> FindOneAndDeleteAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, FindOneAndDeleteOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual Task<TResult> FindOneAndDeleteAsync<TResult>(IClientSessionHandle session, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, FindOneAndDeleteOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public virtual TProjection FindOneAndReplace<TProjection>(BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
-
-        {
-            throw new NotImplementedException();
-        }
-
-        public virtual TProjection FindOneAndReplace<TProjection>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual TResult FindOneAndReplace<TResult>(BsonDocument filter, TDocument replacement, IBsonSerializer<TResult> resultSerializer, FindOneAndReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
 
         {
             throw new NotImplementedException();
         }
 
-        public abstract Task<TProjection> FindOneAndReplaceAsync<TProjection>(BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        public virtual TResult FindOneAndReplace<TResult>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, IBsonSerializer<TResult> resultSerializer, FindOneAndReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
 
-        public virtual Task<TProjection> FindOneAndReplaceAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public virtual TProjection FindOneAndUpdate<TProjection>(BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public abstract Task<TResult> FindOneAndReplaceAsync<TResult>(BsonDocument filter, TDocument replacement, IBsonSerializer<TResult> resultSerializer, FindOneAndReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+
+        public virtual Task<TResult> FindOneAndReplaceAsync<TResult>(IClientSessionHandle session, BsonDocument filter, TDocument replacement, IBsonSerializer<TResult> resultSerializer, FindOneAndReplaceOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public virtual TProjection FindOneAndUpdate<TProjection>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual TResult FindOneAndUpdate<TResult>(BsonDocument filter, UpdateDefinition<TDocument> update, IBsonSerializer<TResult> resultSerializer, FindOneAndUpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public abstract Task<TProjection> FindOneAndUpdateAsync<TProjection>(BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        public virtual TResult FindOneAndUpdate<TResult>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, IBsonSerializer<TResult> resultSerializer, FindOneAndUpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
+        {
+            throw new NotImplementedException();
+        }
 
-        public virtual Task<TProjection> FindOneAndUpdateAsync<TProjection>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public abstract Task<TResult> FindOneAndUpdateAsync<TResult>(BsonDocument filter, UpdateDefinition<TDocument> update, IBsonSerializer<TResult> resultSerializer, FindOneAndUpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
+
+        public virtual Task<TResult> FindOneAndUpdateAsync<TResult>(IClientSessionHandle session, BsonDocument filter, UpdateDefinition<TDocument> update, IBsonSerializer<TResult> resultSerializer, FindOneAndUpdateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
