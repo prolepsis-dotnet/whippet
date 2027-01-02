@@ -128,21 +128,9 @@ namespace MongoDB.Whippet
         /// <returns>
         /// A <see cref="System.String" /> that represents this instance.
         /// </returns>
-        public string ToString(IBsonSerializer<TDocument> inputSerializer, IBsonSerializerRegistry serializerRegistry) =>
-            ToString(inputSerializer, serializerRegistry, translationOptions: null);
-
-        /// <summary>
-        /// Returns a <see cref="System.String" /> that represents this instance.
-        /// </summary>
-        /// <param name="inputSerializer">The input serializer.</param>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        /// <param name="translationOptions">The translation options.</param>
-        /// <returns>
-        /// A <see cref="System.String" /> that represents this instance.
-        /// </returns>
-        public string ToString(IBsonSerializer<TDocument> inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions translationOptions)
+        public string ToString(IBsonSerializer<TDocument> inputSerializer, IBsonSerializerRegistry serializerRegistry)
         {
-            var renderedPipeline = Render(new(inputSerializer, serializerRegistry, translationOptions: translationOptions));
+            var renderedPipeline = Render(new(inputSerializer, serializerRegistry));
             return renderedPipeline.ToJson();
         }
     }

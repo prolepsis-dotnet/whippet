@@ -42,7 +42,6 @@ namespace MongoDB.Whippet
         private bool? _returnKey;
         private bool? _showRecordId;
         private TimeSpan? _timeout;
-        private ExpressionTranslationOptions _translationOptions;
 
         // constructors
         /// <summary>
@@ -209,14 +208,6 @@ namespace MongoDB.Whippet
             set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
         }
 
-        /// <summary>
-        /// Gets or sets the translation options.
-        /// </summary>
-        public ExpressionTranslationOptions TranslationOptions
-        {
-            get { return _translationOptions; }
-            set { _translationOptions = value; }
-        }
     }
 
     /// <summary>

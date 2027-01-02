@@ -35,17 +35,7 @@ namespace MongoDB.Whippet
         private TimeSpan? _maxAwaitTime;
         private TimeSpan? _maxTime;
         private TimeSpan? _timeout;
-        private ExpressionTranslationOptions _translationOptions;
         private bool? _useCursor;
-
-        // implicit conversions
-        /// <summary>
-        /// Creates an AggregateOptions instance with the specified translation options.
-        /// </summary>
-        /// <param name="translationOptions">The translation options.</param>
-        /// <returns>An AggregateOptions instance.</returns>
-        public static implicit operator AggregateOptions(ExpressionTranslationOptions translationOptions) =>
-            new AggregateOptions { TranslationOptions = translationOptions };
 
         // properties
         /// <summary>
@@ -136,15 +126,6 @@ namespace MongoDB.Whippet
         {
             get => _timeout;
             set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
-
-        /// <summary>
-        /// Gets or sets the translation options.
-        /// </summary>
-        public ExpressionTranslationOptions TranslationOptions
-        {
-            get { return _translationOptions; }
-            set { _translationOptions = value; }
         }
 
         /// <summary>

@@ -148,15 +148,6 @@ namespace MongoDB.Whippet
         IRenderedPipelineStageDefinition Render(IBsonSerializer inputSerializer, IBsonSerializerRegistry serializerRegistry);
 
         /// <summary>
-        /// Renders the specified document serializer.
-        /// </summary>
-        /// <param name="inputSerializer">The input serializer.</param>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        /// <param name="translationOptions">The translation options.</param>
-        /// <returns>An <see cref="IRenderedPipelineStageDefinition" /></returns>
-        IRenderedPipelineStageDefinition Render(IBsonSerializer inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions translationOptions);
-
-        /// <summary>
         /// Returns a <see cref="System.String" /> that represents this instance.
         /// </summary>
         /// <param name="inputSerializer">The input serializer.</param>
@@ -216,21 +207,9 @@ namespace MongoDB.Whippet
         /// <returns>
         /// A <see cref="System.String" /> that represents this instance.
         /// </returns>
-        public string ToString(IBsonSerializer<TInput> inputSerializer, IBsonSerializerRegistry serializerRegistry) =>
-            ToString(inputSerializer, serializerRegistry, translationOptions: null);
-
-        /// <summary>
-        /// Returns a <see cref="System.String" /> that represents this instance.
-        /// </summary>
-        /// <param name="inputSerializer">The input serializer.</param>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        /// <param name="translationOptions">The translation options.</param>
-        /// <returns>
-        /// A <see cref="System.String" /> that represents this instance.
-        /// </returns>
-        public string ToString(IBsonSerializer<TInput> inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions translationOptions)
+        public string ToString(IBsonSerializer<TInput> inputSerializer, IBsonSerializerRegistry serializerRegistry)
         {
-            var renderedStage = Render(new(inputSerializer, serializerRegistry, translationOptions: translationOptions));
+            var renderedStage = Render(new(inputSerializer, serializerRegistry));
             var documents = renderedStage.Documents;
             if (documents.Count == 1)
             {
@@ -284,14 +263,9 @@ namespace MongoDB.Whippet
         /// <inheritdoc />
         IRenderedPipelineStageDefinition IPipelineStageDefinition.Render(IBsonSerializer inputSerializer, IBsonSerializerRegistry serializerRegistry)
         {
-            return Render(new((IBsonSerializer<TInput>)inputSerializer, serializerRegistry, translationOptions: null));
+            return Render(new((IBsonSerializer<TInput>)inputSerializer, serializerRegistry));
         }
 
-        /// <inheritdoc />
-        IRenderedPipelineStageDefinition IPipelineStageDefinition.Render(IBsonSerializer inputSerializer, IBsonSerializerRegistry serializerRegistry, ExpressionTranslationOptions translationOptions)
-        {
-            return Render(new((IBsonSerializer<TInput>)inputSerializer, serializerRegistry, translationOptions: translationOptions));
-        }
     }
 
     /// <summary>

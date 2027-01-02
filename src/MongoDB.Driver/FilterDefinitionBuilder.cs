@@ -1207,7 +1207,7 @@ namespace MongoDB.Whippet
                 itemSerializer = args.SerializerRegistry.GetSerializer<TItem>();
             }
 
-            var renderedFilter = _filter.Render(args.WithNewDocumentType(itemSerializer) with { RenderForElemMatch = true });
+            var renderedFilter = _filter.Render(args.WithNewDocumentType(itemSerializer));
             var renderedElemMatchOperation = new BsonDocument("$elemMatch", renderedFilter);
 
             return fieldName == null ?

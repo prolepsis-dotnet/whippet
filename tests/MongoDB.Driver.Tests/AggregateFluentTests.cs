@@ -1360,7 +1360,7 @@ namespace MongoDB.Whippet.Tests
         {
             var serializerRegistry = BsonSerializer.SerializerRegistry;
             var inputSerializer = serializerRegistry.GetSerializer<TInput>();
-            return pipeline.Render(new(inputSerializer, serializerRegistry, translationOptions: null));
+            return pipeline.Render(new(inputSerializer, serializerRegistry));
         }
 
         private List<IRenderedPipelineStageDefinition> RenderStages(

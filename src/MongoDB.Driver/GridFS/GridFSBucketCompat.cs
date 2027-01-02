@@ -119,9 +119,8 @@ namespace MongoDB.Whippet.GridFS
         public IAsyncCursor<GridFSFileInfo> Find(FilterDefinition<GridFSFileInfo> filter, GridFSFindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(filter, nameof(filter));
-            var translationOptions = Database.Client.Settings.TranslationOptions;
-            var wrappedFilter = WrapFilter(filter, translationOptions);
-            var wrappedOptions = WrapFindOptions(options, translationOptions);
+            var wrappedFilter = WrapFilter(filter);
+            var wrappedOptions = WrapFindOptions(options);
             var cursor = base.Find(wrappedFilter, wrappedOptions, cancellationToken);
             return new BatchTransformingAsyncCursor<GridFSFileInfo<ObjectId>, GridFSFileInfo>(cursor, TransformFileInfos);
         }
@@ -130,9 +129,8 @@ namespace MongoDB.Whippet.GridFS
         public async Task<IAsyncCursor<GridFSFileInfo>> FindAsync(FilterDefinition<GridFSFileInfo> filter, GridFSFindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(filter, nameof(filter));
-            var translationOptions = Database.Client.Settings.TranslationOptions;
-            var wrappedFilter = WrapFilter(filter, translationOptions);
-            var wrappedOptions = WrapFindOptions(options, translationOptions);
+            var wrappedFilter = WrapFilter(filter);
+            var wrappedOptions = WrapFindOptions(options);
             var cursor = await base.FindAsync(wrappedFilter, wrappedOptions, cancellationToken).ConfigureAwait(false);
             return new BatchTransformingAsyncCursor<GridFSFileInfo<ObjectId>, GridFSFileInfo>(cursor, TransformFileInfos);
         }
@@ -240,17 +238,17 @@ namespace MongoDB.Whippet.GridFS
             return fileInfos.Select(fi => new GridFSFileInfo(fi.BackingDocument));
         }
 
-        private FilterDefinition<GridFSFileInfo<ObjectId>> WrapFilter(FilterDefinition<GridFSFileInfo> filter, ExpressionTranslationOptions translationOptions)
+        private FilterDefinition<GridFSFileInfo<ObjectId>> WrapFilter(FilterDefinition<GridFSFileInfo> filter)
         {
-            var renderedFilter = filter.Render(new(GridFSFileInfoSerializer.Instance, BsonSerializer.SerializerRegistry, translationOptions: translationOptions));
+            var renderedFilter = filter.Render(new(GridFSFileInfoSerializer.Instance, BsonSerializer.SerializerRegistry));
             return new BsonDocumentFilterDefinition<GridFSFileInfo<ObjectId>>(renderedFilter);
         }
 
-        private GridFSFindOptions<ObjectId> WrapFindOptions(GridFSFindOptions options, ExpressionTranslationOptions translationOptions)
+        private GridFSFindOptions<ObjectId> WrapFindOptions(GridFSFindOptions options)
         {
             if (options != null)
             {
-                var renderedSort = options.Sort == null ? null : options.Sort.Render(new(GridFSFileInfoSerializer.Instance, BsonSerializer.SerializerRegistry, translationOptions: translationOptions));
+                var renderedSort = options.Sort == null ? null : options.Sort.Render(new(GridFSFileInfoSerializer.Instance, BsonSerializer.SerializerRegistry));
                 var wrappedSort = renderedSort == null ? null : new BsonDocumentSortDefinition<GridFSFileInfo<ObjectId>>(renderedSort);
                 return new GridFSFindOptions<ObjectId>
                 {

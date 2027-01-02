@@ -144,7 +144,6 @@ namespace MongoDB.Whippet.Tests
                 : CoreTestConfiguration.UnredactedConnectionString;
             var clientSettings = MongoClientSettings.FromUrl(new MongoUrl(connectionString));
             clientSettings.ServerApi = CoreTestConfiguration.ServerApi;
-            clientSettings.TranslationOptions = GetTranslationOptions();
             clientSettings.ClusterSource = DisposingClusterSource.Instance;
 
             EnsureUniqueCluster(clientSettings);
@@ -202,7 +201,6 @@ namespace MongoDB.Whippet.Tests
             clientSettings.ServerSelectionTimeout = TimeSpan.FromMilliseconds(int.Parse(serverSelectionTimeoutString));
             clientSettings.ClusterConfigurator = cb => CoreTestConfiguration.ConfigureLogging(cb);
             clientSettings.ServerApi = CoreTestConfiguration.ServerApi;
-            clientSettings.TranslationOptions = GetTranslationOptions();
             clientSettings.ClusterSource = DisposingClusterSource.Instance;
             ConfigureServerCertificateValidation(clientSettings);
 
@@ -218,15 +216,6 @@ namespace MongoDB.Whippet.Tests
             {
                 return channel.ConnectionDescription;
             }
-        }
-
-        public static ExpressionTranslationOptions GetTranslationOptions()
-        {
-            var compatibilityLevel = CoreTestConfiguration.MaxWireVersion.ToServerVersion();
-            return new ExpressionTranslationOptions
-            {
-                CompatibilityLevel = compatibilityLevel
-            };
         }
 
         // Returns true if any server reports an RS member type (Primary, Secondary, Arbiter,

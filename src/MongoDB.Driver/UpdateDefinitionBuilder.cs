@@ -938,7 +938,7 @@ namespace MongoDB.Whippet
             if (_filter != null)
             {
                 // a $pull filter is rendered in the same way as an $elemMatch filter
-                var renderedFilter = _filter.Render(args.WithNewDocumentType((IBsonSerializer<TItem>)itemSerializer) with { RenderForElemMatch = true });
+                var renderedFilter = _filter.Render(args.WithNewDocumentType((IBsonSerializer<TItem>)itemSerializer));
                 return new BsonDocument("$pull", new BsonDocument(renderedField.FieldName, renderedFilter));
             }
             else

@@ -75,16 +75,6 @@ public class Feature
     public static Feature AggregateUnionWith { get; } = new("AggregateUnionWith", WireVersion.Server44);
 
     /// <summary>
-    /// Gets the arrayIndexAs feature for $map, $filter and $reduce.
-    /// </summary>
-    public static Feature ArrayIndexAs { get; } = new("ArrayIndexAs", WireVersion.Server83);
-
-    /// <summary>
-    /// Gets the bitwise operators feature.
-    /// </summary>
-    public static Feature BitwiseOperators { get; } = new("BitwiseOperators", WireVersion.Server63);
-
-    /// <summary>
     /// Gets the change stream all changes for cluster feature.
     /// </summary>
     [Obsolete("This feature is supported by all server versions supported by this driver. This property will be removed in the next major release.")]
@@ -129,36 +119,6 @@ public class Feature
     public static Feature ClusteredIndexes { get; } = new("ClusteredIndexes", WireVersion.Server53);
 
     /// <summary>
-    /// Gets the $concatArrays and $setUnion accumulators feature.
-    /// </summary>
-    public static Feature ConcatArraysAndSetUnionAccumulators { get; } = new("ConcatArraysAndSetUnionAccumulators", WireVersion.Server81);
-
-    /// <summary>
-    /// Gets the conversion of any type to string feature.
-    /// </summary>
-    public static Feature ConvertOperatorAnyToString { get; } = new("ConvertOperatorAnyToString", WireVersion.Server83);
-
-    /// <summary>
-    /// Gets the base conversion in $convert feature.
-    /// </summary>
-    public static Feature ConvertOperatorBaseConversion { get; } = new("ConvertOperatorBaseConversion", WireVersion.Server83);
-
-    /// <summary>
-    /// Gets the conversion of binary data to/from numeric types feature.
-    /// </summary>
-    public static Feature ConvertOperatorBinDataToFromNumeric { get; } = new("ConvertOperatorBinDataToFromNumeric", WireVersion.Server81);
-
-    /// <summary>
-    /// Gets the conversion of binary data to/from string feature.
-    /// </summary>
-    public static Feature ConvertOperatorBinDataToFromString { get; } = new("ConvertOperatorBinDataToFromString", WireVersion.Server80);
-
-    /// <summary>
-    /// Gets the conversion of string to object or array feature.
-    /// </summary>
-    public static Feature ConvertOperatorStringToObjectOrArray { get; } = new("ConvertOperatorStringToObjectOrArray", WireVersion.Server83);
-
-    /// <summary>
     /// Gets the create index commit quorum feature.
     /// </summary>
     public static Feature CreateIndexCommitQuorum { get; } = new("CreateIndexCommitQuorum", WireVersion.Server44);
@@ -168,11 +128,6 @@ public class Feature
     /// </summary>
     [Obsolete("This feature was removed in server version 4.2. This property will be removed in the next major release.")]
     public static Feature CreateIndexesUsingInsertOperations { get; } = new("CreateIndexesUsingInsertOperations", WireVersion.Zero, WireVersion.Server42);
-
-    /// <summary>
-    /// Represents support for the $createObjectId operator feature.
-    /// </summary>
-    public static Feature CreateObjectIdExpression { get; } = new("CreateObjectIdExpression", WireVersion.Server83);
 
     /// <summary>
     /// Gets the csfle range algorithm feature.
@@ -228,19 +183,9 @@ public class Feature
     public static Feature DateFromStringFormatArgument { get; } = new("DateFromStringFormatArgument", WireVersion.Server40);
 
     /// <summary>
-    /// Gets the date operators added in 5.0 feature.
-    /// </summary>
-    public static Feature DateOperatorsNewIn50 { get; } = new("DateOperatorsNewIn50", WireVersion.Server50);
-
-    /// <summary>
     /// Gets the aggregate $densify stage feature.
     /// </summary>
     public static Feature DensifyStage { get; } = new("DensifyStage", WireVersion.Server51);
-
-    /// <summary>
-    /// Gets the $deserializeEJSON operator feature.
-    /// </summary>
-    public static Feature DeserializeEJsonOperator { get; } = new("DeserializeEJsonOperator", WireVersion.Server83);
 
     /// <summary>
     /// Gets the documents stage feature.
@@ -282,11 +227,6 @@ public class Feature
     public static Feature FailPointsFailCommandForSharded { get; } = new("FailPointsFailCommandForSharded", WireVersion.Server42);
 
     /// <summary>
-    /// Gets filter limit feature.
-    /// </summary>
-    public static Feature FilterLimit { get; } = new("FilterLimit", WireVersion.Server60);
-
-    /// <summary>
     /// Gets the find allowDiskUse feature.
     /// </summary>
     public static Feature FindAllowDiskUse { get; } = new("FindAllowDiskUse", WireVersion.Server44);
@@ -304,11 +244,6 @@ public class Feature
     public static Feature GeoNearCommand { get; } = new("GeoNearCommand", WireVersion.Zero, WireVersion.Server42);
 
     /// <summary>
-    /// Gets the getField feature.
-    /// </summary>
-    public static Feature GetField { get; } = new("GetField", WireVersion.Server50);
-
-    /// <summary>
     /// Gets the getMore comment feature.
     /// </summary>
     public static Feature GetMoreComment { get; } = new("GetMoreComment", WireVersion.Server44);
@@ -318,11 +253,6 @@ public class Feature
     /// </summary>
     [Obsolete("This feature was removed in server version 4.2. This property will be removed in the next major release.")]
     public static Feature GroupCommand { get; } = new("GroupCommand", WireVersion.Zero, WireVersion.Server42);
-
-    /// <summary>
-    /// Gets the $hash operator feature.
-    /// </summary>
-    public static Feature HashOperator { get; } = new("HashOperator", WireVersion.Server83);
 
     /// <summary>
     /// Gets the hedged reads feature.
@@ -385,40 +315,10 @@ public class Feature
     public static Feature LoadBalancedMode { get; } = new("LoadBalancedMode", WireVersion.Server50);
 
     /// <summary>
-    /// Gets the lookup concise syntax feature.
-    /// </summary>
-    public static Feature LookupConciseSyntax { get; } = new("LookupConciseSyntax", WireVersion.Server50);
-
-    /// <summary>
-    /// Gets the lookup documents feature.
-    /// </summary>
-    public static Feature LookupDocuments { get; } = new("LookupDocuments", WireVersion.Server60);
-
-    /// <summary>
     /// Gets the mmapv1 storage engine feature.
     /// </summary>
     [Obsolete("This feature was removed in server version 4.2. This property will be removed in the next major release.")]
     public static Feature MmapV1StorageEngine { get; } = new("MmapV1StorageEngine", WireVersion.Zero, WireVersion.Server42);
-
-    /// <summary>
-    /// Gets the $median operator added in 7.0
-    /// </summary>
-    public static Feature MedianOperator { get; } = new("MedianOperator", WireVersion.Server70);
-
-    /// <summary>
-    /// Gets the $minMaxScaler window operator added in 8.2
-    /// </summary>
-    public static Feature MinMaxScalerOperator { get; } = new("MinMaxScalerOperator", WireVersion.Server82);
-
-    /// <summary>
-    /// Gets the $percentile operator added in 7.0
-    /// </summary>
-    public static Feature PercentileOperator { get; } = new("PercentileOperator", WireVersion.Server70);
-
-    /// <summary>
-    /// Gets the pick accumulators new in 5.2 feature.
-    /// </summary>
-    public static Feature PickAccumulatorsNewIn52 { get; } = new("PickAccumulatorsNewIn52", WireVersion.Server52);
 
     /// <summary>
     /// Gets the $rankFusion feature.
@@ -430,16 +330,6 @@ public class Feature
     /// </summary>
     [Obsolete("This feature is supported by all server versions supported by this driver. This property will be removed in the next major release.")]
     public static Feature RegexMatch { get; } = new("RegexMatch", WireVersion.Server42);
-
-    /// <summary>
-    /// Gets the $replaceAll feature.
-    /// </summary>
-    public static Feature ReplaceAll { get; } = new("ReplaceAll", WireVersion.Server44);
-
-    /// <summary>
-    /// Gets the feature to support $replaceAll with regex as a find parameter.
-    /// </summary>
-    public static Feature ReplaceAllWithRegex { get; } = new("ReplaceAllWithRegex", WireVersion.Server82);
 
     /// <summary>
     /// Gets the $round feature.
@@ -469,11 +359,6 @@ public class Feature
     public static Feature ServerReturnsRetryableWriteErrorLabel { get; } = new("ServerReturnsRetryableWriteErrorLabel", WireVersion.Server44);
 
     /// <summary>
-    /// Gets the $serializeEJSON operator feature.
-    /// </summary>
-    public static Feature SerializeEJsonOperator { get; } = new("SerializeEJsonOperator", WireVersion.Server83);
-
-    /// <summary>
     /// Gets the $set stage feature.
     /// </summary>
     [Obsolete("This feature is supported by all server versions supported by this driver. This property will be removed in the next major release.")]
@@ -485,26 +370,10 @@ public class Feature
     public static Feature SetWindowFields { get; } = new("SetWindowFields", WireVersion.Server50);
 
     /// <summary>
-    /// Gets the set window fields $locf feature.
-    /// </summary>
-    public static Feature SetWindowFieldsLocf { get; } = new("SetWindowFieldsLocf", WireVersion.Server52);
-
-    /// <summary>
     /// Gets the sharded transactions feature.
     /// </summary>
     [Obsolete("This feature is supported by all server versions supported by this driver. This property will be removed in the next major release.")]
     public static Feature ShardedTransactions { get; } = new("ShardedTransactions", WireVersion.Server42);
-
-    /// <summary>
-    /// Gets the $sigmoid operator feature.
-    /// </summary>
-    public static Feature SigmoidOperator { get; } = new("SigmoidOperator", WireVersion.Server81);
-
-    /// <summary>
-    /// Gets the similarity functions feature for $similarityDotProduct, $similarityEuclidean,
-    /// and $similarityCosine.
-    /// </summary>
-    public static Feature SimilarityFunctions { get; } = new("SimilarityFunctions", WireVersion.Server82);
 
     /// <summary>
     /// Gets the snapshot reads feature.
@@ -512,19 +381,9 @@ public class Feature
     public static Feature SnapshotReads { get; } = new("SnapshotReads", WireVersion.Server50, notSupportedMessage: "Snapshot reads require MongoDB 5.0 or later");
 
     /// <summary>
-    /// Gets the $sortArray operator feature.
-    /// </summary>
-    public static Feature SortArrayOperator { get; } = new("SortArrayOperator", WireVersion.Server52);
-
-    /// <summary>
     /// Gets the speculative authentication feature.
     /// </summary>
     public static Feature SpeculativeAuthentication { get; } = new("SpeculativeAuthentication", WireVersion.Server44);
-
-    /// <summary>
-    /// Gets the feature to support $split with regex as a delimiter parameter.
-    /// </summary>
-    public static Feature SplitWithRegex { get; } = new("SplitWithRegex", WireVersion.Server82);
 
     /// <summary>
     /// Gets the speculative authentication feature.
@@ -535,11 +394,6 @@ public class Feature
     /// Gets the streaming hello feature.
     /// </summary>
     public static Feature StreamingHello { get; } = new("StreamingHello", WireVersion.Server44);
-
-    /// <summary>
-    /// Gets the $subtype operator feature.
-    /// </summary>
-    public static Feature SubtypeOperator { get; } = new("SubtypeOperator", WireVersion.Server83);
 
     /// <summary>
     /// Gets the $toXyz conversion operators feature ($toDouble etc.).
