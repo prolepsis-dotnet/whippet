@@ -96,8 +96,7 @@ namespace MongoDB.Whippet
         private static FindCursorSource<TDocument, TDocument> CreateFindSource<TDocument>(IClientSessionHandle session, IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions options)
         {
             // a copy, so that later changes by the caller have no effect
-            var ownOptions = options?.Clone() ?? new FindOptions();
-            return new FindCursorSource<TDocument, TDocument>(session, collection, filter, collection.DocumentSerializer, ownOptions);
+            return new FindCursorSource<TDocument, TDocument>(session, collection, filter, collection.DocumentSerializer, options?.Clone());
         }
 
         /// <summary>

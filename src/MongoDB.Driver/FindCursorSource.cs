@@ -43,7 +43,7 @@ namespace MongoDB.Whippet
         private readonly IBsonSerializer<TResult> _resultSerializer;
         private readonly IClientSessionHandle _session;
 
-        // takes over the options: the caller must not change them afterwards
+        // takes over the options (null if there are none): the caller must not change them afterwards
         public FindCursorSource(
             IClientSessionHandle session,
             IMongoCollection<TDocument> collection,
@@ -55,12 +55,12 @@ namespace MongoDB.Whippet
             _collection = Ensure.IsNotNull(collection, nameof(collection));
             _filter = Ensure.IsNotNull(filter, nameof(filter));
             _resultSerializer = resultSerializer;
-            _options = Ensure.IsNotNull(options, nameof(options));
+            _options = options; // can be null
         }
 
         public IAsyncCursorSource<BsonDocument> ForAny()
         {
-            var options = _options.Clone();
+            var options = CopyOptions();
             options.Limit = 1;
             options.Projection = new BsonDocument("_id", 1);
             return new FindCursorSource<TDocument, BsonDocument>(_session, _collection, _filter, BsonDocumentSerializer.Instance, options);
@@ -69,7 +69,7 @@ namespace MongoDB.Whippet
         public IAsyncCursorSource<TResult> ForFirst() => WithLimit(1);
 
         // two documents are enough to see that there is more than one
-        public IAsyncCursorSource<TResult> ForSingle() => _options.Limit == null || _options.Limit > 2 ? WithLimit(2) : this;
+        public IAsyncCursorSource<TResult> ForSingle() => _options?.Limit == null || _options.Limit > 2 ? WithLimit(2) : this;
 
         public IAsyncCursor<TResult> ToCursor(CancellationToken cancellationToken = default) =>
             _session == null
@@ -81,9 +81,11 @@ namespace MongoDB.Whippet
                 ? _collection.FindAsync(_filter, _resultSerializer, _options, cancellationToken)
                 : _collection.FindAsync(_session, _filter, _resultSerializer, _options, cancellationToken);
 
+        private FindOptions CopyOptions() => _options?.Clone() ?? new FindOptions();
+
         private FindCursorSource<TDocument, TResult> WithLimit(int limit)
         {
-            var options = _options.Clone();
+            var options = CopyOptions();
             options.Limit = limit;
             return new FindCursorSource<TDocument, TResult>(_session, _collection, _filter, _resultSerializer, options);
         }

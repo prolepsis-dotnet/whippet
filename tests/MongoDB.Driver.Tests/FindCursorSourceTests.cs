@@ -79,6 +79,21 @@ namespace MongoDB.Whippet.Tests
             collection.Calls.Single().Options.Limit.Should().Be(7);
         }
 
+        [Fact]
+        public void Find_without_options_should_add_only_what_the_method_needs()
+        {
+            var collection = new RecordingCollection();
+            var subject = Find(collection, null, null);
+
+            subject.ToList();
+            subject.Any();
+            subject.First();
+            subject.Single();
+
+            collection.Calls.Select(c => c.Options?.Limit).Should().Equal(null, 1, 1, 2);
+            collection.Calls.Select(c => c.Options?.Projection).Should().Equal(null, new BsonDocument("_id", 1), null, null);
+        }
+
         [Theory]
         [ParameterAttributeData]
         public void Find_should_throw_when_collection_is_null([Values(false, true)] bool usingSession)
