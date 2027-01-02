@@ -56,6 +56,14 @@ namespace MongoDB.Whippet
         /// <returns>True if the cursor contains any documents.</returns>
         public static bool Any<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
         {
+            if (source is ILimitableCursorSource<TDocument> limitable)
+            {
+                using (var idCursor = limitable.ForAny().ToCursor(cancellationToken))
+                {
+                    return idCursor.Any(cancellationToken);
+                }
+            }
+
             using (var cursor = source.ToCursor(cancellationToken))
             {
                 return cursor.Any(cancellationToken);
@@ -71,6 +79,14 @@ namespace MongoDB.Whippet
         /// <returns>A Task whose result is true if the cursor contains any documents.</returns>
         public static async Task<bool> AnyAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
         {
+            if (source is ILimitableCursorSource<TDocument> limitable)
+            {
+                using (var idCursor = await limitable.ForAny().ToCursorAsync(cancellationToken).ConfigureAwait(false))
+                {
+                    return await idCursor.AnyAsync(cancellationToken).ConfigureAwait(false);
+                }
+            }
+
             using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
             {
                 return await cursor.AnyAsync(cancellationToken).ConfigureAwait(false);
@@ -86,6 +102,8 @@ namespace MongoDB.Whippet
         /// <returns>The first document.</returns>
         public static TDocument First<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
         {
+            source = (source as ILimitableCursorSource<TDocument>)?.ForFirst() ?? source;
+
             using (var cursor = source.ToCursor(cancellationToken))
             {
                 return cursor.First(cancellationToken);
@@ -101,6 +119,8 @@ namespace MongoDB.Whippet
         /// <returns>A Task whose result is the first document.</returns>
         public static async Task<TDocument> FirstAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
         {
+            source = (source as ILimitableCursorSource<TDocument>)?.ForFirst() ?? source;
+
             using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
             {
                 return await cursor.FirstAsync(cancellationToken).ConfigureAwait(false);
@@ -116,6 +136,8 @@ namespace MongoDB.Whippet
         /// <returns>The first document of the cursor, or a default value if the cursor contains no documents.</returns>
         public static TDocument FirstOrDefault<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
         {
+            source = (source as ILimitableCursorSource<TDocument>)?.ForFirst() ?? source;
+
             using (var cursor = source.ToCursor(cancellationToken))
             {
                 return cursor.FirstOrDefault(cancellationToken);
@@ -131,6 +153,8 @@ namespace MongoDB.Whippet
         /// <returns>A Task whose result is the first document of the cursor, or a default value if the cursor contains no documents.</returns>
         public static async Task<TDocument> FirstOrDefaultAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
         {
+            source = (source as ILimitableCursorSource<TDocument>)?.ForFirst() ?? source;
+
             using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
             {
                 return await cursor.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
@@ -220,6 +244,8 @@ namespace MongoDB.Whippet
         /// <returns>The only document of a cursor.</returns>
         public static TDocument Single<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
         {
+            source = (source as ILimitableCursorSource<TDocument>)?.ForSingle() ?? source;
+
             using (var cursor = source.ToCursor(cancellationToken))
             {
                 return cursor.Single(cancellationToken);
@@ -235,6 +261,8 @@ namespace MongoDB.Whippet
         /// <returns>A Task whose result is the only document of a cursor.</returns>
         public static async Task<TDocument> SingleAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
         {
+            source = (source as ILimitableCursorSource<TDocument>)?.ForSingle() ?? source;
+
             using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
             {
                 return await cursor.SingleAsync(cancellationToken).ConfigureAwait(false);
@@ -251,6 +279,8 @@ namespace MongoDB.Whippet
         /// <returns>The only document of a cursor, or a default value if the cursor contains no documents.</returns>
         public static TDocument SingleOrDefault<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
         {
+            source = (source as ILimitableCursorSource<TDocument>)?.ForSingle() ?? source;
+
             using (var cursor = source.ToCursor(cancellationToken))
             {
                 return cursor.SingleOrDefault(cancellationToken);
@@ -267,6 +297,8 @@ namespace MongoDB.Whippet
         /// <returns>A Task whose result is the only document of a cursor, or a default value if the cursor contains no documents.</returns>
         public static async Task<TDocument> SingleOrDefaultAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
         {
+            source = (source as ILimitableCursorSource<TDocument>)?.ForSingle() ?? source;
+
             using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
             {
                 return await cursor.SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);

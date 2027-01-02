@@ -69,9 +69,9 @@ namespace MongoDB.Whippet
         /// <returns>
         /// A fluent find interface.
         /// </returns>
-        public static IFindFluent<TDocument, TDocument> Find<TDocument>(this IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions options = null)
+        public static IAsyncCursorSource<TDocument> Find<TDocument>(this IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions options = null)
         {
-            return FindHelper(null, collection, filter, options);
+            return new FindCursorSource<TDocument, TDocument>(null, collection, filter, collection.DocumentSerializer, options);
         }
 
         /// <summary>
@@ -85,46 +85,10 @@ namespace MongoDB.Whippet
         /// <returns>
         /// A fluent find interface.
         /// </returns>
-        public static IFindFluent<TDocument, TDocument> Find<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions options = null)
+        public static IAsyncCursorSource<TDocument> Find<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions options = null)
         {
             Ensure.IsNotNull(session, nameof(session));
-            return FindHelper(session, collection, filter, options);
-        }
-
-        private static IFindFluent<TDocument, TDocument> FindHelper<TDocument>(IClientSessionHandle session, IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions options)
-        {
-            FindOptions<TDocument, TDocument> genericOptions;
-            if (options == null)
-            {
-                genericOptions = new FindOptions<TDocument>();
-            }
-            else
-            {
-                genericOptions = new FindOptions<TDocument>
-                {
-                    AllowDiskUse = options.AllowDiskUse,
-                    AllowPartialResults = options.AllowPartialResults,
-                    BatchSize = options.BatchSize,
-                    Collation = options.Collation,
-                    Comment = options.Comment,
-                    CursorType = options.CursorType,
-                    Hint = options.Hint,
-                    Let = options.Let,
-                    Max = options.Max,
-                    MaxAwaitTime = options.MaxAwaitTime,
-                    MaxTime = options.MaxTime,
-                    Min = options.Min,
-                    NoCursorTimeout = options.NoCursorTimeout,
-#pragma warning disable 618
-                    OplogReplay = options.OplogReplay,
-#pragma warning restore 618
-                    ReturnKey = options.ReturnKey,
-                    ShowRecordId = options.ShowRecordId,
-                    Timeout = options.Timeout
-                };
-            }
-
-            return new FindFluent<TDocument, TDocument>(session, collection, filter, genericOptions);
+            return new FindCursorSource<TDocument, TDocument>(session, collection, filter, collection.DocumentSerializer, options);
         }
 
         /// <summary>
@@ -136,12 +100,12 @@ namespace MongoDB.Whippet
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A Task whose result is a cursor.</returns>
-        public static IAsyncCursor<TDocument> FindSync<TDocument>(this IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static IAsyncCursor<TDocument> FindSync<TDocument>(this IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(filter, nameof(filter));
 
-            return collection.FindSync<TDocument>(filter, options, cancellationToken);
+            return collection.FindSync(filter, collection.DocumentSerializer, options, cancellationToken);
         }
 
         /// <summary>
@@ -156,13 +120,13 @@ namespace MongoDB.Whippet
         /// <returns>
         /// A Task whose result is a cursor.
         /// </returns>
-        public static IAsyncCursor<TDocument> FindSync<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static IAsyncCursor<TDocument> FindSync<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
 
-            return collection.FindSync<TDocument>(session, filter, options, cancellationToken);
+            return collection.FindSync(session, filter, collection.DocumentSerializer, options, cancellationToken);
         }
 
         /// <summary>
@@ -174,12 +138,12 @@ namespace MongoDB.Whippet
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A Task whose result is a cursor.</returns>
-        public static Task<IAsyncCursor<TDocument>> FindAsync<TDocument>(this IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static Task<IAsyncCursor<TDocument>> FindAsync<TDocument>(this IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(filter, nameof(filter));
 
-            return collection.FindAsync<TDocument>(filter, options, cancellationToken);
+            return collection.FindAsync(filter, collection.DocumentSerializer, options, cancellationToken);
         }
 
         /// <summary>
@@ -194,13 +158,13 @@ namespace MongoDB.Whippet
         /// <returns>
         /// A Task whose result is a cursor.
         /// </returns>
-        public static Task<IAsyncCursor<TDocument>> FindAsync<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions<TDocument, TDocument> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public static Task<IAsyncCursor<TDocument>> FindAsync<TDocument>(this IMongoCollection<TDocument> collection, IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             Ensure.IsNotNull(collection, nameof(collection));
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
 
-            return collection.FindAsync<TDocument>(session, filter, options, cancellationToken);
+            return collection.FindAsync(session, filter, collection.DocumentSerializer, options, cancellationToken);
         }
 
         /// <summary>

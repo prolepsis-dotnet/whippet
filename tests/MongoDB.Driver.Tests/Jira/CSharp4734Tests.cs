@@ -39,8 +39,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = GetCollection("{ _id : 1, X : 2 }");
 
             var find = collection
-                .Find("{}")
-                .Project(projection);
+                .Find("{}", new FindOptions { Projection = BsonDocument.Parse(projection) });
 
             var result = find.Single();
             result.Should().Be(expectedResult);
@@ -64,8 +63,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = GetCollection("{ _id : 1, A : [1, 2, 3] }");
 
             var find = collection
-                .Find(filter)
-                .Project(projection);
+                .Find(filter, new FindOptions { Projection = BsonDocument.Parse(projection) });
 
             var result = find.Single();
             result.Should().BeEquivalentTo(expectedResult); // order of result elements varies by server version
@@ -81,8 +79,7 @@ namespace MongoDB.Whippet.Tests.Jira
             collection.Indexes.CreateOne(indexModel);
 
             var find = collection
-                .Find(filter)
-                .Project(projection);
+                .Find(filter, new FindOptions { Projection = BsonDocument.Parse(projection) });
 
             var result = find.Single();
             result.Should().Be(expectedResult);
@@ -101,8 +98,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = GetCollection("{ _id : 1, X : 2, Y : 3 }");
 
             var find = collection
-                .Find("{}")
-                .Project(projection);
+                .Find("{}", new FindOptions { Projection = BsonDocument.Parse(projection) });
 
             var result = find.Single();
             result.Should().BeEquivalentTo(expectedResult); // order of result elements varies by server version
@@ -118,8 +114,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = GetCollection("{ _id : 1, X : { Y : 2, Z : 3 } }");
 
             var find = collection
-                .Find("{}")
-                .Project(projection);
+                .Find("{}", new FindOptions { Projection = BsonDocument.Parse(projection) });
 
             var result = find.Single();
             result.Should().BeEquivalentTo(expectedResult); // order of result elements varies by server version

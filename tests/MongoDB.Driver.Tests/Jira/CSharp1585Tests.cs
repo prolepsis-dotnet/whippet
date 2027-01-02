@@ -36,9 +36,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var deviceArrayFilter = Builders<BsonValue>.Filter.ElemMatch(deviceFilter);
             var filter = Builders<BsonDocument>.Filter.ElemMatch("Details.A", deviceArrayFilter);
 
-            var find = collection.Find(filter);
-
-            var translatedFilter = TranslateFindFilter(collection, find);
+            var translatedFilter = TranslateFilter(collection, filter);
             translatedFilter.Should().Be("{ 'Details.A' : { $elemMatch : { $elemMatch : { DeviceName : /.Name0./ } } } }");
         }
 
@@ -50,9 +48,7 @@ namespace MongoDB.Whippet.Tests.Jira
             var deviceArrayFilter = Builders<BsonDocument[]>.Filter.ElemMatch(deviceFilter);
             var filter = Builders<BsonDocument>.Filter.ElemMatch((FieldDefinition<BsonDocument, BsonDocument[][]>)"Details.A", deviceArrayFilter);
 
-            var find = collection.Find(filter);
-
-            var translatedFilter = TranslateFindFilter(collection, find);
+            var translatedFilter = TranslateFilter(collection, filter);
             translatedFilter.Should().Be("{ 'Details.A' : { $elemMatch : { $elemMatch : { DeviceName : /.Name0./ } } } }");
         }
 

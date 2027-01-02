@@ -19,6 +19,7 @@ using System.Linq;
 using System.Threading;
 using FluentAssertions;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
@@ -70,32 +71,35 @@ namespace MongoDB.Whippet.Tests
                 Collation = new Collation("en-us"),
                 Comment = "comment",
                 CursorType = CursorType.Tailable,
+                Limit = 5,
                 MaxAwaitTime = TimeSpan.FromSeconds(1),
                 MaxTime = TimeSpan.FromSeconds(2),
                 NoCursorTimeout = true,
 #pragma warning disable 618
-                OplogReplay = true
+                OplogReplay = true,
 #pragma warning restore 618
+                Projection = new BsonDocument("FirstName", 1),
+                Skip = 6,
+                Sort = new BsonDocument("LastName", 1)
             };
 
-            FindFluent<Person, Person> fluent;
+            FindOptions actualOptions = null;
             if (usingSession)
             {
-                var result = collection.Find(session, filterDefinition, options);
-                fluent = result.Should().BeOfType<FindFluent<Person, Person>>().Subject;
-                fluent._filter().Should().BeSameAs(filterDefinition);
+                mockCollection
+                    .Setup(m => m.FindSync(session, filterDefinition, collection.DocumentSerializer, It.IsAny<FindOptions>(), CancellationToken.None))
+                    .Callback((IClientSessionHandle _, FilterDefinition<Person> _, IBsonSerializer<Person> _, FindOptions o, CancellationToken _) => actualOptions = o);
+                collection.Find(session, filterDefinition, options).ToCursor();
             }
             else
             {
-                var result = collection.Find(filterDefinition, options);
-                fluent = result.Should().BeOfType<FindFluent<Person, Person>>().Subject;
-                fluent._filter().Should().BeSameAs(filterDefinition);
+                mockCollection
+                    .Setup(m => m.FindSync(filterDefinition, collection.DocumentSerializer, It.IsAny<FindOptions>(), CancellationToken.None))
+                    .Callback((FilterDefinition<Person> _, IBsonSerializer<Person> _, FindOptions o, CancellationToken _) => actualOptions = o);
+                collection.Find(filterDefinition, options).ToCursor();
             }
 
-            fluent._collection().Should().BeSameAs(collection);
-            fluent._session().Should().BeSameAs(session);
-
-            var actualOptions = fluent._options();
+            actualOptions.Should().NotBeNull();
             actualOptions.AllowDiskUse.Should().Be(options.AllowDiskUse);
             actualOptions.AllowPartialResults.Should().Be(options.AllowPartialResults);
             actualOptions.BatchSize.Should().Be(options.BatchSize);
@@ -108,6 +112,10 @@ namespace MongoDB.Whippet.Tests
 #pragma warning disable 618
             actualOptions.OplogReplay.Should().Be(options.OplogReplay);
 #pragma warning restore 618
+            actualOptions.Limit.Should().Be(options.Limit);
+            actualOptions.Projection.Should().Be(options.Projection);
+            actualOptions.Skip.Should().Be(options.Skip);
+            actualOptions.Sort.Should().Be(options.Sort);
         }
 
         [Theory]
@@ -120,7 +128,7 @@ namespace MongoDB.Whippet.Tests
             var collection = mockCollection.Object;
             var session = new Mock<IClientSessionHandle>().Object;
             var filterDefinition = Builders<Person>.Filter.Eq("FirstName", "Jack");
-            var options = new FindOptions<Person>(); // no projection
+            var options = new FindOptions(); // no projection
             using var cancellationTokenSource = new CancellationTokenSource();
             var cancellationToken = cancellationTokenSource.Token;
 
@@ -129,12 +137,12 @@ namespace MongoDB.Whippet.Tests
                 if (async)
                 {
                     IMongoCollectionExtensions.FindAsync(collection, session, filterDefinition, options, cancellationToken);
-                    mockCollection.Verify(m => m.FindAsync(session, filterDefinition, options, cancellationToken), Times.Once);
+                    mockCollection.Verify(m => m.FindAsync(session, filterDefinition, collection.DocumentSerializer, options, cancellationToken), Times.Once);
                 }
                 else
                 {
                     IMongoCollectionExtensions.FindSync(collection, session, filterDefinition, options, cancellationToken);
-                    mockCollection.Verify(m => m.FindSync(session, filterDefinition, options, cancellationToken), Times.Once);
+                    mockCollection.Verify(m => m.FindSync(session, filterDefinition, collection.DocumentSerializer, options, cancellationToken), Times.Once);
                 }
             }
             else
@@ -142,12 +150,12 @@ namespace MongoDB.Whippet.Tests
                 if (async)
                 {
                     IMongoCollectionExtensions.FindAsync(collection, filterDefinition, options, cancellationToken);
-                    mockCollection.Verify(m => m.FindAsync(filterDefinition, options, cancellationToken), Times.Once);
+                    mockCollection.Verify(m => m.FindAsync(filterDefinition, collection.DocumentSerializer, options, cancellationToken), Times.Once);
                 }
                 else
                 {
                     IMongoCollectionExtensions.FindSync(collection, filterDefinition, options, cancellationToken);
-                    mockCollection.Verify(m => m.FindSync(filterDefinition, options, cancellationToken), Times.Once);
+                    mockCollection.Verify(m => m.FindSync(filterDefinition, collection.DocumentSerializer, options, cancellationToken), Times.Once);
                 }
             }
         }
