@@ -97,7 +97,7 @@ namespace MongoDB.Whippet.Tests
             {
                 client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                     .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName)
-                    .FindSync(session, new BsonDocument(), new FindOptions<BsonDocument, BsonDocument> { Limit = 1 });
+                    .FindSync(session, new BsonDocument(), new FindOptions { Limit = 1 });
 
                 var commandSucceededEvent = (CommandSucceededEvent)events.Next();
                 session.OperationTime.Should().Be(commandSucceededEvent.Reply.GetValue("operationTime"));

@@ -565,48 +565,52 @@ namespace MongoDB.Whippet
         /// <summary>
         /// Finds the documents matching the filter.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="filter">The filter.</param>
+        /// <param name="resultSerializer">The serializer that reads each result.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A cursor.</returns>
-        IAsyncCursor<TProjection> FindSync<TProjection>(FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        IAsyncCursor<TResult> FindSync<TResult>(FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds the documents matching the filter.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="filter">The filter.</param>
+        /// <param name="resultSerializer">The serializer that reads each result.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// A cursor.
         /// </returns>
-        IAsyncCursor<TProjection> FindSync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        IAsyncCursor<TResult> FindSync<TResult>(IClientSessionHandle session, FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds the documents matching the filter.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="filter">The filter.</param>
+        /// <param name="resultSerializer">The serializer that reads each result.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A Task whose result is a cursor.</returns>
-        Task<IAsyncCursor<TProjection>> FindAsync<TProjection>(FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<IAsyncCursor<TResult>> FindAsync<TResult>(FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds the documents matching the filter.
         /// </summary>
-        /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
+        /// <typeparam name="TResult">The type of the result.</typeparam>
         /// <param name="session">The session.</param>
         /// <param name="filter">The filter.</param>
+        /// <param name="resultSerializer">The serializer that reads each result.</param>
         /// <param name="options">The options.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>
         /// A Task whose result is a cursor.
         /// </returns>
-        Task<IAsyncCursor<TProjection>> FindAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        Task<IAsyncCursor<TResult>> FindAsync<TResult>(IClientSessionHandle session, FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
         /// Finds a single document and deletes it atomically.

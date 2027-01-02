@@ -356,33 +356,35 @@ namespace MongoDB.Whippet
             return await ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken).ConfigureAwait(false);
         }
 
-        public override IAsyncCursor<TProjection> FindSync<TProjection>(FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override IAsyncCursor<TResult> FindSync<TResult>(FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
-            return FindSync(session, filter, options, cancellationToken);
+            return FindSync(session, filter, resultSerializer, options, cancellationToken);
         }
 
-        public override IAsyncCursor<TProjection> FindSync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override IAsyncCursor<TResult> FindSync<TResult>(IClientSessionHandle session, FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
 
-            var operation = CreateFindOperation(filter, options);
+            var operation = CreateFindOperation(filter, resultSerializer, options);
             return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
         }
 
-        public override async Task<IAsyncCursor<TProjection>> FindAsync<TProjection>(FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override async Task<IAsyncCursor<TResult>> FindAsync<TResult>(FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
-            return await FindAsync(session, filter, options, cancellationToken).ConfigureAwait(false);
+            return await FindAsync(session, filter, resultSerializer, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public override Task<IAsyncCursor<TProjection>> FindAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
+        public override Task<IAsyncCursor<TResult>> FindAsync<TResult>(IClientSessionHandle session, FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options, CancellationToken cancellationToken = default)
         {
             Ensure.IsNotNull(session, nameof(session));
             Ensure.IsNotNull(filter, nameof(filter));
+            Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
 
-            var operation = CreateFindOperation(filter, options);
+            var operation = CreateFindOperation(filter, resultSerializer, options);
             return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
 
@@ -986,19 +988,16 @@ namespace MongoDB.Whippet
             };
         }
 
-        private FindOperation<TProjection> CreateFindOperation<TProjection>(
+        private FindOperation<TResult> CreateFindOperation<TResult>(
             FilterDefinition<TDocument> filter,
-            FindOptions<TDocument, TProjection> options)
+            IBsonSerializer<TResult> resultSerializer,
+            FindOptions options)
         {
-            options ??= new FindOptions<TDocument, TProjection>();
+            options ??= new FindOptions();
 
-            var renderArgs = GetRenderArgs();
-            var projection = options.Projection ?? new ClientSideDeserializationProjectionDefinition<TDocument, TProjection>();
-            var renderedProjection = projection.Render(renderArgs with { RenderForFind = true });
-
-            return new FindOperation<TProjection>(
+            return new FindOperation<TResult>(
                 _collectionNamespace,
-                renderedProjection.ProjectionSerializer,
+                resultSerializer,
                 _messageEncoderSettings)
             {
                 AllowDiskUse = options.AllowDiskUse,
@@ -1008,7 +1007,7 @@ namespace MongoDB.Whippet
                 Comment = options.Comment,
                 CursorType = options.CursorType,
                 EnableOverloadRetargeting = _database.Client.Settings.EnableOverloadRetargeting,
-                Filter = filter.Render(renderArgs),
+                Filter = filter.Render(GetRenderArgs()),
                 Hint = options.Hint,
                 Let = options.Let,
                 Limit = options.Limit,
@@ -1021,13 +1020,13 @@ namespace MongoDB.Whippet
 #pragma warning disable 618
                 OplogReplay = options.OplogReplay,
 #pragma warning restore 618
-                Projection = renderedProjection.Document,
+                Projection = options.Projection,
                 ReadConcern = _settings.ReadConcern,
                 RetryRequested = _database.Client.Settings.RetryReads,
                 ReturnKey = options.ReturnKey,
                 ShowRecordId = options.ShowRecordId,
                 Skip = options.Skip,
-                Sort = options.Sort?.Render(renderArgs)
+                Sort = options.Sort
             };
         }
 

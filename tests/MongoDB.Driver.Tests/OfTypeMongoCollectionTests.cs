@@ -585,7 +585,7 @@ namespace MongoDB.Whippet.Tests
             [Values(false, true)] bool async)
         {
             var subject = CreateSubject();
-            var options = new FindOptions<B>();
+            var options = new FindOptions();
 
             if (async)
             {
@@ -594,6 +594,7 @@ namespace MongoDB.Whippet.Tests
                 _mockDerivedCollection.Verify(
                     c => c.FindAsync(
                         It.Is<FilterDefinition<B>>(f => RenderFilter(f).Equals(_expectedFilter)),
+                        It.IsAny<IBsonSerializer<B>>(),
                         options,
                         CancellationToken.None),
                     Times.Once);
@@ -605,6 +606,7 @@ namespace MongoDB.Whippet.Tests
                 _mockDerivedCollection.Verify(
                     c => c.FindSync(
                         It.Is<FilterDefinition<B>>(f => RenderFilter(f).Equals(_expectedFilter)),
+                        It.IsAny<IBsonSerializer<B>>(),
                         options,
                         CancellationToken.None),
                     Times.Once);

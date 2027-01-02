@@ -356,7 +356,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                 var databaseName = outcomeItem["databaseName"].AsString;
                 var expectedData = outcomeItem["documents"].AsBsonArray.Cast<BsonDocument>().ToList();
 
-                var findOptions = new FindOptions<BsonDocument> { Sort = new BsonDocument("_id", 1) };
+                var findOptions = new FindOptions { Sort = new BsonDocument("_id", 1) };
                 var collection = client
                     .GetDatabase(databaseName)
                     .GetCollection<BsonDocument>(collectionName)

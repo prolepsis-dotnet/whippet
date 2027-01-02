@@ -24,14 +24,14 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     {
         private readonly IMongoCollection<BsonDocument> _collection;
         private readonly BsonDocument _filter;
-        private readonly FindOptions<BsonDocument> _options;
+        private readonly FindOptions _options;
         private readonly IClientSessionHandle _session;
 
         public UnifiedFindOperation(
             IMongoCollection<BsonDocument> collection,
             BsonDocument filter,
             IClientSessionHandle session,
-            FindOptions<BsonDocument> options)
+            FindOptions options)
         {
             _collection = collection;
             _filter = filter;
@@ -90,7 +90,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
             var collection = _entityMap.Collections[targetCollectionId];
 
             BsonDocument filter = null;
-            FindOptions<BsonDocument> options = null;
+            FindOptions options = null;
             IClientSessionHandle session = null;
 
             foreach (var argument in arguments)
@@ -98,73 +98,73 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
                 switch (argument.Name)
                 {
                     case "allowDiskUse":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.AllowDiskUse = argument.Value.AsBoolean;
                         break;
                     case "batchSize":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.BatchSize = argument.Value.AsInt32;
                         break;
                     case "collation":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.Collation = Collation.FromBsonDocument(argument.Value.AsBsonDocument);
                         break;
                     case "comment":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.Comment = argument.Value;
                         break;
                     case "filter":
                         filter = argument.Value.AsBsonDocument;
                         break;
                     case "hint":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.Hint = argument.Value.AsBsonDocument;
                         break;
                     case "let":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.Let = argument.Value.AsBsonDocument;
                         break;
                     case "limit":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.Limit = argument.Value.AsInt32;
                         break;
                     case "max":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.Max = argument.Value.AsBsonDocument;
                         break;
                     case "maxTimeMS":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.MaxTime = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
                         break;
                     case "min":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.Min = argument.Value.AsBsonDocument;
                         break;
                     case "projection":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.Projection = argument.Value.AsBsonDocument;
                         break;
                     case "returnKey":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.ReturnKey = argument.Value.AsBoolean;
                         break;
                     case "session":
                         session = _entityMap.Sessions[argument.Value.AsString];
                         break;
                     case "showRecordId":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.ShowRecordId = argument.Value.AsBoolean;
                         break;
                     case "skip":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.Skip = argument.Value.AsInt32;
                         break;
                     case "sort":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.Sort = argument.Value.AsBsonDocument;
                         break;
                     case "timeoutMS":
-                        options ??= new FindOptions<BsonDocument>();
+                        options ??= new FindOptions();
                         options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
                         break;
                     default:
