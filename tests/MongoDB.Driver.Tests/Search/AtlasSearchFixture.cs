@@ -227,7 +227,7 @@ namespace MongoDB.Whippet.Tests.Search
             EnsureInitialized(() => _historicalInitialized, () =>
             {
                 var collection = Database.GetCollection<BsonDocument>(HistoricalDocumentsName);
-                if (!collection.AsQueryable().Any())
+                if (!collection.Find("{}").Any())
                 {
                     collection.InsertMany(AtlasSearchFixtureSeedData.HistoricalDocuments);
                 }
@@ -277,7 +277,7 @@ namespace MongoDB.Whippet.Tests.Search
                 });
 
                 var collection = Database.GetCollection<BsonDocument>(MoviesName);
-                if (!collection.AsQueryable().Any())
+                if (!collection.Find("{}").Any())
                 {
                     collection.InsertMany(AtlasSearchFixtureSeedData.Movies);
                 }
@@ -325,7 +325,7 @@ namespace MongoDB.Whippet.Tests.Search
             EnsureInitialized(() => _embeddedMoviesInitialized, () =>
             {
                 var collection = Database.GetCollection<BsonDocument>(EmbeddedMoviesName);
-                if (!collection.AsQueryable().Any())
+                if (!collection.Find("{}").Any())
                 {
                     collection.InsertMany(AtlasSearchFixtureSeedData.EmbeddedMovies);
                 }
@@ -375,7 +375,7 @@ namespace MongoDB.Whippet.Tests.Search
             EnsureInitialized(() => _airbnbInitialized, () =>
             {
                 var collection = Database.GetCollection<BsonDocument>(AirbnbListingsName);
-                if (!collection.AsQueryable().Any())
+                if (!collection.Find("{}").Any())
                 {
                     collection.InsertMany(AtlasSearchFixtureSeedData.AirbnbListings);
                 }
@@ -413,7 +413,7 @@ namespace MongoDB.Whippet.Tests.Search
             EnsureInitialized(() => _testClassesInitialized, () =>
             {
                 var collection = Database.GetCollection<BsonDocument>(TestClassesName);
-                if (!collection.AsQueryable().Any())
+                if (!collection.Find("{}").Any())
                 {
                     collection.InsertMany(BuildTestClassesSeed());
                 }
@@ -437,7 +437,7 @@ namespace MongoDB.Whippet.Tests.Search
             EnsureInitialized(() => _binaryVectorInitialized, () =>
             {
                 var collection = Database.GetCollection<BsonDocument>(BinaryVectorItemsName);
-                if (!collection.AsQueryable().Any())
+                if (!collection.Find("{}").Any())
                 {
                     collection.InsertMany(BuildBinaryVectorSeed());
                 }
@@ -478,7 +478,7 @@ namespace MongoDB.Whippet.Tests.Search
             EnsureInitialized(() => _autoEmbedInitialized, () =>
             {
                 var collection = Database.GetCollection<BsonDocument>(AutoEmbedMoviesName);
-                if (!collection.AsQueryable().Any())
+                if (!collection.Find("{}").Any())
                 {
                     // Minimum corpus for AutoEmbedVectorSearchTests: 2 docs that pass
                     // (runtime < 120 ∧ year > 1990) and 2 that don't, so filter-on and
@@ -622,7 +622,7 @@ namespace MongoDB.Whippet.Tests.Search
                     """;
 
                 var collection = Database.GetCollection<BsonDocument>(ReturnScopeDirectorsName);
-                if (!collection.AsQueryable().Any())
+                if (!collection.Find("{}").Any())
                 {
                     collection.InsertMany(
                         BsonSerializer.Deserialize<BsonArray>(directors).Select(e => e.AsBsonDocument));
@@ -711,7 +711,7 @@ namespace MongoDB.Whippet.Tests.Search
         private void SeedSynonymCollection(string name, IEnumerable<BsonDocument> docs)
         {
             var collection = Database.GetCollection<BsonDocument>(name);
-            if (!collection.AsQueryable().Any())
+            if (!collection.Find("{}").Any())
             {
                 collection.InsertMany(docs);
             }

@@ -16,7 +16,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
@@ -25,7 +24,6 @@ using MongoDB.Whippet.Core.Misc;
 using MongoDB.Whippet.Core.TestHelpers.Logging;
 using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
 using MongoDB.Whippet.Encryption;
-using MongoDB.Whippet.Linq;
 using MongoDB.Whippet.TestHelpers;
 using MongoDB.Whippet.Tests.Specifications.client_side_encryption;
 using MongoDB.Whippet.Tests.Specifications.client_side_encryption.prose_tests;
@@ -66,27 +64,6 @@ public class QueryableEncryptionStringQueryTests : LoggableTestClass
             .Single().EncryptedText.Should().Be("foobarbaz");
 
         Find(prefixSuffix, Builders<TextDocument>.Filter.EncStrStartsWith("EncryptedText", "baz"), async)
-            .Should().BeEmpty();
-    }
-
-    [Theory]
-    [ParameterAttributeData]
-    public void Mql_EncStr_in_LINQ_should_match_encrypted_text([Values(false, true)] bool async)
-    {
-        RequireStringSupport();
-
-        using var encryptedClient = SetupEncryptedCollections();
-        var prefixSuffix = GetCollection(encryptedClient, __prefixSuffixCollectionNamespace);
-        var substring = GetCollection(encryptedClient, __substringCollectionNamespace);
-
-        Where(prefixSuffix, x => Mql.EncStrStartsWith(x.EncryptedText, "foo"), async)
-            .Single().EncryptedText.Should().Be("foobarbaz");
-        Where(prefixSuffix, x => Mql.EncStrEndsWith(x.EncryptedText, "baz"), async)
-            .Single().EncryptedText.Should().Be("foobarbaz");
-        Where(substring, x => Mql.EncStrContains(x.EncryptedText, "bar"), async)
-            .Single().EncryptedText.Should().Be("foobarbaz");
-
-        Where(prefixSuffix, x => Mql.EncStrStartsWith(x.EncryptedText, "baz"), async)
             .Should().BeEmpty();
     }
 
@@ -172,14 +149,6 @@ public class QueryableEncryptionStringQueryTests : LoggableTestClass
         async
             ? collection.FindAsync(filter).GetAwaiter().GetResult().ToList()
             : collection.Find(filter).ToList();
-
-    private static List<TextDocument> Where(IMongoCollection<TextDocument> collection, Expression<Func<TextDocument, bool>> predicate, bool async)
-    {
-        var queryable = collection.AsQueryable().Where(predicate);
-        return async
-            ? queryable.ToListAsync().GetAwaiter().GetResult()
-            : queryable.ToList();
-    }
 
     [BsonIgnoreExtraElements]
     public class TextDocument

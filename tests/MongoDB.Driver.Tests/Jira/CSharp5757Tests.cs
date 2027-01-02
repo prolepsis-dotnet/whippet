@@ -27,7 +27,7 @@ using Xunit;
 
 namespace MongoDB.Whippet.Tests.Jira;
 
-public class CSharp5757Tests : LinqIntegrationTest<CSharp5757Tests.ClassFixture>
+public class CSharp5757Tests : RenderingIntegrationTest<CSharp5757Tests.ClassFixture>
 {
     static CSharp5757Tests()
     {
@@ -57,18 +57,6 @@ public class CSharp5757Tests : LinqIntegrationTest<CSharp5757Tests.ClassFixture>
     }
 
     [Fact]
-    public void HierarchicalDiscriminator_with_Queryable_OfType_HealthCareWorker_should_throw()
-    {
-        var collection = Fixture.PersonCollection;
-        var queryable = collection.AsQueryable()
-            .OfType<HealthCareWorker>();
-
-        var exception = Record.Exception(() => Translate(collection, queryable));
-        exception.Should().BeOfType<NotSupportedException>();
-        exception.Message.Should().Be("Discriminator value for type HealthCareWorker is null which is not allowed with hierarchical discriminator conventions.");
-    }
-
-    [Fact]
     public void ScalarDiscriminator_with_Filter_OfType_Mammal_should_work()
     {
         var collection = Fixture.AnimalCollection;
@@ -78,21 +66,6 @@ public class CSharp5757Tests : LinqIntegrationTest<CSharp5757Tests.ClassFixture>
         renderedFilter.Should().Be("{ _t : { $in : ['Cat', 'Dog'] } }");
 
         var results = collection.FindSync(filter).ToList();
-        results.Select(x => x.Id).Should().Equal(1, 2);
-    }
-
-    [Fact]
-    public void ScalarDiscriminator_with_Queryable_OfType_Mammal_should_work()
-    {
-        var collection = Fixture.AnimalCollection;
-
-        var queryable = collection.AsQueryable()
-            .OfType<Mammal>();
-
-        var stages = Translate(collection, queryable);
-        AssertStages(stages, "{ $match : { _t : { $in : ['Cat', 'Dog'] } } }");
-
-        var results = queryable.ToList();
         results.Select(x => x.Id).Should().Equal(1, 2);
     }
 

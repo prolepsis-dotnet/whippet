@@ -25,7 +25,7 @@ namespace MongoDB.Whippet
     /// </summary>
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-    public abstract class FindFluentBase<TDocument, TProjection> : IOrderedFindFluent<TDocument, TProjection>
+    public abstract class FindFluentBase<TDocument, TProjection> : IFindFluent<TDocument, TProjection>
     {
         /// <inheritdoc />
         public abstract FilterDefinition<TDocument> Filter { get; set; }

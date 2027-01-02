@@ -27,7 +27,7 @@ namespace MongoDB.Whippet
     /// Base class for implementors of <see cref="IAggregateFluent{TResult}" />.
     /// </summary>
     /// <typeparam name="TResult">The type of the document.</typeparam>
-    public abstract class AggregateFluentBase<TResult> : IOrderedAggregateFluent<TResult>
+    public abstract class AggregateFluentBase<TResult> : IAggregateFluent<TResult>
     {
         /// <inheritdoc />
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Design", "CA1065:DoNotRaiseExceptionsInUnexpectedLocations")]
@@ -298,12 +298,6 @@ namespace MongoDB.Whippet
 
         /// <inheritdoc />
         public virtual IAggregateFluent<AggregateSortByCountResult<TId>> SortByCount<TId>(AggregateExpressionDefinition<TResult, TId> id)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual IOrderedAggregateFluent<TResult> ThenBy(SortDefinition<TResult> newSort)
         {
             throw new NotImplementedException();
         }

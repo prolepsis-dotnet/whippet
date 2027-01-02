@@ -17,7 +17,6 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Whippet.Core.Misc;
-using MongoDB.Whippet.Linq;
 
 namespace MongoDB.Whippet
 {

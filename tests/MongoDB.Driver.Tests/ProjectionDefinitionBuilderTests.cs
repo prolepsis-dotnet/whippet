@@ -18,7 +18,6 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
-using MongoDB.Whippet.Linq;
 using Xunit;
 
 namespace MongoDB.Whippet.Tests
@@ -92,7 +91,7 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateSubject<Person>();
 
             Assert(subject.ElemMatch<Pet>("Pets", "{Name: 'Fluffy'}"), "{pets: {$elemMatch: {Name: 'Fluffy'}}}");
-            Assert(subject.ElemMatch<Pet>("Pets", new ExpressionFilterDefinition<Pet>(x => x.Name == "Fluffy")), "{pets: {$elemMatch: {name: 'Fluffy'}}}");
+            Assert(subject.ElemMatch("Pets", Builders<Pet>.Filter.Eq("Name", "Fluffy")), "{pets: {$elemMatch: {name: 'Fluffy'}}}");
         }
 
         [Fact]
@@ -101,18 +100,6 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateSubject<BsonDocument>();
 
             Assert(subject.Include("a.$"), "{'a.$': 1}");
-        }
-
-        [Fact]
-        public void ElemMatch_from_filter_Typed()
-        {
-            var subject = CreateSubject<Person>();
-
-            var projection = subject.Include(new ExpressionFieldDefinition<Person>((Person x) => x.Pets.FirstMatchingElement()));
-            Assert(projection, "{ 'pets.$' : 1 }");
-
-            projection = subject.Include("Pets.$");
-            Assert(projection, "{ 'pets.$' : 1 }");
         }
 
         [Fact]

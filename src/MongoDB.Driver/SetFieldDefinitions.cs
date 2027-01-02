@@ -16,10 +16,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Whippet.Core.Misc;
-using MongoDB.Whippet.Linq;
 
 namespace MongoDB.Whippet
 {
@@ -69,32 +67,6 @@ namespace MongoDB.Whippet
                 document[renderedSetFieldDefinition.Name] = renderedSetFieldDefinition.Value; // if same element name is set more than once last one wins
             }
             return document;
-        }
-    }
-
-    /// <summary>
-    /// A subclass of SetFieldDefinition that uses an Expression to define the fields to be set.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    /// <typeparam name="TFields">The type of object specifying the fields to set.</typeparam>
-    public sealed class ExpressionSetFieldDefinitions<TDocument, TFields> : SetFieldDefinitions<TDocument>
-    {
-        private Expression<Func<TDocument, TFields>> _expression;
-
-        /// <summary>
-        /// Initializes an instance of ExpressionSetFieldDefinitions.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        public ExpressionSetFieldDefinitions(Expression<Func<TDocument, TFields>> expression)
-        {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
-        }
-
-        /// <inheritdoc/>
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            var stage = LinqProviderAdapter.TranslateExpressionToSetStage(_expression, args.DocumentSerializer, args.SerializerRegistry, args.TranslationOptions);
-            return stage["$set"].AsBsonDocument;
         }
     }
 }

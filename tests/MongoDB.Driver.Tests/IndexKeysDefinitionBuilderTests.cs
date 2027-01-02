@@ -39,7 +39,6 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateSubject<Person>();
 
             Assert(subject.Ascending("FirstName"), "{fn: 1}");
-            Assert(subject.Ascending(new ExpressionFieldDefinition<Person>((Person user) => user.Interviews.Select(job => job.Title))), "{'Interviews.Title': 1}");
         }
 
         [Fact]
@@ -110,7 +109,6 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateSubject<Person>();
 
             Assert(subject.Descending("FirstName"), "{fn: -1}");
-            Assert(subject.Descending(new ExpressionFieldDefinition<Person>((Person user) => user.Interviews.Select(job => job.Title))), "{'Interviews.Title': -1}");
         }
 
         [Fact]

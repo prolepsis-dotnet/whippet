@@ -22,7 +22,6 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Bson.TestHelpers;
 using MongoDB.Whippet.Core.TestHelpers.XunitExtensions;
-using MongoDB.Whippet.Linq;
 using Xunit;
 
 namespace MongoDB.Whippet.Tests

@@ -14,10 +14,8 @@
 */
 
 using System;
-using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Whippet.Core.Misc;
-using MongoDB.Whippet.Linq;
 
 namespace MongoDB.Whippet
 {
@@ -59,23 +57,6 @@ namespace MongoDB.Whippet
             }
 
             return new BsonDocumentFilterDefinition<TDocument>(document);
-        }
-
-        /// <summary>
-        /// Performs an implicit conversion from a predicate expression to <see cref="FilterDefinition{TDocument}"/>.
-        /// </summary>
-        /// <param name="predicate">The predicate.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator FilterDefinition<TDocument>(Expression<Func<TDocument, bool>> predicate)
-        {
-            if (predicate == null)
-            {
-                return null;
-            }
-
-            return new ExpressionFilterDefinition<TDocument>(predicate);
         }
 
         /// <summary>
@@ -172,45 +153,6 @@ namespace MongoDB.Whippet
         public override BsonDocument Render(RenderArgs<TDocument> args)
         {
             return new BsonDocument();
-        }
-    }
-
-    /// <summary>
-    /// An <see cref="Expression"/> based filter.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class ExpressionFilterDefinition<TDocument> : FilterDefinition<TDocument>
-    {
-        private readonly Expression<Func<TDocument, bool>> _expression;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ExpressionFilterDefinition{TDocument}"/> class.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        public ExpressionFilterDefinition(Expression<Func<TDocument, bool>> expression)
-        {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
-        }
-
-        /// <summary>
-        /// Gets the expression.
-        /// </summary>
-        public Expression<Func<TDocument, bool>> Expression
-        {
-            get { return _expression; }
-        }
-
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            if (args.RenderForElemMatch)
-            {
-                return LinqProviderAdapter.TranslateExpressionToElemMatchFilter(_expression, elementSerializer: args.DocumentSerializer, args.SerializerRegistry, args.TranslationOptions);
-            }
-            else
-            {
-                return LinqProviderAdapter.TranslateExpressionToFilter(_expression, args.DocumentSerializer, args.SerializerRegistry, args.TranslationOptions);
-            }
         }
     }
 

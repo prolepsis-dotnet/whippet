@@ -16,7 +16,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Reflection;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
@@ -2044,25 +2043,6 @@ namespace MongoDB.Whippet
                         options?.OutputSerializer ?? args.SerializerRegistry.GetSerializer<TOutput>());
                 });
         }
-    }
-
-    internal sealed class ExpressionProjectionDefinition<TInput, TOutput> : ProjectionDefinition<TInput, TOutput>
-    {
-        private readonly Expression<Func<TInput, TOutput>> _expression;
-
-        public ExpressionProjectionDefinition(Expression<Func<TInput, TOutput>> expression)
-        {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
-        }
-
-        public Expression<Func<TInput, TOutput>> Expression
-        {
-            get { return _expression; }
-        }
-
-        public override RenderedProjectionDefinition<TOutput> Render(RenderArgs<TInput> args) => args.RenderForFind ?
-            LinqProviderAdapter.TranslateExpressionToFindProjection(_expression, args.DocumentSerializer, args.SerializerRegistry, args.TranslationOptions) :
-            LinqProviderAdapter.TranslateExpressionToProjection(_expression, args.DocumentSerializer, args.SerializerRegistry, args.TranslationOptions);
     }
 
     internal class SortPipelineStageDefinition<TInput> : PipelineStageDefinition<TInput, TInput>
