@@ -21,7 +21,6 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.Core.Misc;
 using MongoDB.Whippet.GeoJsonObjectModel;
-using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
 
 namespace MongoDB.Whippet.Search
 {
@@ -167,11 +166,11 @@ namespace MongoDB.Whippet.Search
                 var valueSerializer = fieldSerializer switch
                 {
                     null => args.SerializerRegistry.GetSerializer<TField>(),
-                    IBsonArraySerializer => ArraySerializerHelper.GetItemSerializer(fieldSerializer),
+                    IBsonArraySerializer => DriverSerializationHelper.GetItemSerializer(fieldSerializer),
                     _ => fieldSerializer
                 };
 
-                serializedValue = SerializationHelper.SerializeValue(valueSerializer, _value);
+                serializedValue = DriverSerializationHelper.SerializeValue(valueSerializer, _value);
             }
             else
             {
@@ -357,7 +356,7 @@ namespace MongoDB.Whippet.Search
                     _ => new ArraySerializer<TField>((IBsonSerializer<TField>)fieldSerializer)
                 };
 
-                serializedValues = SerializationHelper.SerializeValue(arraySerializer, _values);
+                serializedValues = DriverSerializationHelper.SerializeValue(arraySerializer, _values);
             }
             else
             {
@@ -514,12 +513,12 @@ namespace MongoDB.Whippet.Search
                 var valueSerializer = fieldSerializer switch
                 {
                     null => args.SerializerRegistry.GetSerializer<TField>(),
-                    IBsonArraySerializer => ArraySerializerHelper.GetItemSerializer(fieldSerializer),
+                    IBsonArraySerializer => DriverSerializationHelper.GetItemSerializer(fieldSerializer),
                     _ => fieldSerializer
                 };
 
-                serializedMin = _range.Min == null ? null : SerializationHelper.SerializeValue(valueSerializer, _range.Min.Value);
-                serializedMax = _range.Max == null ? null : SerializationHelper.SerializeValue(valueSerializer, _range.Max.Value);
+                serializedMin = _range.Min == null ? null : DriverSerializationHelper.SerializeValue(valueSerializer, _range.Min.Value);
+                serializedMax = _range.Max == null ? null : DriverSerializationHelper.SerializeValue(valueSerializer, _range.Max.Value);
             }
             else
             {

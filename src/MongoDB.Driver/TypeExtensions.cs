@@ -20,7 +20,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using MongoDB.Bson;
 
-namespace MongoDB.Whippet.Linq.Linq3Implementation.Misc
+namespace MongoDB.Whippet
 {
     internal static class TypeExtensions
     {

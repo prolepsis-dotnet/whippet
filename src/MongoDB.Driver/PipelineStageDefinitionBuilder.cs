@@ -25,10 +25,7 @@ using MongoDB.Whippet.Core.Misc;
 using MongoDB.Whippet.GeoJsonObjectModel;
 using MongoDB.Whippet.Linq;
 using MongoDB.Whippet.Linq.Linq3Implementation;
-using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Filters;
-using MongoDB.Whippet.Linq.Linq3Implementation.Ast.Optimizers;
 using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
-using MongoDB.Whippet.Linq.Linq3Implementation.Serializers;
 using MongoDB.Whippet.Linq.Linq3Implementation.Translators;
 using MongoDB.Whippet.Search;
 
@@ -1272,10 +1269,10 @@ namespace MongoDB.Whippet
                     var nominalType = typeof(TInput);
                     var actualType = typeof(TOutput);
 
-                    AstFilter ofTypeFilter;
+                    BsonDocument ofTypeFilter;
                     if (nominalType == actualType)
                     {
-                        ofTypeFilter = AstFilter.MatchesEverything();
+                        ofTypeFilter = new BsonDocument();
                     }
                     else
                     {
@@ -1287,19 +1284,13 @@ namespace MongoDB.Whippet
                             throw new NotSupportedException(message);
                         }
 
-                        var discriminatorField = new AstFilterField(discriminatorConvention.ElementName);
-                        ofTypeFilter = discriminatorConvention switch
-                        {
-                            IHierarchicalDiscriminatorConvention hierarchicalDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, hierarchicalDiscriminatorConvention, nominalType, actualType),
-                            IScalarDiscriminatorConvention scalarDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, scalarDiscriminatorConvention, nominalType, actualType),
-                            _ => throw new NotSupportedException( "OfType is not supported with the configured discriminator convention.")
-                        };
+                        var discriminatorFieldName = discriminatorConvention.ElementName;
+                        ofTypeFilter = DiscriminatorFilter.TypeIs(discriminatorFieldName, discriminatorConvention, nominalType, actualType);
                     }
-                    ofTypeFilter = AstSimplifier.SimplifyAndConvert(ofTypeFilter);
 
                     return new RenderedPipelineStageDefinition<TOutput>(
                         operatorName,
-                        new BsonDocument(operatorName, ofTypeFilter.Render()),
+                        new BsonDocument(operatorName, ofTypeFilter),
                         outputSerializer ?? args.GetSerializer<TOutput>());
                 });
 
@@ -1479,7 +1470,7 @@ namespace MongoDB.Whippet
                     else
                     {
                         var renderedField = returnScope.Render(args);
-                        outputSerializer = (IBsonSerializer<TOutput>)renderedField.ValueSerializer.GetItemSerializer();
+                        outputSerializer = (IBsonSerializer<TOutput>)DriverSerializationHelper.GetItemSerializer(renderedField.ValueSerializer);
                         renderedSearchDefinition.Add("returnScope", new BsonDocument { { "path", renderedField.FieldName } });
                     }
 

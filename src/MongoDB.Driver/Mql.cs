@@ -15,7 +15,7 @@
 
 using System;
 using System.Collections.Generic;
-using MongoDB.Whippet.Linq.Linq3Implementation.Misc;
+using System.Runtime.CompilerServices;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
@@ -35,7 +35,7 @@ namespace MongoDB.Whippet
         /// <returns>The value.</returns>
         public static TValue Constant<TValue>(TValue value, IBsonSerializer<TValue> serializer)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -47,7 +47,7 @@ namespace MongoDB.Whippet
         /// <returns>The value</returns>
         public static TValue Constant<TValue>(TValue value, BsonType representaion)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -61,7 +61,7 @@ namespace MongoDB.Whippet
         /// <remarks>Not all conversions are supported by the $convert operator.</remarks>
         public static TTo Convert<TFrom, TTo>(TFrom value, ConvertOptions<TTo> options)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -69,7 +69,7 @@ namespace MongoDB.Whippet
         /// </summary>
         /// <returns>A ObjectId.</returns>
         public static ObjectId CreateObjectId() =>
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
 
         /// <summary>
         /// Converts a string to a DateTime using the $dateFromString aggregation operator.
@@ -78,7 +78,7 @@ namespace MongoDB.Whippet
         /// <returns>A DateTime.</returns>
         public static DateTime DateFromString(string dateString)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -91,7 +91,7 @@ namespace MongoDB.Whippet
             string dateString,
             string format)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -106,7 +106,7 @@ namespace MongoDB.Whippet
             string format,
             string timezone)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -125,7 +125,7 @@ namespace MongoDB.Whippet
             DateTime? onError,
             DateTime? onNull)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -138,7 +138,7 @@ namespace MongoDB.Whippet
         /// <returns>The deserialized value.</returns>
         public static TOutput DeserializeEJson<TInput, TOutput>(TInput value, DeserializeEJsonOptions<TOutput> options = null)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -148,7 +148,7 @@ namespace MongoDB.Whippet
         /// <param name="value">The substring to search for.</param>
         /// <returns><c>true</c> if the field value contains the substring.</returns>
         public static bool EncStrContains(string input, string value) =>
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
 
         /// <summary>
         /// Translates to the "$encStrEndsWith" aggregation expression operator for use in LINQ queries against QE-encrypted string fields.
@@ -157,7 +157,7 @@ namespace MongoDB.Whippet
         /// <param name="value">The suffix to match.</param>
         /// <returns><c>true</c> if the field value ends with the suffix.</returns>
         public static bool EncStrEndsWith(string input, string value) =>
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
 
         /// <summary>
         /// Translates to the "$encStrNormalizedEq" aggregation expression operator for use in LINQ queries against QE-encrypted string fields.
@@ -166,7 +166,7 @@ namespace MongoDB.Whippet
         /// <param name="value">The value to compare against.</param>
         /// <returns><c>true</c> if the field value equals the value after normalization.</returns>
         public static bool EncStrNormalizedEq(string input, string value) =>
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
 
         /// <summary>
         /// Translates to the "$encStrStartsWith" aggregation expression operator for use in LINQ queries against QE-encrypted string fields.
@@ -175,7 +175,7 @@ namespace MongoDB.Whippet
         /// <param name="value">The prefix to match.</param>
         /// <returns><c>true</c> if the field value starts with the prefix.</returns>
         public static bool EncStrStartsWith(string input, string value) =>
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
 
         /// <summary>
         /// Tests whether a field exists.
@@ -185,7 +185,7 @@ namespace MongoDB.Whippet
         /// <returns><c>true</c> if the field exists.</returns>
         public static bool Exists<TField>(TField field)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -199,7 +199,7 @@ namespace MongoDB.Whippet
         /// <returns>The value of the field.</returns>
         public static TField Field<TDocument, TField>(TDocument document, string fieldName, IBsonSerializer<TField> fieldSerializer)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -210,7 +210,7 @@ namespace MongoDB.Whippet
         /// <param name="algorithm">The hashing algorithm.</param>
         /// <returns>Generated hash as binary data.</returns>
         public static BsonBinaryData Hash<TValue>(TValue value, MqlHashAlgorithm algorithm) =>
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
 
         /// <summary>
         /// Generates a hexadecimal hash string for an input expression.
@@ -220,7 +220,7 @@ namespace MongoDB.Whippet
         /// <param name="algorithm">The hashing algorithm.</param>
         /// <returns>Generated hash as an uppercase string of hexadecimal digits.</returns>
         public static string HexHash<TValue>(TValue value, MqlHashAlgorithm algorithm) =>
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
 
         /// <summary>
         /// Tests whether a field is missing.
@@ -230,7 +230,7 @@ namespace MongoDB.Whippet
         /// <returns><c>true</c> if the field is missing.</returns>
         public static bool IsMissing<TField>(TField field)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -241,7 +241,7 @@ namespace MongoDB.Whippet
         /// <returns><c>true</c> if the field is null or missing.</returns>
         public static bool IsNullOrMissing<TField>(TField field)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -254,7 +254,7 @@ namespace MongoDB.Whippet
         /// <returns>The serialized value.</returns>
         public static TOutput SerializeEJson<TInput, TOutput>(TInput value, SerializeEJsonOptions<TOutput> options = null)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -264,7 +264,7 @@ namespace MongoDB.Whippet
         /// <returns>The transformed value.</returns>
         public static double Sigmoid(double value)
         {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
         }
 
         /// <summary>
@@ -280,7 +280,7 @@ namespace MongoDB.Whippet
             IEnumerable<TElement> vector1,
             IEnumerable<TElement> vector2,
             bool normalizeScore)
-            => throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            => throw CreateNotSupportedException();
 
         /// <summary>
         /// Translated to the "$similarityDotProduct" operator in MQL to measure the similarity between two vectors.
@@ -295,7 +295,7 @@ namespace MongoDB.Whippet
             ReadOnlyMemory<TElement> vector1,
             ReadOnlyMemory<TElement> vector2,
             bool normalizeScore)
-            => throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            => throw CreateNotSupportedException();
 
         /// <summary>
         /// Translated to the "$similarityCosine" operator in MQL to measure the similarity between two vectors.
@@ -310,7 +310,7 @@ namespace MongoDB.Whippet
             IEnumerable<TElement> vector1,
             IEnumerable<TElement> vector2,
             bool normalizeScore)
-            => throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            => throw CreateNotSupportedException();
 
         /// <summary>
         /// Translated to the "$similarityCosine" operator in MQL to measure the similarity between two vectors.
@@ -325,7 +325,7 @@ namespace MongoDB.Whippet
             ReadOnlyMemory<TElement> vector1,
             ReadOnlyMemory<TElement> vector2,
             bool normalizeScore)
-            => throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            => throw CreateNotSupportedException();
 
         /// <summary>
         /// Translated to the "$similarityEuclidean" operator in MQL to measure the similarity between two vectors.
@@ -340,7 +340,7 @@ namespace MongoDB.Whippet
             IEnumerable<TElement> vector1,
             IEnumerable<TElement> vector2,
             bool normalizeScore)
-            => throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            => throw CreateNotSupportedException();
 
         /// <summary>
         /// Translated to the "$similarityEuclidean" operator in MQL to measure the similarity between two vectors.
@@ -355,7 +355,7 @@ namespace MongoDB.Whippet
             ReadOnlyMemory<TElement> vector1,
             ReadOnlyMemory<TElement> vector2,
             bool normalizeScore)
-            => throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            => throw CreateNotSupportedException();
 
         /// <summary>
         /// Returns the subtype of a given binary value.
@@ -364,7 +364,7 @@ namespace MongoDB.Whippet
         /// <param name="value">The binary value.</param>
         /// <returns>The binary subtype.</returns>
         public static BsonBinarySubType? Subtype<TValue>(TValue value) =>
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
 
         /// <summary>
         /// Computes the hash value of the input expression using the same hash function used to create a hashed index.
@@ -373,6 +373,9 @@ namespace MongoDB.Whippet
         /// <param name="value">The value to be hashed.</param>
         /// <returns>The hashed numeric value.</returns>
         public static long ToHashedIndexKey<TValue>(TValue value) =>
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
+            throw CreateNotSupportedException();
+
+        private static Exception CreateNotSupportedException([CallerMemberName] string methodName = null)
+            => new NotSupportedException($"{methodName} can only be used in MongoDB LINQ queries executed server-side.");
     }
 }
