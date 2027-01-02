@@ -205,7 +205,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
     [InlineData("$[i]")]
     public void Update_dictionary_item_with_a_positional_key_should_throw(string key)
     {
-        var update = Builders<C>.Update.Set(x => x.D[key], "v");
+        var update = Builders<C>.Update.Set(new ExpressionFieldDefinition<C, string>(x => x.D[key]), "v");
 
         var exception = Record.Exception(() => Render(update));
 
@@ -217,7 +217,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
     public void Update_dictionary_item_with_a_dotted_key_should_throw()
     {
         var key = "a.b";
-        var update = Builders<C>.Update.Set(x => x.D[key], "v");
+        var update = Builders<C>.Update.Set(new ExpressionFieldDefinition<C, string>(x => x.D[key]), "v");
 
         AssertDottedKeyIsRejected(Record.Exception(() => Render(update)));
     }
@@ -289,7 +289,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
     public void Update_dictionary_item_with_a_nested_dollar_prefixed_key_should_use_the_field_path()
     {
         var key = "$ne";
-        var update = Builders<C>.Update.Set(x => x.D[key], "v");
+        var update = Builders<C>.Update.Set(new ExpressionFieldDefinition<C, string>(x => x.D[key]), "v");
 
         Render(update).Should().Be("{ $set : { 'D.$ne' : 'v' } }");
     }
@@ -402,7 +402,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
     [InlineData("el_em")]
     public void Update_AllMatchingElements_with_an_unsafe_identifier_should_throw(string identifier)
     {
-        var update = Builders<C>.Update.Set(x => x.A.AllMatchingElements(identifier), "v");
+        var update = Builders<C>.Update.Set(new ExpressionFieldDefinition<C, string>(x => x.A.AllMatchingElements(identifier)), "v");
 
         var exception = Record.Exception(() => Render(update));
 
@@ -415,7 +415,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
     [InlineData("elemA1")]
     public void Update_AllMatchingElements_with_a_safe_identifier_should_work(string identifier)
     {
-        var update = Builders<C>.Update.Set(x => x.A.AllMatchingElements(identifier), "v");
+        var update = Builders<C>.Update.Set(new ExpressionFieldDefinition<C, string>(x => x.A.AllMatchingElements(identifier)), "v");
 
         Render(update).Should().Be($"{{ $set : {{ 'A.$[{identifier}]' : 'v' }} }}");
     }
@@ -452,7 +452,7 @@ public class FilterFieldNameInjectionTests : LinqIntegrationTest<FilterFieldName
     [InlineData("@<elem>")]
     public void Update_BsonDocument_root_item_with_a_marker_key_should_throw(string key)
     {
-        var update = Builders<BsonDocument>.Update.Set(x => x[key]["Ssn"], "v");
+        var update = Builders<BsonDocument>.Update.Set(new ExpressionFieldDefinition<BsonDocument, BsonValue>(x => x[key]["Ssn"]), "v");
 
         var exception = Record.Exception(() => update.Render(new(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry)));
 

@@ -35,7 +35,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var fields = Builders<C>.SetFields
-                .Set(x => x.X, 2);
+                .Set("X", 2);
 
             var aggregate = collection.Aggregate()
                 .Set(fields);
@@ -52,7 +52,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var fields = Builders<C>.SetFields
-                .Set(x => x.Y, 2);
+                .Set("Y", 2);
 
             var aggregate = collection.Aggregate()
                 .Set(fields);
@@ -69,7 +69,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var fields = Builders<C>.SetFields
-                .Set(x => x.E, E.B);
+                .Set("E", E.B);
 
             var aggregate = collection.Aggregate()
                 .Set(fields);
@@ -86,7 +86,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var fields = Builders<C>.SetFields
-                .Set(x => x.F, E.B);
+                .Set("F", E.B);
 
             var aggregate = collection.Aggregate()
                 .Set(fields);
@@ -103,8 +103,8 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var fields = Builders<C>.SetFields
-                .Set(x => x.X, 2)
-                .Set(x => x.Y, 3)
+                .Set("X", 2)
+                .Set("Y", 3)
                 .Set("Z", 4);
 
             var aggregate = collection.Aggregate()
@@ -124,8 +124,8 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var fields = Builders<C>.SetFields
-                .Set(x => x.E, E.B)
-                .Set(x => x.F, E.B)
+                .Set("E", E.B)
+                .Set("F", E.B)
                 .Set("G", E.B);
 
             var aggregate = collection.Aggregate()
@@ -145,8 +145,8 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = Fixture.Collection;
             var fields = Builders<C>.SetFields
-                .Set(x => x.X, 2)
-                .Set(x => x.X, 3); // last one wins
+                .Set("X", 2)
+                .Set("X", 3); // last one wins
 
             var aggregate = collection.Aggregate()
                 .Set(fields);

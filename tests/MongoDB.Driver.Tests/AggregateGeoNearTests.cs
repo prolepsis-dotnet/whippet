@@ -171,9 +171,9 @@ namespace MongoDB.Whippet.Tests
                 ]);
 
                 GeoCollection.Indexes.CreateOne(
-                    new CreateIndexModel<Place>(Builders<Place>.IndexKeys.Geo2DSphere(p => p.GeoJsonPointLocation)));
+                    new CreateIndexModel<Place>(Builders<Place>.IndexKeys.Geo2DSphere("GeoJsonPointLocation")));
                 GeoCollection.Indexes.CreateOne(
-                    new CreateIndexModel<Place>(Builders<Place>.IndexKeys.Geo2D(p => p.LegacyCoordinateLocation)));
+                    new CreateIndexModel<Place>(Builders<Place>.IndexKeys.Geo2D("LegacyCoordinateLocation")));
             }
         }
     }

@@ -38,9 +38,8 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Ascending(x => x.FirstName), "{fn: 1}");
             Assert(subject.Ascending("FirstName"), "{fn: 1}");
-            Assert(subject.Ascending(user => user.Interviews.Select(job => job.Title)), "{'Interviews.Title': 1}");
+            Assert(subject.Ascending(new ExpressionFieldDefinition<Person>((Person user) => user.Interviews.Select(job => job.Title))), "{'Interviews.Title': 1}");
         }
 
         [Fact]
@@ -110,9 +109,8 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Descending(x => x.FirstName), "{fn: -1}");
             Assert(subject.Descending("FirstName"), "{fn: -1}");
-            Assert(subject.Descending(user => user.Interviews.Select(job => job.Title)), "{'Interviews.Title': -1}");
+            Assert(subject.Descending(new ExpressionFieldDefinition<Person>((Person user) => user.Interviews.Select(job => job.Title))), "{'Interviews.Title': -1}");
         }
 
         [Fact]
@@ -128,7 +126,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Geo2D(x => x.FirstName), "{fn: '2d'}");
+            Assert(subject.Geo2D("FirstName"), "{fn: '2d'}");
             Assert(subject.Geo2D("FirstName"), "{fn: '2d'}");
         }
 
@@ -149,8 +147,7 @@ namespace MongoDB.Whippet.Tests
             var subject = CreateSubject<Person>();
 
 #pragma warning disable 618
-            Assert(subject.GeoHaystack(x => x.FirstName), "{fn: 'geoHaystack'}");
-            Assert(subject.GeoHaystack(x => x.FirstName, x => x.LastName), "{fn: 'geoHaystack', ln: 1}");
+            Assert(subject.GeoHaystack("FirstName"), "{fn: 'geoHaystack'}");
             Assert(subject.GeoHaystack("FirstName", "LastName"), "{fn: 'geoHaystack', ln: 1}");
 #pragma warning restore 618
         }
@@ -168,7 +165,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Geo2DSphere(x => x.FirstName), "{fn: '2dsphere'}");
+            Assert(subject.Geo2DSphere("FirstName"), "{fn: '2dsphere'}");
             Assert(subject.Geo2DSphere("FirstName"), "{fn: '2dsphere'}");
         }
 
@@ -186,7 +183,6 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Text(x => x.FirstName), "{fn: 'text'}");
             Assert(subject.Text("FirstName"), "{fn: 'text'}");
             Assert(subject.Text("$**"), "{'$**': 'text'}");
         }
@@ -205,11 +201,11 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Wildcard(person => person.FirstName), "{ 'fn.$**' : 1 }"); // with BsonElement attribute
-            Assert(subject.Wildcard(person => person.Info), "{ 'Info.$**' : 1 }");
-            Assert(subject.Wildcard(person => person.Age), "{ 'Age.$**' : 1 }");
-            Assert(subject.Wildcard(person => person.Job), "{ 'Job.$**' : 1 }");
-            Assert(subject.Wildcard(person => person.Interviews), "{ 'Interviews.$**' : 1 }");
+            Assert(subject.Wildcard("FirstName"), "{ 'fn.$**' : 1 }"); // with BsonElement attribute
+            Assert(subject.Wildcard("Info"), "{ 'Info.$**' : 1 }");
+            Assert(subject.Wildcard("Age"), "{ 'Age.$**' : 1 }");
+            Assert(subject.Wildcard("Job"), "{ 'Job.$**' : 1 }");
+            Assert(subject.Wildcard("Interviews"), "{ 'Interviews.$**' : 1 }");
         }
 
 

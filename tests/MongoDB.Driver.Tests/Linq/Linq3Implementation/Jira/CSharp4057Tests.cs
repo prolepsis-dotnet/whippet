@@ -34,7 +34,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var collection = Fixture.Collection;
 
             var aggregate = collection.Aggregate()
-               .Sort(Builders<Product>.Sort.Ascending(p => p.Id))
+               .Sort(Builders<Product>.Sort.Ascending("Id"))
                .Project(
                     augmentedProductType => new ProductTypeSearchResult
                     {

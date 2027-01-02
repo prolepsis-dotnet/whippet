@@ -79,7 +79,7 @@ public class MqlHashTests : LinqIntegrationTest<MqlHashTests.ClassFixture>
     {
         var collection = Fixture.Collection;
 
-        var projection = Builders<C>.Projection.Expression(c => new { Hash = Mql.Hash(c.Data, MqlHashAlgorithm.SHA256) });
+        var projection = CreateProjection((C c) => new { Hash = Mql.Hash(c.Data, MqlHashAlgorithm.SHA256) });
         var result = await collection.Find(Builders<C>.Filter.Empty).Project(projection).ToListAsync();
 
         var renderedProjection = TranslateFindProjection(collection, projection, null);

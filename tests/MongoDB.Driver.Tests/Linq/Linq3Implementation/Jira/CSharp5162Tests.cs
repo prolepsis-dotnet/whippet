@@ -30,7 +30,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = GetCamelCollection();
 
-            var projection = Builders<CamelDocument>.Projection.Expression(x => new CamelDocument { Id = x.Id, Name = x.Name });
+            var projection = new ExpressionProjectionDefinition<CamelDocument, CamelDocument>(x => new CamelDocument { Id = x.Id, Name = x.Name });
             var aggregate = collection.Aggregate().Project(projection);
 
             var stages = Translate(collection, aggregate);
@@ -46,7 +46,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var collection = GetPascalCollection();
 
-            var projection = Builders<PascalDocument>.Projection.Expression(x => new PascalDocument { Id = x.Id, Name = x.Name });
+            var projection = new ExpressionProjectionDefinition<PascalDocument, PascalDocument>(x => new PascalDocument { Id = x.Id, Name = x.Name });
             var aggregate = collection.Aggregate().Project(projection);
 
             var stages = Translate(collection, aggregate);

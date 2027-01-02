@@ -45,7 +45,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Ascending(x => x.FirstName), "{fn: 1}");
+            Assert(subject.Ascending("FirstName"), "{fn: 1}");
             Assert(subject.Ascending("FirstName"), "{fn: 1}");
         }
 
@@ -126,7 +126,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Descending(x => x.FirstName), "{fn: -1}");
+            Assert(subject.Descending("FirstName"), "{fn: -1}");
             Assert(subject.Descending("FirstName"), "{fn: -1}");
         }
 
@@ -166,34 +166,12 @@ namespace MongoDB.Whippet.Tests
         }
 
         [Fact]
-        public void Ascending_Typed_using_extension_methods()
-        {
-            var subject = CreateSubject<Person>();
-
-            var sort = subject.Descending("FirstName")
-                .Ascending(x => x.LastName);
-
-            Assert(sort, "{fn: -1, ln: 1}");
-        }
-
-        [Fact]
         public void Descending_using_extension_methods()
         {
             var subject = CreateSubject<Person>();
 
             var sort = subject.Ascending("FirstName")
                 .Descending("LastName");
-
-            Assert(sort, "{fn: 1, ln: -1}");
-        }
-
-        [Fact]
-        public void Descending_Typed_using_extension_methods()
-        {
-            var subject = CreateSubject<Person>();
-
-            var sort = subject.Ascending("FirstName")
-                .Descending(x => x.LastName);
 
             Assert(sort, "{fn: 1, ln: -1}");
         }

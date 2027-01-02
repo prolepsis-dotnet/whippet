@@ -26,7 +26,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         {
             var pipeline = new EmptyPipelineDefinition<C>();
             var pipelineUpdate = Builders<C>.Update.Pipeline(pipeline);
-            var setUpdate = Builders<C>.Update.Set(x => x.X, 2);
+            var setUpdate = Builders<C>.Update.Set("X", 2);
 
             var exception = Record.Exception(() => new UpdateDefinitionBuilder<C>().Combine(pipelineUpdate, setUpdate));
 
@@ -36,7 +36,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
         [Fact]
         public void UpdateDefinitionBuilder_Combine_should_throw_when_an_update_is_combined_with_a_PipelineUpdateDefinition()
         {
-            var setUpdate = Builders<C>.Update.Set(x => x.X, 2);
+            var setUpdate = Builders<C>.Update.Set("X", 2);
             var pipeline = new EmptyPipelineDefinition<C>();
             var pipelineUpdate = Builders<C>.Update.Pipeline(pipeline);
 

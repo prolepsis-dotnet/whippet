@@ -53,7 +53,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
                 new Product { Id = 1, Name = "Apples" },
                 new Product { Id = 2, Name = "Oranges" });
 
-            var keys = Builders<Product>.IndexKeys.Text(p => p.Name);
+            var keys = Builders<Product>.IndexKeys.Text("Name");
             var model = new CreateIndexModel<Product>(keys);
             collection.Indexes.CreateOne(model);
 

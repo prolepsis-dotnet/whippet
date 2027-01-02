@@ -49,7 +49,7 @@ public class CSharp4820Tests : LinqIntegrationTest<CSharp4820Tests.ClassFixture>
     {
         var collection = Fixture.Collection;
         var values = new List<string>() { "abc", "def" };
-        var update = Builders<C>.Update.Set(x => x.ReadOnlyCollection, values);
+        var update = Builders<C>.Update.Set<IReadOnlyCollection<string>>("ReadOnlyCollection", values);
 
         var serializerRegistry = BsonSerializer.SerializerRegistry;
         var documentSerializer = serializerRegistry.GetSerializer<C>();
@@ -68,7 +68,7 @@ public class CSharp4820Tests : LinqIntegrationTest<CSharp4820Tests.ClassFixture>
     {
         var collection = Fixture.Collection;
         var values = new[] { "abc", "def" }.Select(x => x);
-        var update = Builders<C>.Update.Set(x => x.ReadOnlyCollection, values);
+        var update = Builders<C>.Update.Set("ReadOnlyCollection", values);
 
         var serializerRegistry = BsonSerializer.SerializerRegistry;
         var documentSerializer = serializerRegistry.GetSerializer<C>();
@@ -87,7 +87,7 @@ public class CSharp4820Tests : LinqIntegrationTest<CSharp4820Tests.ClassFixture>
     {
         var collection = Fixture.Collection;
         var values = new[] { "abc", "def" }.Select(x => x);
-        var update = Builders<C>.Update.Set(x => x.ReadOnlyCollection, values.ToList());
+        var update = Builders<C>.Update.Set<IReadOnlyCollection<string>>("ReadOnlyCollection", values.ToList());
 
         var serializerRegistry = BsonSerializer.SerializerRegistry;
         var documentSerializer = serializerRegistry.GetSerializer<C>();

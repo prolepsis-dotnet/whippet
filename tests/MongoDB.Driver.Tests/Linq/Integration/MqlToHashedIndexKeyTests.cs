@@ -100,7 +100,7 @@ public class MqlToHashedIndexKeyTests : LinqIntegrationTest<MqlToHashedIndexKeyT
     {
         var collection = Fixture.Collection;
 
-        var projection = Builders<C>.Projection.Expression(c => new { Hash = Mql.ToHashedIndexKey(c.Value) });
+        var projection = CreateProjection((C c) => new { Hash = Mql.ToHashedIndexKey(c.Value) });
 
         var renderedProjection = TranslateFindProjection(collection, projection, null);
         renderedProjection.Should().Be("{ Hash : { $toHashedIndexKey : '$Value' }, _id : 0 }");

@@ -323,9 +323,9 @@ namespace MongoDB.Whippet.Tests.Search
                 .Must(Builders.Search.Text("Body", "pursuit of happiness"));
 
             var projectionDefinition = Builders.Projection
-                .Include(x => x.Body)
-                .Include(x => x.Title)
-                .MetaSearchScore(x => x.Score);
+                .Include("Body")
+                .Include("Title")
+                .MetaSearchScore("Score");
 
             var result = SearchSingle(searchDefinition, projectionDefinition);
             result.Title.Should().Be("Declaration of Independence");
@@ -359,7 +359,7 @@ namespace MongoDB.Whippet.Tests.Search
                     {
                         Type = SearchCountType.Total
                     })
-                .Project<HistoricalDocument>(Builders.Projection.SearchMeta(x => x.MetaResult))
+                .Project<HistoricalDocument>(Builders.Projection.SearchMeta("MetaResult"))
                 .Limit(1)
                 .ToList();
             results.Should().ContainSingle().Which.MetaResult.Count.Total.Should().Be(1);
@@ -579,7 +579,7 @@ namespace MongoDB.Whippet.Tests.Search
                 .Aggregate()
                 .Search(
                     Builders<Movie>.Search.In("Runtime", new[] { 31, 231 }),
-                    new() { Sort = Builders<Movie>.Sort.Descending(x => x.Runtime)})
+                    new() { Sort = Builders<Movie>.Sort.Descending("Runtime")})
                 .Limit(10)
                 .ToList();
 
@@ -648,7 +648,7 @@ namespace MongoDB.Whippet.Tests.Search
             var result = SearchSingle(
                 Builders.Search.Compound().MustNot(
                     Builders.Search.Phrase("Body", "life, liberty")),
-                sort: Builders.Sort.Descending(x => x.Title));
+                sort: Builders.Sort.Descending("Title"));
             result.Title.Should().Be("US Constitution");
         }
 
@@ -676,11 +676,11 @@ namespace MongoDB.Whippet.Tests.Search
                     scoreDetails: true)
                 .Limit(1)
                 .Project<HistoricalDocument>(Builders.Projection
-                    .Include(x => x.Title)
-                    .Include(x => x.Body)
-                    .MetaSearchScore(x => x.Score)
-                    .MetaSearchHighlights(x => x.Highlights)
-                    .MetaSearchScoreDetails(x => x.ScoreDetails))
+                    .Include("Title")
+                    .Include("Body")
+                    .MetaSearchScore("Score")
+                    .MetaSearchHighlights("Highlights")
+                    .MetaSearchScoreDetails("ScoreDetails"))
                 .ToList();
 
             var result = results.Should().ContainSingle().Subject;
@@ -805,7 +805,7 @@ namespace MongoDB.Whippet.Tests.Search
             var results = GetMoviesCollection<Movie>().Aggregate()
                 .Search(Builders<Movie>.Search.Range("Title", SearchRangeV2Builder.Gt("city").Lt("country")))
                 .Limit(5)
-                .Project<Movie>(Builders<Movie>.Projection.Include(p => p.Title))
+                .Project<Movie>(Builders<Movie>.Projection.Include("Title"))
                 .ToList();
 
             results.Select(r => r.Title).Should().BeEquivalentTo(
@@ -945,7 +945,7 @@ namespace MongoDB.Whippet.Tests.Search
                 .Search(Builders<Movie>.Search.Text("plot", "apes"))
                 .Rerank(RerankQuery.Text("a movie about intelligent apes who take over civilization"), "plot", numDocsToRerank, "rerank-2.5-lite")
                 .Project<Movie>(Builders<Movie>.Projection
-                    .MetaScore(m => m.Score))
+                    .MetaScore("Score"))
                 .ToList();
 
             result.Count.Should().BeGreaterThan(0).And.BeLessOrEqualTo(numDocsToRerank);
@@ -971,8 +971,8 @@ namespace MongoDB.Whippet.Tests.Search
                 Sort = Builders<Movie>.Sort.Ascending("year")
             };
             var projection = Builders<Movie>.Projection
-                .Include(x => x.Title)
-                .MetaSearchSequenceToken(x => x.PaginationToken);
+                .Include("Title")
+                .MetaSearchSequenceToken("PaginationToken");
 
             // Base search
             var baseSearchResults = GetMoviesCollection<Movie>()
@@ -1036,7 +1036,7 @@ namespace MongoDB.Whippet.Tests.Search
                         Type = SearchCountType.LowerBound,
                         Threshold = 128
                     })
-                .Project<HistoricalDocument>(Builders.Projection.SearchMeta(x => x.MetaResult))
+                .Project<HistoricalDocument>(Builders.Projection.SearchMeta("MetaResult"))
                 .Limit(1)
                 .ToList();
             results.Should().ContainSingle().Which.MetaResult.Count.LowerBound.Should().Be(1);
@@ -1157,8 +1157,8 @@ namespace MongoDB.Whippet.Tests.Search
         {
             var result = SearchSingle(
                 Builders.Search.Text("Body", "liberty"),
-                Builders.Projection.Include(x => x.Title),
-                Builders.Sort.Descending(x => x.Title));
+                Builders.Projection.Include("Title"),
+                Builders.Sort.Descending("Title"));
 
             result.Title.Should().Be("US Constitution");
         }
@@ -1171,8 +1171,8 @@ namespace MongoDB.Whippet.Tests.Search
                     Builders<Movie>.Search.QueryString("Title", "dance"),
                     new() { Sort = Builders<Movie>.Sort.MetaSearchScoreAscending() })
                 .Project<Movie>(Builders<Movie>.Projection
-                    .Include(x => x.Title)
-                    .MetaSearchScore(x => x.Score))
+                    .Include("Title")
+                    .MetaSearchScore("Score"))
                 .Limit(10)
                 .ToList();
             results.First().Title.Should().Be("Invitation to the Dance");
@@ -1234,7 +1234,7 @@ namespace MongoDB.Whippet.Tests.Search
         [InlineData("boat", "transportSynonyms", "And the Ship Sails On")]
         public void Synonyms(string query, string synonym, string expected)
         {
-            var sortDefinition = Builders<Movie>.Sort.Ascending(x => x.Title);
+            var sortDefinition = Builders<Movie>.Sort.Ascending("Title");
             var result =
                 GetMoviesCollection<Movie>().Aggregate()
                     .Search(Builders<Movie>.Search.Text("Title", query, synonym), indexName: "synonyms-tests")
@@ -1400,8 +1400,8 @@ namespace MongoDB.Whippet.Tests.Search
                 .Aggregate()
                 .Search(vectorSearch, indexName: SearchWithVectorIndexName)
                 .Project<EmbeddedMovie>(Builders<EmbeddedMovie>.Projection
-                    .Include(m => m.Title)
-                    .MetaSearchScore(p => p.Score))
+                    .Include("Title")
+                    .MetaSearchScore("Score"))
                 .ToList();
 
             results.Select(m => m.Title).Should().BeEquivalentTo(expectedTitles);
@@ -1432,8 +1432,8 @@ namespace MongoDB.Whippet.Tests.Search
                 .Aggregate()
                 .Search(vectorSearch, indexName: SearchWithVectorIndexName, count: new() { Type = SearchCountType.Total })
                 .Project<EmbeddedMovie>(Builders<EmbeddedMovie>.Projection
-                    .Include(m => m.Title)
-                    .SearchMeta(p => p.MetaResult))
+                    .Include("Title")
+                    .SearchMeta("MetaResult"))
                 .ToList();
 
             results.Select(m => m.Title).Should().BeEquivalentTo(expectedTitles);

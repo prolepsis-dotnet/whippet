@@ -69,11 +69,11 @@ public class WindowTests
         [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.Average(x => x.NullableIntField, null)), typeof(NullableSerializer<double>)],
 
         // Bottom
-        [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.Bottom(Builders<MyModel>.Sort.Ascending(x => x.IntField), x => x.IntField, null)), typeof(Int32Serializer)],
-        [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.Bottom(Builders<MyModel>.Sort.Ascending(x => x.IntField), x => x.DecimalField, null)), typeof(DecimalSerializer)],
+        [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.Bottom(Builders<MyModel>.Sort.Ascending("IntField"), x => x.IntField, null)), typeof(Int32Serializer)],
+        [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.Bottom(Builders<MyModel>.Sort.Ascending("IntField"), x => x.DecimalField, null)), typeof(DecimalSerializer)],
 
         // BottomN
-        [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.BottomN(Builders<MyModel>.Sort.Ascending(x => x.IntField), x => x.IntField, 2, null)), typeof(IEnumerableSerializer<int>)],
+        [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.BottomN(Builders<MyModel>.Sort.Ascending("IntField"), x => x.IntField, 2, null)), typeof(IEnumerableSerializer<int>)],
 
         // ConcatArrays
         [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.ConcatArrays(x => x.IntArrayField, null)), typeof(IEnumerableSerializer<int>)],
@@ -194,11 +194,11 @@ public class WindowTests
         [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.Sum(x => x.LongField, null)), typeof(Int64Serializer)],
 
         // Top
-        [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.Top(Builders<MyModel>.Sort.Ascending(x => x.IntField), x => x.IntField, null)), typeof(Int32Serializer)],
-        [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.Top(Builders<MyModel>.Sort.Ascending(x => x.IntField), x => x.DecimalField, null)), typeof(DecimalSerializer)],
+        [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.Top(Builders<MyModel>.Sort.Ascending("IntField"), x => x.IntField, null)), typeof(Int32Serializer)],
+        [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.Top(Builders<MyModel>.Sort.Ascending("IntField"), x => x.DecimalField, null)), typeof(DecimalSerializer)],
 
         // TopN
-        [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.TopN(Builders<MyModel>.Sort.Ascending(x => x.IntField), x => x.IntField, 2, null)), typeof(IEnumerableSerializer<int>)],
+        [TestHelpers.MakeLambda((ISetWindowFieldsPartition<MyModel> p) => p.TopN(Builders<MyModel>.Sort.Ascending("IntField"), x => x.IntField, 2, null)), typeof(IEnumerableSerializer<int>)],
     ];
 
     private class MyModel

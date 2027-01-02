@@ -45,7 +45,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.AddToSet(x => x.FavoriteColors, "green"), "{$addToSet: {colors: 'green'}}");
+            Assert(subject.AddToSet("FavoriteColors", "green"), "{$addToSet: {colors: 'green'}}");
             Assert(subject.AddToSet("FavoriteColors", "green"), "{$addToSet: {colors: 'green'}}");
         }
 
@@ -66,9 +66,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.AddToSetEach(x => x.FavoriteColors, new[] { "green" }), "{$addToSet: {colors: {$each: ['green']}}}");
             Assert(subject.AddToSetEach("FavoriteColors", new[] { "green" }), "{$addToSet: {colors: {$each: ['green']}}}");
-            Assert(subject.AddToSetEach(x => x.FavoriteColors, new[] { "green", "violet" }), "{$addToSet: {colors: {$each: ['green', 'violet']}}}");
             Assert(subject.AddToSetEach("FavoriteColors", new[] { "green", "violet" }), "{$addToSet: {colors: {$each: ['green', 'violet']}}}");
         }
 
@@ -85,7 +83,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<DocumentWithDictionaryOfLists>();
 
-            Assert(subject.AddToSet(x => x.Buckets["myKey"], "newValue"), "{$addToSet: {'buckets.myKey': 'newValue'}}");
+            Assert(subject.AddToSet(new ExpressionFieldDefinition<DocumentWithDictionaryOfLists>((DocumentWithDictionaryOfLists x) => x.Buckets["myKey"]), "newValue"), "{$addToSet: {'buckets.myKey': 'newValue'}}");
         }
 
         [Fact]
@@ -101,7 +99,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<DocumentWithDictionaryOfLists>();
 
-            Assert(subject.AddToSetEach(x => x.Buckets["myKey"], new[] { "a", "b" }), "{$addToSet: {'buckets.myKey': {$each: ['a', 'b']}}}");
+            Assert(subject.AddToSetEach(new ExpressionFieldDefinition<DocumentWithDictionaryOfLists>((DocumentWithDictionaryOfLists x) => x.Buckets["myKey"]), new[] { "a", "b" }), "{$addToSet: {'buckets.myKey': {$each: ['a', 'b']}}}");
         }
 
         [Fact]
@@ -117,7 +115,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<DocumentWithDictionaryOfObjects>();
 
-            Assert(subject.AddToSet(x => x.Buckets["myKey"].Items, "newValue"), "{$addToSet: {'buckets.myKey.items': 'newValue'}}");
+            Assert(subject.AddToSet(new ExpressionFieldDefinition<DocumentWithDictionaryOfObjects>((DocumentWithDictionaryOfObjects x) => x.Buckets["myKey"].Items), "newValue"), "{$addToSet: {'buckets.myKey.items': 'newValue'}}");
         }
 
         [Fact]
@@ -133,7 +131,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<DocumentWithDictionaryOfHashSets>();
 
-            Assert(subject.AddToSet(x => x.Buckets["myKey"], "newValue"), "{$addToSet: {'buckets.myKey': 'newValue'}}");
+            Assert(subject.AddToSet(new ExpressionFieldDefinition<DocumentWithDictionaryOfHashSets>((DocumentWithDictionaryOfHashSets x) => x.Buckets["myKey"]), "newValue"), "{$addToSet: {'buckets.myKey': 'newValue'}}");
         }
 
         [Fact]
@@ -181,7 +179,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.BitwiseAnd(x => x.Age, 1), "{$bit: {age: {and: 1}}}");
+            Assert(subject.BitwiseAnd("Age", 1), "{$bit: {age: {and: 1}}}");
             Assert(subject.BitwiseAnd("Age", 1), "{$bit: {age: {and: 1}}}");
         }
 
@@ -198,7 +196,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.BitwiseOr(x => x.Age, 1), "{$bit: {age: {or: 1}}}");
+            Assert(subject.BitwiseOr("Age", 1), "{$bit: {age: {or: 1}}}");
             Assert(subject.BitwiseOr("Age", 1), "{$bit: {age: {or: 1}}}");
         }
 
@@ -215,7 +213,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.BitwiseXor(x => x.Age, 1), "{$bit: {age: {xor: 1}}}");
+            Assert(subject.BitwiseXor("Age", 1), "{$bit: {age: {xor: 1}}}");
             Assert(subject.BitwiseXor("Age", 1), "{$bit: {age: {xor: 1}}}");
         }
 
@@ -304,7 +302,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.CurrentDate(x => x.LastUpdated), "{$currentDate: {last_updated: true}}");
+            Assert(subject.CurrentDate("LastUpdated"), "{$currentDate: {last_updated: true}}");
             Assert(subject.CurrentDate("LastUpdated"), "{$currentDate: {last_updated: true}}");
         }
 
@@ -313,7 +311,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.CurrentDate(x => x.LastUpdated, UpdateDefinitionCurrentDateType.Date), "{$currentDate: {last_updated: {$type: 'date'}}}");
+            Assert(subject.CurrentDate("LastUpdated", UpdateDefinitionCurrentDateType.Date), "{$currentDate: {last_updated: {$type: 'date'}}}");
             Assert(subject.CurrentDate("LastUpdated", UpdateDefinitionCurrentDateType.Date), "{$currentDate: {last_updated: {$type: 'date'}}}");
         }
 
@@ -322,7 +320,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.CurrentDate(x => x.LastUpdated, UpdateDefinitionCurrentDateType.Timestamp), "{$currentDate: {last_updated: {$type: 'timestamp'}}}");
+            Assert(subject.CurrentDate("LastUpdated", UpdateDefinitionCurrentDateType.Timestamp), "{$currentDate: {last_updated: {$type: 'timestamp'}}}");
             Assert(subject.CurrentDate("LastUpdated", UpdateDefinitionCurrentDateType.Timestamp), "{$currentDate: {last_updated: {$type: 'timestamp'}}}");
         }
 
@@ -339,7 +337,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Inc(x => x.Age, 1), "{$inc: {age: 1}}");
+            Assert(subject.Inc("Age", 1), "{$inc: {age: 1}}");
             Assert(subject.Inc("Age", 1), "{$inc: {age: 1}}");
         }
 
@@ -350,10 +348,10 @@ namespace MongoDB.Whippet.Tests
             string expectedErrorMessage = "because negative indexes are not valid";
 
 #pragma warning disable 251
-            AssertThrow<Person, ExpressionNotSupportedException>(subject.Set(x => x.FavoriteColors[-2], "yellow"), expectedErrorMessage);
+            AssertThrow<Person, ExpressionNotSupportedException>(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.FavoriteColors[-2]), "yellow"), expectedErrorMessage);
 #pragma warning restore
-            AssertThrow<Person, ExpressionNotSupportedException>(subject.Set(x => x.Pets[-2].Name, "Fluffencutters"), expectedErrorMessage);
-            AssertThrow<Person, ExpressionNotSupportedException>(subject.Set(x => x.Pets.ElementAt(-2).Name, "Fluffencutters"), expectedErrorMessage);
+            AssertThrow<Person, ExpressionNotSupportedException>(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets[-2].Name), "Fluffencutters"), expectedErrorMessage);
+            AssertThrow<Person, ExpressionNotSupportedException>(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets.ElementAt(-2).Name), "Fluffencutters"), expectedErrorMessage);
         }
 
         [Fact]
@@ -361,9 +359,9 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Set(x => x.FavoriteColors.FirstMatchingElement(), "yellow"), "{$set: {'colors.$': 'yellow'}}");
-            Assert(subject.Set(x => x.Pets.FirstMatchingElement().Name, "Fluffencutters"), "{$set: {'pets.$.name': 'Fluffencutters'}}");
-            Assert(subject.Set(x => x.Pets.FirstMatchingElement().Name, "Fluffencutters"), "{$set: {'pets.$.name': 'Fluffencutters'}}");
+            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.FavoriteColors.FirstMatchingElement()), "yellow"), "{$set: {'colors.$': 'yellow'}}");
+            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets.FirstMatchingElement().Name), "Fluffencutters"), "{$set: {'pets.$.name': 'Fluffencutters'}}");
+            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets.FirstMatchingElement().Name), "Fluffencutters"), "{$set: {'pets.$.name': 'Fluffencutters'}}");
         }
 
         [Fact]
@@ -371,14 +369,14 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Set(x => x.FavoriteColors[2], "yellow"), "{$set: {'colors.2': 'yellow'}}");
-            Assert(subject.Set(x => x.Pets[2].Name, "Fluffencutters"), "{$set: {'pets.2.name': 'Fluffencutters'}}");
-            Assert(subject.Set(x => x.Pets.ElementAt(2).Name, "Fluffencutters"), "{$set: {'pets.2.name': 'Fluffencutters'}}");
+            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.FavoriteColors[2]), "yellow"), "{$set: {'colors.2': 'yellow'}}");
+            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets[2].Name), "Fluffencutters"), "{$set: {'pets.2.name': 'Fluffencutters'}}");
+            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets.ElementAt(2).Name), "Fluffencutters"), "{$set: {'pets.2.name': 'Fluffencutters'}}");
 
             var index = 2;
-            Assert(subject.Set(x => x.FavoriteColors[index], "yellow"), "{$set: {'colors.2': 'yellow'}}");
-            Assert(subject.Set(x => x.Pets[index].Name, "Fluffencutters"), "{$set: {'pets.2.name': 'Fluffencutters'}}");
-            Assert(subject.Set(x => x.Pets.ElementAt(index).Name, "Fluffencutters"), "{$set: {'pets.2.name': 'Fluffencutters'}}");
+            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.FavoriteColors[index]), "yellow"), "{$set: {'colors.2': 'yellow'}}");
+            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets[index].Name), "Fluffencutters"), "{$set: {'pets.2.name': 'Fluffencutters'}}");
+            Assert(subject.Set(new ExpressionFieldDefinition<Person, string>(x => x.Pets.ElementAt(index).Name), "Fluffencutters"), "{$set: {'pets.2.name': 'Fluffencutters'}}");
         }
 
         [Fact]
@@ -394,7 +392,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Max(x => x.Age, 1), "{$max: {age: 1}}");
+            Assert(subject.Max("Age", 1), "{$max: {age: 1}}");
             Assert(subject.Max("Age", 1), "{$max: {age: 1}}");
         }
 
@@ -411,7 +409,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Min(x => x.Age, 1), "{$min: {age: 1}}");
+            Assert(subject.Min("Age", 1), "{$min: {age: 1}}");
             Assert(subject.Min("Age", 1), "{$min: {age: 1}}");
         }
 
@@ -428,7 +426,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Mul(x => x.Age, 2), "{$mul: {age: 2}}");
+            Assert(subject.Mul("Age", 2), "{$mul: {age: 2}}");
             Assert(subject.Mul("Age", 2), "{$mul: {age: 2}}");
         }
 
@@ -455,7 +453,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.PopFirst(x => x.FavoriteColors), "{$pop: {colors: -1}}");
+            Assert(subject.PopFirst("FavoriteColors"), "{$pop: {colors: -1}}");
             Assert(subject.PopFirst("FavoriteColors"), "{$pop: {colors: -1}}");
         }
 
@@ -472,7 +470,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.PopLast(x => x.FavoriteColors), "{$pop: {colors: 1}}");
+            Assert(subject.PopLast("FavoriteColors"), "{$pop: {colors: 1}}");
             Assert(subject.PopLast("FavoriteColors"), "{$pop: {colors: 1}}");
         }
 
@@ -490,7 +488,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Pull(x => x.FavoriteColors, "green"), "{$pull: {colors: 'green'}}");
+            Assert(subject.Pull("FavoriteColors", "green"), "{$pull: {colors: 'green'}}");
             Assert(subject.Pull("FavoriteColors", "green"), "{$pull: {colors: 'green'}}");
         }
 
@@ -511,9 +509,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.PullAll(x => x.FavoriteColors, new[] { "green" }), "{$pullAll: {colors: ['green']}}");
             Assert(subject.PullAll("FavoriteColors", new[] { "green" }), "{$pullAll: {colors: ['green']}}");
-            Assert(subject.PullAll(x => x.FavoriteColors, new[] { "green", "violet" }), "{$pullAll: {colors: ['green', 'violet']}}");
             Assert(subject.PullAll("FavoriteColors", new[] { "green", "violet" }), "{$pullAll: {colors: ['green', 'violet']}}");
         }
 
@@ -530,7 +526,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.PullFilter(x => x.Pets, x => x.Name == "Fluffy"), "{$pull: {pets: {name: 'Fluffy'}}}");
+            Assert(subject.PullFilter<Pet>("Pets", new ExpressionFilterDefinition<Pet>(x => x.Name == "Fluffy")), "{$pull: {pets: {name: 'Fluffy'}}}");
             Assert(subject.PullFilter<Pet>("Pets", "{ Name: 'Fluffy'}"), "{$pull: {pets: {Name: 'Fluffy'}}}");
         }
 
@@ -548,7 +544,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Push(x => x.FavoriteColors, "green"), "{$push: {colors: 'green'}}");
+            Assert(subject.Push("FavoriteColors", "green"), "{$push: {colors: 'green'}}");
             Assert(subject.Push("FavoriteColors", "green"), "{$push: {colors: 'green'}}");
         }
 
@@ -617,7 +613,7 @@ namespace MongoDB.Whippet.Tests
 
             var expectedPush = new BsonDocument("$push", new BsonDocument("colors", expectedPushValue));
 
-            Assert(subject.PushEach(x => x.FavoriteColors, values, slice, position, sort), expectedPush);
+            Assert(subject.PushEach("FavoriteColors", values, slice, position, sort), expectedPush);
         }
 
         [Fact]
@@ -633,7 +629,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Rename(x => x.Age, "birthDate"), "{$rename: {age: 'birthDate'}}");
+            Assert(subject.Rename("Age", "birthDate"), "{$rename: {age: 'birthDate'}}");
             Assert(subject.Rename("Age", "birthDate"), "{$rename: {age: 'birthDate'}}");
         }
 
@@ -705,7 +701,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Set(x => x.Age, 1), "{$set: {age: 1}}");
+            Assert(subject.Set("Age", 1), "{$set: {age: 1}}");
             Assert(subject.Set("Age", 1), "{$set: {age: 1}}");
         }
 
@@ -714,11 +710,11 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Message>();
 
-            Assert(subject.Set(x => ((SmsMessage)x).PhoneNumber, "1234567890"), "{$set: {pn: '1234567890'}}");
+            Assert(subject.Set(new ExpressionFieldDefinition<Message, string>(x => ((SmsMessage)x).PhoneNumber), "1234567890"), "{$set: {pn: '1234567890'}}");
 
             var subject2 = CreateSubject<Person>();
 
-            Assert(subject2.Set(x => ((SmsMessage)x.Message).PhoneNumber, "1234567890"), "{$set: {'m.pn': '1234567890'}}");
+            Assert(subject2.Set(new ExpressionFieldDefinition<Person, string>(x => ((SmsMessage)x.Message).PhoneNumber), "1234567890"), "{$set: {'m.pn': '1234567890'}}");
         }
 
         [Fact]
@@ -726,11 +722,11 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Message>();
 
-            Assert(subject.Set(x => (x as SmsMessage).PhoneNumber, "1234567890"), "{$set: {pn: '1234567890'}}");
+            Assert(subject.Set(new ExpressionFieldDefinition<Message, string>(x => (x as SmsMessage).PhoneNumber), "1234567890"), "{$set: {pn: '1234567890'}}");
 
             var subject2 = CreateSubject<Person>();
 
-            Assert(subject2.Set(x => (x.Message as SmsMessage).PhoneNumber, "1234567890"), "{$set: {'m.pn': '1234567890'}}");
+            Assert(subject2.Set(new ExpressionFieldDefinition<Person, string>(x => (x.Message as SmsMessage).PhoneNumber), "1234567890"), "{$set: {'m.pn': '1234567890'}}");
         }
 
         [Fact]
@@ -746,7 +742,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.SetOnInsert(x => x.Age, 1), "{$setOnInsert: {age: 1}}");
+            Assert(subject.SetOnInsert("Age", 1), "{$setOnInsert: {age: 1}}");
             Assert(subject.SetOnInsert("Age", 1), "{$setOnInsert: {age: 1}}");
         }
 
@@ -763,7 +759,7 @@ namespace MongoDB.Whippet.Tests
         {
             var subject = CreateSubject<Person>();
 
-            Assert(subject.Unset(x => x.Age), "{$unset: {age: 1}}");
+            Assert(subject.Unset("Age"), "{$unset: {age: 1}}");
             Assert(subject.Unset("Age"), "{$unset: {age: 1}}");
         }
 

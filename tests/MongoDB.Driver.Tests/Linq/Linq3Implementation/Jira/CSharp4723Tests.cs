@@ -35,7 +35,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var update = Builders<A>.Update.Set("Value", "updated");
             var options = new FindOneAndUpdateOptions<A>
             {
-                Projection = Builders<A>.Projection.Expression(x => x)
+                Projection = new ExpressionProjectionDefinition<A, A>(x => x)
             };
 
             var result = collection.FindOneAndUpdate<A, A>(x => x.Id == 1, update, options);
@@ -50,7 +50,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
             var collection = Fixture.Collection;
             var options = new FindOneAndReplaceOptions<A, A>
             {
-                Projection = Builders<A>.Projection.Expression(x => x)
+                Projection = new ExpressionProjectionDefinition<A, A>(x => x)
             };
 
             var result = collection.FindOneAndReplace<A, A>(x => x.Id == 1, new A { Id = 1, Value = "updated" }, options);
@@ -66,7 +66,7 @@ namespace MongoDB.Whippet.Tests.Linq.Linq3Implementation.Jira
 
             var options = new FindOneAndDeleteOptions<A>
             {
-                Projection = Builders<A>.Projection.Expression(x => x),
+                Projection = new ExpressionProjectionDefinition<A, A>(x => x),
             };
 
             var result = collection.FindOneAndDelete<A, A>(x => x.Id == 1, options);

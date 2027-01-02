@@ -68,9 +68,9 @@ public class LinqEndToEndBenchmark
     {
         _collection.Indexes.CreateMany(new[]
         {
-            new CreateIndexModel<OrderDocument>(Builders<OrderDocument>.IndexKeys.Ascending(x => x.Status)),
-            new CreateIndexModel<OrderDocument>(Builders<OrderDocument>.IndexKeys.Ascending(x => x.CreatedAt)),
-            new CreateIndexModel<OrderDocument>(Builders<OrderDocument>.IndexKeys.Ascending(x => x.ShippingAddress.City)),
+            new CreateIndexModel<OrderDocument>(Builders<OrderDocument>.IndexKeys.Ascending("Status")),
+            new CreateIndexModel<OrderDocument>(Builders<OrderDocument>.IndexKeys.Ascending("CreatedAt")),
+            new CreateIndexModel<OrderDocument>(Builders<OrderDocument>.IndexKeys.Ascending("ShippingAddress.City")),
         });
     }
 

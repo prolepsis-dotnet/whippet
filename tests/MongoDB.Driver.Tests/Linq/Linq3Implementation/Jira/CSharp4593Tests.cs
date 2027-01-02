@@ -51,7 +51,7 @@ public class CSharp4593Tests : LinqIntegrationTest<CSharp4593Tests.ClassFixture>
 
         var find = collection
             .Find(o => o.RateBasisHistoryId == "abc")
-            .Project(Builders<Order>.Projection.Include(o => o.Id));
+            .Project(Builders<Order>.Projection.Include("Id"));
 
         var translatedFilter = TranslateFindFilter(collection, find);
         translatedFilter.Should().Be("{ RateBasisHistoryId : 'abc' }");

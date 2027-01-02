@@ -83,7 +83,7 @@ public class MqlSubtypeTests : LinqIntegrationTest<MqlSubtypeTests.ClassFixture>
     {
         var collection = Fixture.Collection;
 
-        var projection = Builders<C>.Projection.Expression(c => new { Subtype = Mql.Subtype(c.Data) });
+        var projection = CreateProjection((C c) => new { Subtype = Mql.Subtype(c.Data) });
         var result = await collection.Find(Builders<C>.Filter.Empty).Project(projection).ToListAsync();
 
         var renderedProjection = TranslateFindProjection(collection, projection, null);

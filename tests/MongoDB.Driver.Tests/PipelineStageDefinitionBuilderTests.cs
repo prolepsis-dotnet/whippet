@@ -531,7 +531,7 @@ namespace MongoDB.Whippet.Tests
                     })))
                 .Project<Warehouse, Warehouse, StockData>(
                     Builders<Warehouse>.Projection
-                        .Exclude(warehouses => warehouses.StockItem));
+                        .Exclude("StockItem"));
 
             var result = PipelineStageDefinitionBuilder.Lookup<BsonDocument, Warehouse, StockData, IEnumerable<StockData>, Order>(
                 warehousesCollection,

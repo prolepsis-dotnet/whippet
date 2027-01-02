@@ -30,7 +30,7 @@ namespace MongoDB.Whippet.Tests.Search
             AssertRendered(subject.MetaSearchHighlights("a"), "{ a: { $meta: 'searchHighlights' } }");
 
             var subjectTyped = CreateSubject<SimplestPerson>();
-            AssertRendered(subjectTyped.MetaSearchHighlights(p => p.MetaField), "{ mf : { $meta: 'searchHighlights' } }");
+            AssertRendered(subjectTyped.MetaSearchHighlights("MetaField"), "{ mf : { $meta: 'searchHighlights' } }");
         }
 
         [Fact]
@@ -40,7 +40,7 @@ namespace MongoDB.Whippet.Tests.Search
             AssertRendered(subject.MetaSearchScore("a"), "{ a : { $meta: 'searchScore' } }");
 
             var subjectTyped = CreateSubject<SimplestPerson>();
-            AssertRendered(subjectTyped.MetaSearchScore(p => p.MetaField), "{ mf : { $meta: 'searchScore' } }");
+            AssertRendered(subjectTyped.MetaSearchScore("MetaField"), "{ mf : { $meta: 'searchScore' } }");
         }
 
         [Fact]
@@ -50,7 +50,7 @@ namespace MongoDB.Whippet.Tests.Search
             AssertRendered(subject.MetaSearchScoreDetails("a"), "{ a : { $meta: 'searchScoreDetails' } }");
 
             var subjectTyped = CreateSubject<SimplestPerson>();
-            AssertRendered(subjectTyped.MetaSearchScoreDetails(p => p.MetaField), "{ mf : { $meta: 'searchScoreDetails' } }");
+            AssertRendered(subjectTyped.MetaSearchScoreDetails("MetaField"), "{ mf : { $meta: 'searchScoreDetails' } }");
         }
 
         [Fact]
@@ -60,7 +60,7 @@ namespace MongoDB.Whippet.Tests.Search
             AssertRendered(subject.MetaSearchSequenceToken("a"), "{ a : { $meta: 'searchSequenceToken' } }");
 
             var subjectTyped = CreateSubject<SimplestPerson>();
-            AssertRendered(subjectTyped.MetaSearchSequenceToken(p => p.MetaField), "{ mf : { $meta: 'searchSequenceToken' } }");
+            AssertRendered(subjectTyped.MetaSearchSequenceToken("MetaField"), "{ mf : { $meta: 'searchSequenceToken' } }");
         }
 
         [Fact]
@@ -70,7 +70,7 @@ namespace MongoDB.Whippet.Tests.Search
             AssertRendered(subject.MetaVectorSearchScore("a"), "{ a : { $meta: 'vectorSearchScore' } }");
 
             var subjectTyped = CreateSubject<SimplestPerson>();
-            AssertRendered(subjectTyped.MetaVectorSearchScore(p => p.MetaField), "{ mf : { $meta: 'vectorSearchScore' } }");
+            AssertRendered(subjectTyped.MetaVectorSearchScore("MetaField"), "{ mf : { $meta: 'vectorSearchScore' } }");
         }
 
         [Fact]
@@ -80,7 +80,7 @@ namespace MongoDB.Whippet.Tests.Search
             AssertRendered(subject.SearchMeta("a"), "{ a: '$$SEARCH_META' }");
 
             var subjectTyped = CreateSubject<SimplestPerson>();
-            AssertRendered(subjectTyped.SearchMeta(p => p.MetaField), "{ mf: '$$SEARCH_META' }");
+            AssertRendered(subjectTyped.SearchMeta("MetaField"), "{ mf: '$$SEARCH_META' }");
         }
 
         private void AssertRendered<TDocument>(ProjectionDefinition<TDocument> projection, string expected) =>

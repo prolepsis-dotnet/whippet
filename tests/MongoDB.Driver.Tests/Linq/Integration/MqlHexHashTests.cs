@@ -81,7 +81,7 @@ public class MqlHexHashTests : LinqIntegrationTest<MqlHexHashTests.ClassFixture>
     {
         var collection = Fixture.Collection;
 
-        var projection = Builders<C>.Projection.Expression(c => new { Hash = Mql.HexHash(c.Data, MqlHashAlgorithm.SHA256) });
+        var projection = CreateProjection((C c) => new { Hash = Mql.HexHash(c.Data, MqlHashAlgorithm.SHA256) });
         var result = await collection.Find(Builders<C>.Filter.Empty).Project(projection).ToListAsync();
 
         var renderedProjection = TranslateFindProjection(collection, projection, null);
