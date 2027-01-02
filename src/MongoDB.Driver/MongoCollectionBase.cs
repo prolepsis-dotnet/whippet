@@ -328,19 +328,19 @@ namespace MongoDB.Whippet
             throw new NotImplementedException();
         }
 
-        public virtual IAsyncCursor<TProjection> FindSync<TProjection>(FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual IAsyncCursor<TResult> FindSync<TResult>(FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public virtual IAsyncCursor<TProjection> FindSync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual IAsyncCursor<TResult> FindSync<TResult>(IClientSessionHandle session, FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }
 
-        public abstract Task<IAsyncCursor<TProjection>> FindAsync<TProjection>(FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken));
+        public abstract Task<IAsyncCursor<TResult>> FindAsync<TResult>(FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken));
 
-        public virtual Task<IAsyncCursor<TProjection>> FindAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))
+        public virtual Task<IAsyncCursor<TResult>> FindAsync<TResult>(IClientSessionHandle session, FilterDefinition<TDocument> filter, IBsonSerializer<TResult> resultSerializer, FindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             throw new NotImplementedException();
         }

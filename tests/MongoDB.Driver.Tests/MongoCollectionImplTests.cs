@@ -1353,7 +1353,7 @@ namespace MongoDB.Whippet
             var projectionDocument = BsonDocument.Parse("{ y : 1 }");
             var sortDocument = BsonDocument.Parse("{ a : 1 }");
             var letDocument = let != null ? BsonDocument.Parse(let) : null;
-            var options = new FindOptions<BsonDocument, BsonDocument>
+            var options = new FindOptions
             {
                 AllowDiskUse = true,
                 AllowPartialResults = true,
@@ -1430,7 +1430,7 @@ namespace MongoDB.Whippet
 
         [Theory]
         [ParameterAttributeData]
-        public void Find_with_Projection_As_should_execute_correctly(
+        public void Find_with_result_serializer_should_execute_correctly(
             [Values(false, true)] bool usingSession,
             [Values(false, true)] bool async)
         {
@@ -1438,9 +1438,8 @@ namespace MongoDB.Whippet
             var session = CreateSession(usingSession);
             var filter = new BsonDocument();
             var letDocument = BsonDocument.Parse("{ name : 'name' }");
-            var options = new FindOptions<A, BsonDocument>
+            var options = new FindOptions
             {
-                Projection = Builders<A>.Projection.As<BsonDocument>(),
                 Let = letDocument
             };
             using var cancellationTokenSource = new CancellationTokenSource();
@@ -1450,22 +1449,22 @@ namespace MongoDB.Whippet
             {
                 if (async)
                 {
-                    subject.FindAsync(session, filter, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.FindAsync(session, filter, BsonDocumentSerializer.Instance, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.FindSync(session, filter, options, cancellationToken);
+                    subject.FindSync(session, filter, BsonDocumentSerializer.Instance, options, cancellationToken);
                 }
             }
             else
             {
                 if (async)
                 {
-                    subject.FindAsync(filter, options, cancellationToken).GetAwaiter().GetResult();
+                    subject.FindAsync(filter, BsonDocumentSerializer.Instance, options, cancellationToken).GetAwaiter().GetResult();
                 }
                 else
                 {
-                    subject.FindSync(filter, options, cancellationToken);
+                    subject.FindSync(filter, BsonDocumentSerializer.Instance, options, cancellationToken);
                 }
             }
 

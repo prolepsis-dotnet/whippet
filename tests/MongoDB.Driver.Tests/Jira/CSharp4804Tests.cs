@@ -18,6 +18,7 @@ using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
+using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Whippet.TestHelpers;
 using Xunit;
 
@@ -36,12 +37,11 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = Fixture.Collection;
             var projection = Builders<C>.Projection.Slice("A", 3);
 
-            var find = collection.Find("{}").Project(projection);
-
-            var translatedProjection = TranslateFindProjection(collection, find);
+            var translatedProjection = TranslateFindProjection<C, BsonDocument>(collection, projection);
             translatedProjection.Should().Be("{ A : { $slice : 3 } }");
 
-            var result = find.Single();
+            var options = new FindOptions { Projection = translatedProjection };
+            var result = collection.FindSync(new BsonDocument(), BsonDocumentSerializer.Instance, options).Single();
             result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
         }
 
@@ -51,12 +51,11 @@ namespace MongoDB.Whippet.Tests.Jira
             var collection = Fixture.Collection;
             var projection = Builders<C>.Projection.Slice("A", 1, 3);
 
-            var find = collection.Find("{}").Project(projection);
-
-            var translatedProjection = TranslateFindProjection(collection, find);
+            var translatedProjection = TranslateFindProjection<C, BsonDocument>(collection, projection);
             translatedProjection.Should().Be("{ A : { $slice : [1, 3] } }");
 
-            var result = find.Single();
+            var options = new FindOptions { Projection = translatedProjection };
+            var result = collection.FindSync(new BsonDocument(), BsonDocumentSerializer.Instance, options).Single();
             result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(2, 3, 4);
         }
 

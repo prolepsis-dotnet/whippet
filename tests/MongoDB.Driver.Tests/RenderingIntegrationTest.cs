@@ -104,26 +104,6 @@ namespace MongoDB.Whippet.Tests
             return filter.Render(new(documentSerializer, serializerRegistry));
         }
 
-        protected BsonDocument TranslateFindFilter<TDocument, TProjection>(IMongoCollection<TDocument> collection, IFindFluent<TDocument, TProjection> find)
-        {
-            var filterDefinition = ((FindFluent<TDocument, TProjection>)find).Filter;
-            return filterDefinition.Render(new(collection.DocumentSerializer, BsonSerializer.SerializerRegistry));
-        }
-
-        protected BsonDocument TranslateFindProjection<TDocument, TProjection>(
-            IMongoCollection<TDocument> collection,
-            IFindFluent<TDocument, TProjection> find) =>
-                TranslateFindProjection(collection, find, out _);
-
-        protected BsonDocument TranslateFindProjection<TDocument, TProjection>(
-            IMongoCollection<TDocument> collection,
-            IFindFluent<TDocument, TProjection> find,
-            out IBsonSerializer<TProjection> projectionSerializer)
-        {
-            var projection = ((FindFluent<TDocument, TProjection>)find).Options.Projection;
-            return TranslateFindProjection(collection, projection, out projectionSerializer);
-        }
-
         protected BsonDocument TranslateFindProjection<TDocument, TProjection>(
             IMongoCollection<TDocument> collection,
             ProjectionDefinition<TDocument, TProjection> projection) =>

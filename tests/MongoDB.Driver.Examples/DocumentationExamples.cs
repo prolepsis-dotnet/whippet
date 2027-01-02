@@ -892,12 +892,12 @@ namespace MongoDB.Whippet.Examples
 
             // Start Example 44
             var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
-            var projection = Builders<BsonDocument>.Projection.Include("item").Include("status");
-            var result = collection.Find<BsonDocument>(filter).Project(projection).ToList();
+            var projection = new BsonDocument { { "item", 1 }, { "status", 1 } };
+            var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 44
 
             Render(filter).Should().Be("{ status: \"A\" }");
-            Render(projection).Should().Be("{ item: 1, status: 1 }");
+            projection.Should().Be("{ item: 1, status: 1 }");
         }
 
         [Fact]
@@ -907,12 +907,12 @@ namespace MongoDB.Whippet.Examples
 
             // Start Example 45
             var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
-            var projection = Builders<BsonDocument>.Projection.Include("item").Include("status").Exclude("_id");
-            var result = collection.Find<BsonDocument>(filter).Project(projection).ToList();
+            var projection = new BsonDocument { { "item", 1 }, { "status", 1 }, { "_id", 0 } };
+            var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 45
 
             Render(filter).Should().Be("{ status: \"A\" }");
-            Render(projection).Should().Be("{ item: 1, status: 1, _id: 0 }");
+            projection.Should().Be("{ item: 1, status: 1, _id: 0 }");
         }
 
         [Fact]
@@ -922,12 +922,12 @@ namespace MongoDB.Whippet.Examples
 
             // Start Example 46
             var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
-            var projection = Builders<BsonDocument>.Projection.Exclude("status").Exclude("instock");
-            var result = collection.Find<BsonDocument>(filter).Project(projection).ToList();
+            var projection = new BsonDocument { { "status", 0 }, { "instock", 0 } };
+            var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 46
 
             Render(filter).Should().Be("{ status: \"A\" }");
-            Render(projection).Should().Be("{ status: 0, instock: 0 }");
+            projection.Should().Be("{ status: 0, instock: 0 }");
         }
 
         [Fact]
@@ -937,12 +937,12 @@ namespace MongoDB.Whippet.Examples
 
             // Start Example 47
             var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
-            var projection = Builders<BsonDocument>.Projection.Include("item").Include("status").Include("size.uom");
-            var result = collection.Find<BsonDocument>(filter).Project(projection).ToList();
+            var projection = new BsonDocument { { "item", 1 }, { "status", 1 }, { "size.uom", 1 } };
+            var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 47
 
             Render(filter).Should().Be("{ status: \"A\" }");
-            Render(projection).Should().Be("{ item: 1, status: 1, \"size.uom\": 1 }");
+            projection.Should().Be("{ item: 1, status: 1, \"size.uom\": 1 }");
         }
 
         [Fact]
@@ -952,12 +952,12 @@ namespace MongoDB.Whippet.Examples
 
             // Start Example 48
             var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
-            var projection = Builders<BsonDocument>.Projection.Exclude("size.uom");
-            var result = collection.Find<BsonDocument>(filter).Project(projection).ToList();
+            var projection = new BsonDocument { { "size.uom", 0 } };
+            var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 48
 
             Render(filter).Should().Be("{ status: \"A\" }");
-            Render(projection).Should().Be("{ \"size.uom\": 0 }");
+            projection.Should().Be("{ \"size.uom\": 0 }");
         }
 
         [Fact]
@@ -967,12 +967,12 @@ namespace MongoDB.Whippet.Examples
 
             // Start Example 49
             var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
-            var projection = Builders<BsonDocument>.Projection.Include("item").Include("status").Include("instock.qty");
-            var result = collection.Find<BsonDocument>(filter).Project(projection).ToList();
+            var projection = new BsonDocument { { "item", 1 }, { "status", 1 }, { "instock.qty", 1 } };
+            var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 49
 
             Render(filter).Should().Be("{ status: \"A\" }");
-            Render(projection).Should().Be("{ item: 1, status: 1, \"instock.qty\": 1 }");
+            projection.Should().Be("{ item: 1, status: 1, \"instock.qty\": 1 }");
         }
 
         [Fact]
@@ -982,12 +982,12 @@ namespace MongoDB.Whippet.Examples
 
             // Start Example 50
             var filter = Builders<BsonDocument>.Filter.Eq("status", "A");
-            var projection = Builders<BsonDocument>.Projection.Include("item").Include("status").Slice("instock", -1);
-            var result = collection.Find<BsonDocument>(filter).Project(projection).ToList();
+            var projection = new BsonDocument { { "item", 1 }, { "status", 1 }, { "instock", new BsonDocument("$slice", -1) } };
+            var result = collection.Find(filter, new FindOptions { Projection = projection }).ToList();
             // End Example 50
 
             Render(filter).Should().Be("{ status: \"A\" }");
-            Render(projection).Should().Be("{ item: 1, status: 1, instock: { $slice: -1 } }");
+            projection.Should().Be("{ item: 1, status: 1, instock: { $slice: -1 } }");
         }
 
         [Fact]
@@ -1624,13 +1624,6 @@ namespace MongoDB.Whippet.Examples
             var registry = BsonSerializer.SerializerRegistry;
             var serializer = registry.GetSerializer<BsonDocument>();
             return filter.Render(new(serializer, registry));
-        }
-
-        private BsonDocument Render(ProjectionDefinition<BsonDocument, BsonDocument> projection)
-        {
-            var registry = BsonSerializer.SerializerRegistry;
-            var serializer = registry.GetSerializer<BsonDocument>();
-            return projection.Render(new(serializer, registry) { RenderForFind = true }).Document;
         }
 
         private BsonDocument Render(UpdateDefinition<BsonDocument> update)

@@ -25,10 +25,10 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
     {
         private readonly IMongoCollection<BsonDocument> _collection;
         private readonly BsonDocument _filter;
-        private readonly FindOptions<BsonDocument> _findOptions;
+        private readonly FindOptions _findOptions;
         private readonly IClientSessionHandle _session;
 
-        public UnifiedCreateFindCursorOperation(IClientSessionHandle session, IMongoCollection<BsonDocument> collection, BsonDocument filter, FindOptions<BsonDocument> findOptions)
+        public UnifiedCreateFindCursorOperation(IClientSessionHandle session, IMongoCollection<BsonDocument> collection, BsonDocument filter, FindOptions findOptions)
         {
             _collection = Ensure.IsNotNull(collection, nameof(collection));
             _filter = Ensure.IsNotNull(filter, nameof(filter));
@@ -86,7 +86,7 @@ namespace MongoDB.Whippet.Tests.UnifiedTestOperations
 
             IClientSessionHandle session = null;
             BsonDocument filter = null;
-            var findOptions = new FindOptions<BsonDocument>();
+            var findOptions = new FindOptions();
 
             foreach (var argument in arguments)
             {

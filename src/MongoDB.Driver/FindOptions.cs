@@ -212,21 +212,13 @@ namespace MongoDB.Whippet
     /// <summary>
     /// Options for finding documents.
     /// </summary>
-    public class FindOptions : FindOptionsBase
-    { }
-
-    /// <summary>
-    /// Options for finding documents.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
-    public class FindOptions<TDocument, TProjection> : FindOptionsBase
+    public sealed class FindOptions : FindOptionsBase
     {
         // fields
         private int? _limit;
-        private ProjectionDefinition<TDocument, TProjection> _projection;
+        private BsonDocument _projection;
         private int? _skip;
-        private SortDefinition<TDocument> _sort;
+        private BsonDocument _sort;
 
         // properties
         /// <summary>
@@ -241,7 +233,7 @@ namespace MongoDB.Whippet
         /// <summary>
         /// Gets or sets the projection.
         /// </summary>
-        public ProjectionDefinition<TDocument, TProjection> Projection
+        public BsonDocument Projection
         {
             get { return _projection; }
             set { _projection = value; }
@@ -259,18 +251,13 @@ namespace MongoDB.Whippet
         /// <summary>
         /// Gets or sets the sort.
         /// </summary>
-        public SortDefinition<TDocument> Sort
+        public BsonDocument Sort
         {
             get { return _sort; }
             set { _sort = value; }
         }
-    }
 
-    /// <summary>
-    /// Options for finding documents.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the document and the result.</typeparam>
-    public class FindOptions<TDocument> : FindOptions<TDocument, TDocument>
-    {
+        // internal methods
+        internal FindOptions Clone() => (FindOptions)MemberwiseClone();
     }
 }
