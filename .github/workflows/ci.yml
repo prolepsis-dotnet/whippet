@@ -1,7 +1,7 @@
 # Builds every target framework and runs the BSON and driver tests on each pull request into prolepsis.
 #
 # What a green run does NOT cover:
-# - The tests in EXCLUDED below. They need mongocryptd and would fail without it: most of client-side encryption.
+# - The tests in EXCLUDED below: most of client-side encryption, which needs mongocryptd.
 # - Tests that skip themselves, because they need something that is not here: another topology (standalone, sharded, load
 #   balanced, several replica set members), TLS, authentication, Atlas, identity providers, a proxy, or environment variables.
 #   They are counted as skipped in each job's log. All of ServerSelection in UnifiedTestSpecRunner is among them.
@@ -78,21 +78,8 @@ jobs:
             filter: FullyQualifiedName~MongoDB.Whippet.Core.Operations.
           - shard: core
             filter: FullyQualifiedName~MongoDB.Whippet.Core. & FullyQualifiedName!~MongoDB.Whippet.Core.Operations.
-          - shard: specifications-crud
-            filter: >-
-              FullyQualifiedName~UnifiedTestSpecRunner.Crud | FullyQualifiedName~UnifiedTestSpecRunner.ChangeStreams
-              | FullyQualifiedName~UnifiedTestSpecRunner.ReadWriteConcern | FullyQualifiedName~UnifiedTestSpecRunner.VersionedApi
-          - shard: specifications-retryable
-            filter: FullyQualifiedName~UnifiedTestSpecRunner.Retryable
-          - shard: specifications-transactions
-            filter: FullyQualifiedName~UnifiedTestSpecRunner.Transactions
-          # Every specification that the three shards above do not name. When you change one of them, change this one too.
-          - shard: specifications-other
-            filter: >-
-              FullyQualifiedName~MongoDB.Whippet.Tests.Specifications.
-              & FullyQualifiedName!~UnifiedTestSpecRunner.Crud & FullyQualifiedName!~UnifiedTestSpecRunner.ChangeStreams
-              & FullyQualifiedName!~UnifiedTestSpecRunner.ReadWriteConcern & FullyQualifiedName!~UnifiedTestSpecRunner.VersionedApi
-              & FullyQualifiedName!~UnifiedTestSpecRunner.Retryable & FullyQualifiedName!~UnifiedTestSpecRunner.Transactions
+          - shard: specifications
+            filter: FullyQualifiedName~MongoDB.Whippet.Tests.Specifications.
           # Everything that the shards above do not name. When you change one of them, change this one too.
           - shard: rest
             filter: >-
@@ -100,9 +87,10 @@ jobs:
               & FullyQualifiedName!~MongoDB.Whippet.Core.
               & FullyQualifiedName!~MongoDB.Whippet.Tests.Specifications.
     env:
-      # Only tests that fail here, because they start mongocryptd, which the mongo image lacks. Do not add a test that skips
-      # itself, and do not trust a category's name: SupportLoadBalancing means "can also run behind a load balancer", and
-      # Authentication includes tests that only parse connection strings. The names after CSFLE are its tests that do run here.
+      # Tests that fail here because they start mongocryptd, which the mongo image lacks, and a few beside them that would skip
+      # or check little. A test that skips itself does not belong here. Do not trust a category's name: SupportLoadBalancing
+      # means "can also run behind a load balancer", and Authentication includes tests that only parse connection strings.
+      # The names after CSFLE are the tests in that category that do run here.
       EXCLUDED: >-
         (Category!=CSFLE
         | FullyQualifiedName~.ClientEncryptionTests. | FullyQualifiedName~.MongocryptdFactoryTests.
